@@ -32,10 +32,12 @@
 /datum/mood_event/cold
 	description = "It's way too cold in here."
 	mood_change = -5
+	screentext_id = "temperature"
 
 /datum/mood_event/hot
 	description = "It's getting hot in here."
 	mood_change = -5
+	screentext_id = "temperature"
 
 /datum/mood_event/creampie
 	description = "I've been creamed. Tastes like pie flavor."
@@ -180,6 +182,7 @@
 /datum/mood_event/jittery
 	description = "I'm nervous and on edge and I can't stand still!!"
 	mood_change = -2
+	screentext_cooldown = 2 MINUTES
 
 /datum/mood_event/jittery/add_effects(...)
 	if(HAS_PERSONALITY(owner, /datum/personality/paranoid))
@@ -191,14 +194,38 @@
 	event_flags = MOOD_EVENT_FEAR
 
 /datum/mood_event/vomit
-	description = "I just threw up. Gross."
+	description = "I just threw up. Gross..."
 	mood_change = -2
 	timeout = 2 MINUTES
+	/// Replaces the description with this + taste of blood if it was blood vomid
+	var/bloody_description = "I just threw up..."
+	/// Was it vomitting blood
+	var/was_bloody = FALSE
 
-/datum/mood_event/vomitself
-	description = "I just threw up all over myself. This is disgusting."
+/datum/mood_event/vomit/add_effects(blood = FALSE)
+	was_bloody = blood
+
+	var/datum/blood_type/owner_blood = owner.blood_type
+	if(!was_bloody || isnull(owner_blood))
+		return // probably shouldn't happen but who knows
+
+	description = "[bloody_description] Why do I taste [owner_blood.reagent_type::taste_description]..?"
+	mood_change *= 2
+	timeout *= 1.5
+
+/datum/mood_event/vomit/be_refreshed(datum/mood/home, blood = FALSE)
+	if(!was_bloody && blood)
+		return ALLOW_NEW_MOOD // re-apply with new description
+	return ..() // normal refresh
+
+/datum/mood_event/vomit/self
+	description = "I just threw up all over myself. This is disgusting..."
+	bloody_description = "I just threw up all over myself..."
 	mood_change = -4
 	timeout = 3 MINUTES
+
+/datum/mood_event/vomit/self/be_replaced(datum/mood/home, datum/mood_event/new_event, blood)
+	return be_refreshed(home, blood) // vomit self won't be replaced with vomit other, just refreshed
 
 /datum/mood_event/painful_medicine
 	description = "Medicine may be good for me but right now it stings like hell."
@@ -580,11 +607,13 @@
 	description = "I'm alone with someone - what if they want to kill me?"
 	mood_change = -3
 	event_flags = MOOD_EVENT_FEAR
+	screentext_cooldown = 3 MINUTES
 
 /datum/mood_event/paranoid/large_group
 	description = "There are so many people around - any one of them could be out to get me!"
 	mood_change = -3
 	event_flags = MOOD_EVENT_FEAR
+	screentext_cooldown = 3 MINUTES
 
 /datum/mood_event/nt_disillusioned
 	description = "I hate the company, and everything it stands for."
@@ -603,6 +632,7 @@
 /datum/mood_event/slacking_off_diligent
 	description = "I should get back to work."
 	mood_change = -1
+	screentext_cooldown = 10 MINUTES
 
 /datum/mood_event/unimaginative_patronage
 	description = "That felt like a waste of money."
@@ -623,6 +653,7 @@
 	description = "Eugh, I just got coated in blood!"
 	mood_change = -4
 	timeout = 4 MINUTES
+	screentext_cooldown = 1 MINUTES
 
 /datum/mood_event/splattered_with_blood/add_effects(...)
 	if(HAS_TRAIT(owner, TRAIT_CULT_HALO))

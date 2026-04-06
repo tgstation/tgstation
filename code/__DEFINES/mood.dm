@@ -122,3 +122,7 @@
 
 /// Check if a mob is desensitized (passes the threshold)
 #define IS_DESENSITIZED(mob) ((mob.mind?.desensitized_level || 1) <= DESENSITIZED_THRESHOLD)
+
+// Indicates where to put mood text
+#define MOOD_TEXT_ABOVE_CHARACTER "Above Character"
+#define MOOD_TEXT_BELOW_CHARACTER "Below Character"

@@ -1756,21 +1756,64 @@
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
 	metabolized_traits = list(TRAIT_FEARLESS)
+	/// Running total of how much sanity we gained
+	VAR_FINAL/regained_sanity = 0
 
-/datum/reagent/medicine/psicodine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
+/datum/reagent/medicine/psicodine/on_mob_metabolize(mob/living/affected_mob)
+	. = ..()
+	for(var/datum/status_effect/psicodine_wear_off/debuff in affected_mob.status_effects)
+		regained_sanity += debuff.sanity_to_lose
+		qdel(debuff)
+
+/datum/reagent/medicine/psicodine/on_mob_end_metabolize(mob/living/affected_mob)
+	. = ..()
+	if(regained_sanity > 0)
+		affected_mob.apply_status_effect(/datum/status_effect/psicodine_wear_off, current_cycle, regained_sanity)
+
+/datum/reagent/medicine/psicodine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
 	. = ..()
 	affected_mob.adjust_jitter(-24 SECONDS * metabolization_ratio * seconds_per_tick)
 	affected_mob.adjust_dizzy(-24 SECONDS * metabolization_ratio * seconds_per_tick)
 	affected_mob.adjust_confusion(-12 SECONDS * metabolization_ratio * seconds_per_tick)
-	affected_mob.disgust = max(affected_mob.disgust - (12 * metabolization_ratio * seconds_per_tick), 0)
-	if(affected_mob.mob_mood != null && affected_mob.mob_mood.sanity <= SANITY_NEUTRAL) // only take effect if in negative sanity and then...
-		affected_mob.mob_mood.adjust_sanity(10 * metabolization_ratio * seconds_per_tick, maximum = SANITY_NEUTRAL) // set minimum to prevent unwanted spiking over neutral
+	affected_mob.adjust_disgust(-12 SECONDS * metabolization_ratio * seconds_per_tick)
+	// boosts sanity directly up to neutral. tracks sanity regained this way. after the drug effect ends, sanity gained is lost over time.
+	var/pre_sanity = affected_mob.mob_mood?.sanity
+	affected_mob.mob_mood?.adjust_sanity(5 * REM * seconds_per_tick, maximum = SANITY_NEUTRAL, override = TRUE)
+	regained_sanity += max(0, affected_mob.mob_mood?.sanity - pre_sanity)
 
-/datum/reagent/medicine/psicodine/overdose_process(mob/living/affected_mob, seconds_per_tick, metabolization_ratio)
+/datum/reagent/medicine/psicodine/overdose_start(mob/living/affected_mob)
 	. = ..()
 	affected_mob.adjust_hallucinations_up_to(20 SECONDS * metabolization_ratio * seconds_per_tick, 120 SECONDS)
 	if(affected_mob.adjust_tox_loss(2 * metabolization_ratio * seconds_per_tick, updating_health = FALSE, required_biotype = affected_biotype))
 		return UPDATE_MOB_HEALTH
+
+/datum/status_effect/psicodine_wear_off
+	id = "psicodine_wear_off"
+	duration = 2 MINUTES
+	tick_interval = 1 SECONDS
+	alert_type = null
+	remove_on_fullheal = TRUE
+	/// Base duration of the effect, calculated based on how much psicodine was metabolized
+	VAR_FINAL/base_duration = 0
+	/// Total sanity to lose over the course of the effect
+	VAR_FINAL/sanity_to_lose = 0
+	/// Sanity lost per tick, calculated based on total sanity to lose and base duration
+	VAR_FINAL/sanity_per_tick = 0
+
+/datum/status_effect/psicodine_wear_off/on_creation(mob/living/new_owner, psicodine_cycle = 1, sanity_to_lose = 0)
+	src.base_duration = psicodine_cycle * SSmobs.wait
+	src.duration = src.base_duration
+	src.sanity_to_lose = sanity_to_lose * (HAS_TRAIT(new_owner, TRAIT_UNSTABLE) ? 1 : 0.2)
+	src.sanity_per_tick = src.sanity_to_lose / (src.base_duration / src.tick_interval)
+	return ..()
+
+/datum/status_effect/psicodine_wear_off/tick(seconds_between_ticks)
+	if(sanity_to_lose <= 0)
+		qdel(src)
+		return
+
+	owner.mob_mood?.adjust_sanity(-1 * sanity_per_tick, override = TRUE)
+	sanity_to_lose -= sanity_per_tick
 
 /datum/reagent/medicine/metafactor
 	name = "Mitogen Metabolism Factor"
