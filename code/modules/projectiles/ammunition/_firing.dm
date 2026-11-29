@@ -1,3 +1,16 @@
+/**
+ * Fires the projectile within the casing
+ *
+ * * target: What do we shoot at
+ * * user: The mob who is firing the casing
+ * * params: Click params, passed all the way down
+ * * distro: Spread says "the shot is going this way" and distro says "it'll vary around this direction"
+ * Kind of. It also overrides spread. I don't know man
+ * * quiet: Whether the shot should be suppressed
+ * * zone_override: The zone to target, if any
+ * * spread: Spread applied to the shot from the gun itself, which we add onto from the casing's own variance
+ * * fired_from: The atom from which the shot is fired
+ */
 /obj/item/ammo_casing/proc/fire_casing(atom/target, mob/living/user, params, distro, quiet, zone_override, spread, atom/fired_from)
 	distro += variance
 	var/turf/targloc = get_turf(target)
@@ -7,10 +20,7 @@
 	var/obj/projectile/thrown_proj
 	if(pellets == 1)
 		if(distro) //We have to spread a pixel-precision bullet. throw_proj was called before so angles should exist by now...
-			if(randomspread)
-				spread = round((rand() - 0.5) * distro)
-			else //Smart spread
-				spread = round(1 - 0.5) * distro
+			spread = round(((randomspread ? rand() : 1) - 0.5) * distro)
 		thrown_proj = throw_proj(target, targloc, user, params, spread, fired_from)
 		if(isnull(thrown_proj))
 			return FALSE

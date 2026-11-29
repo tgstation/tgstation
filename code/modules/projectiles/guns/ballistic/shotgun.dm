@@ -27,7 +27,6 @@
 	tac_reloads = FALSE
 	weapon_weight = WEAPON_HEAVY
 	misfire_probability_cap = 35 // Even if the misfire probability and increment are both zero, we've some shots that may do that.
-
 	pb_knockback = 2
 
 /obj/item/gun/ballistic/shotgun/blow_up(mob/user)
@@ -50,7 +49,10 @@
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/shot/riot
 	sawn_desc = "Come with me if you want to live."
 	can_be_sawn_off = TRUE
-	chambered_attack_block = TRUE // necessary for riot shotgun due to fire_delay and wanting to shoot point blank without accidental melee
+	// necessary for riot shotgun due to fire_delay and wanting to shoot point blank without accidental melee
+	chambered_attack_block = TRUE
+	/// Check if the holder is attempting to slam fire
+	VAR_PRIVATE/slam_fire = FALSE
 
 //component for seclight attachment
 /obj/item/gun/ballistic/shotgun/riot/add_seclight_point()
@@ -59,6 +61,45 @@
 		light_overlay = "flight", \
 		overlay_x = 20, \
 		overlay_y = 11)
+
+/obj/item/gun/ballistic/shotgun/riot/equipped(mob/user, slot, initial)
+	. = ..()
+	if(slot & ITEM_SLOT_HANDS)
+		RegisterSignal(user, COMSIG_KB_MOB_ACTIVATEINHAND_DOWN, PROC_REF(pump_held_down), override = TRUE)
+		RegisterSignal(user, DEACTIVATE_KEYBIND(COMSIG_KB_MOB_ACTIVATEINHAND_DOWN), PROC_REF(pump_released), override = TRUE)
+
+/obj/item/gun/ballistic/shotgun/riot/dropped(mob/user, silent)
+	. = ..()
+	UnregisterSignal(user, list(COMSIG_KB_MOB_ACTIVATEINHAND_DOWN, DEACTIVATE_KEYBIND(COMSIG_KB_MOB_ACTIVATEINHAND_DOWN)))
+	if(slam_fire)
+		fire_delay = initial(fire_delay)
+		slam_fire = FALSE
+
+/obj/item/gun/ballistic/shotgun/riot/proc/pump_held_down(...)
+	SIGNAL_HANDLER
+	if(slam_fire)
+		return
+	slam_fire = TRUE
+	fire_delay = 2 DECISECONDS
+
+/obj/item/gun/ballistic/shotgun/riot/proc/pump_released(...)
+	SIGNAL_HANDLER
+	if(!slam_fire)
+		return
+	slam_fire = FALSE
+	fire_delay = initial(fire_delay)
+
+/obj/item/gun/ballistic/shotgun/riot/before_firing(atom/target, mob/user)
+	. = ..()
+	if(slam_fire)
+		chambered.variance += 60
+
+/obj/item/gun/ballistic/shotgun/riot/shoot_live_shot(mob/living/user)
+	. = ..()
+	if(!.)
+		return
+	if(slam_fire)
+		rack()
 
 // Pump-Action Grenade Launcher //
 

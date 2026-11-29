@@ -83,9 +83,14 @@
 	/// Lower values are worse, higher values are better.
 	var/projectile_speed_multiplier = 1
 
-	var/spread = 0 //Spread induced by the gun itself.
-	var/randomspread = 1 //Set to 0 for shotguns. This is used for weapons that don't fire all their bullets at once.
-	var/dual_wield_spread = 24 //additional spread when dual wielding
+	/// Spread added onto the projectile, making it fly to the side.
+	var/spread = 0
+	/// For guns, this is used for burst fire weapons.
+	/// When set to TRUE, spread between each shot is completely random.
+	/// When set to FALSE, spread is slightly more predicable, increasing with each successive shot.
+	var/randomspread = TRUE
+	/// Additional spread applied when dual-wielding the weapon.
+	var/dual_wield_spread = 24
 
 	///Screen shake when the weapon is fired
 	var/recoil = 0

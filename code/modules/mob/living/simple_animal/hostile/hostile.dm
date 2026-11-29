@@ -469,7 +469,7 @@
 			targeted_zone = targeted_mob.get_random_valid_zone()
 		else
 			targeted_zone = ran_zone()
-		casing.fire_casing(targeted_atom, src, null, null, null, targeted_zone, 0,  src)
+		casing.fire_casing(targeted_atom, src, null, 0, FALSE, targeted_zone, 0,  src)
 		return
 	if(projectiletype)
 		fire_projectile(projectiletype, targeted_atom, projectilesound)

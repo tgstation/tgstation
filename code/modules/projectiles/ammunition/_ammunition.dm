@@ -24,8 +24,10 @@
 	var/pellets = 1
 	///Variance for inaccuracy fundamental to the casing
 	var/variance = 0
-	///Randomspread for automatics
-	var/randomspread = 0
+	/// How spread from variance is applied for this ammo.
+	/// If TRUE, spread from variance is applied randomly.
+	/// If FALSE, spread from variance is applied in a predictable manner.
+	var/randomspread = FALSE
 	///Delay for energy weapons
 	var/delay = 0
 	///Override this to make your gun have a faster fire rate, in tenths of a second. 4 is the default gun cooldown.

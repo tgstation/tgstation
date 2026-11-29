@@ -94,7 +94,7 @@
 		lollipop = new /obj/item/ammo_casing/lollipop(src)
 
 	playsound(src.loc, 'sound/machines/click.ogg', 50, TRUE)
-	lollipop.fire_casing(target, user, params, 0, 0, null, 0, src)
+	lollipop.fire_casing(target, user, params, FALSE, null, 0, src)
 	user.visible_message(span_warning("[user] blasts a flying lollipop at [target]!"))
 	check_amount()
 
@@ -113,7 +113,7 @@
 
 	gumball.loaded_projectile.color = rgb(rand(0, 255), rand(0, 255), rand(0, 255))
 	playsound(src.loc, 'sound/items/weapons/bulletflyby3.ogg', 50, TRUE)
-	gumball.fire_casing(target, user, params, 0, 0, null, 0, src)
+	gumball.fire_casing(target, user, params, FALSE, null, 0, src)
 	user.visible_message(span_warning("[user] shoots a high-velocity gumball at [target]!"))
 	check_amount()
 
