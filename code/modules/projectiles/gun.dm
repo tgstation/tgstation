@@ -518,7 +518,7 @@
 	else //Smart spread
 		sprd = round((((burst_spread_mult/burst_size) * iteration) - (0.5 + (burst_spread_mult * 0.25))) * (random_spread))
 	before_firing(target,user)
-	if(!chambered.fire_casing(target, user, params, 0, suppressed, zone_override, sprd, src))
+	if(!chambered.fire_casing(target, user, params, suppressed, zone_override, sprd, src))
 		shoot_with_empty_chamber(user)
 		firing_burst = FALSE
 		return FALSE
@@ -607,7 +607,7 @@
 			return NONE
 		var/sprd = round((rand(0, 1) - 0.5) * DUALWIELD_PENALTY_EXTRA_MULTIPLIER * total_random_spread)
 		before_firing(target,user)
-		if(!chambered.fire_casing(target, user, params, 0, suppressed, zone_override, sprd, src))
+		if(!chambered.fire_casing(target, user, params, suppressed, zone_override, sprd, src))
 			shoot_with_empty_chamber(user)
 			return user.combat_mode ? ITEM_INTERACT_SKIP_TO_ATTACK : NONE
 

@@ -313,7 +313,7 @@
 		return
 	var/obj/item/ammo_casing/syringegun/chambered = new /obj/item/ammo_casing/syringegun(src)
 	log_message("Fired [chambered] from [src] by [source], targeting [target].", LOG_MECHA)
-	chambered.fire_casing(target, source, null, 0, FALSE, null, 0, src)
+	chambered.fire_casing(target, source, null, FALSE, null, 0, src)
 	return ..()
 
 /obj/item/mecha_parts/mecha_equipment/medical/syringe_gun/proc/load_syringe(obj/item/reagent_containers/syringe/S, mob/user)
