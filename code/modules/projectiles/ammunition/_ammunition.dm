@@ -20,13 +20,15 @@
 	var/muzzle_flash_color = LIGHT_COLOR_ORANGE
 	///the loaded projectile in this ammo casing
 	var/obj/projectile/loaded_projectile = null
-	///Pellets for spreadshot
+	/// Pellet count for spreadshot
 	var/pellets = 1
-	///Variance for inaccuracy fundamental to the casing
+	/// Variance on top of the weapon's spread.
+	/// The weapon's spread might make you point 45 degrees off target, and then this variance would make it fly 5 degrees further off.
+	/// More pertinent for shotguns or burst fire weapons, as variance is applied per pellet / per bullet, rather than once. Gives it... variance.
 	var/variance = 0
 	/// How spread from variance is applied for this ammo.
-	/// If TRUE, spread from variance is applied randomly.
-	/// If FALSE, spread from variance is applied in a predictable manner.
+	/// If TRUE, spread from variance is applied completely randomly.
+	/// If FALSE, spread from variance is applied in a predicable manner, increasing per pellet / per bullet.
 	var/randomspread = FALSE
 	///Delay for energy weapons
 	var/delay = 0
