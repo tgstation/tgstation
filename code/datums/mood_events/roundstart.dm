@@ -6,14 +6,6 @@
 /datum/mood_event/conditional/roundstart/condition_fulfilled(mob/living/who, ...)
 	return TRUE
 
-// /datum/mood_event/conditional/roundstart/all_nighter
-// 	mood_change = -2
-// 	description = "Ugh, stayed up all night..."
-// 	priority = 60
-
-// /datum/mood_event/conditional/roundstart/all_nighter/condition_fulfilled(mob/living/who)
-// 	return who.has_quirk(/datum/quirk/all_nighter)
-
 /datum/mood_event/conditional/roundstart/nt_fanatic
 	mood_change = 2
 	description = "I love working for Nanotrasen."
@@ -53,13 +45,6 @@
 /datum/mood_event/conditional/roundstart/lazy/condition_fulfilled(mob/living/who)
 	return HAS_PERSONALITY(who, /datum/personality/slacking/lazy)
 
-//
-//
-//
-//
-//
-//
-
 /datum/mood_event/conditional/latejoin
 	timeout = 2 MINUTES
 	mood_change = 1
@@ -67,14 +52,6 @@
 
 /datum/mood_event/conditional/latejoin/condition_fulfilled(mob/living/who, ...)
 	return TRUE
-
-// /datum/mood_event/conditional/latejoin/all_nighter
-// 	mood_change = -2
-// 	description = "Ugh, stayed up all night... Missed my alarm..."
-// 	priority = 60
-
-// /datum/mood_event/conditional/latejoin/all_nighter/condition_fulfilled(mob/living/who)
-// 	return who.has_quirk(/datum/quirk/all_nighter)
 
 /datum/mood_event/conditional/latejoin/caffeine_addict
 	mood_change = -1
