@@ -126,3 +126,5 @@
 // Indicates where to put mood text
 #define MOOD_TEXT_ABOVE_CHARACTER "Above Character"
 #define MOOD_TEXT_BELOW_CHARACTER "Below Character"
+#define MOOD_TEXT_IN_CHAT "In Chat"
+#define MOOD_TEXT_NONE "None"

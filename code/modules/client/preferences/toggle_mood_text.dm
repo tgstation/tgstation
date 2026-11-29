@@ -41,6 +41,8 @@
 	return list(
 		MOOD_TEXT_ABOVE_CHARACTER,
 		MOOD_TEXT_BELOW_CHARACTER,
+		MOOD_TEXT_IN_CHAT,
+		MOOD_TEXT_NONE,
 	)
 
 /datum/preference/choiced/mood_text_location/create_default_value()

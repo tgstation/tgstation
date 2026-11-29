@@ -158,6 +158,32 @@
 /datum/mood_event/proc/be_replaced(datum/mood/home, datum/mood_event/new_event, ...)
 	return ALLOW_NEW_MOOD
 
+/**
+ * Return the color to use for the mood text based on the mood change
+ */
+/datum/mood_event/proc/get_text_color()
+	if(!isnull(screentext_color))
+		return screentext_color
+
+	if(mood_change == 0)
+		return COLOR_WHITE
+
+	switch(mood_change)
+		if(-INFINITY to MOOD_SAD2)
+			return COLOR_DARK_RED
+		if(MOOD_SAD2 to MOOD_SAD1)
+			return COLOR_RED
+		if(MOOD_SAD1 to MOOD_NEUTRAL)
+			return COLOR_GRAY
+		if(MOOD_NEUTRAL to MOOD_HAPPY1)
+			return COLOR_WHITE
+		if(MOOD_HAPPY1 to MOOD_HAPPY2)
+			return COLOR_LIME
+		if(MOOD_HAPPY2 to INFINITY)
+			return COLOR_DARK_LIME
+
+	return COLOR_WHITE
+
 /// Subtype of mood event that iterates over all subtypes of itself to find a suitable one to apply
 /datum/mood_event/conditional
 	abstract_type = /datum/mood_event/conditional

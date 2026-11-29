@@ -244,6 +244,12 @@
 	if(first_open_index > LAZYLEN(active_mood_maptexts))
 		return
 	var/maptext_location = mob_parent.client.prefs.read_preference(/datum/preference/choiced/mood_text_location)
+	if(maptext_location == MOOD_TEXT_NONE)
+		return
+	if(maptext_location == MOOD_TEXT_IN_CHAT)
+		to_chat(mob_parent, "[icon2html('icons/hud/screen_gen.dmi', mob_parent, "mood5")] <font color=[event.get_text_color()]><span class='small'><i>[event.description]</i></span></font>")
+		return
+
 	var/atom/movable/screen/mood_maptext/new_maptext = new(null, null, event, first_open_index, maptext_location)
 	new_maptext.alpha = 255 * mob_parent.client.prefs.read_preference(/datum/preference/numeric/mood_text_alpha)
 	mob_parent.client.screen += new_maptext
@@ -276,21 +282,7 @@
 	add_filter("dropshadow-a", 1, outline_filter(size = 0.1, color = "#04080F", flags = OUTLINE_SQUARE))
 	add_filter("dropshadow-b", 2, drop_shadow_filter(x = 0, y = -1, size = 0.5, color = "#04080F"))
 
-	maptext_color = base.screentext_color
-	if(isnull(maptext_color) && base.mood_change != 0)
-		switch(base.mood_change)
-			if(-INFINITY to MOOD_SAD2)
-				maptext_color = COLOR_DARK_RED
-			if(MOOD_SAD2 to MOOD_SAD1)
-				maptext_color = COLOR_RED
-			if(MOOD_SAD1 to MOOD_NEUTRAL)
-				maptext_color = COLOR_GRAY
-			if(MOOD_NEUTRAL to MOOD_HAPPY1)
-				maptext_color = COLOR_WHITE
-			if(MOOD_HAPPY1 to MOOD_HAPPY2)
-				maptext_color = COLOR_LIME
-			if(MOOD_HAPPY2 to INFINITY)
-				maptext_color = COLOR_DARK_LIME
+	maptext_color = base.get_text_color()
 
 	var/shown_text = base.description
 	var/list/shown_words = splittext(shown_text, " ")
