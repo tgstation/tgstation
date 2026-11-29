@@ -33,11 +33,13 @@
 	description = "It's way too cold in here."
 	mood_change = -5
 	screentext_id = "temperature"
+	screentext_color = COLOR_CYAN
 
 /datum/mood_event/hot
 	description = "It's getting hot in here."
 	mood_change = -5
 	screentext_id = "temperature"
+	screentext_color = COLOR_ORANGE
 
 /datum/mood_event/creampie
 	description = "I've been creamed. Tastes like pie flavor."
