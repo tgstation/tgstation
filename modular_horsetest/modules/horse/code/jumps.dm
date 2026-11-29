@@ -79,3 +79,23 @@
 	icon_state = "oxer_high"
 	min_strength_stat = 90
 	jump_height = 18
+
+/obj/structure/barricade/horse_jump/hedge
+	name = "hedge"
+	desc = "A hedge. This one looks fairly difficult to clear."
+	icon_state = "hedge_low"
+	min_strength_stat = 60
+
+/obj/structure/barricade/horse_jump/hedge/mid
+	name = "hedge"
+	desc = "A hedge. This one looks very difficult to clear."
+	icon_state = "hedge_mid"
+	min_strength_stat = 70
+	jump_height = 14
+
+/obj/structure/barricade/horse_jump/hedge/high
+	name = "hedge"
+	desc = "A hedge. This one looks incredibly difficult to clear."
+	icon_state = "hedge_high"
+	min_strength_stat = 90
+	jump_height = 18
