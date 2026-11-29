@@ -8,7 +8,7 @@ SUBSYSTEM_DEF(polling)
 	/// Number of polls performed since the start
 	var/total_polls = 0
 	/// Trackers behind the follow links of poll announcements, kept here so the links stay valid for the round
-	var/list/datum/poll_winner_tracker/winner_trackers = list()
+	var/list/datum/poll_winner_tracker/winner_trackers
 
 /datum/controller/subsystem/polling/fire()
 	if(!currently_polling) // if polls_active is TRUE then this shouldn't happen, but still..

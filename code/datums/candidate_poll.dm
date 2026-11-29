@@ -173,9 +173,13 @@
 	var/datum/weakref/body_ref
 
 /datum/poll_winner_tracker/New(client/winner)
-	SSpolling.winner_trackers += src
+	LAZYADD(SSpolling.winner_trackers, src)
 	RegisterSignal(winner, COMSIG_CLIENT_MOB_LOGIN, PROC_REF(on_winner_login))
 	addtimer(CALLBACK(src, PROC_REF(stop_waiting), WEAKREF(winner)), POLL_WINNER_BODY_WAIT)
+
+/datum/poll_winner_tracker/Destroy()
+	. = ..()
+	LAZYREMOVE(SSpolling.winner_trackers, src)
 
 /datum/poll_winner_tracker/proc/on_winner_login(client/source, mob/new_body)
 	SIGNAL_HANDLER
