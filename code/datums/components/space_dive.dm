@@ -68,6 +68,11 @@
 
 /// try and surface by doing a do_after
 /datum/component/space_dive/proc/attempt_surface(mob/living/parent, turf/new_turf)
+	// prevent surface while Z-level changed, since it is kinda annoying
+	var/turf/start_turf = get_turf(src)
+	if(new_turf.z != start_turf.z)
+		return
+
 	if(do_after(parent, surface_time, new_turf, extra_checks = CALLBACK(src, PROC_REF(check_if_moved), parent, get_turf(parent))))
 		var/decal = locate(diveable_decal) in new_turf
 

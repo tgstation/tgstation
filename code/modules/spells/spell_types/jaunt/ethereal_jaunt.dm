@@ -224,9 +224,14 @@
 	if (HAS_TRAIT(new_loc, TRAIT_TURF_BLESSED))
 		to_chat(user, span_warning("Holy energies block your path!"))
 		return null
+
 	if(!(direction == UP || direction == DOWN))
 		return
-	if(!((get_turf(src)).zPassOut(direction) && (.).zPassIn(direction)))
+	var/turf/start_turf = get_turf(src)
+	if(!(start_turf))
+		return null
+	var/turf/destination = .
+	if(!(start_turf.zPassOut(direction) && destination.zPassIn(direction)))
 		to_chat(jaunter || src, span_warning("You can't move there!"))
 		return null
 
