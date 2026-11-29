@@ -80,7 +80,7 @@
 	if(slam_fire)
 		return
 	slam_fire = TRUE
-	fire_delay = 2 DECISECONDS
+	fire_delay = 4 DECISECONDS
 
 /obj/item/gun/ballistic/shotgun/riot/proc/pump_released(...)
 	SIGNAL_HANDLER
