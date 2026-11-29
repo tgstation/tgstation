@@ -224,6 +224,11 @@
 	if (HAS_TRAIT(new_loc, TRAIT_TURF_BLESSED))
 		to_chat(user, span_warning("Holy energies block your path!"))
 		return null
+	if(!(direction == UP || direction == DOWN))
+		return
+	if(!((get_turf(src)).zPassOut(direction) && (.).zPassIn(direction)))
+		to_chat(jaunter || src, span_warning("You can't move there!"))
+		return null
 
 /// Red coloured variant
 /obj/effect/dummy/phased_mob/spell_jaunt/red
