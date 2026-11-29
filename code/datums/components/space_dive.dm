@@ -62,17 +62,16 @@
 
 	if(!istype(new_turf, diveable_turf) && !(locate(diveable_decal) in new_turf))
 		return
+	// prevent surface while Z-level changed, since it is kinda annoying in some case
+	var/turf/start_turf = get_turf(parent)
+	if(new_turf.z != start_turf.z)
+		return
 
 	INVOKE_ASYNC(src, PROC_REF(attempt_surface), parent, new_turf)
 	return COMPONENT_BLOCK_PHASED_MOVE
 
 /// try and surface by doing a do_after
 /datum/component/space_dive/proc/attempt_surface(mob/living/parent, turf/new_turf)
-	// prevent surface while Z-level changed, since it is kinda annoying
-	var/turf/start_turf = get_turf(src)
-	if(new_turf.z != start_turf.z)
-		return
-
 	if(do_after(parent, surface_time, new_turf, extra_checks = CALLBACK(src, PROC_REF(check_if_moved), parent, get_turf(parent))))
 		var/decal = locate(diveable_decal) in new_turf
 
