@@ -772,7 +772,7 @@
 /datum/reagent/medicine/morphine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 	if(current_cycle > 5)
-		affected_mob.add_mood_event("numb", /datum/mood_event/narcotic_medium, name)
+		affected_mob.add_mood_event("numb", /datum/mood_event/narcotic/medium, name)
 	if(affected_mob.disgust < DISGUST_LEVEL_VERYGROSS && SPT_PROB(50 * (2 - creation_purity), seconds_per_tick))
 		affected_mob.adjust_disgust(1.5 * metabolization_ratio)
 
@@ -1770,7 +1770,7 @@
 	if(regained_sanity > 0)
 		affected_mob.apply_status_effect(/datum/status_effect/psicodine_wear_off, current_cycle, regained_sanity)
 
-/datum/reagent/medicine/psicodine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, times_fired)
+/datum/reagent/medicine/psicodine/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 	affected_mob.adjust_jitter(-24 SECONDS * metabolization_ratio * seconds_per_tick)
 	affected_mob.adjust_dizzy(-24 SECONDS * metabolization_ratio * seconds_per_tick)
@@ -1778,10 +1778,10 @@
 	affected_mob.adjust_disgust(-12 SECONDS * metabolization_ratio * seconds_per_tick)
 	// boosts sanity directly up to neutral. tracks sanity regained this way. after the drug effect ends, sanity gained is lost over time.
 	var/pre_sanity = affected_mob.mob_mood?.sanity
-	affected_mob.mob_mood?.adjust_sanity(5 * REM * seconds_per_tick, maximum = SANITY_NEUTRAL, override = TRUE)
+	affected_mob.mob_mood?.adjust_sanity(2.5 * metabolization_ratio  * seconds_per_tick, maximum = SANITY_NEUTRAL, override = TRUE)
 	regained_sanity += max(0, affected_mob.mob_mood?.sanity - pre_sanity)
 
-/datum/reagent/medicine/psicodine/overdose_start(mob/living/affected_mob)
+/datum/reagent/medicine/psicodine/overdose_process(mob/living/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 	affected_mob.adjust_hallucinations_up_to(20 SECONDS * metabolization_ratio * seconds_per_tick, 120 SECONDS)
 	if(affected_mob.adjust_tox_loss(2 * metabolization_ratio * seconds_per_tick, updating_health = FALSE, required_biotype = affected_biotype))

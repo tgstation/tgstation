@@ -235,7 +235,7 @@
 		), range = 4)
 
 /datum/mood/proc/show_mood_maptext(datum/mood_event/event)
-	if(isnull(mob_parent.client) || mob_parent.stat >= UNCONSCIOUS || LAZYACCESS(mood_maptext_cooldowns, event.screentext_id) > world.time)
+	if(isnull(mob_parent.client) || IS_UNCONSCIOUS(mob_parent) || LAZYACCESS(mood_maptext_cooldowns, event.screentext_id) > world.time)
 		return
 	LAZYINITLISTLEN(active_mood_maptexts, mob_parent.client.prefs.read_preference(/datum/preference/numeric/mood_text_cap))
 	var/first_open_index = 1
@@ -326,43 +326,6 @@
 			output += "[word] "
 
 	return "<center>[MAPTEXT("<font color='[maptext_color]'>[output]</font>")]</center>"
-
-/**
- * Adds a conditional mood event to the mob
- *
- * Arguments:
- * * category - (text) category of the mood event - see /datum/mood_event for category explanation
- * * base_type - (path) any /datum/mood_event/conditional
- */
-/datum/mood/proc/add_conditional_mood_event(category, datum/base_type, ...)
-	if (!ispath(base_type, /datum/mood_event/conditional))
-		if (ispath(base_type, /datum/mood_event))
-			CRASH("A non-conditional mood event ([base_type]) was used in add_conditional_mood_event. Use add_mood_event instead.")
-		CRASH("A non path ([base_type]), was used to add a mood event. This shouldn't be happening.")
-	if (!istext(category))
-		category = REF(category)
-
-	var/list/params = args.Copy(3)
-	var/list/datum/mood_event/conditional/all_valid_conditional_events = list()
-	for(var/event_subtype in typesof(base_type))
-		var/datum/mood_event/potential_event = new event_subtype(category)
-		if(!potential_event.can_effect_mob(arglist(list(src, mob_parent) + params)))
-			qdel(potential_event)
-			continue
-
-		all_valid_conditional_events += potential_event
-
-	if(!length(all_valid_conditional_events))
-		return //no valid events to add
-
-	var/datum/mood_event/conditional/highest_priority_event
-	for(var/datum/mood_event/conditional/checked_event as anything in all_valid_conditional_events)
-		if(!highest_priority_event || checked_event.priority > highest_priority_event.priority)
-			highest_priority_event = checked_event
-
-	add_mood_event_instance(highest_priority_event, params)
-	all_valid_conditional_events -= highest_priority_event // you are the chosen one
-	QDEL_LIST(all_valid_conditional_events) // clean up the losers
 
 /**
  * Adds a conditional mood event to the mob
@@ -769,15 +732,13 @@
 	set_crit_threshold()
 	set_movespeed_effect()
 	set_actionspeed_effect()
+	update_mood_icon()
 
 	// Crazy or insane = add some uncommon hallucinations
 	if(sanity_level >= SANITY_LEVEL_CRAZY)
 		mob_parent.apply_status_effect(/datum/status_effect/hallucination/sanity)
 	else
 		mob_parent.remove_status_effect(/datum/status_effect/hallucination/sanity)
-
-	update_mood_icon()
-	update_sanity_screen()
 
 /// Sets sanity to a specific amount, useful for callbacks
 /datum/mood/proc/reset_sanity(amount)

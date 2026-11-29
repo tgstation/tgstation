@@ -6,16 +6,6 @@
 /datum/mood_event/conditional/roundstart/condition_fulfilled(mob/living/who, ...)
 	return TRUE
 
-/datum/mood_event/conditional/roundstart/stowaway
-	mood_change = -1
-	priority = 70
-
-/datum/mood_event/conditional/roundstart/stowaway/add_effects(...)
-	description = pick("Where am I..?", "I shouldn't be here...", "How did I even get here..?")
-
-/datum/mood_event/conditional/roundstart/stowaway/condition_fulfilled(mob/living/who)
-	return istype(who.mind?.assigned_role, /datum/job/stowaway)
-
 // /datum/mood_event/conditional/roundstart/all_nighter
 // 	mood_change = -2
 // 	description = "Ugh, stayed up all night..."
@@ -23,14 +13,6 @@
 
 // /datum/mood_event/conditional/roundstart/all_nighter/condition_fulfilled(mob/living/who)
 // 	return who.has_quirk(/datum/quirk/all_nighter)
-
-/datum/mood_event/conditional/roundstart/caffeine_addict
-	mood_change = -1
-	description = "I need my morning coffee..."
-	priority = 59
-
-/datum/mood_event/conditional/roundstart/caffeine_addict/condition_fulfilled(mob/living/who)
-	return who.has_quirk(/datum/quirk/caffeinated)
 
 /datum/mood_event/conditional/roundstart/nt_fanatic
 	mood_change = 2
