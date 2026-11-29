@@ -695,9 +695,11 @@
 /datum/mood_event/compound_fracture
 	description = "I'm pretty sure that bone is not supposed to be there!"
 	mood_change = -8
+	event_flags = MOOD_EVENT_FEAR
 
 /datum/mood_event/bleeding
 	abstract_type = /datum/mood_event/bleeding
+	event_flags = MOOD_EVENT_FEAR
 	var/downgrade_description = ""
 	var/upgrade_description = ""
 
