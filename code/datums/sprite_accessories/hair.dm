@@ -38,6 +38,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	var/list/hair_appendages_inner = null
 	var/list/hair_appendages_outer = null
 
+/// Returns an assoc list of overlays this hair provides (WITH hair masks but WITHOUT gradients) - assoc overlay to base icon
 /datum/sprite_accessory/hair/proc/get_overlays(list/hair_masks, image_dir)
 	var/list/all_hair_overlays = list()
 	// Hair masks
