@@ -137,8 +137,8 @@ export const CameraContent = () => {
                           camera: isSelected ? null : camera.ref,
                         });
                       }}
-                      width="5px"
-                      height="15px"
+                      width="16px"
+                      height="16px"
                       color={isSelected ? 'green' : 'red'}
                       style={{
                         position: 'absolute',

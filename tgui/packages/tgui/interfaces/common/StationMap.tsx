@@ -13,6 +13,8 @@ export type StationMapProps = {
 
 type MapData = {
   map_image?: string;
+  min_x?: number;
+  min_y?: number;
   grid_w?: number;
   grid_h?: number;
   area_grid?: string[][];
@@ -50,6 +52,8 @@ export const StationMap = (props: StationMapProps) => {
 
   const {
     map_image: mapImage,
+    min_x: minX,
+    min_y: minY,
     grid_w: gridW,
     grid_h: gridH,
     area_grid: areaGrid,
@@ -124,19 +128,20 @@ export const StationMap = (props: StationMapProps) => {
       const yPct = 1 - py / mapRect.height;
 
       if (xPct >= 0 && xPct <= 1 && yPct >= 0 && yPct <= 1) {
-        const gridX = Math.min(
-          gridW - 1,
-          Math.max(0, Math.floor(xPct * gridW)),
-        );
-        const gridY = Math.min(
-          gridH - 1,
-          Math.max(0, Math.floor(yPct * gridH)),
-        );
+        // three things of note here:
+        // 1. adding the map width/height ensures we're getting
+        // the coordinates relative to the map, rather than to the view.
+        // 2. byond is one indexed, javascript is not. so we need to
+        // subtract 1 from the result (to account for that).
+        // 3. the grid itself is also one indexed, so we need to
+        // subtract another 1 from the result... hence the -2.
+        const gridX = Math.floor(xPct * gridW) + (minX ?? 1) - 2;
+        const gridY = Math.floor(yPct * gridH) + (minY ?? 1) - 2;
 
         const areaName = areaGrid?.[gridX]?.[gridY];
 
         if (areaName) {
-          setHoverArea(`${areaName} (${rect.left}, ${e.clientY})`);
+          setHoverArea(areaName);
           return;
         }
       }
