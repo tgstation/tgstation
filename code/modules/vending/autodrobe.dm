@@ -51,6 +51,7 @@ GLOBAL_LIST_INIT(autodrobe_costumes_items, list(
 ))
 
 GLOBAL_LIST_INIT(autodrobe_supernatural_items, list(
+	// partially alphabetized, retain logical groupings
 	/obj/item/clothing/suit/chaplainsuit/habit = 3,
 	/obj/item/clothing/suit/chaplainsuit/holidaypriest = 3,
 	/obj/item/clothing/suit/costume/imperium_monk = 3,
