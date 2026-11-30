@@ -43,7 +43,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	// Hair masks
 	var/icon/base_icon = icon(get_cached_icon(hair_masks))
 	// Overlay
-	all_hair_overlays += image(base_icon, layer = -HAIR_LAYER, dir = image_dir)
+	all_hair_overlays[image(base_icon, layer = -HAIR_LAYER, dir = image_dir)] = base_icon
 	// If we have any hair appendages (ponytails, etc.) sticking out on a particular side,
 	// we need to add an additional hair layer to go above hats/helmets for the sides they stick out on
 	if(LAZYLEN(hair_appendages_outer))
@@ -59,15 +59,9 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 
 /// Retrieve the base hair icon with all hair appendeges blended in, with hair masks applied, from the cache, or generate it if it doesn't exist
 /datum/sprite_accessory/hair/proc/get_cached_icon(list/hair_masks)
-	var/icon/cachedIcon
-	var/joinedMasks = LAZYLEN(hair_masks) ? jointext(hair_masks, ",") : ""
-	var/list/masks_to_icons = GLOB.blended_hair_icons_cache[type]
-	if(!masks_to_icons)
-		GLOB.blended_hair_icons_cache[type] = list()
-	else
-		cachedIcon = masks_to_icons[joinedMasks]
-
-	if(!cachedIcon)
+	var/mask_key = LAZYLEN(hair_masks) ? jointext(hair_masks, ",") : ""
+	var/icon/cached_icon = GLOB.blended_hair_icons_cache[type]?[mask_key]
+	if(!cached_icon)
 		if(LAZYLEN(hair_masks))
 			if(LAZYLEN(hair_appendages_inner))
 				// Check if there are any hair appendages in a zone that is not strictly masked
@@ -80,12 +74,12 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 
 				if(found_mask_dodger)
 					// We have to process each icon individually
-					cachedIcon = icon(icon, icon_state)
+					cached_icon = icon(icon, icon_state)
 					// mask the base icon
 					for(var/datum/hair_mask/mask as anything in hair_masks)
 						var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 						mask_icon.Shift(SOUTH, y_offset)
-						cachedIcon.Blend(mask_icon, ICON_ADD)
+						cached_icon.Blend(mask_icon, ICON_ADD)
 
 					// mask the appendages if required and add them to the base icon
 					for(var/appendage_icon_state in hair_appendages_inner)
@@ -96,31 +90,31 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 								var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 								mask_icon.Shift(SOUTH, y_offset)
 								appendage_icon.Blend(mask_icon, ICON_ADD)
-						cachedIcon.Blend(appendage_icon, ICON_OVERLAY)
+						cached_icon.Blend(appendage_icon, ICON_OVERLAY)
 				else
 					// No mask dodgers, so we can just mask the full (hopefully cached) icon
-					cachedIcon = icon(get_cached_icon())
+					cached_icon = icon(get_cached_icon())
 					for(var/datum/hair_mask/mask as anything in hair_masks)
 						var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 						mask_icon.Shift(SOUTH, y_offset)
-						cachedIcon.Blend(mask_icon, ICON_ADD)
+						cached_icon.Blend(mask_icon, ICON_ADD)
 			else
 				// No hair appendages, so just apply all hair masks to the base icon
-				cachedIcon = icon(icon, icon_state)
+				cached_icon = icon(icon, icon_state)
 				for(var/datum/hair_mask/mask as anything in hair_masks)
 					var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 					mask_icon.Shift(SOUTH, y_offset)
-					cachedIcon.Blend(mask_icon, ICON_ADD)
+					cached_icon.Blend(mask_icon, ICON_ADD)
 		else
 			// no hair masks
-			cachedIcon = icon(icon, icon_state)
-			if(LAZYLEN(hair_appendages_inner))
-				for(var/appendage_icon_state in hair_appendages_inner)
-					var/icon/appendage_icon = icon(icon, appendage_icon_state)
-					cachedIcon.Blend(appendage_icon, ICON_OVERLAY)
+			cached_icon = icon(icon, icon_state)
+			for(var/appendage_icon_state in hair_appendages_inner)
+				var/icon/appendage_icon = icon(icon, appendage_icon_state)
+				cached_icon.Blend(appendage_icon, ICON_OVERLAY)
 		// set cache
-		GLOB.blended_hair_icons_cache[type][joinedMasks] = cachedIcon
-	return cachedIcon
+		GLOB.blended_hair_icons_cache[type] ||= list()
+		GLOB.blended_hair_icons_cache[type][mask_key] = cached_icon
+	return cached_icon
 
 
 // please make sure they're sorted alphabetically and, where needed, categorized
