@@ -51,8 +51,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 		var/strictly_masked_zones = NONE
 		for(var/datum/hair_mask/mask as anything in hair_masks)
 			strictly_masked_zones |= mask.strict_coverage_zones
-		for(var/appendage_icon_state in hair_appendages_outer)
-			var/appendage_zone = hair_appendages_outer[appendage_icon_state]
+		for(var/appendage_icon_state, appendage_zone in hair_appendages_outer)
 			if(!(appendage_zone & strictly_masked_zones)) // if there are no strict masks in this zone
 				all_hair_overlays[image(icon, icon_state = appendage_icon_state, layer = -OUTER_HAIR_LAYER, dir = image_dir)] = base_icon
 
@@ -68,8 +67,7 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 				// Check if there are any hair appendages in a zone that is not strictly masked
 				var/found_mask_dodger = FALSE
 				for(var/datum/hair_mask/mask as anything in hair_masks)
-					for(var/appendage in hair_appendages_inner)
-						var/zone = hair_appendages_inner[appendage]
+					for(var/appendage, zone in hair_appendages_inner)
 						if(!(zone & mask.strict_coverage_zones))
 							found_mask_dodger = TRUE
 
@@ -83,9 +81,8 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 						cached_icon.Blend(mask_icon, ICON_ADD)
 
 					// mask the appendages if required and add them to the base icon
-					for(var/appendage_icon_state in hair_appendages_inner)
+					for(var/appendage_icon_state, zone in hair_appendages_inner)
 						var/icon/appendage_icon = icon(icon, appendage_icon_state)
-						var/zone = hair_appendages_inner[appendage_icon_state]
 						for(var/datum/hair_mask/mask as anything in hair_masks)
 							if(zone & mask.strict_coverage_zones)
 								var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
