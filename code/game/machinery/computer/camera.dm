@@ -88,9 +88,28 @@
 
 /obj/machinery/computer/security/ui_static_data()
 	var/list/data = list()
+	var/list/all_zs = list()
+	var/list/available_cameras = SScameras.get_available_cameras_data(network, include_position = TRUE)
+
+	for(var/list/camera_data as anything in available_cameras)
+		var/true_z = camera_data["position"]["z"]
+		var/true_x = camera_data["position"]["x"]
+		var/true_y = camera_data["position"]["y"]
+		all_zs |= camera_data["position"]["z"]
+
+		var/list/map_info = GLOB.minimap_ui_data.get_minimap(true_z)
+		var/min_x = map_info ? map_info["min_x"] : 1
+		var/min_y = map_info ? map_info["min_y"] : 1
+		var/map_w = map_info ? map_info["map_w"] : world.maxx
+		var/map_h = map_info ? map_info["map_h"] : world.maxy
+
+		camera_data["position"]["x"] = clamp(round(((true_x - min_x) / map_w) * 100, 0.1), 0, 100)
+		camera_data["position"]["y"] = clamp(round(((true_y - min_y) / map_h) * 100, 0.1), 0, 100)
+
 	data["network"] = network
 	data["mapRef"] = cam_screen.assigned_map
-	data["cameras"] = SScameras.get_available_cameras_data(network)
+	data["cameras"] = available_cameras
+	data["mapData"] = GLOB.minimap_ui_data.get_data(all_zs)
 	return data
 
 /obj/machinery/computer/security/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)

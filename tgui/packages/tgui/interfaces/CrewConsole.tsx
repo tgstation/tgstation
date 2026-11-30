@@ -9,13 +9,14 @@ import {
   Stack,
   Table,
 } from 'tgui-core/components';
+
 import type { BooleanLike } from 'tgui-core/react';
 import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { COLORS } from '../constants';
 import { Window } from '../layouts';
-import { type MapData, StationMap } from './common/StationMap';
+import { type MultizMapData, StationMap } from './common/StationMap';
 
 const HEALTH_COLOR_BY_LEVEL = [
   '#17d568',
@@ -159,7 +160,7 @@ type CrewConsoleData = {
   sensors: CrewSensor[];
   link_allowed: BooleanLike;
   has_map?: BooleanLike;
-  map_data?: Record<string, MapData>;
+  map_data?: MultizMapData;
 };
 
 export const CrewConsole = () => {

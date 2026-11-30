@@ -11,12 +11,14 @@ export type StationMapProps = {
   onChangeZ?: (z: number) => void;
 };
 
-export type MapData = {
+type MapData = {
   map_image?: string;
   grid_w?: number;
   grid_h?: number;
   area_grid?: string[][];
 };
+
+export type MultizMapData = Record<string, MapData>;
 
 export const StationMap = (props: StationMapProps) => {
   const {
@@ -134,7 +136,7 @@ export const StationMap = (props: StationMapProps) => {
         const areaName = areaGrid?.[gridX]?.[gridY];
 
         if (areaName) {
-          setHoverArea(areaName);
+          setHoverArea(`${areaName} (${rect.left}, ${e.clientY})`);
           return;
         }
       }

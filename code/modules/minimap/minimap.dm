@@ -93,3 +93,113 @@ GLOBAL_ALIST_EMPTY(minimaps)
 		GLOB.minimaps[z] = minimap
 		. = minimap
 	generating_minimap = FALSE
+
+/**
+ * A datum that holds ui-related minimap data
+ *
+ * You can use get_data(z) to get minimap data for a specific Z-level
+ * or get_data(z_list) to get a list of minimap data for multiple Z-levels
+ */
+GLOBAL_DATUM_INIT(minimap_ui_data, /datum/minimap_data, new)
+
+/datum/minimap_data
+	/// Tracks the name of the area at a given coordinate on the minimap
+	var/alist/area_grid_cache = alist()
+	/// Caches minimap data for a given minimap
+	var/alist/minimap_cache = alist()
+	/// Z-levels currently generating minimap images
+	var/alist/minimap_loading = alist()
+
+/datum/minimap_data/proc/get_data(list/all_z)
+	if(!islist(all_z))
+		all_z = list(all_z)
+
+	var/list/all_map_info = list()
+	for(var/z in all_z)
+		var/list/map_info = get_minimap(z)
+
+		var/map_image = map_info ? map_info["map_image"] : null
+		var/min_x = map_info ? map_info["min_x"] : 1
+		var/min_y = map_info ? map_info["min_y"] : 1
+		var/grid_w = map_info ? map_info["map_w"] : world.maxx
+		var/grid_h = map_info ? map_info["map_h"] : world.maxy
+
+		all_map_info["[z]"] = list(
+			"map_image" = map_image,
+			"min_x" = min_x,
+			"min_y" = min_y,
+			"grid_w" = grid_w,
+			"grid_h" = grid_h,
+			"area_grid" = get_area_grid(z, map_info),
+		)
+
+	return all_map_info
+
+/// Returns cached minimap data if available or starts async generation
+/datum/minimap_data/proc/get_minimap(z)
+	if(minimap_cache[z])
+		return minimap_cache[z]
+
+	if(!minimap_loading[z])
+		minimap_loading[z] = TRUE
+		INVOKE_ASYNC(src, PROC_REF(generate_minimap), z)
+
+	return null
+
+/datum/minimap_data/proc/generate_minimap(z)
+	PRIVATE_PROC(TRUE)
+	var/datum/minimap/minimap = get_minimap_for_z(z)
+
+	var/min_x = minimap ? minimap.min_x : 1
+	var/min_y = minimap ? minimap.min_y : 1
+
+	var/map_w = world.maxx
+	var/map_h = world.maxy
+	if(minimap?.base_map)
+		map_w = max(1, minimap.base_map.Width() / MINIMAP_PIXEL_MULTIPLIER)
+		map_h = max(1, minimap.base_map.Height() / MINIMAP_PIXEL_MULTIPLIER)
+
+	var/map_image = null
+	if(minimap?.base_map)
+		map_image = "data:image/png;base64,[icon2base64(icon(minimap.base_map))]"
+
+	minimap_cache[z] = list(
+		"min_x" = min_x,
+		"min_y" = min_y,
+		"map_w" = map_w,
+		"map_h" = map_h,
+		"map_image" = map_image,
+	)
+	minimap_loading[z] = FALSE
+	SEND_SIGNAL(src, COMSIG_MINIMAP_DATA_GENERATED, z)
+
+/datum/minimap_data/proc/get_area_grid(z_level, list/map_info)
+	PRIVATE_PROC(TRUE)
+	if(area_grid_cache[z_level])
+		return area_grid_cache[z_level]
+
+	var/min_x = map_info ? map_info["min_x"] : 1
+	var/min_y = map_info ? map_info["min_y"] : 1
+	var/map_w = map_info ? map_info["map_w"] : world.maxx
+	var/map_h = map_info ? map_info["map_h"] : world.maxy
+
+	var/max_x = min_x + map_w - 1
+	var/max_y = min_y + map_h - 1
+
+	var/list/grid = list()
+	for(var/x_coord in min_x to max_x)
+		var/list/column = list()
+		for(var/y_coord in min_y to max_y)
+			var/turf/target_turf = locate(x_coord, y_coord, z_level)
+			if(target_turf)
+				var/area/target_area = target_turf.loc
+				if(target_area && target_area.name && target_area.type != /area/space)
+					column += target_area.name
+				else
+					column += ""
+			else
+				column += ""
+		grid += list(column)
+
+	area_grid_cache[z_level] = grid
+	return grid

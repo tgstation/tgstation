@@ -264,13 +264,17 @@ SUBSYSTEM_DEF(cameras)
 
 /// Returns list of available cameras, ready to use for UIs displaying list of them
 /// The format is: list("name" = "camera.c_tag", ref = REF(camera))
-/datum/controller/subsystem/cameras/proc/get_available_cameras_data(list/networks_available, list/z_levels_available)
+/datum/controller/subsystem/cameras/proc/get_available_cameras_data(list/networks_available, list/z_levels_available, include_position = FALSE)
 	var/list/available_cameras_data = list()
 	for(var/obj/machinery/camera/camera as anything in get_filtered_and_sorted_cameras(networks_available, z_levels_available))
-		available_cameras_data += list(list(
-			name = camera.c_tag,
-			ref = REF(camera),
-		))
+		var/list/camera_data = list()
+		camera_data["name"] = camera.c_tag
+		camera_data["ref"] = REF(camera)
+		if(include_position)
+			var/turf/camera_turf = get_turf(camera)
+			camera_data["position"] = list("x" = camera_turf?.x, "y" = camera_turf?.y, "z" = camera_turf?.z)
+
+		available_cameras_data += list(camera_data)
 
 	return available_cameras_data
 

@@ -725,3 +725,5 @@
 #define COMSIG_MOVABLE_BLOCKING_AIRLOCK "movable_blocking_airlock"
 	/// Forces the airlock to crush whatever's blocking it even if it normally wouldn't
 	#define AIRLOCK_BLOCK_FORCE_CRUSH (1<<0)
+
+#define COMSIG_MINIMAP_DATA_GENERATED "minimap_data_generated"

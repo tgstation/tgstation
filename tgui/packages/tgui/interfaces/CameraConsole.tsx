@@ -14,6 +14,7 @@ import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import { type MultizMapData, StationMap } from './common/StationMap';
 
 type Data = {
   activeCamera: Camera & { status: BooleanLike };
@@ -21,11 +22,13 @@ type Data = {
   can_spy: BooleanLike;
   mapRef: string;
   network: string[];
+  mapData?: MultizMapData;
 };
 
 type Camera = {
   name: string;
   ref: string;
+  position?: { x: number | null; y: number | null; z: number | null };
 };
 
 /**
@@ -81,9 +84,11 @@ const selectCameras = (cameras: Camera[], searchText = ''): Camera[] => {
   return queriedCameras;
 };
 
-export const CameraConsole = (props) => {
+export const CameraConsole = () => {
+  const { data } = useBackend<Data>();
+  const { mapData } = data;
   return (
-    <Window width={850} height={708}>
+    <Window width={mapData ? 1200 : 850} height={708}>
       <Window.Content>
         <CameraContent />
       </Window.Content>
@@ -91,13 +96,73 @@ export const CameraConsole = (props) => {
   );
 };
 
-export const CameraContent = (props) => {
+export const CameraContent = () => {
+  const { act, data } = useBackend<Data>();
   const [searchText, setSearchText] = useState('');
+  const { mapData, cameras, activeCamera } = data;
+  const [activeZ, setActiveZ] = useState<number>(
+    Number(Object.keys(mapData ?? {})[0]),
+  );
 
   return (
     <Stack fill>
-      <Stack.Item grow>
-        <CameraSelector searchText={searchText} setSearchText={setSearchText} />
+      <Stack.Item grow width={mapData ? '33%' : undefined}>
+        {mapData ? (
+          <StationMap
+            title="&nbsp;"
+            allMapData={mapData}
+            targetX={activeCamera?.position?.x ?? undefined}
+            targetY={activeCamera?.position?.y ?? undefined}
+            targetZ={activeCamera?.position?.z ?? undefined}
+            onChangeZ={setActiveZ}
+          >
+            {(zoom) =>
+              cameras
+                .filter(
+                  (camera) =>
+                    camera.position?.x !== undefined &&
+                    camera.position?.y !== undefined &&
+                    camera.position?.z === activeZ,
+                )
+                .map((camera) => {
+                  const isSelected = activeCamera?.ref === camera.ref;
+                  const iconScale = 1 / zoom;
+
+                  return (
+                    <Button
+                      key={camera.ref}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        act('switch_camera', {
+                          camera: isSelected ? null : camera.ref,
+                        });
+                      }}
+                      width="5px"
+                      height="15px"
+                      color={isSelected ? 'green' : 'red'}
+                      style={{
+                        position: 'absolute',
+                        left: `${camera.position?.x ?? 0}%`,
+                        bottom: `${camera.position?.y ?? 0}%`,
+                        transform: `translate(-50%, 50%) scale(${iconScale})`,
+                        transformOrigin: 'center center',
+                        cursor: 'pointer',
+                        zIndex: isSelected ? 20 : 2,
+                        opacity: isSelected ? 1 : 0.85,
+                        borderRadius: '50%',
+                        border: `2px solid black`,
+                      }}
+                    />
+                  );
+                })
+            }
+          </StationMap>
+        ) : (
+          <CameraSelector
+            searchText={searchText}
+            setSearchText={setSearchText}
+          />
+        )}
       </Stack.Item>
       <Stack.Item grow={3}>
         <CameraControls searchText={searchText} />
