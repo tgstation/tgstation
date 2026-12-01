@@ -155,3 +155,4 @@
 	name = "Blood Wight"
 	desc = "You are a Blood Wight! Serve the cult, listen to your humanoid masters."
 	overlay_state = "mind_control"
+	icon_state = "cult_sense"
