@@ -179,6 +179,21 @@
 	new_paper.copy_overlays(src)
 	return new_paper
 
+/obj/item/paper/proc/replace_paper_macro(text)
+	var/date_macro = "%%date%%"
+	if(findtextEx(text, date_macro))
+		var/date_text = server_timestamp("DD/MM/YYYY", ic_time = TRUE)
+		text = replacetextEx(text, date_macro, date_text)
+	var/time_macro = "%%date%%"
+	if(findtextEx(text, time_macro))
+		var/time_text = round_timestamp()
+		text = replacetextEx(text, time_macro, time_text)
+	var/station_name_macro = "%%station_name%%"
+	if(findtextEx(text, station_name_macro))
+		var/station_name_text = station_name()
+		text = replacetextEx(text, station_name_macro, station_name_text)
+	return text
+
 /**
  * This simple helper adds the supplied raw text to the paper, appending to the end of any existing contents.
  *
@@ -193,6 +208,7 @@
  * * advanced_html - Boolean that is true when the writer has R_FUN permission, which sanitizes less HTML (such as images) from the new paper_input
  */
 /obj/item/paper/proc/add_raw_text(text, font, color, bold, advanced_html)
+	text = replace_paper_macro(text)
 	var/new_input_datum = new /datum/paper_input(
 		text,
 		font,
