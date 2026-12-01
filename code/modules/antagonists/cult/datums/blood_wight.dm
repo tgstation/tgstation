@@ -162,7 +162,7 @@
 /datum/status_effect/ghoul/cult/proc/on_mindshield(...)
 	SIGNAL_HANDLER
 
-	return COMSIG_PREVENT_MINDSHIELD_IMPLANT
+	return COMPONENT_MINDSHIELD_RESISTED
 
 /datum/status_effect/ghoul/cult/proc/on_antagonist_removed(datum/source, datum/antagonist/antag)
 	SIGNAL_HANDLER
