@@ -539,7 +539,7 @@ export class PreviewView extends Component<PreviewViewProps> {
     input.defaultValue = fieldData.raw_text;
     input.disabled = true;
 
-    return `[${input.outerHTML}]`;
+    return `${input.outerHTML}`;
   };
 
   // almost an exact copy of createInputField, but it creates a <textarea> element
