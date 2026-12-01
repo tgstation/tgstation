@@ -393,6 +393,11 @@ structure_check() searches for nearby cultist structures required for the invoca
 		sacrificial.dust(TRUE, FALSE, TRUE)
 
 	else if(ishuman(sacrificial) && !target_sac)
+		for(var/blood_dir in GLOB.alldirs)
+			if(prob(66))
+				sacrificial.spray_blood(blood_dir, 2)
+
+		playsound(sacrificial, 'sound/effects/wounds/blood3.ogg', 50, TRUE)
 		sacrificial.apply_status_effect(
 			/datum/status_effect/ghoul/cult,
 			sacrificial.maxHealth * 0.75,
