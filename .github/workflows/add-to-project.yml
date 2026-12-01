@@ -1,0 +1,14 @@
+name: Add issues to project
+on:
+  issues:
+    types: [opened, transferred]
+
+jobs:
+  add:
+    if: github.repository == 'flashdim/tgstation'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/add-to-project@v1.0.2
+        with:
+          project-url: https://github.com/users/flashdim/projects/4
+          github-token: ${{ secrets.ADD_TO_PROJECT_PAT }}
