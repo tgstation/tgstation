@@ -650,7 +650,6 @@
 	brute_modifier = 0.8
 	burn_modifier = 0.8
 	bodypart_traits = list(TRAIT_GRABRESISTANCE)
-	is_emissive = TRUE
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 40, /datum/material/titanium = SHEET_MATERIAL_AMOUNT * 12, /datum/material/gold = SHEET_MATERIAL_AMOUNT * 12)
 
 /obj/item/bodypart/head/robot/combat
