@@ -10,7 +10,7 @@
 	var/datum/callback/on_made_callback
 	/// An optional callback invoked when a goul is unghouled (on_removed)
 	var/datum/callback/on_lost_callback
-
+	/// Do we remove ghoulification on death
 	var/remove_on_death = TRUE
 
 /datum/status_effect/ghoul/Destroy()

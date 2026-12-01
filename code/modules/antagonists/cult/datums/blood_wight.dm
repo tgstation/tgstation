@@ -38,6 +38,7 @@
 	UnregisterSignal(owner, COMSIG_LIVING_UNARMED_ATTACK)
 	UnregisterSignal(owner, COMSIG_ATOM_ATTACK_BASIC_MOB)
 	UnregisterSignal(owner, COMSIG_ATOM_EXAMINE)
+	owner.mind?.remove_antag_datum(/datum/antagonist/cult)
 
 /datum/status_effect/ghoul/cult/proc/mind_initialized(...)
 	SIGNAL_HANDLER
