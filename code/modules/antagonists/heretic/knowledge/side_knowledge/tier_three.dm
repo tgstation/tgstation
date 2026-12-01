@@ -129,11 +129,11 @@
 	message_admins("[ADMIN_LOOKUPFLW(user)] created a shattered risen, [ADMIN_LOOKUPFLW(victim)].")
 
 	victim.apply_status_effect(
-		/datum/status_effect/ghoul,
+		/datum/status_effect/ghoul/heretic,
 		RISEN_MAX_HEALTH,
-		user.mind,
 		CALLBACK(src, PROC_REF(apply_to_risen)),
 		CALLBACK(src, PROC_REF(remove_from_risen)),
+		user.mind,
 	)
 
 /// Callback for the ghoul status effect - what effects are applied to the ghoul.
