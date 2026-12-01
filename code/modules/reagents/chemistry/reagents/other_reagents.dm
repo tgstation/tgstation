@@ -3213,6 +3213,10 @@
 		if(affected_mob.adjust_stamina_loss(-0.67 * metabolization_ratio * seconds_per_tick, updating_stamina = FALSE)) // the more wounds, the more stamina regen
 			return UPDATE_MOB_HEALTH
 
+// same hydroponics effect as strange reagent
+/datum/reagent/determination/on_hydroponics_apply(obj/machinery/hydroponics/mytray, mob/user)
+	mytray.spawnplant()
+
 // unholy water, but for heretics.
 // why couldn't they have both just used the same reagent?
 // who knows.
