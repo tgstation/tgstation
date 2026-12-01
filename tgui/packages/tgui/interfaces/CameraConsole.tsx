@@ -88,7 +88,7 @@ export const CameraConsole = () => {
   const { data } = useBackend<Data>();
   const { mapData } = data;
   return (
-    <Window width={mapData ? 1200 : 850} height={708}>
+    <Window width={mapData ? 1200 : 850} height={675}>
       <Window.Content>
         <CameraContent />
       </Window.Content>
@@ -109,12 +109,16 @@ export const CameraContent = () => {
       <Stack.Item grow width={mapData ? '33%' : undefined}>
         {mapData ? (
           <StationMap
-            title="&nbsp;"
+            title={false}
             allMapData={mapData}
             targetX={activeCamera?.position?.x ?? undefined}
             targetY={activeCamera?.position?.y ?? undefined}
             targetZ={activeCamera?.position?.z ?? undefined}
             onChangeZ={setActiveZ}
+            buttonsInStack={true}
+            preStackChildren={
+              <NoticeBox>Click any dot to view that camera.</NoticeBox>
+            }
           >
             {(zoom) =>
               cameras
