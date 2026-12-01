@@ -29,6 +29,7 @@
 	RegisterSignal(owner, COMSIG_ATOM_ATTACK_BASIC_MOB, PROC_REF(is_unarmed_attacked))
 	RegisterSignal(owner, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
 	RegisterSignal(owner, COMSIG_PRE_MINDSHIELD_IMPLANT, PROC_REF(on_mindshield))
+	RegisterSignal(owner, COMSIG_MOB_ANTAGONIST_REMOVED, PROC_REF(on_antagonist_removed))
 
 /datum/status_effect/ghoul/cult/on_remove()
 	. = ..()
@@ -41,6 +42,7 @@
 		COMSIG_ATOM_ATTACK_BASIC_MOB,
 		COMSIG_ATOM_EXAMINE,
 		COMSIG_PRE_MINDSHIELD_IMPLANT,
+		COMSIG_MOB_ANTAGONIST_REMOVED,
 	))
 	owner.mind?.remove_antag_datum(/datum/antagonist/cult)
 
@@ -160,6 +162,15 @@
 	SIGNAL_HANDLER
 
 	return COMSIG_PREVENT_MINDSHIELD_IMPLANT
+
+/datum/status_effect/ghoul/cult/proc/on_antagonist_removed(datum/source, datum/antagonist/antag)
+	SIGNAL_HANDLER
+
+	// kills you if you get converted.
+	// of course you also have zero blood, so good luck with that!
+	if(istype(antag, /datum/antagonist/cult))
+		owner.set_oxy_loss(200)
+		owner.death()
 
 /atom/movable/screen/alert/status_effect/blood_wight
 	name = "Blood Wight"
