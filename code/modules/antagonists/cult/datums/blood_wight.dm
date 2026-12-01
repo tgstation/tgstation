@@ -1,5 +1,7 @@
 /datum/status_effect/ghoul/cult
 	alert_type = /atom/movable/screen/alert/status_effect/blood_wight
+	remove_on_death = FALSE
+	/// What team do we belong to
 	var/datum/team/cult/cult_team
 
 /datum/status_effect/ghoul/cult/on_creation(
@@ -81,7 +83,6 @@
 		cultoverride = !!IS_CULTIST(owner),
 		loc_override = shell.loc,
 	)
-	remove_on_death = FALSE
 	owner.set_oxy_loss(200)
 	owner.death()
 	owner.investigate_log("transferred consciousness into a construct shell", INVESTIGATE_DEATHS)
@@ -169,8 +170,10 @@
 	// kills you if you get converted.
 	// of course you also have zero blood, so good luck with that!
 	if(istype(antag, /datum/antagonist/cult))
+		remove_on_death = TRUE
 		owner.set_oxy_loss(200)
 		owner.death()
+		owner.investigate_log("killed by being deconverted as a blood wight", INVESTIGATE_DEATHS)
 
 /atom/movable/screen/alert/status_effect/blood_wight
 	name = "Blood Wight"
