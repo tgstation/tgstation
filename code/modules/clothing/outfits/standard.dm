@@ -276,6 +276,23 @@
 	shoes = /obj/item/clothing/shoes/cult/alt/ghost
 	l_hand = /obj/item/melee/cultblade/ghost
 
+/datum/outfit/ghost_cultist/post_equip(mob/living/carbon/human/user, visuals_only)
+	. = ..()
+	var/obj/item/clothing/suit/hooded/cultrobes/alt/robes = locate() in user
+	if(!isnull(robes))
+		robes.item_flags |= DROPDEL
+		ADD_TRAIT(robes, TRAIT_NODROP, INNATE_TRAIT)
+
+	var/obj/item/clothing/head/hooded/cult_hoodie/alt/hood = locate() in user
+	if(!isnull(hood))
+		hood.item_flags |= DROPDEL
+		ADD_TRAIT(hood, TRAIT_NODROP, INNATE_TRAIT)
+
+	var/obj/item/clothing/shoes/cult/alt/shoes = locate() in user
+	if(!isnull(shoes))
+		shoes.item_flags |= DROPDEL
+		ADD_TRAIT(shoes, TRAIT_NODROP, INNATE_TRAIT)
+
 /datum/outfit/cult_cutout
 	name = "Cultist Cutout"
 
