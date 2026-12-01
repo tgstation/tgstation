@@ -171,9 +171,6 @@ export const CrewConsole = () => {
   const [hoveredRef, setHoveredRef] = useState<string | null>(null);
   const [trackedTarget, setTrackedTarget] = useState<CrewSensor | null>(null);
   const [showMap, setShowMap] = useState(hasMapBool);
-  const [activeZ, setActiveZ] = useState<number>(
-    Number(Object.keys(map_data ?? {})[0]),
-  );
   const mapVisible = hasMapBool && showMap;
 
   return (
@@ -210,9 +207,8 @@ export const CrewConsole = () => {
                 targetZ={trackedTarget?.z_pos}
                 targetX={trackedTarget?.x_pos}
                 targetY={trackedTarget?.y_pos}
-                onChangeZ={setActiveZ}
               >
-                {(zoom) =>
+                {(zoom, activeZ) =>
                   sensors
                     .filter(
                       (sensor) =>

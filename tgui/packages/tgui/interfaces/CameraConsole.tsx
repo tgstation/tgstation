@@ -100,10 +100,6 @@ export const CameraContent = () => {
   const { act, data } = useBackend<Data>();
   const [searchText, setSearchText] = useState('');
   const { mapData, cameras, activeCamera } = data;
-  const [activeZ, setActiveZ] = useState<number>(
-    Number(Object.keys(mapData ?? {})[0]),
-  );
-
   return (
     <Stack fill>
       <Stack.Item grow width={mapData ? '33%' : undefined}>
@@ -114,13 +110,12 @@ export const CameraContent = () => {
             targetX={activeCamera?.position?.x ?? undefined}
             targetY={activeCamera?.position?.y ?? undefined}
             targetZ={activeCamera?.position?.z ?? undefined}
-            onChangeZ={setActiveZ}
             buttonsInStack={true}
             preStackChildren={
               <NoticeBox>Click any dot to view that camera.</NoticeBox>
             }
           >
-            {(zoom) =>
+            {(zoom, activeZ) =>
               cameras
                 .filter(
                   (camera) =>

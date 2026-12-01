@@ -14,9 +14,9 @@ export type StationMapProps = {
   targetY?: number;
   // Children to render INSIDE the map, can optionally be a function
   // that receives the current zoom level as an argument and returns React nodes to render.
-  children?: React.ReactNode | ((zoom: number) => React.ReactNode);
-  // Callback when the Z-level changes
-  onChangeZ?: (z: number) => void;
+  children?:
+    | React.ReactNode
+    | ((zoom: number, activeZ: number) => React.ReactNode);
   // Whether the map control buttons should be rendered within the stack
   // or within the section next to the title
   buttonsInStack?: boolean;
@@ -45,7 +45,6 @@ export const StationMap = (props: StationMapProps) => {
     targetX,
     targetY,
     children,
-    onChangeZ,
     buttonsInStack,
     preStackChildren,
     postStackChildren,
@@ -106,10 +105,6 @@ export const StationMap = (props: StationMapProps) => {
       focusOnCoordinates(targetX, targetY, targetZ);
     }
   }, [targetX, targetY, targetZ, focusOnCoordinates]);
-
-  useEffect(() => {
-    onChangeZ?.(Number(shownMap));
-  }, [onChangeZ, shownMap]);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -265,7 +260,9 @@ export const StationMap = (props: StationMapProps) => {
                 transition: isDragging ? 'none' : 'transform 0.15s ease-out',
               }}
             >
-              {typeof children === 'function' ? children(zoom) : children}
+              {typeof children === 'function'
+                ? children(zoom, Number(shownMap))
+                : children}
             </div>
 
             {!!hoverArea && !!mousePos && !isDragging && (
