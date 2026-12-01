@@ -15,7 +15,7 @@ services:
       - ./SQL/tgstation_schema.sql:/docker-entrypoint-initdb.d/01-tgstation_schema.sql:ro
       - ./SQL/library.sql:/docker-entrypoint-initdb.d/02-library.sql:ro
     networks:
-      - tg_network
+      - private_tg
 
   # TGStation Server
   tgstation:
@@ -30,10 +30,10 @@ services:
       - ./config:/tgstation/config
       - ./gamedata:/tgstation/data
     networks:
-      - tg_network
+      - private_tg
 
 networks:
-  tg_network:
+  private_tg:
     driver: bridge
 
 volumes:
