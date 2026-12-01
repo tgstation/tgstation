@@ -726,4 +726,5 @@
 	/// Forces the airlock to crush whatever's blocking it even if it normally wouldn't
 	#define AIRLOCK_BLOCK_FORCE_CRUSH (1<<0)
 
+/// Sent from GLOB.minimap_ui_data when the minimap data has been generated: (z_level)
 #define COMSIG_MINIMAP_DATA_GENERATED "minimap_data_generated"
