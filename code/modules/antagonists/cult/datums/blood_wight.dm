@@ -28,16 +28,20 @@
 	RegisterSignal(owner, COMSIG_LIVING_UNARMED_ATTACK, PROC_REF(unarmed_attack))
 	RegisterSignal(owner, COMSIG_ATOM_ATTACK_BASIC_MOB, PROC_REF(is_unarmed_attacked))
 	RegisterSignal(owner, COMSIG_ATOM_EXAMINE, PROC_REF(on_examine))
+	RegisterSignal(owner, COMSIG_PRE_MINDSHIELD_IMPLANT, PROC_REF(on_mindshield))
 
 /datum/status_effect/ghoul/cult/on_remove()
 	. = ..()
 	REMOVE_TRAIT(owner, TRAIT_NOBLOOD, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_BADDNA, TRAIT_STATUS_EFFECT(id))
 	REMOVE_TRAIT(owner, TRAIT_UNKNOWN_VOICE, TRAIT_STATUS_EFFECT(id))
-	UnregisterSignal(owner, COMSIG_MOB_MIND_INITIALIZED)
-	UnregisterSignal(owner, COMSIG_LIVING_UNARMED_ATTACK)
-	UnregisterSignal(owner, COMSIG_ATOM_ATTACK_BASIC_MOB)
-	UnregisterSignal(owner, COMSIG_ATOM_EXAMINE)
+	UnregisterSignal(owner, list(
+		COMSIG_MOB_MIND_INITIALIZED,
+		COMSIG_LIVING_UNARMED_ATTACK,
+		COMSIG_ATOM_ATTACK_BASIC_MOB,
+		COMSIG_ATOM_EXAMINE,
+		COMSIG_PRE_MINDSHIELD_IMPLANT,
+	))
 	owner.mind?.remove_antag_datum(/datum/antagonist/cult)
 
 /datum/status_effect/ghoul/cult/proc/mind_initialized(...)
@@ -151,6 +155,11 @@
 		return
 
 	examine_list += span_cult_italic("You could transfer your consciousness into [owner] by clicking on it.")
+
+/datum/status_effect/ghoul/cult/proc/on_mindshield(...)
+	SIGNAL_HANDLER
+
+	return COMSIG_PREVENT_MINDSHIELD_IMPLANT
 
 /atom/movable/screen/alert/status_effect/blood_wight
 	name = "Blood Wight"
