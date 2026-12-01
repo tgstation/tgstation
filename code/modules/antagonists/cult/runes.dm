@@ -444,44 +444,6 @@ structure_check() searches for nearby cultist structures required for the invoca
 
 	return TRUE
 
-/mob/living/carbon/human/proc/debug_make_blood_wight()
-	var/mob/living/sacrificial = src
-	sacrificial.apply_status_effect(
-		/datum/status_effect/ghoul/cult,
-		sacrificial.maxHealth * 0.75,
-		null,
-		null,
-		cult_team,
-	)
-
-	var/mob/living/carbon/human/new_ghoul = sacrificial
-	new_ghoul.dropItemToGround(new_ghoul.wear_suit)
-	new_ghoul.dropItemToGround(new_ghoul.head)
-	new_ghoul.dropItemToGround(new_ghoul.shoes)
-	for(var/obj/item/implant/mindshield/implant in new_ghoul.implants)
-		qdel(implant)
-
-	var/datum/outfit/ghost_cultist/outfit = new()
-	outfit.l_hand = null
-	outfit.r_hand = null
-
-	new_ghoul.mind?.add_antag_datum(/datum/antagonist/cult)
-	new_ghoul.equipOutfit(outfit)
-
-	playsound(sacrificial, 'sound/effects/magic/mutate.ogg', 100, TRUE)
-	sacrificial.investigate_log("has been transformed into a blood wight by the cult.", INVESTIGATE_DEATHS)
-	sacrificial.flash_act(1, override_blindness_check = TRUE, visual = TRUE, length = 3 SECONDS)
-
-	to_chat(sacrificial, span_cult_italic("You feel your blood get siphoned from your body in an instant. \
-		The world goes black. Then red. Then a, blinding light."))
-	to_chat(sacrificial, span_cult_italic("After the light subsides, you look down. Your skin is dry and grey, \
-		and your heart no longer beats. <b>You are now a blood wight,</b> a husk of a former human, enslaved to the Geometer. \
-		As a blood wight, you are weaker than most humanoids. \
-		However, you can transfer your ravaged soul into a construct shell."))
-	to_chat(sacrificial, span_cult_bold_italic("You are subservient to all human members of the cult - \
-		But more importantly, you serve the Geometer above all else. \
-		Assist your new masters in their dark dealings. Your goal is theirs, and theirs is yours."))
-
 /// Tries to convert a valid item over the rune to something else
 /obj/effect/rune/convert/proc/try_sacrifice_item()
 	for(var/obj/item/checked_item in loc)
