@@ -47,7 +47,7 @@
 	return TRUE
 
 /mob/living/silicon/ai/wrench_act(mob/living/user, obj/item/tool)
-	if(!incapacitated && (client || deployed_shell?.client || is_llm_controlled))
+	if(!incapacitated && (client || deployed_shell?.client))
 		// alive and well AIs control their floor bolts
 		balloon_alert(user, "the AI's bolt motors resist!")
 		return ITEM_INTERACT_BLOCKING

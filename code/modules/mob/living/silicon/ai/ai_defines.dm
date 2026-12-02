@@ -18,8 +18,6 @@
 
 
 	/* INITIALIZATION */
-	/// Whether this AI is controlled by the external tgstation-agent service.
-	var/is_llm_controlled = FALSE
 	/// If FALSE, attempts to [obj/item/aicard][card] the AI will be rejected
 	var/can_be_carded = TRUE
 	/// If TRUE, the AI will explode when killed

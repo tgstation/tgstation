@@ -24,9 +24,9 @@
 	TEST_ASSERT(ai.can_see(inside), "Client-less carded AI should see the world view boundary")
 	TEST_ASSERT(!ai.can_see(outside), "Client-less carded AI should not see beyond the world view boundary")
 
-/datum/unit_test/ai_clientless_interactions
+/datum/unit_test/ai_clientless_eye_movement
 
-/datum/unit_test/ai_clientless_interactions/Run()
+/datum/unit_test/ai_clientless_eye_movement/Run()
 	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent)
 	var/mob/living/silicon/ai/ai = allocate(
 		/mob/living/silicon/ai,
@@ -34,10 +34,13 @@
 		user,
 		/datum/ai_laws/default/asimov,
 	)
-	var/obj/item/wrench = allocate(/obj/item/wrench)
-	ai.is_llm_controlled = TRUE
+	TEST_ASSERT_NULL(ai.client, "Test AI should have no client")
+	TEST_ASSERT_NOTNULL(ai.eyeobj, "AI should have a camera eye")
+	var/turf/destination = get_step(run_loc_floor_bottom_left, EAST)
+	TEST_ASSERT_NOTNULL(destination, "Test area must have an adjacent turf")
 
-	TEST_ASSERT_EQUAL(ai.wrench_act(user, wrench), ITEM_INTERACT_BLOCKING, "An active LLM AI should retain control of its floor bolts")
-
-	var/list/examine_text = ai.examine(user)
-	TEST_ASSERT(!findtext(jointext(examine_text, " "), "Core.exe has stopped responding"), "An LLM AI should not appear unresponsive merely because it has no client")
+	ai.eyeobj.setLoc(destination)
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), destination, "Client-less AI eye should move to the destination")
+	TEST_ASSERT(destination in ai.eyeobj.get_visible_turfs(), "Client-less AI eye should report its destination as visible")
+	ai.eyeobj.setLoc(run_loc_floor_bottom_left)
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), run_loc_floor_bottom_left, "Client-less AI eye should move back to the core")

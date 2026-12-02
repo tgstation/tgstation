@@ -72,13 +72,13 @@
 		ai.all_eyes -= aiEye
 		if(ai.master_multicam == src)
 			ai.master_multicam = null
-		if(ai.multicam_on && ai.client)
+		if(ai.multicam_on)
 			unshow_to(ai.client)
 	ai = new_ai
 	if(new_ai)
 		new_ai.multicam_screens += src
 		ai.all_eyes += aiEye
-		if(new_ai.multicam_on && new_ai.client)
+		if(new_ai.multicam_on)
 			show_to(new_ai.client)
 
 //Turf, area, and landmark for the viewing room
