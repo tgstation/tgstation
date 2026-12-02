@@ -2,6 +2,7 @@
 	id = "ghoul"
 	status_type = STATUS_EFFECT_UNIQUE
 	duration = STATUS_EFFECT_PERMANENT
+	alert_type = null
 	/// The new max health value set for the ghoul, if supplied
 	var/new_max_health
 	/// What, if any, stamina modifier we applied to the ghoul mob
