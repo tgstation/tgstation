@@ -12,7 +12,7 @@ FROM base AS byond
 WORKDIR /byond
 
 RUN apt-get install -y --no-install-recommends \
-        libcurl4 \
+        libcurl3 \
         curl \
         unzip \
         make \
@@ -32,11 +32,19 @@ RUN . ./dependencies.sh \
     && rm -rf byond byond.zip
 
 # build = byond + tgstation compiled and deployed to /deploy
-FROM byond AS build
+# Bun requires a newer glibc than xenial provides, so build on a newer base
+FROM ubuntu:noble AS build
 WORKDIR /tgstation
 
-RUN apt-get install -y --no-install-recommends \
-        curl
+RUN dpkg --add-architecture i386 \
+    && apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates curl unzip make python3 python3-venv libstdc++6:i386 libcurl4t64:i386
+
+COPY --from=byond /usr/local/byond /usr/local/byond
+ENV BYOND_SYSTEM=/usr/local/byond \
+    PATH=/usr/local/byond/bin:$PATH \
+    LD_LIBRARY_PATH=/usr/local/byond/bin
 
 COPY . .
 
