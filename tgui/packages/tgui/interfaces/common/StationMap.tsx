@@ -26,7 +26,7 @@ export type StationMapProps = {
   postStackChildren?: React.ReactNode;
 };
 
-export type MapData = {
+type MapData = {
   map_image?: string;
   min_x?: number;
   min_y?: number;
@@ -340,6 +340,9 @@ const MapButtons = (props: MapButtonsProps) => {
         </>
       )}
       <Stack.Item>
+        <Button icon="search-plus" onClick={() => setZoom((z) => z + 0.4)} />
+      </Stack.Item>
+      <Stack.Item>
         <Button
           icon="search-minus"
           onClick={() => setZoom((z) => Math.max(z - 0.4, 1))}
@@ -353,3 +356,25 @@ const MapButtons = (props: MapButtonsProps) => {
     </Stack>
   );
 };
+
+export function convertXCoordiate(
+  x: number | null | undefined,
+  map_data: MapData | undefined,
+) {
+  const rawX = x ?? 0;
+  const mapMinX = map_data?.min_x ?? 0;
+  const mapMaxX = map_data?.grid_w ?? 1;
+
+  return ((rawX - mapMinX) / mapMaxX) * 100;
+}
+
+export function convertYCoordiate(
+  y: number | null | undefined,
+  map_data: MapData | undefined,
+) {
+  const rawY = y ?? 0;
+  const mapMinY = map_data?.min_y ?? 0;
+  const mapMaxY = map_data?.grid_h ?? 1;
+
+  return ((rawY - mapMinY) / mapMaxY) * 100;
+}

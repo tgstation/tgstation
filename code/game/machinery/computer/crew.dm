@@ -256,12 +256,6 @@ GLOBAL_DATUM_INIT(crewmonitor, /datum/crewmonitor, new)
 	if(data_by_z[z] && last_update[z] && world.time <= last_update[z] + SENSORS_UPDATE_PERIOD)
 		return data_by_z[z]
 
-	var/list/map_info = GLOB.minimap_ui_data.get_minimap(z)
-	var/min_x = map_info ? map_info["min_x"] : 1
-	var/min_y = map_info ? map_info["min_y"] : 1
-	var/map_w = map_info ? map_info["map_w"] : world.maxx
-	var/map_h = map_info ? map_info["map_h"] : world.maxy
-
 	var/list/results = list()
 	for(var/tracked_mob in GLOB.suit_sensors_list)
 		if(!tracked_mob)
@@ -355,8 +349,8 @@ GLOBAL_DATUM_INIT(crewmonitor, /datum/crewmonitor, new)
 		if (sensor_mode >= SENSOR_COORDS)
 			entry["area"] = get_area_name(tracked_living_mob, format_text = TRUE)
 			entry["z_pos"] = pos.z // for ease of translating to map
-			entry["x_pos"] = clamp(round(((pos.x - min_x) / map_w) * 100, 0.1), 0, 100)
-			entry["y_pos"] = clamp(round(((pos.y - min_y) / map_h) * 100, 0.1), 0, 100)
+			entry["x_pos"] = pos.x
+			entry["y_pos"] = pos.y
 
 		results[++results.len] = entry
 

@@ -15,7 +15,8 @@ import { createSearch } from 'tgui-core/string';
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
 import {
-  type MapData,
+  convertXCoordiate,
+  convertYCoordiate,
   type MultizMapData,
   StationMap,
 } from './common/StationMap';
@@ -104,22 +105,6 @@ export const CameraConsole = () => {
   );
 };
 
-function convertXCoordiate(camera_x: number | undefined, map_data: MapData) {
-  const cameraX = camera_x ?? 0;
-  const mapMinX = map_data?.min_x ?? 0;
-  const mapMaxX = map_data?.grid_w ?? 1;
-
-  return ((cameraX - mapMinX) / mapMaxX) * 100;
-}
-
-function convertYCoordiate(camera_y: number | undefined, map_data: MapData) {
-  const cameraY = camera_y ?? 0;
-  const mapMinY = map_data?.min_y ?? 0;
-  const mapMaxY = map_data?.grid_h ?? 1;
-
-  return ((cameraY - mapMinY) / mapMaxY) * 100;
-}
-
 export const CameraContent = () => {
   const { act, data } = useBackend<Data>();
   const [searchText, setSearchText] = useState('');
@@ -132,15 +117,15 @@ export const CameraContent = () => {
             title={false}
             allMapData={mapData}
             targetX={convertXCoordiate(
-              activeCamera?.position?.x ?? undefined,
+              activeCamera?.position?.x,
               mapData[activeCamera?.position?.z ?? 0],
             )}
             targetY={convertYCoordiate(
-              activeCamera?.position?.y ?? undefined,
+              activeCamera?.position?.y,
               mapData[activeCamera?.position?.z ?? 0],
             )}
             targetZ={activeCamera?.position?.z ?? undefined}
-            buttonsInStack={true}
+            buttonsInStack
             preStackChildren={
               <NoticeBox>Click any dot to view that camera.</NoticeBox>
             }
@@ -152,20 +137,17 @@ export const CameraContent = () => {
                   const isSelected = activeCamera?.ref === camera.ref;
                   const iconScale = 1 / zoom;
 
-                  const zMapData = mapData[activeZ] ?? null;
-                  // technically we assert possition is not undefined,
-                  // but idk how to get typescript to understand that.
+                  // mobile camera position updates contantly
+                  // while camera position is static
                   const xPct = convertXCoordiate(
                     mobileCameras?.[camera.ref]?.position?.x ??
-                      camera.position?.x ??
-                      0,
-                    zMapData,
+                      camera.position?.x,
+                    mapData[activeZ],
                   );
                   const yPct = convertYCoordiate(
                     mobileCameras?.[camera.ref]?.position?.y ??
-                      camera.position?.y ??
-                      0,
-                    zMapData,
+                      camera.position?.y,
+                    mapData[activeZ],
                   );
 
                   return (
@@ -192,7 +174,7 @@ export const CameraContent = () => {
                         position: 'absolute',
                         left: `${xPct}%`,
                         bottom: `${yPct}%`,
-                        transform: `translate(-50%, 50%) scale(${iconScale})`,
+                        transform: `translate(-50%, 50%) scale(${iconScale * 0.8})`,
                         transformOrigin: 'center center',
                         cursor: 'pointer',
                         zIndex: isSelected ? 20 : 2,
