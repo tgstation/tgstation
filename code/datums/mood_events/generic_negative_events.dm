@@ -733,7 +733,7 @@
 /datum/mood_event/bleeding/med
 	description = "I'm bleeding..."
 	downgrade_description = "I think the bleeding's slowing down."
-	upgrade_description = "I think i'm bleeding more than I thought."
+	upgrade_description = "I think I'm bleeding more than I thought."
 	mood_change = -3
 
 /datum/mood_event/bleeding/high
