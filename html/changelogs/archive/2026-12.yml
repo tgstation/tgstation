@@ -6,3 +6,6 @@
       limbs
   - bugfix: Spraypainting advanced robotic limbs no longer turns their sprite into
       basic robotic limbs
+2026-12-02:
+  lelandkemble:
+  - balance: TCG's "Taunt" ability now actually does something
