@@ -81,3 +81,6 @@
 	mood_change = -1
 	description = "I hope the station was safe while I was gone..."
 	priority = 49
+
+/datum/mood_event/conditional/latejoin/paranoid/condition_fulfilled(mob/living/who)
+	return HAS_PERSONALITY(who, /datum/personality/paranoid)
