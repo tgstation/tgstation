@@ -33,7 +33,7 @@ RUN . ./dependencies.sh \
 
 # build = byond + tgstation compiled and deployed to /deploy
 # Bun requires a newer glibc than xenial provides, so build on a newer base
-FROM ubuntu:jammy AS build
+FROM ubuntu:noble AS build
 WORKDIR /tgstation
 
 RUN dpkg --add-architecture i386 \
