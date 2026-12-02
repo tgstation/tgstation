@@ -27,11 +27,7 @@
 	var/obj/item/wrench = allocate(/obj/item/wrench)
 	ai.is_llm_controlled = TRUE
 
-	TEST_ASSERT_EQUAL(ai.wrench_act(user, wrench), ITEM_INTERACT_BLOCKING, \
-		"An active LLM AI should retain control of its floor bolts"
-	)
+	TEST_ASSERT_EQUAL(ai.wrench_act(user, wrench), ITEM_INTERACT_BLOCKING, "An active LLM AI should retain control of its floor bolts")
 
 	var/list/examine_text = ai.examine(user)
-	TEST_ASSERT(!findtext(jointext(examine_text, " "), "Core.exe has stopped responding"), \
-		"An LLM AI should not appear unresponsive merely because it has no client"
-	)
+	TEST_ASSERT(!findtext(jointext(examine_text, " "), "Core.exe has stopped responding"), "An LLM AI should not appear unresponsive merely because it has no client")
