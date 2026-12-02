@@ -25,6 +25,7 @@
 	var/datum/job/assigned_role = ai.mind.assigned_role
 	ai.mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
 	ai.Logout()
+	ai.mind = null
 	TEST_ASSERT_EQUAL(assigned_role, ai_job, "Agent should support normal job setup without a client")
 	TEST_ASSERT(!QDELETED(ai), "Logout should not delete the agent AI")
 
@@ -105,6 +106,7 @@
 			allocated += ai.mind
 			assigned_role = ai.mind.assigned_role
 			ai.mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
+			ai.mind = null
 	controller.agent_ai = null
 
 	TEST_ASSERT(filled, "An available job should spawn an agent-controlled AI")
