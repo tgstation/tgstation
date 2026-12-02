@@ -1,0 +1,35 @@
+name: Update generated navmaps
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - '**.dm'
+      - '**.dme'
+      - '_maps/**'
+      - 'build/navmaps/**'
+      - 'dependencies.sh'
+      - 'tools/build_navmaps.py'
+      - 'tools/build/**'
+      - 'tools/bootstrap/**'
+      - 'tools/ci/**'
+      - '.github/actions/**'
+      - '.github/workflows/check_navmap_bakes.yml'
+      - '.github/workflows/update_navmap_bakes.yml'
+  workflow_dispatch:
+
+concurrency:
+  group: update-master-navmap-bakes
+  cancel-in-progress: false
+
+jobs:
+  update_navmap_bakes:
+    if: github.ref == 'refs/heads/master'
+    permissions:
+      contents: write
+    uses: ./.github/workflows/check_navmap_bakes.yml
+    with:
+      publish: true
+    secrets:
+      APP_ID: ${{ secrets.APP_ID }}
+      APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
