@@ -3,7 +3,7 @@
 
 /// Base URL of the AI agent service.
 /datum/config_entry/string/ai_agent_url
-	default = "http://tgstation-agent:8000"
+	default = "http://tgagent:8000"
 
 /// Name of the environment variable containing the agent bearer token, not the token itself.
 /datum/config_entry/string/ai_agent_token_env
