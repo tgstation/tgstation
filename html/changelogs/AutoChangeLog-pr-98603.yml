@@ -1,0 +1,5 @@
+author: "Kocma-san"
+delete-after: True
+changes:
+  - admin: "fixed a bug where faxes printed from the request manager were not interactive"
+  - admin: "fax machine located at the centcom can now send exotic types"
