@@ -29,17 +29,21 @@
 	mood_change = -1
 	timeout = 2 MINUTES
 
+#define SCREENTEXT_ID_TEMPERATURE "temperature"
+
 /datum/mood_event/cold
 	description = "It's way too cold in here."
 	mood_change = -5
-	screentext_id = "temperature"
+	screentext_id = SCREENTEXT_ID_TEMPERATURE
 	screentext_color = COLOR_CYAN
 
 /datum/mood_event/hot
 	description = "It's getting hot in here."
 	mood_change = -5
-	screentext_id = "temperature"
+	screentext_id = SCREENTEXT_ID_TEMPERATURE
 	screentext_color = COLOR_ORANGE
+
+#undef SCREENTEXT_ID_TEMPERATURE
 
 /datum/mood_event/creampie
 	description = "I've been creamed. Tastes like pie flavor."
