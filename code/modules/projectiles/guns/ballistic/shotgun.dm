@@ -94,6 +94,11 @@
 	if(slam_fire)
 		chambered.variance += 60
 
+/obj/item/gun/ballistic/shotgun/riot/calculate_recoil(mob/living/user, recoil_amount)
+	if(slam_fire)
+		recoil_amount += 0.2
+	return ..()
+
 /obj/item/gun/ballistic/shotgun/riot/shoot_live_shot(mob/living/user)
 	. = ..()
 	if(!.)
