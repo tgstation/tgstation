@@ -24,7 +24,7 @@
 				. += span_warning("<B>[p_Their()] casing is melted and heat-warped!</B>")
 		if(deployed_shell)
 			. += "The wireless networking light is blinking."
-		else if (!shunted && !client)
+		else if (!shunted && !client && !is_llm_controlled)
 			. += "[src]Core.exe has stopped responding! NTOS is searching for a solution to the problem..."
 
 	. += ..()

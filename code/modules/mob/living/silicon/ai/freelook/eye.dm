@@ -135,7 +135,7 @@
 	if(!isAI(usr))
 		return
 	var/mob/living/silicon/ai/AI = usr
-	if(AI.eyeobj && (AI.multicam_on || (AI.client.eye == AI.eyeobj)) && (AI.eyeobj.z == z))
+	if(AI.eyeobj && (AI.multicam_on || (AI.client?.eye == AI.eyeobj)) && (AI.eyeobj.z == z))
 		AI.ai_tracking_tool.reset_tracking()
 		if (isturf(loc) || isturf(src))
 			AI.eyeobj.setLoc(src)
