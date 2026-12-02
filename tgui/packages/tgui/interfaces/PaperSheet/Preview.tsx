@@ -568,7 +568,6 @@ export class PreviewView extends Component<PreviewViewProps> {
       multilineField.className = 'Paper__MulilineField';
       multilineField.id = id;
       multilineField.maxLength = max_length;
-      multilineField.style.backgroundColor = paperColor;
       if (!readOnly) {
         this.enableMultilineFieldCache[id] = multilineField;
       }
@@ -577,11 +576,12 @@ export class PreviewView extends Component<PreviewViewProps> {
     multilineField.disabled = readOnly;
     multilineField.placeholder = readOnly ? '' : 'Write something...';
 
+    multilineField.style.backgroundColor = paperColor;
     multilineField.style.fontFamily = fontFace;
     multilineField.style.color = fontColor;
     multilineField.style.border = readOnly
-      ? '1px rgba(0, 0, 0, 0.3)'
-      : '1px dashed rgba(0, 0, 0, 1)';
+      ? '1px solid rgba(0, 0, 0, 0.3)'
+      : '1px dashed rgba(0, 0, 0, 0.7)';
 
     if (bold) {
       multilineField.style.fontWeight = 'bold';
