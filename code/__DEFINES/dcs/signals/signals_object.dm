@@ -219,6 +219,19 @@
 ///Called when an armor plate is successfully applied to an object
 #define COMSIG_ARMOR_PLATED "armor_plated"
 
+///Called to determine if an item is insertable into a weapon charger
+#define COMSIG_ITEM_CAN_INSERT_WEAPON_CHARGER "item_can_insert_in_weapon_charger"
+///Called to charge an item via a weapon charger
+#define COMSIG_ITEM_CHARGE_FROM_WEAPON_CHARGER "item_is_charged_in_weapon_charger"
+	///The weapon charger item isn't finished charging; it will need more time & energy to finish
+	#define WEAPON_CHARGER_ITEM_NOT_CHARGED_YET 0
+	///The weapon charger item has finished charging
+	#define WEAPON_CHARGER_ITEM_FULLY_CHARGED 1
+	///The available energy for the weapon charger item is only enough to partially charge an item
+	#define WEAPON_CHARGER_INCOMPLETE_ENERGY 2
+	///The available energy for the weapon charger item is not enough to do anything right now
+	#define WEAPON_CHARGER_INSUFFICIENT_ENERGY 3
+
 ///Called when an item gets recharged by the ammo powerup
 #define COMSIG_ITEM_RECHARGED "item_recharged"
 ///Called when an item is being offered, from [/obj/item/proc/on_offered(mob/living/offerer)]
