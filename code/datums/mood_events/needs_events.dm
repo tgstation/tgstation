@@ -79,7 +79,7 @@
 	screentext_id = SCREENTEXT_ID_DISGUST
 
 /datum/mood_event/disgusted
-	description = "I definitely going to puke!"
+	description = "I'm definitely going to puke!"
 	mood_change = -8
 	screentext_color = COLOR_OLIVE
 	screentext_id = SCREENTEXT_ID_DISGUST
