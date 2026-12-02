@@ -312,8 +312,6 @@ SUBSYSTEM_DEF(cameras)
 
 /// Checks if the `camera_to_check` meets the requirements of availability.
 /datum/controller/subsystem/cameras/proc/is_camera_available(obj/machinery/camera/camera_to_check, list/networks_available, list/z_levels_available)
-	PRIVATE_PROC(TRUE)
-
 	if(!camera_to_check.c_tag)
 		return FALSE
 
