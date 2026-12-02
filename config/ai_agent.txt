@@ -1,0 +1,21 @@
+## External AI agent integration is disabled by default.
+## Enabling these settings alone does not spawn an AI or start the agent subsystem.
+#AI_AGENT_ENABLED
+
+## Base URL accessible to BYOND on the private_tg network; do not include credentials.
+#AI_AGENT_URL http://tgstation-agent:8000
+
+## Environment variable name containing the shared bearer token, not the token itself.
+## Set AGENT_TOKEN in the game server's environment to match the agent service.
+## Never put the secret in a tracked config file or logs.
+#AI_AGENT_TOKEN_ENV AGENT_TOKEN
+
+## Minimum tick interval in deciseconds (default: 30, or 3 seconds).
+#AI_AGENT_TICK_INTERVAL_DS 30
+
+## HTTP request timeout in seconds (default: 10). Keep this above the agent's
+## generation deadline (9 seconds by default).
+#AI_AGENT_TIMEOUT_SECONDS 10
+
+## Maximum events per tick (1-50; protocol v1 maximum: 50).
+#AI_AGENT_MAX_EVENTS 50
