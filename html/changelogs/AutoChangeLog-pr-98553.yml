@@ -1,4 +1,0 @@
-author: "lelandkemble"
-delete-after: True
-changes:
-  - balance: "TCG's \"Taunt\" ability now actually does something"
