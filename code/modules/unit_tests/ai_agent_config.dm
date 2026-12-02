@@ -18,3 +18,15 @@
 	TEST_ASSERT(in_range_valid && in_range_value == 49, "Event limit should retain a valid configured value")
 	TEST_ASSERT(upper_valid && upper_value == 50, "Event limit should not exceed the protocol maximum")
 	TEST_ASSERT(!invalid_valid && after_invalid == 50, "Invalid event limits should be rejected without changing the value")
+
+/datum/unit_test/ai_agent_tick_interval
+
+/datum/unit_test/ai_agent_tick_interval/Run()
+	var/datum/config_entry/number/ai_agent_tick_interval_ds/entry = config.entries_by_type[/datum/config_entry/number/ai_agent_tick_interval_ds]
+	TEST_ASSERT_NOTNULL(entry, "AI agent tick interval config should be registered")
+	var/original_value = entry.config_entry_value
+	var/valid = entry.ValidateAndSet("0")
+	var/interval = entry.config_entry_value
+	entry.config_entry_value = original_value
+
+	TEST_ASSERT(valid && interval > 0, "AI agent tick interval must remain positive")
