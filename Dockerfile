@@ -12,7 +12,7 @@ FROM base AS byond
 WORKDIR /byond
 
 RUN apt-get install -y --no-install-recommends \
-        libcurl4 \
+        libcurl3 \
         curl \
         unzip \
         make \
