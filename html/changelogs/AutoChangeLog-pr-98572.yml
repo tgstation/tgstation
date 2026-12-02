@@ -1,0 +1,6 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - qol: "Flipping your winter coat's hood up or down no longer unzips or rezips it"
+  - qol: "Winter coats (and other hooded items) can be flipped over wigs"
+  - qol: "Wigs are affected by hats like normal hair (being pressed down when wearing a beret, for example)"
