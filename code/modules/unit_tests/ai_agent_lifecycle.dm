@@ -21,11 +21,17 @@
 	else
 		SSjob.type_occupations -= /datum/job/ai
 	allocated += ai.mind
+	var/datum/station_trait/cybernetic_revolution/cyber_trait = new
+	var/datum/station_trait/skub/skub_trait = new
 	ai_job.after_spawn(ai, null)
+	var/eye_upgrade = ai.eyeobj.relay_speech
+	qdel(cyber_trait)
+	qdel(skub_trait)
 	var/datum/job/assigned_role = ai.mind.assigned_role
 	ai.mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
 	ai.Logout()
 	ai.mind = null
+	TEST_ASSERT(eye_upgrade, "Cybernetic Revolution should still upgrade a clientless AI eye")
 	TEST_ASSERT_EQUAL(assigned_role, ai_job, "Agent should support normal job setup without a client")
 	TEST_ASSERT(!QDELETED(ai), "Logout should not delete the agent AI")
 
