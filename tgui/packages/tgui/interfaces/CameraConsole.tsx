@@ -174,7 +174,7 @@ export const CameraContent = () => {
                         position: 'absolute',
                         left: `${xPct}%`,
                         bottom: `${yPct}%`,
-                        transform: `translate(-50%, 50%) scale(${iconScale * 0.8})`,
+                        transform: `translate(-50%, 50%) scale(${iconScale})`,
                         transformOrigin: 'center center',
                         cursor: 'pointer',
                         zIndex: isSelected ? 20 : 2,

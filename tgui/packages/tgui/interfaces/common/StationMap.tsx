@@ -143,9 +143,8 @@ export const StationMap = (props: StationMapProps) => {
       const yPct = 1 - py / mapRect.height;
 
       if (xPct >= 0 && xPct <= 1 && yPct >= 0 && yPct <= 1) {
-        const gridX = Math.floor(xPct * gridW) - 1;
-        const gridY = Math.floor(yPct * gridH) - 1;
-
+        const gridX = Math.floor(xPct * gridW) + (minX ?? 1) - 1;
+        const gridY = Math.floor(yPct * gridH) + (minY ?? 1) - 1;
         const areaName = areaGrid?.[gridX]?.[gridY];
 
         if (areaName) {
