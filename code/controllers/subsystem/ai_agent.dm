@@ -24,6 +24,11 @@ SUBSYSTEM_DEF(ai_agent)
 	next_request_time = SSai_agent.next_request_time
 	retry_delay = SSai_agent.retry_delay
 
+/datum/controller/subsystem/ai_agent/Destroy()
+	agent_ai = null
+	in_flight_request = null
+	return ..()
+
 /datum/controller/subsystem/ai_agent/proc/on_round_start()
 	SIGNAL_HANDLER
 	if(!CONFIG_GET(flag/ai_agent_enabled))
@@ -65,7 +70,7 @@ SUBSYSTEM_DEF(ai_agent)
 		return FALSE
 	ai_job.current_positions++
 	agent_ai.mind_initialize()
-	agent_ai.mind.assigned_role = ai_job
+	agent_ai.mind.set_assigned_role(ai_job)
 	ai_job.after_spawn(agent_ai, null)
 	log_game("AI agent filled the unclaimed AI job at round start.")
 	message_admins("AI agent filled the unclaimed AI job at round start.")

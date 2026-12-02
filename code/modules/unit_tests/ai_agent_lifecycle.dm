@@ -13,11 +13,19 @@
 	TEST_ASSERT_NOTNULL(ai.eyeobj, "Agent AI should have a camera eye")
 	TEST_ASSERT_NULL(ai.mind, "Keyless initialization should not require a player mind")
 	var/datum/job/ai/ai_job = allocate(/datum/job/ai)
+	var/datum/job/ai/original_job = SSjob.get_job_type(/datum/job/ai)
+	SSjob.type_occupations[/datum/job/ai] = ai_job
 	ai.mind_initialize()
-	ai.mind.assigned_role = ai_job
+	if(original_job)
+		SSjob.type_occupations[/datum/job/ai] = original_job
+	else
+		SSjob.type_occupations -= /datum/job/ai
+	allocated += ai.mind
 	ai_job.after_spawn(ai, null)
-	TEST_ASSERT_EQUAL(ai.mind.assigned_role, ai_job, "Agent should support normal job setup without a client")
+	var/datum/job/assigned_role = ai.mind.assigned_role
+	ai.mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
 	ai.Logout()
+	TEST_ASSERT_EQUAL(assigned_role, ai_job, "Agent should support normal job setup without a client")
 	TEST_ASSERT(!QDELETED(ai), "Logout should not delete the agent AI")
 
 /datum/unit_test/ai_agent_spawn_gates
@@ -39,7 +47,8 @@
 /datum/unit_test/ai_agent_job_priority
 
 /datum/unit_test/ai_agent_job_priority/Run()
-	var/datum/controller/subsystem/ai_agent/controller = allocate(/datum/controller/subsystem/ai_agent)
+	var/datum/controller/subsystem/ai_agent/real_controller = SSai_agent
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
 	var/datum/job/ai/ai_job = allocate(/datum/job/ai)
 	var/datum/config_entry/flag/enabled = config.entries_by_type[/datum/config_entry/flag/ai_agent_enabled]
 	var/datum/config_entry/flag/allow_ai = config.entries_by_type[/datum/config_entry/flag/allow_ai]
@@ -62,6 +71,7 @@
 	enabled.config_entry_value = old_enabled
 	allow_ai.config_entry_value = old_allow
 
+	TEST_ASSERT_EQUAL(SSai_agent, real_controller, "Test controller must not replace the live subsystem")
 	TEST_ASSERT(unclaimed, "Agent may fill an unclaimed AI job")
 	TEST_ASSERT(!human_claimed, "Agent must not spawn if a human claimed the AI job")
 	TEST_ASSERT(!closed_slot && !ai_disabled && !agent_disabled, "Agent must respect job limits and config gates")
@@ -69,26 +79,38 @@
 /datum/unit_test/ai_agent_job_accounting
 
 /datum/unit_test/ai_agent_job_accounting/Run()
-	var/datum/controller/subsystem/ai_agent/controller = allocate(/datum/controller/subsystem/ai_agent)
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
 	var/datum/job/ai/ai_job = allocate(/datum/job/ai)
+	var/datum/job/ai/original_job = SSjob.get_job_type(/datum/job/ai)
 	var/datum/config_entry/flag/enabled = config.entries_by_type[/datum/config_entry/flag/ai_agent_enabled]
 	var/datum/config_entry/flag/allow_ai = config.entries_by_type[/datum/config_entry/flag/allow_ai]
 	var/old_enabled = enabled.config_entry_value
 	var/old_allow = allow_ai.config_entry_value
 	enabled.config_entry_value = TRUE
 	allow_ai.config_entry_value = TRUE
+	SSjob.type_occupations[/datum/job/ai] = ai_job
 	var/filled = controller.fill_job(ai_job, run_loc_floor_bottom_left)
 	var/mob/living/silicon/ai/agent_controlled/ai = controller.agent_ai
 	var/second_fill = controller.fill_job(ai_job, run_loc_floor_bottom_left)
+	if(original_job)
+		SSjob.type_occupations[/datum/job/ai] = original_job
+	else
+		SSjob.type_occupations -= /datum/job/ai
 	enabled.config_entry_value = old_enabled
 	allow_ai.config_entry_value = old_allow
+	var/datum/job/assigned_role
 	if(!QDELETED(ai))
 		allocated += ai
+		if(ai.mind)
+			allocated += ai.mind
+			assigned_role = ai.mind.assigned_role
+			ai.mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
+	controller.agent_ai = null
 
 	TEST_ASSERT(filled, "An available job should spawn an agent-controlled AI")
 	TEST_ASSERT_EQUAL(ai_job.current_positions, 1, "Agent should consume exactly one AI position for latejoin limits")
 	TEST_ASSERT(!second_fill, "A second lifecycle call must not spawn another AI")
-	TEST_ASSERT_EQUAL(ai.mind.assigned_role, ai_job, "Agent should have the normal AI job assigned")
+	TEST_ASSERT_EQUAL(assigned_role, ai_job, "Agent should have the normal AI job assigned")
 	TEST_ASSERT_EQUAL(get_turf(ai), run_loc_floor_bottom_left, "Agent should spawn on the chosen turf")
 
 /datum/http_request/ai_agent/test_reset
@@ -100,13 +122,17 @@
 /datum/controller/subsystem/ai_agent/test_reset
 	var/failures = 0
 
+/datum/controller/subsystem/ai_agent/test_reset/New()
+	// Avoid replacing the live SSai_agent singleton.
+	return
+
 /datum/controller/subsystem/ai_agent/test_reset/report_failure(message)
 	failures++
 
 /datum/unit_test/ai_agent_reset_lock
 
 /datum/unit_test/ai_agent_reset_lock/Run()
-	var/datum/controller/subsystem/ai_agent/controller = allocate(/datum/controller/subsystem/ai_agent)
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
 	var/datum/http_request/ai_agent/test_reset/request = new
 	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"ok\":true}", "headers" = list()))
 	controller.in_flight_request = request
