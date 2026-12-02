@@ -53,11 +53,6 @@
 /datum/mood_event/conditional/latejoin/condition_fulfilled(mob/living/who, ...)
 	return TRUE
 
-/datum/mood_event/conditional/latejoin/caffeine_addict
-	mood_change = -1
-	description = "Missed my alarm... I need my morning coffee."
-	priority = 59
-
 /datum/mood_event/conditional/latejoin/nt_fanatic
 	mood_change = 2
 	description = "I hope they forgive me for being late."
