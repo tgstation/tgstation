@@ -99,7 +99,7 @@
 	if(!.)
 		return
 	if(slam_fire)
-		user.apply_damage(7.5, STAMINA)
+		user.apply_damage(5, STAMINA)
 		rack()
 
 // Pump-Action Grenade Launcher //
