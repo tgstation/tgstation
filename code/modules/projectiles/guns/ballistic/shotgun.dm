@@ -96,16 +96,23 @@
 
 /obj/item/gun/ballistic/shotgun/riot/calculate_recoil(mob/living/user, recoil_amount)
 	if(slam_fire)
-		recoil_amount += 0.2
+		recoil_amount += 0.5
 	return ..()
 
 /obj/item/gun/ballistic/shotgun/riot/shoot_live_shot(mob/living/user)
 	. = ..()
 	if(!.)
 		return
-	if(slam_fire)
-		user.apply_damage(5, STAMINA)
-		rack()
+	if(!slam_fire)
+		return
+	if(user.is_holding(src))
+		if(user.get_stamina_loss() > 80)
+			balloon_alert(user, "too exhausted!")
+			slam_fire = FALSE
+			fire_delay = initial(fire_delay)
+			return
+		user.adjust_stamina_loss(5)
+	rack()
 
 // Pump-Action Grenade Launcher //
 
