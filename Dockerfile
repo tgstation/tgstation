@@ -39,7 +39,7 @@ WORKDIR /tgstation
 RUN dpkg --add-architecture i386 \
     && apt-get update \
     && apt-get install -y --no-install-recommends \
-        ca-certificates curl unzip make python3 libstdc++6:i386
+        ca-certificates curl unzip make python3 python3-venv libstdc++6:i386
 
 COPY --from=byond /usr/local/byond /usr/local/byond
 ENV BYOND_SYSTEM=/usr/local/byond \
