@@ -14,11 +14,18 @@ import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
-import { type MultizMapData, StationMap } from './common/StationMap';
+import {
+  type MapData,
+  type MultizMapData,
+  StationMap,
+} from './common/StationMap';
+
+type ByondRef = string;
 
 type Data = {
   activeCamera: Camera & { status: BooleanLike };
   cameras: Camera[];
+  mobileCameras: Record<ByondRef, Camera>[] | null;
   can_spy: BooleanLike;
   mapRef: string;
   network: string[];
@@ -27,7 +34,8 @@ type Data = {
 
 type Camera = {
   name: string;
-  ref: string;
+  ref: ByondRef;
+  mobile: BooleanLike;
   position?: { x: number | null; y: number | null; z: number | null };
 };
 
@@ -96,10 +104,26 @@ export const CameraConsole = () => {
   );
 };
 
+function convertXCoordiate(camera_x: number | undefined, map_data: MapData) {
+  const cameraX = camera_x ?? 0;
+  const mapMinX = map_data?.min_x ?? 0;
+  const mapMaxX = map_data?.grid_w ?? 1;
+
+  return ((cameraX - mapMinX) / mapMaxX) * 100;
+}
+
+function convertYCoordiate(camera_y: number | undefined, map_data: MapData) {
+  const cameraY = camera_y ?? 0;
+  const mapMinY = map_data?.min_y ?? 0;
+  const mapMaxY = map_data?.grid_h ?? 1;
+
+  return ((cameraY - mapMinY) / mapMaxY) * 100;
+}
+
 export const CameraContent = () => {
   const { act, data } = useBackend<Data>();
   const [searchText, setSearchText] = useState('');
-  const { mapData, cameras, activeCamera } = data;
+  const { mapData, cameras, activeCamera, mobileCameras } = data;
   return (
     <Stack fill>
       <Stack.Item grow width={mapData ? '33%' : undefined}>
@@ -107,8 +131,14 @@ export const CameraContent = () => {
           <StationMap
             title={false}
             allMapData={mapData}
-            targetX={activeCamera?.position?.x ?? undefined}
-            targetY={activeCamera?.position?.y ?? undefined}
+            targetX={convertXCoordiate(
+              activeCamera?.position?.x ?? undefined,
+              mapData[activeCamera?.position?.z ?? 0],
+            )}
+            targetY={convertYCoordiate(
+              activeCamera?.position?.y ?? undefined,
+              mapData[activeCamera?.position?.z ?? 0],
+            )}
             targetZ={activeCamera?.position?.z ?? undefined}
             buttonsInStack={true}
             preStackChildren={
@@ -117,15 +147,26 @@ export const CameraContent = () => {
           >
             {(zoom, activeZ) =>
               cameras
-                .filter(
-                  (camera) =>
-                    camera.position?.x !== undefined &&
-                    camera.position?.y !== undefined &&
-                    camera.position?.z === activeZ,
-                )
+                .filter((camera) => camera.position?.z === activeZ)
                 .map((camera) => {
                   const isSelected = activeCamera?.ref === camera.ref;
                   const iconScale = 1 / zoom;
+
+                  const zMapData = mapData[activeZ] ?? null;
+                  // technically we assert possition is not undefined,
+                  // but idk how to get typescript to understand that.
+                  const xPct = convertXCoordiate(
+                    mobileCameras?.[camera.ref]?.position?.x ??
+                      camera.position?.x ??
+                      0,
+                    zMapData,
+                  );
+                  const yPct = convertYCoordiate(
+                    mobileCameras?.[camera.ref]?.position?.y ??
+                      camera.position?.y ??
+                      0,
+                    zMapData,
+                  );
 
                   return (
                     <Button
@@ -138,11 +179,19 @@ export const CameraContent = () => {
                       }}
                       width="16px"
                       height="16px"
-                      color={isSelected ? 'green' : 'red'}
+                      backgroundColor={
+                        isSelected
+                          ? camera.mobile
+                            ? '#00ffff'
+                            : '#00FF00'
+                          : camera.mobile
+                            ? 'blue'
+                            : 'red'
+                      }
                       style={{
                         position: 'absolute',
-                        left: `${camera.position?.x ?? 0}%`,
-                        bottom: `${camera.position?.y ?? 0}%`,
+                        left: `${xPct}%`,
+                        bottom: `${yPct}%`,
                         transform: `translate(-50%, 50%) scale(${iconScale})`,
                         transformOrigin: 'center center',
                         cursor: 'pointer',

@@ -26,10 +26,12 @@ export type StationMapProps = {
   postStackChildren?: React.ReactNode;
 };
 
-type MapData = {
+export type MapData = {
   map_image?: string;
   min_x?: number;
   min_y?: number;
+  map_w?: number;
+  map_h?: number;
   grid_w?: number;
   grid_h?: number;
   area_grid?: string[][];
