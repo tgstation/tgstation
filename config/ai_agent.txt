@@ -1,7 +1,7 @@
 ## External AI agent integration is disabled by default.
 ## When enabled, fill an unclaimed AI job at round start and reset the agent service.
 ## Human job assignments take priority. AI job limits and ALLOW_AI still apply.
-## Tick requests remain disabled until law/status and camera perception are integrated.
+## Tick requests include current laws/status, camera perception and buffered speech/law-change events.
 ## Action execution requires the separate action dispatcher.
 ## Missing credentials leave the slot unfilled and produce an admin-visible error.
 ## An unreachable service does not despawn the AI or release its job slot.
@@ -23,5 +23,11 @@
 ## generation deadline (9 seconds by default).
 #AI_AGENT_TIMEOUT_SECONDS 10
 
-## Maximum events per tick (1-50; protocol v1 maximum: 50).
+## Maximum queued events and events per tick (1-50; protocol v1 maximum: 50).
+## Oldest events are dropped on overflow and counted in dropped_events.
+## One additional batch may be in flight; failed batches are restored before newer events,
+## then capped again. Network failures can cause replay because delivery is not exactly-once.
+## Events are also dropped oldest-first if needed to fit the 64 KiB request body.
+## Law announcements/rack updates are observed immediately; direct edits are compared each
+## subsystem fire and before speech/ticks. Transient direct edits between observations coalesce.
 #AI_AGENT_MAX_EVENTS 50

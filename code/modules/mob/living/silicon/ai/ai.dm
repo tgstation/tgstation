@@ -849,6 +849,10 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, set_automatic_say_channel, "Set Auto
 			else if(usr?.job) // not great, but AI holograms have no other usable ref
 				jobpart = "[usr.job]"
 
+	if(istype(src, /mob/living/silicon/ai/agent_controlled) && !message_mods[MODE_CUSTOM_SAY_ERASE_INPUT])
+		var/mob/living/silicon/ai/agent_controlled/agent = src
+		agent.capture_agent_speech(speaker, raw_translation, radio_freq, relayed_job = jobpart)
+
 	var/rendered = "<i><span class='game say'>[start][span_name("[hrefpart][namepart] ([jobpart])</a> ")]<span class='message'>[treated_message]</span></span></i>"
 
 	if (client?.prefs.read_preference(/datum/preference/toggle/enable_runechat) && (client.prefs.read_preference(/datum/preference/toggle/enable_runechat_non_mobs) || ismob(speaker)))

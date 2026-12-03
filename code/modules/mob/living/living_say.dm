@@ -275,8 +275,12 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 
 
 /mob/living/Hear(atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, radio_freq_name, radio_freq_color, list/spans, list/message_mods = list(), message_range=0)
-	if((SEND_SIGNAL(src, COMSIG_MOVABLE_PRE_HEAR, args) & COMSIG_MOVABLE_CANCEL_HEARING) || !GET_CLIENT(src))
+	if(SEND_SIGNAL(src, COMSIG_MOVABLE_PRE_HEAR, args) & COMSIG_MOVABLE_CANCEL_HEARING)
 		return FALSE
+	if(!GET_CLIENT(src))
+		var/mob/living/silicon/ai/agent_controlled/agent = src
+		if(!istype(agent) || !agent.can_capture_agent_events())
+			return FALSE
 
 	var/deaf_message
 	var/deaf_type

@@ -716,3 +716,214 @@
 			TEST_ASSERT(!added, "The first entity over the cap must stop snapshot generation")
 	TEST_ASSERT_EQUAL(length(snapshot["entities"]), 60, "Snapshot size must match the protocol entity limit")
 	TEST_ASSERT(snapshot["truncated"], "Snapshots that omit entities must report truncation")
+
+/// Register with the real subsystem without replacing its singleton or leaving config changed.
+/datum/ai_agent_test_registration
+	var/mob/living/silicon/ai/agent_controlled/previous_agent
+	var/datum/config_entry/number/max_events
+	var/previous_max_events
+
+/datum/ai_agent_test_registration/New(mob/living/silicon/ai/agent_controlled/ai)
+	. = ..()
+	previous_agent = SSai_agent.agent_ai
+	SSai_agent.agent_ai = ai
+	max_events = config.entries_by_type[/datum/config_entry/number/ai_agent_max_events]
+	previous_max_events = max_events.config_entry_value
+
+/datum/ai_agent_test_registration/Destroy()
+	SSai_agent.agent_ai = previous_agent
+	max_events.config_entry_value = previous_max_events
+	previous_agent = null
+	max_events = null
+	return ..()
+
+/datum/unit_test/ai_agent_speech_events
+
+/datum/unit_test/ai_agent_speech_events/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/mob/living/carbon/human/speaker = allocate(/mob/living/carbon/human/consistent)
+	speaker.job = JOB_CAPTAIN
+	speaker.real_name = "Event Tester"
+	var/atom/movable/virtualspeaker/radio_speaker = allocate(/atom/movable/virtualspeaker, null, speaker, ai.radio)
+	radio_speaker.job = JOB_CAPTAIN
+	ai.Hear(radio_speaker, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "The clientless AI must capture delivered radio through normal hearing")
+	var/list/event = ai.pending_events[1]
+	TEST_ASSERT_EQUAL(event["type"], "radio", "Radio events must keep their type")
+	TEST_ASSERT_EQUAL(event["channel"], "Common", "Radio frequencies must map to channel names")
+	TEST_ASSERT_EQUAL(event["job"], JOB_CAPTAIN, "Radio events must use the visible radio identity")
+	TEST_ASSERT_EQUAL(event["text"], "HelloAI", "Event text must strip markup and controls")
+	TEST_ASSERT_EQUAL(event["time"], world.time / 10, "Event time must be in seconds")
+	var/atom/movable/virtualspeaker/duplicate = allocate(/atom/movable/virtualspeaker, null, speaker, ai.radio)
+	ai.Hear(duplicate, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Duplicate radio deliveries from the same source must be suppressed")
+	ai.relay_speech(speaker, /datum/language/common, "Local speech", null, list())
+	ai.relay_speech(speaker, /datum/language/common, "Local speech", null, list())
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "Camera/holopad relays must be captured once")
+	event = ai.pending_events[2]
+	TEST_ASSERT_EQUAL(event["type"], "speech", "Local relays must not be mistaken for radio")
+	TEST_ASSERT_NULL(event["channel"], "Local speech must not invent a channel")
+	var/atom/movable/virtualspeaker/self_speaker = allocate(/atom/movable/virtualspeaker, null, ai, ai.radio)
+	ai.Hear(self_speaker, /datum/language/common, "Own radio", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "The AI must not react to its own radio speech")
+
+	ADD_TRAIT(speaker, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
+	ai.Hear(radio_speaker, /datum/language/common, "Concealed voice", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	REMOVE_TRAIT(speaker, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
+	event = ai.pending_events[3]
+	TEST_ASSERT_EQUAL(event["source"], "Unknown", "A virtualspeaker must not reveal a concealed original voice")
+	TEST_ASSERT_NULL(event["job"], "Concealed voices must not reveal jobs")
+	TEST_ASSERT_NULL(event["ref"], "Concealed voices must not reveal their source ref")
+	var/obj/item/radio/anonymous_radio = allocate(/obj/item/radio)
+	anonymous_radio.anonymize = TRUE
+	var/atom/movable/virtualspeaker/anonymous = allocate(/atom/movable/virtualspeaker, null, speaker, anonymous_radio)
+	ai.Hear(anonymous, /datum/language/common, "Anonymous radio", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	event = ai.pending_events[4]
+	TEST_ASSERT_EQUAL(event["source"], "Unknown", "Anonymized radios must retain their anonymity")
+	TEST_ASSERT_NULL(event["job"], "Anonymized radios must not reveal the underlying job")
+	ai.Hear(radio_speaker, /datum/language/common, repeat_string(500, "&"), FREQ_COMMON, null, null, list(), list(), INFINITY)
+	event = ai.pending_events[5]
+	TEST_ASSERT_EQUAL(length_char(event["text"]), 500, "Sanitization must not expand text beyond the protocol limit")
+
+/datum/unit_test/ai_agent_speech_gates
+
+/datum/unit_test/ai_agent_speech_gates/Run()
+	var/datum/ai_agent_test_config_guard/guard = allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/mob/living/carbon/human/speaker = allocate(/mob/living/carbon/human/consistent)
+	guard.enabled.config_entry_value = FALSE
+	ai.relay_speech(speaker, /datum/language/common, "Disabled", null, list())
+	guard.enabled.config_entry_value = TRUE
+	SSai_agent.agent_ai = null
+	ai.relay_speech(speaker, /datum/language/common, "Unregistered", null, list())
+	SSai_agent.agent_ai = ai
+	ai.stat = DEAD
+	ai.relay_speech(speaker, /datum/language/common, "Dead", null, list())
+	ai.stat = 0
+	ADD_TRAIT(ai, TRAIT_DEAF, TRAIT_GENERIC)
+	ai.Hear(speaker, /datum/language/common, "Deaf", null, null, null, list(), list(), INFINITY)
+	REMOVE_TRAIT(ai, TRAIT_DEAF, TRAIT_GENERIC)
+	ai.Hear(speaker, /datum/language/common, "Emote", null, null, null, list(), list(MODE_CUSTOM_SAY_ERASE_INPUT = TRUE), INFINITY)
+	ai.relay_speech(speaker, /datum/language/common, "Relayed emote", null, list(), list(MODE_CUSTOM_SAY_ERASE_INPUT = TRUE))
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Disabled, unregistered, dead, deaf and emote paths must not leak speech")
+	ai.Hear(speaker, /datum/language/common, "Whisper", null, null, null, list(), list(), -100)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Normal hearing distance filters must still reject inaudible speech")
+
+/datum/unit_test/ai_agent_law_events
+
+/datum/unit_test/ai_agent_law_events/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	controller.agent_ai = ai
+	ai.observe_agent_laws()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Initial laws must not generate a false change event")
+	ai.laws.add_supplied_law("Event test law.")
+	ai.announce_law_change(FALSE)
+	ai.laws.remove_supplied_law("Event test law.")
+	ai.announce_law_change(FALSE)
+	ai.announce_law_change(FALSE)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "Rapid additions/removals must be ordered without duplicate announcements")
+	ai.laws.inherent = reverse_range(ai.laws.inherent)
+	controller.fire()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 3, "Polling must detect direct reordering without an announcement")
+	ai.laws.zeroth = "Direct admin change."
+	controller.fire()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 4, "Polling must detect direct zeroth-law edits")
+	ai.replace_law_set(/datum/ai_laws/default/asimov)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 5, "Lawset replacement must generate a change event")
+	var/obj/machinery/ai_law_rack/base/core/rack = allocate(/obj/machinery/ai_law_rack/base/core)
+	rack.combined_lawset.inherent = list("Rack test law." = FALSE)
+	rack.apply_lawset(ai, announce = FALSE)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 6, "Unannounced rack application must be observed through the rack signal")
+	ai.observe_agent_laws()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 6, "Repeated observation of unchanged laws must be a no-op")
+	for(var/list/event as anything in ai.pending_events)
+		TEST_ASSERT_EQUAL(event["type"], "law_change", "Law changes must not be serialized as crew speech")
+		TEST_ASSERT(!findtext(event["text"], "Rack test law."), "Events must not replace authoritative laws with law text")
+	var/list/current_laws = controller.serialize_laws(ai.laws)
+	TEST_ASSERT_EQUAL(current_laws[1]["text"], "Rack test law.", "Full current laws must remain independently serializable")
+
+/datum/unit_test/ai_agent_event_delivery
+
+/datum/unit_test/ai_agent_event_delivery/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/ai_agent_test_registration/registration = allocate(/datum/ai_agent_test_registration, ai)
+	registration.max_events.config_entry_value = 2
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	for(var/text in list("A", "B", "C"))
+		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = text))
+	controller.fire()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	var/list/sent = json_decode(request.body)
+	TEST_ASSERT_EQUAL(sent["events"][1]["text"], "B", "Overflow must discard the oldest event")
+	TEST_ASSERT_EQUAL(sent["dropped_events"], 1, "Overflow must be reported to the agent")
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "The in-flight batch must be separate from new arrivals")
+	for(var/text in list("D", "E", "F"))
+		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = text))
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	recovered.copy_recovery_state(controller)
+	recovered.test_payload = controller.test_payload
+	controller.in_flight_request = null
+	controller = recovered
+	TEST_ASSERT_EQUAL(length(controller.in_flight_events), 2, "Subsystem recovery must retain the in-flight event batch")
+	request.complete = TRUE
+	request._raw_response = json_encode(list("status_code" = 503, "body" = "unavailable", "headers" = list()))
+	controller.fire()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "Restored failures must respect the queue cap")
+	TEST_ASSERT_EQUAL(ai.pending_events[1]["text"], "E", "Failed older events must not displace newer arrivals under the cap")
+	TEST_ASSERT_EQUAL(ai.dropped_events, 4, "Drop accounting must include sent, new-arrival and retry overflow")
+	controller.next_request_time = 0
+	controller.fire()
+	request = controller.in_flight_request
+	sent = json_decode(request.body)
+	TEST_ASSERT_EQUAL(sent["dropped_events"], 4, "Retries must carry unacknowledged drop counts")
+	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "G"))
+	request.complete = TRUE
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":2,\"actions\":\[]}", "headers" = list()))
+	controller.fire()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Acknowledgement must preserve events received during the request")
+	TEST_ASSERT_EQUAL(ai.pending_events[1]["text"], "G", "A successful response must retire only its own batch")
+	TEST_ASSERT_EQUAL(ai.dropped_events, 0, "Acknowledged drop counts must not be reported again")
+	controller.next_request_time = 0
+	controller.fire()
+	request = controller.in_flight_request
+	controller.on_round_start()
+	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "New round"))
+	request.complete = TRUE
+	request._raw_response = "network timeout"
+	controller.next_request_time = world.time + 10
+	controller.fire()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Stale responses must not restore a previous round's events")
+	TEST_ASSERT_EQUAL(ai.pending_events[1]["text"], "New round", "New-round events must survive an old response")
+
+/datum/unit_test/ai_agent_event_body_budget
+
+/datum/unit_test/ai_agent_event_body_budget/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("padding" = repeat_string(60000, "x"), "laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	for(var/index in 1 to 30)
+		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "source" = "[index]", "text" = repeat_string(500, "\"")))
+	controller.fire()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	TEST_ASSERT_NOTNULL(request, "An event-heavy tick must shrink instead of blocking all ticks")
+	TEST_ASSERT(length(request.body) <= 65536, "Encoded JSON must fit the actual protocol byte budget")
+	var/list/sent = json_decode(request.body)
+	var/list/events = sent["events"]
+	TEST_ASSERT(length(events) > 0 && length(events) < 30, "Only events that fit should be retained")
+	TEST_ASSERT_EQUAL(sent["dropped_events"], 30 - length(events), "Byte-budget drops must be reported exactly")
+	TEST_ASSERT_EQUAL(events[length(events)]["source"], "30", "Byte-budget trimming must preserve the newest events")
+	QDEL_NULL(controller.in_flight_request)

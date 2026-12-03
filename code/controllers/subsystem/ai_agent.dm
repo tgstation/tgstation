@@ -13,6 +13,8 @@ SUBSYSTEM_DEF(ai_agent)
 	var/in_flight_kind = "reset"
 	var/in_flight_tick_id
 	var/mob/living/silicon/ai/agent_controlled/in_flight_ai
+	var/list/in_flight_events = list()
+	var/in_flight_dropped_events = 0
 	var/round_generation = 0
 	var/in_flight_generation = 0
 	var/next_tick_id = 1
@@ -37,6 +39,8 @@ SUBSYSTEM_DEF(ai_agent)
 	in_flight_kind = previous.in_flight_kind
 	in_flight_tick_id = previous.in_flight_tick_id
 	in_flight_ai = previous.in_flight_ai
+	in_flight_events = previous.in_flight_events
+	in_flight_dropped_events = previous.in_flight_dropped_events
 	round_generation = previous.round_generation
 	in_flight_generation = previous.in_flight_generation
 	next_tick_id = previous.next_tick_id
@@ -58,6 +62,7 @@ SUBSYSTEM_DEF(ai_agent)
 		return
 	can_fire = TRUE
 	round_generation++
+	agent_ai?.clear_agent_events()
 	next_tick_id = 1
 	actions_unavailable_reported = FALSE
 	reset_pending = TRUE
@@ -114,6 +119,8 @@ SUBSYSTEM_DEF(ai_agent)
 	return TRUE
 
 /datum/controller/subsystem/ai_agent/fire()
+	if(!QDELETED(agent_ai))
+		agent_ai.observe_agent_laws()
 	if(in_flight_request)
 		if(!in_flight_request.is_complete())
 			return
@@ -127,6 +134,8 @@ SUBSYSTEM_DEF(ai_agent)
 		qdel(response)
 		in_flight_ai = null
 		in_flight_tick_id = null
+		in_flight_events = list()
+		in_flight_dropped_events = 0
 	if(!CONFIG_GET(flag/ai_agent_enabled) || world.time < next_request_time)
 		return
 	if(reset_pending)
@@ -426,17 +435,41 @@ SUBSYSTEM_DEF(ai_agent)
 		schedule_retry()
 		return
 	var/tick_id = next_tick_id++
+	agent_ai.observe_agent_laws()
+	agent_ai.trim_agent_events()
+	var/list/events = agent_ai.pending_events.Copy()
+	var/dropped_events = agent_ai.dropped_events
+	payload["events"] = events
+	payload["dropped_events"] = dropped_events
 	payload["version"] = 1
 	payload["tick_id"] = tick_id
 	var/body = encode_tick_payload(payload)
+	while(length(body) > 65536 && length(events))
+		events.Cut(1, 2)
+		payload["dropped_events"] = ++dropped_events
+		body = encode_tick_payload(payload)
 	if(length(body) > 65536)
 		report_failure("AI agent tick exceeds the protocol body limit; retrying with backoff.")
 		schedule_retry()
 		return
 	start_request("tick", body, tick_id)
+	if(in_flight_request && in_flight_ai == agent_ai)
+		in_flight_events = events
+		in_flight_dropped_events = dropped_events
+		agent_ai.pending_events = list()
+		agent_ai.dropped_events = 0
+
+/// Restore failed batches ahead of new arrivals, applying the same oldest-drop cap.
+/datum/controller/subsystem/ai_agent/proc/restore_tick_events()
+	if(QDELETED(in_flight_ai) || in_flight_ai != agent_ai || in_flight_generation != round_generation)
+		return
+	agent_ai.pending_events = in_flight_events + agent_ai.pending_events
+	agent_ai.dropped_events += in_flight_dropped_events
+	agent_ai.trim_agent_events()
 
 /datum/controller/subsystem/ai_agent/proc/finish_tick(datum/http_response/response)
 	if(!can_send_tick() || agent_ai != in_flight_ai)
+		restore_tick_events()
 		return
 	var/valid = FALSE
 	var/action_count = 0
@@ -455,6 +488,7 @@ SUBSYSTEM_DEF(ai_agent)
 		catch
 			valid = FALSE
 	if(!valid)
+		restore_tick_events()
 		report_failure("AI agent tick failed or returned an invalid response; retrying with backoff.")
 		schedule_retry()
 		return
