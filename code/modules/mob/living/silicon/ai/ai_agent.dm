@@ -92,7 +92,15 @@
 	if(istype(hologram) && hologram.Impersonation == src)
 		return
 	observe_agent_laws()
-	var/channel = radio_freq ? sanitize_agent_text(get_radio_name(radio_freq, radio_freq_name), 128) : null
+	var/channel
+	if(radio_freq)
+		channel = get_radio_name(radio_freq, radio_freq_name)
+		if(!radio_freq_name && !GLOB.reserved_radio_frequencies["[radio_freq]"])
+			for(var/default_channel, frequency in GLOB.default_radio_channels)
+				if(frequency == radio_freq)
+					channel = default_channel
+					break
+		channel = sanitize_agent_text(channel, 128)
 	var/clean_text = sanitize_agent_text(text, 500)
 	if(!length(clean_text))
 		return

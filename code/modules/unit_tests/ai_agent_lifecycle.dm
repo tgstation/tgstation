@@ -797,6 +797,9 @@
 	ai.relay_speech(speaker, null, "Relayed untranslated secret", null, list())
 	event = ai.pending_events[7]
 	TEST_ASSERT_EQUAL(event["text"], "makes a strange sound.", "Relayed capture must also use the translated language")
+	ai.Hear(radio_speaker, /datum/language/common, "Custom channel", FREQ_COMMON, "Custom Common", null, list(), list(), INFINITY)
+	event = ai.pending_events[8]
+	TEST_ASSERT_EQUAL(event["channel"], "Custom Common", "Explicit channel labels must take precedence over standard names")
 
 /datum/unit_test/ai_agent_speech_gates
 
