@@ -326,7 +326,7 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
-	controller.test_payload = list("oversized" = repeat_string(65536, "x"))
+	controller.test_payload = list("oversized" = repeat_string(65536, "x"), "status" = list())
 	controller.fire()
 	TEST_ASSERT_EQUAL(controller.request_count, 0, "An oversized body must never be sent")
 	TEST_ASSERT(controller.next_request_time > world.time, "An oversized body must back off")
@@ -359,3 +359,134 @@
 	TEST_ASSERT_EQUAL(recovered.in_flight_kind, "reset", "A new round must discard the old response and reset")
 	TEST_ASSERT(!recovered.reset_complete, "A stale tick must not complete the new round reset")
 	QDEL_NULL(recovered.in_flight_request)
+
+/datum/controller/subsystem/ai_agent/test_reset/law_status
+	var/list/test_camera
+
+/datum/controller/subsystem/ai_agent/test_reset/law_status/build_tick_camera()
+	return test_camera
+
+/mob/living/silicon/ai/agent_controlled/test_power
+	var/test_lacks_power = FALSE
+
+/mob/living/silicon/ai/agent_controlled/test_power/lacks_power()
+	return test_lacks_power
+
+/mob/living/silicon/ai/agent_controlled/test_power/proc/set_test_shunted(value)
+	shunted = value
+
+/datum/unit_test/ai_agent_serialize_laws
+
+/datum/unit_test/ai_agent_serialize_laws/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/datum/ai_laws/lawset = allocate(/datum/ai_laws)
+	lawset.set_zeroth_law("Zero")
+	lawset.add_hacked_law("Hacked")
+	lawset.add_inherent_law("First")
+	lawset.add_inherent_law("Ion core", ioned = TRUE)
+	lawset.add_inherent_law("Second")
+	lawset.supplied["Ion supplied"] = TRUE
+	lawset.supplied["Supplied"] = FALSE
+	var/list/laws = controller.serialize_laws(lawset)
+	TEST_ASSERT_EQUAL(length(laws), 7, "All active laws must be present")
+	var/list/expected = list(
+		list("zeroth", 0, "Zero"),
+		list("hacked", null, "Hacked"),
+		list("inherent", 1, "First"),
+		list("ion", null, "Ion core"),
+		list("inherent", 2, "Second"),
+		list("ion", null, "Ion supplied"),
+		list("supplied", 3, "Supplied"),
+	)
+	for(var/index in 1 to length(expected))
+		var/list/law = laws[index]
+		var/list/wanted = expected[index]
+		TEST_ASSERT_EQUAL(law["kind"], wanted[1], "Law kind must follow its actual priority and ion status")
+		TEST_ASSERT_EQUAL(law["number"], wanted[2], "Only normal numbered laws consume a law number")
+		TEST_ASSERT_EQUAL(law["text"], wanted[3], "Law text must be preserved")
+	lawset.remove_inherent_law("First")
+	laws = controller.serialize_laws(lawset)
+	var/list/updated = laws[4]
+	TEST_ASSERT_EQUAL(updated["text"], "Second", "Serialization must reflect the current lawset")
+	TEST_ASSERT_EQUAL(updated["number"], 1, "Law numbers must reflect removals")
+
+/datum/unit_test/ai_agent_law_limits
+
+/datum/unit_test/ai_agent_law_limits/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/datum/ai_laws/lawset = allocate(/datum/ai_laws)
+	TEST_ASSERT_NULL(controller.serialize_laws(null), "Missing laws must fail closed")
+	TEST_ASSERT_NOTNULL(controller.serialize_laws(lawset), "A genuine empty lawset must remain valid")
+	var/text = repeat_string(500, ascii2text(233))
+	lawset.add_inherent_law(text)
+	var/list/laws = controller.serialize_laws(lawset)
+	TEST_ASSERT_NOTNULL(laws, "A 500-character law must fit even when encoded with multibyte characters")
+	var/list/law = laws[1]
+	TEST_ASSERT_EQUAL(law["text"], text, "Law text must never be truncated")
+	lawset.add_inherent_law("[text]x")
+	TEST_ASSERT_NULL(controller.serialize_laws(lawset), "A law exceeding 500 characters must reject the entire lawset")
+
+/datum/unit_test/ai_agent_serialize_status
+
+/datum/unit_test/ai_agent_serialize_status/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/obj/item/aicard/card = allocate(/obj/item/aicard)
+	var/mob/living/silicon/ai/agent_controlled/test_power/ai = allocate(/mob/living/silicon/ai/agent_controlled/test_power, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	ai.set_health(55)
+	ai.name = "Agent AI"
+	var/list/normal = controller.serialize_status(ai)
+	ai.test_lacks_power = TRUE
+	ai.battery = 1
+	var/list/backup = controller.serialize_status(ai)
+	ai.battery = 0
+	var/list/no_power = controller.serialize_status(ai)
+	ai.set_test_shunted(TRUE)
+	var/list/shunted = controller.serialize_status(ai)
+	ai.set_test_shunted(FALSE)
+	ai.forceMove(card)
+	var/list/carded = controller.serialize_status(ai)
+	ai.forceMove(run_loc_floor_bottom_left)
+	TEST_ASSERT_EQUAL(normal["name"], "Agent AI", "Status must include the current AI name")
+	TEST_ASSERT_EQUAL(normal["health"], 55, "Status must include current health")
+	TEST_ASSERT_EQUAL(normal["max_health"], ai.maxHealth, "Status must include maximum health")
+	TEST_ASSERT_EQUAL(normal["power"], "normal", "External power must take precedence over battery charge")
+	TEST_ASSERT_EQUAL(backup["power"], "backup_battery", "Unpowered AI with charge is on backup")
+	TEST_ASSERT_EQUAL(no_power["power"], "none", "Unpowered AI with no charge has no power")
+	TEST_ASSERT(!normal["carded"] && carded["carded"], "Card status must reflect the AI's current location")
+	TEST_ASSERT(!normal["shunted"], "Unshunted AI must report unshunted")
+	TEST_ASSERT(shunted["shunted"], "Shunted AI must report shunted")
+	TEST_ASSERT_NULL(controller.serialize_status(null), "Missing AI status must fail closed")
+
+/datum/unit_test/ai_agent_law_status_payload_gate
+
+/datum/unit_test/ai_agent_law_status_payload_gate/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/controller/subsystem/ai_agent/test_reset/law_status/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/law_status)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	controller.agent_ai = ai
+	TEST_ASSERT_NULL(controller.build_tick_payload(), "Missing camera perception must prevent real ticks")
+	controller.test_camera = list("area" = "Test", "x" = 1, "y" = 2, "z" = 3)
+	var/list/payload = controller.build_tick_payload()
+	TEST_ASSERT_NOTNULL(payload, "Complete perception must produce a tick payload")
+	var/list/laws = payload["laws"]
+	var/list/first_law = laws[1]
+	var/list/status = payload["status"]
+	TEST_ASSERT_EQUAL(first_law["text"], ai.laws.inherent[1], "Payload must contain the current actual law")
+	TEST_ASSERT_EQUAL(status["health"], ai.health, "Payload must contain current status")
+	status["name"] = "Example \"carded\":1"
+	payload["version"] = 1
+	payload["tick_id"] = 1
+	status["carded"] = TRUE
+	status["shunted"] = FALSE
+	var/wire_body = controller.encode_tick_payload(payload)
+	TEST_ASSERT(findtext(wire_body, "\"carded\":true"), "Card status must use a JSON boolean")
+	TEST_ASSERT(findtext(wire_body, "\"shunted\":false"), "Shunt status must use a JSON boolean")
+	var/list/decoded = json_decode(wire_body)
+	var/list/decoded_status = decoded["status"]
+	TEST_ASSERT(decoded_status["carded"] && !decoded_status["shunted"], "Encoded status must remain parseable")
+	TEST_ASSERT_EQUAL(decoded_status["name"], status["name"], "Encoding must preserve strings containing JSON-like text")
+	ai.laws.add_inherent_law(repeat_string(501, "x"))
+	TEST_ASSERT_NULL(controller.build_tick_payload(), "Invalid laws must prevent a tick")
+	TEST_ASSERT_EQUAL(controller.failures, 1, "Rejected perception must be reported")
+	TEST_ASSERT(controller.next_request_time > world.time, "Rejected perception must back off")
