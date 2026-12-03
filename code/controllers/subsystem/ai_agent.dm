@@ -221,13 +221,19 @@ SUBSYSTEM_DEF(ai_agent)
 			for(var/atom/target as anything in seen_turf)
 				if(!is_snapshot_alarm(target))
 					continue
-				if(!append_snapshot_entity(snapshot, target, "alarm", snapshot_alarm_state(target), eye))
+				var/list/alarm_state = snapshot_alarm_state(target)
+				if(!length(alarm_state))
+					continue
+				if(!append_snapshot_entity(snapshot, target, "alarm", alarm_state, eye))
 					return snapshot
 
 	for(var/distance in 0 to maximum_distance)
 		var/list/nearby_turfs = turfs_by_distance["[distance]"]
 		for(var/turf/seen_turf as anything in nearby_turfs)
-			for(var/mob/living/crew in seen_turf)
+			for(var/atom/crew_atom as anything in seen_turf)
+				if(!istype(crew_atom, /mob/living))
+					continue
+				var/mob/living/crew = crew_atom
 				if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
 					continue
 				var/list/state = list()
@@ -241,7 +247,10 @@ SUBSYSTEM_DEF(ai_agent)
 	for(var/distance in 0 to maximum_distance)
 		var/list/nearby_turfs = turfs_by_distance["[distance]"]
 		for(var/turf/seen_turf as anything in nearby_turfs)
-			for(var/obj/machinery/door/airlock/airlock in seen_turf)
+			for(var/atom/airlock_atom as anything in seen_turf)
+				if(!istype(airlock_atom, /obj/machinery/door/airlock))
+					continue
+				var/obj/machinery/door/airlock/airlock = airlock_atom
 				if(airlock.invisibility > eye.see_invisible)
 					continue
 				var/list/state = list(airlock.density ? "closed" : "open")
@@ -278,8 +287,6 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/append_snapshot_entity(list/snapshot, atom/target, kind, list/state, \
 		mob/eye/camera/ai/eye)
-	if(!length(state))
-		return TRUE
 	var/turf/entity_turf = get_turf(target)
 	if(!entity_turf || !is_camera_visible_turf(entity_turf) || target.invisibility > eye.see_invisible)
 		return TRUE
