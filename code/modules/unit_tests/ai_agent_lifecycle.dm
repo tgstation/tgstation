@@ -217,7 +217,7 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_pending = TRUE
-	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	controller.fire()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
 	TEST_ASSERT_EQUAL(controller.in_flight_kind, "reset", "Reset must precede ticks")
@@ -251,7 +251,7 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
-	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	var/list/bodies = list(
 		"not JSON",
 		"{\"version\":1,\"tick_id\":999,\"actions\":\[]}",
@@ -301,7 +301,7 @@
 	controller.reset_complete = TRUE
 	controller.fire()
 	TEST_ASSERT_EQUAL(controller.request_count, 0, "Missing perception must keep ticks disabled")
-	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	enabled.config_entry_value = FALSE
 	controller.fire()
 	enabled.config_entry_value = TRUE
@@ -326,7 +326,7 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
-	controller.test_payload = list("oversized" = repeat_string(65536, "x"), "status" = list())
+	controller.test_payload = list("oversized" = repeat_string(65536, "x"), "status" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	controller.fire()
 	TEST_ASSERT_EQUAL(controller.request_count, 0, "An oversized body must never be sent")
 	TEST_ASSERT(controller.next_request_time > world.time, "An oversized body must back off")
@@ -342,7 +342,7 @@
 	original.agent_ai = ai
 	original.reset_complete = TRUE
 	original.round_generation = 2
-	original.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	original.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	original.fire()
 	var/datum/http_request/ai_agent/test_reset/request = original.in_flight_request
 	recovered.copy_recovery_state(original)
@@ -362,9 +362,32 @@
 
 /datum/controller/subsystem/ai_agent/test_reset/law_status
 	var/list/test_camera
+	var/list/test_snapshot
+	var/request_count = 0
 
 /datum/controller/subsystem/ai_agent/test_reset/law_status/build_tick_camera()
 	return test_camera
+
+/datum/controller/subsystem/ai_agent/test_reset/law_status/build_tick_snapshot()
+	return test_snapshot
+
+/datum/controller/subsystem/ai_agent/test_reset/law_status/start_request(kind, body, tick_id)
+	request_count++
+
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot
+	var/list/test_eye_visible_turfs
+	var/turf/hidden_camera_turf
+
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/get_eye_visible_turfs()
+	return test_eye_visible_turfs
+
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/is_camera_visible_turf(turf/target)
+	return target && target != hidden_camera_turf
+
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/snapshot_alarm_state(atom/target)
+	if(istype(target, /obj/machinery/power/apc))
+		return list("power")
+	return ..()
 
 /mob/living/silicon/ai/agent_controlled/test_power
 	var/test_lacks_power = FALSE
@@ -465,13 +488,19 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/law_status/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/law_status)
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
 	controller.agent_ai = ai
-	TEST_ASSERT_NULL(controller.build_tick_payload(), "Missing camera perception must prevent real ticks")
+	controller.reset_complete = TRUE
+	controller.test_snapshot = list("entities" = list(), "truncated" = FALSE)
+	controller.begin_tick()
+	TEST_ASSERT_EQUAL(controller.request_count, 0, "Missing camera perception must prevent real ticks")
 	controller.test_camera = list("area" = "Test", "x" = 1, "y" = 2, "z" = 3)
 	var/list/payload = controller.build_tick_payload()
 	TEST_ASSERT_NOTNULL(payload, "Complete perception must produce a tick payload")
 	var/list/laws = payload["laws"]
 	var/list/first_law = laws[1]
 	var/list/status = payload["status"]
+	var/list/camera = payload["camera"]
+	TEST_ASSERT_EQUAL(camera["area"], "Test", "Payload must contain current camera area")
+	TEST_ASSERT_EQUAL(camera["x"], 1, "Payload must contain current camera coordinates")
 	TEST_ASSERT_EQUAL(first_law["text"], ai.laws.inherent[1], "Payload must contain the current actual law")
 	TEST_ASSERT_EQUAL(status["health"], ai.health, "Payload must contain current status")
 	status["name"] = "Example \"carded\":1"
@@ -479,14 +508,211 @@
 	payload["tick_id"] = 1
 	status["carded"] = TRUE
 	status["shunted"] = FALSE
+	var/list/snapshot = payload["snapshot"]
+	snapshot["truncated"] = TRUE
 	var/wire_body = controller.encode_tick_payload(payload)
 	TEST_ASSERT(findtext(wire_body, "\"carded\":true"), "Card status must use a JSON boolean")
 	TEST_ASSERT(findtext(wire_body, "\"shunted\":false"), "Shunt status must use a JSON boolean")
+	TEST_ASSERT(findtext(wire_body, "\"truncated\":true"), "Snapshot truncation must use a JSON boolean")
 	var/list/decoded = json_decode(wire_body)
 	var/list/decoded_status = decoded["status"]
+	var/list/decoded_snapshot = decoded["snapshot"]
 	TEST_ASSERT(decoded_status["carded"] && !decoded_status["shunted"], "Encoded status must remain parseable")
+	TEST_ASSERT(decoded_snapshot["truncated"], "Snapshot truncation must remain parseable")
 	TEST_ASSERT_EQUAL(decoded_status["name"], status["name"], "Encoding must preserve strings containing JSON-like text")
+
+	var/list/original_snapshot = controller.test_snapshot
+	controller.test_snapshot = null
+	controller.begin_tick()
+	controller.test_snapshot = original_snapshot
+	var/datum/ai_laws/original_laws = ai.laws
+	ai.laws = null
+	controller.begin_tick()
+	ai.laws = original_laws
+	var/original_max_health = ai.maxHealth
+	ai.maxHealth = null
+	controller.begin_tick()
+	ai.maxHealth = original_max_health
 	ai.laws.add_inherent_law(repeat_string(501, "x"))
-	TEST_ASSERT_NULL(controller.build_tick_payload(), "Invalid laws must prevent a tick")
-	TEST_ASSERT_EQUAL(controller.failures, 1, "Rejected perception must be reported")
+	controller.begin_tick()
+	TEST_ASSERT_EQUAL(controller.request_count, 0, "Incomplete perception must never start a tick request")
+	TEST_ASSERT_EQUAL(controller.failures, 5, "Every unavailable perception serializer must be reported")
 	TEST_ASSERT(controller.next_request_time > world.time, "Rejected perception must back off")
+
+/datum/unit_test/ai_agent_camera_snapshot
+
+/datum/unit_test/ai_agent_camera_snapshot/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/turf/camera_turf = run_loc_floor_bottom_left
+	var/turf/unseen_turf = get_step(camera_turf, EAST)
+	var/turf/later_turf = get_step(unseen_turf, EAST)
+	var/mob/living/silicon/ai/agent_controlled/test_power/ai = allocate(/mob/living/silicon/ai/agent_controlled/test_power, camera_turf, null, /datum/ai_laws/default/asimov)
+	ai.eyeobj.see_invisible = INVISIBILITY_MAXIMUM
+	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot)
+	controller.agent_ai = ai
+	controller.test_eye_visible_turfs = list(camera_turf, unseen_turf, later_turf)
+	controller.hidden_camera_turf = unseen_turf
+
+	var/list/camera = controller.build_tick_camera()
+	TEST_ASSERT_NOTNULL(camera, "A camera-visible AI eye should produce camera metadata")
+	TEST_ASSERT_EQUAL(camera["x"], camera_turf.x, "Camera metadata must use the eye's turf")
+	TEST_ASSERT_EQUAL(camera["y"], camera_turf.y, "Camera metadata must use the eye's turf")
+	TEST_ASSERT(istext(camera["area"]), "Camera metadata must contain the sanitized area name")
+
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, camera_turf)
+	crew.forceMove(later_turf)
+	crew.real_name = "<b>Crew & One</b>"
+	crew.name = crew.real_name
+	crew.mind = allocate(/datum/mind)
+	var/mob/living/carbon/human/consistent/unseen_crew = allocate(/mob/living/carbon/human/consistent, unseen_turf)
+	unseen_crew.forceMove(unseen_turf)
+	unseen_crew.mind = allocate(/datum/mind)
+	var/obj/machinery/airalarm/air_alarm = allocate(/obj/machinery/airalarm, camera_turf)
+	air_alarm.forceMove(camera_turf)
+	air_alarm.invisibility = 0
+	var/obj/machinery/door/airlock/airlock = allocate(/obj/machinery/door/airlock, camera_turf)
+	airlock.forceMove(camera_turf)
+	airlock.invisibility = 0
+	airlock.locked = TRUE
+	airlock.secondsElectrified = MACHINE_ELECTRIFIED_PERMANENT
+	var/obj/machinery/power/apc/apc = allocate(/obj/machinery/power/apc, unseen_turf)
+	apc.setDir(WEST)
+	apc.invisibility = 0
+
+	// APC initialization refreshes area power and makes air alarms recheck the atmosphere.
+	air_alarm.machine_stat = 0
+	air_alarm.panel_open = FALSE
+	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
+	var/list/snapshot = controller.build_tick_snapshot()
+	TEST_ASSERT_NOTNULL(snapshot, "A camera-visible eye should produce an entity snapshot")
+	var/list/entities = snapshot["entities"]
+	TEST_ASSERT_EQUAL(length(entities), 4, \
+		"Only visible alarm, crew, and airlock entities should be serialized: [json_encode(entities)]")
+	var/list/alarm_entity = entities[1]
+	var/list/apc_entity = entities[2]
+	var/list/door_entity = entities[3]
+	var/list/crew_entity = entities[4]
+	TEST_ASSERT_EQUAL(alarm_entity["kind"], "alarm", "Visible active alarms should be prioritized")
+	TEST_ASSERT_EQUAL(alarm_entity["ref"], REF(air_alarm), "The active air alarm must be included")
+	TEST_ASSERT("atmos" in alarm_entity["state"], "Air alarm state must include its active atmos warning")
+	TEST_ASSERT_EQUAL(apc_entity["kind"], "alarm", "Offset APC alarms should use their rendered turf")
+	TEST_ASSERT_EQUAL(apc_entity["x"], camera_turf.x, "Offset APC location should use its rendered turf")
+	TEST_ASSERT_EQUAL(crew_entity["kind"], "crew", "Visible crew should be included")
+	TEST_ASSERT(!findtext(crew_entity["name"], "<"), "Crew names must have markup stripped")
+	TEST_ASSERT_EQUAL(door_entity["kind"], "airlock", "Visible airlocks should be included")
+	TEST_ASSERT(entities[3]["kind"] == "airlock" && entities[4]["kind"] == "crew", \
+		"Airlocks on earlier turfs must be selected before crew on later turfs")
+	TEST_ASSERT(door_entity["ref"] == REF(airlock), "Snapshot refs must identify the actual airlock")
+	var/list/door_state = door_entity["state"]
+	TEST_ASSERT(("closed" in door_state) && ("bolted" in door_state) && ("electrified" in door_state), \
+		"Airlock state must include its visible controls")
+	TEST_ASSERT(!snapshot["truncated"], "A snapshot under the entity cap must not be truncated")
+
+	var/list/payload = controller.build_tick_payload()
+	payload["version"] = 1
+	payload["tick_id"] = 1
+	var/wire_body = controller.encode_tick_payload(payload)
+	var/list/decoded = json_decode(wire_body)
+	var/list/decoded_camera = decoded["camera"]
+	var/list/decoded_snapshot = decoded["snapshot"]
+	TEST_ASSERT_EQUAL(decoded_camera["x"], camera_turf.x, "Encoded ticks must preserve current camera coordinates")
+	TEST_ASSERT_EQUAL(length(decoded_snapshot["entities"]), 4, "Encoded ticks must preserve snapshot entities")
+	TEST_ASSERT(!decoded_snapshot["truncated"], "Encoded snapshots must preserve a false truncation flag")
+
+	controller.test_eye_visible_turfs = list(camera_turf)
+	controller.hidden_camera_turf = camera_turf
+	TEST_ASSERT_NULL(controller.build_tick_camera(), "Ticks must fail closed when the current eye turf is not camera-visible")
+	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "No snapshot may include entities without camera coverage")
+	controller.hidden_camera_turf = null
+	var/obj/item/aicard/card = allocate(/obj/item/aicard)
+	ai.forceMove(card)
+	TEST_ASSERT_NULL(controller.build_tick_camera(), "Carded AIs must not expose stale camera locations")
+	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Carded AIs must not expose stale camera entities")
+	ai.forceMove(camera_turf)
+	ai.set_test_shunted(TRUE)
+	TEST_ASSERT_NULL(controller.build_tick_camera(), "Shunted AIs must not expose stale camera locations")
+	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Shunted AIs must not expose stale camera entities")
+	ai.set_test_shunted(FALSE)
+	controller.reset_complete = TRUE
+	TEST_ASSERT(controller.can_send_tick(), "An available camera should permit ticks after reset")
+	for(var/restoration_state in list(POWER_RESTORATION_START, POWER_RESTORATION_SEARCH_APC, POWER_RESTORATION_APC_FOUND))
+		ai.setAiRestorePowerRoutine(restoration_state)
+		TEST_ASSERT(!controller.can_send_tick(), "Power restoration must prevent camera ticks")
+		TEST_ASSERT_NULL(controller.build_tick_camera(), "Power restoration must not expose camera locations")
+		TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Power restoration must not expose camera entities")
+	ai.setAiRestorePowerRoutine(POWER_RESTORATION_OFF)
+	TEST_ASSERT(controller.can_send_tick(), "Restored power should permit camera ticks again")
+	TEST_ASSERT_NOTNULL(controller.build_tick_camera(), "Restored power should permit camera metadata again")
+	TEST_ASSERT_NOTNULL(controller.build_tick_snapshot(), "Restored power should permit camera snapshots again")
+
+/datum/unit_test/ai_agent_snapshot_alarm_display
+
+/datum/unit_test/ai_agent_snapshot_alarm_display/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/obj/machinery/airalarm/air_alarm = allocate(/obj/machinery/airalarm, run_loc_floor_bottom_left)
+	var/obj/machinery/firealarm/fire_alarm = allocate(/obj/machinery/firealarm, run_loc_floor_bottom_left)
+	air_alarm.machine_stat = 0
+	air_alarm.panel_open = FALSE
+	air_alarm.shorted = FALSE
+	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
+	air_alarm.area_danger = FALSE
+	TEST_ASSERT("atmos" in controller.snapshot_alarm_state(air_alarm), "A displayed air hazard must be reported")
+	for(var/unavailable_state in list(NOPOWER, BROKEN))
+		air_alarm.machine_stat = unavailable_state
+		TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Unpowered or broken air alarms must not report stale hazards")
+	air_alarm.machine_stat = 0
+	air_alarm.shorted = TRUE
+	TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Shorted air alarms must not report stale hazards")
+	air_alarm.shorted = FALSE
+	air_alarm.panel_open = TRUE
+	TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Open air alarm panels must hide hazard warnings")
+	air_alarm.panel_open = FALSE
+	air_alarm.danger_level = AIR_ALARM_ALERT_WARNING
+	TEST_ASSERT("atmos" in controller.snapshot_alarm_state(air_alarm), "A displayed air warning must be reported")
+	air_alarm.danger_level = AIR_ALARM_ALERT_NONE
+	air_alarm.area_danger = TRUE
+	TEST_ASSERT("atmos" in controller.snapshot_alarm_state(air_alarm), "A displayed area warning must be reported")
+	air_alarm.area_danger = FALSE
+	TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Safe air alarms must not report warnings")
+
+	var/area/fire_area = fire_alarm.my_area
+	var/original_fire = fire_area.fire
+	fire_area.fire = TRUE
+	fire_alarm.machine_stat = 0
+	fire_alarm.panel_open = FALSE
+	var/list/active_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.machine_stat = NOPOWER
+	var/list/unpowered_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.machine_stat = 0
+	fire_alarm.panel_open = TRUE
+	var/list/open_panel_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.panel_open = FALSE
+	fire_alarm.obj_flags |= EMAGGED
+	var/list/emagged_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.obj_flags &= ~EMAGGED
+	var/list/restored_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_area.fire = original_fire
+	TEST_ASSERT("fire" in active_fire, "A displayed fire warning must be reported")
+	TEST_ASSERT(!length(unpowered_fire), "Unpowered fire alarms must not report warnings")
+	TEST_ASSERT(!length(open_panel_fire), "Open fire alarm panels must hide warnings")
+	TEST_ASSERT(!length(emagged_fire), "Emagged fire alarm displays must override area fire warnings")
+	TEST_ASSERT("fire" in restored_fire, "An available fire alarm must report warnings again")
+
+/datum/unit_test/ai_agent_snapshot_entity_limit
+
+/datum/unit_test/ai_agent_snapshot_entity_limit/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot)
+	controller.agent_ai = ai
+	var/list/snapshot = list("entities" = list(), "truncated" = FALSE)
+	var/list/visible_turfs = list(run_loc_floor_bottom_left)
+	var/obj/machinery/door/airlock/airlock = allocate(/obj/machinery/door/airlock, run_loc_floor_bottom_left)
+	for(var/index in 1 to 61)
+		var/added = controller.append_snapshot_entity(snapshot, airlock, "airlock", list("closed"), ai.eyeobj, visible_turfs)
+		if(index <= 60)
+			TEST_ASSERT(added, "Entities within the protocol cap must be kept")
+		else
+			TEST_ASSERT(!added, "The first entity over the cap must stop snapshot generation")
+	TEST_ASSERT_EQUAL(length(snapshot["entities"]), 60, "Snapshot size must match the protocol entity limit")
+	TEST_ASSERT(snapshot["truncated"], "Snapshots that omit entities must report truncation")

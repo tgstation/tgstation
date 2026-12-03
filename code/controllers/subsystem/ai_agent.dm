@@ -1,3 +1,7 @@
+/// Keep in sync with MAX_ENTITIES in the agent protocol.
+#define AI_AGENT_MAX_SNAPSHOT_ENTITIES 60
+#define AI_AGENT_SNAPSHOT_TEXT_LIMIT 128
+
 SUBSYSTEM_DEF(ai_agent)
 	name = "AI Agent"
 	wait = 1 SECONDS
@@ -147,23 +151,199 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/can_send_tick()
 	return CONFIG_GET(flag/ai_agent_enabled) && reset_complete && !reset_pending && \
-		!QDELETED(agent_ai) && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
+		can_perceive_camera() && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
 
-/// Camera perception remains unavailable until #51.
+/datum/controller/subsystem/ai_agent/proc/can_perceive_camera()
+	return !QDELETED(agent_ai) && isturf(agent_ai.loc) && !agent_ai.shunted && !agent_ai.aiRestorePowerRoutine
+
+/// Return null when the AI eye does not have a camera-visible location.
 /datum/controller/subsystem/ai_agent/proc/build_tick_camera()
-	return null
+	if(!can_perceive_camera())
+		return null
+	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
+	if(QDELETED(eye))
+		return null
+	var/turf/camera_turf = get_turf(eye)
+	if(!camera_turf || !is_camera_visible_turf(camera_turf))
+		return null
+	var/camera_area = sanitize_snapshot_text(get_area_name(camera_turf, TRUE))
+	if(!length(camera_area))
+		return null
+	return list(
+		"area" = camera_area,
+		"camera_ref" = null,
+		"x" = camera_turf.x,
+		"y" = camera_turf.y,
+		"z" = camera_turf.z,
+	)
+
+/datum/controller/subsystem/ai_agent/proc/is_camera_visible_turf(turf/target)
+	return target && SScameras.is_visible_by_cameras(target)
+
+/datum/controller/subsystem/ai_agent/proc/get_eye_visible_turfs()
+	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
+	if(QDELETED(eye))
+		return null
+	return eye.get_visible_turfs()
+
+/datum/controller/subsystem/ai_agent/proc/sanitize_snapshot_text(text)
+	if(!istext(text))
+		return null
+	return strip_html_full(text, AI_AGENT_SNAPSHOT_TEXT_LIMIT)
+
+/datum/controller/subsystem/ai_agent/proc/build_tick_snapshot()
+	// This runs only for scheduled ticks; subsystem wait and tick interval bound scan frequency.
+	if(!can_perceive_camera())
+		return null
+	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
+	var/turf/eye_turf = get_turf(eye)
+	var/list/eye_visible_turfs = get_eye_visible_turfs()
+	if(!eye_turf || !islist(eye_visible_turfs))
+		return null
+
+	var/list/visible_turfs = list()
+	for(var/turf/seen_turf as anything in eye_visible_turfs)
+		if(!is_camera_visible_turf(seen_turf))
+			continue
+		visible_turfs += seen_turf
+
+	if(!length(visible_turfs))
+		return null
+
+	var/list/snapshot = list(
+		"entities" = list(),
+		"truncated" = FALSE,
+	)
+
+	// Report visible emergencies first, then crew and doors, in the eye's turf order.
+	for(var/turf/seen_turf as anything in visible_turfs)
+		var/list/candidate_turfs = list(seen_turf)
+		for(var/direction in list(NORTH, SOUTH, EAST, WEST))
+			var/turf/neighbor = get_step(seen_turf, direction)
+			if(neighbor)
+				candidate_turfs += neighbor
+		for(var/turf/candidate_turf as anything in candidate_turfs)
+			for(var/atom/target as anything in candidate_turf)
+				if(!is_snapshot_alarm(target) || get_snapshot_entity_turf(target) != seen_turf)
+					continue
+				var/list/alarm_state = snapshot_alarm_state(target)
+				if(!length(alarm_state))
+					continue
+				if(!append_snapshot_entity(snapshot, target, "alarm", alarm_state, eye, visible_turfs))
+					return snapshot
+
+	for(var/turf/seen_turf as anything in visible_turfs)
+		for(var/atom/target as anything in seen_turf)
+			if(istype(target, /mob/living))
+				var/mob/living/crew = target
+				if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
+					continue
+				var/list/state = list()
+				if(crew.stat == DEAD)
+					state += "dead"
+				else if(crew.health <= crew.crit_threshold)
+					state += "crit"
+				if(!append_snapshot_entity(snapshot, crew, "crew", state, eye, visible_turfs))
+					return snapshot
+			else if(istype(target, /obj/machinery/door/airlock))
+				var/obj/machinery/door/airlock/airlock = target
+				if(airlock.invisibility > eye.see_invisible)
+					continue
+				var/list/state = list(airlock.density ? "closed" : "open")
+				if(airlock.locked)
+					state += "bolted"
+				if(airlock.isElectrified())
+					state += "electrified"
+				if(!append_snapshot_entity(snapshot, airlock, "airlock", state, eye, visible_turfs))
+					return snapshot
+
+	return snapshot
+
+/datum/controller/subsystem/ai_agent/proc/is_snapshot_alarm(atom/target)
+	return istype(target, /obj/machinery/firealarm) || \
+		istype(target, /obj/machinery/airalarm) || \
+		istype(target, /obj/machinery/power/apc)
+
+/datum/controller/subsystem/ai_agent/proc/snapshot_alarm_state(atom/target)
+	var/list/state = list()
+	if(istype(target, /obj/machinery/firealarm))
+		var/obj/machinery/firealarm/fire_alarm = target
+		if(fire_alarm.panel_open || (fire_alarm.machine_stat & NOPOWER) || (fire_alarm.obj_flags & EMAGGED))
+			return state
+		if(fire_alarm.my_area?.fire || LAZYLEN(fire_alarm.my_area?.active_firelocks))
+			state += "fire"
+	else if(istype(target, /obj/machinery/airalarm))
+		var/obj/machinery/airalarm/air_alarm = target
+		if(air_alarm.panel_open || (air_alarm.machine_stat & (NOPOWER|BROKEN)) || air_alarm.shorted)
+			return state
+		if(air_alarm.danger_level || air_alarm.area_danger)
+			state += "atmos"
+	else if(istype(target, /obj/machinery/power/apc))
+		var/obj/machinery/power/apc/apc = target
+		var/datum/alarm_handler/alarm_manager = apc.alarm_manager
+		if(alarm_manager && LAZYLEN(LAZYACCESS(alarm_manager.sent_alarms, ALARM_POWER)))
+			state += "power"
+	return state
+
+/datum/controller/subsystem/ai_agent/proc/get_snapshot_entity_turf(atom/target)
+	if(istype(target, /obj/machinery/power/apc))
+		return get_turf_pixel(target)
+	return get_turf(target)
+
+/datum/controller/subsystem/ai_agent/proc/append_snapshot_entity(list/snapshot, atom/target, kind, list/state, \
+		mob/eye/camera/ai/eye, list/visible_turfs)
+	var/turf/entity_turf = get_snapshot_entity_turf(target)
+	if(!entity_turf || !(entity_turf in visible_turfs) || target.invisibility > eye.see_invisible)
+		return TRUE
+	var/ref = REF(target)
+	if(!istext(ref) || length(ref) > 64)
+		return TRUE
+	var/entity_name = target.name
+	var/job
+	if(ishuman(target))
+		var/mob/living/carbon/human/human = target
+		entity_name = human.get_visible_name()
+		job = human.get_assignment("Unknown", "Unknown")
+	else if(ismob(target))
+		var/mob/target_mob = target
+		job = target_mob.mind?.assigned_role?.title
+	entity_name = sanitize_snapshot_text(entity_name)
+	if(!length(entity_name))
+		entity_name = "Unknown"
+	if(istext(job))
+		job = sanitize_snapshot_text(job)
+	var/list/entities = snapshot["entities"]
+	if(length(entities) >= AI_AGENT_MAX_SNAPSHOT_ENTITIES)
+		snapshot["truncated"] = TRUE
+		return FALSE
+	var/list/entity = list(
+		"ref" = ref,
+		"kind" = kind,
+		"name" = entity_name,
+		"x" = entity_turf.x,
+		"y" = entity_turf.y,
+		"state" = state,
+	)
+	if(istext(job))
+		entity["job"] = job
+	entities += list(entity)
+	return TRUE
 
 /datum/controller/subsystem/ai_agent/proc/build_tick_payload()
 	var/list/camera = build_tick_camera()
 	if(!islist(camera))
+		report_failure("AI agent camera has no visible location; retrying with backoff.")
+		schedule_retry()
 		return null
 	var/list/laws = serialize_laws(agent_ai?.laws)
 	var/list/status = serialize_status(agent_ai)
-	if(isnull(laws) || isnull(status))
-		report_failure("AI agent cannot serialize the complete lawset or status; retrying with backoff.")
+	var/list/snapshot = build_tick_snapshot()
+	if(isnull(laws) || isnull(status) || !islist(snapshot))
+		report_failure("AI agent cannot serialize a complete lawset, status, or camera snapshot; \
+			retrying with backoff.")
 		schedule_retry()
 		return null
-	return list("laws" = laws, "status" = status, "camera" = camera)
+	return list("laws" = laws, "status" = status, "camera" = camera, "snapshot" = snapshot)
 
 /// Preserve law order and text; ion laws have no stable numeric identifier.
 /datum/controller/subsystem/ai_agent/proc/serialize_laws(datum/ai_laws/lawset)
@@ -195,6 +375,9 @@ SUBSYSTEM_DEF(ai_agent)
 	result += list(list("kind" = kind, "number" = number, "text" = text))
 	return TRUE
 
+#undef AI_AGENT_MAX_SNAPSHOT_ENTITIES
+#undef AI_AGENT_SNAPSHOT_TEXT_LIMIT
+
 /datum/controller/subsystem/ai_agent/proc/serialize_status(mob/living/silicon/ai/ai)
 	if(QDELETED(ai) || !istext(ai.name) || !isnum(ai.health) || !isnum(ai.maxHealth))
 		return null
@@ -215,12 +398,22 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/status = payload["status"]
 	var/list/other_fields = payload.Copy()
 	other_fields -= "status"
+	var/list/snapshot = payload["snapshot"]
+	if(!islist(snapshot))
+		return null
+	other_fields -= "snapshot"
 	var/list/status_fields = status.Copy()
 	status_fields -= "carded"
 	status_fields -= "shunted"
 	var/status_prefix = length(status_fields) ? "[copytext(json_encode(status_fields), 1, -1)]," : "{"
+	var/list/snapshot_fields = snapshot.Copy()
+	snapshot_fields -= "truncated"
+	var/snapshot_prefix = length(snapshot_fields) ? "[copytext(json_encode(snapshot_fields), 1, -1)]," : "{"
 	var/other_json = json_encode(other_fields)
-	return "[copytext(other_json, 1, -1)],\"status\":[status_prefix]\"carded\":[status["carded"] ? "true" : "false"],\"shunted\":[status["shunted"] ? "true" : "false"]}}"
+	var/status_json = "[status_prefix]\"carded\":[status["carded"] ? "true" : "false"], \
+		\"shunted\":[status["shunted"] ? "true" : "false"]}"
+	var/snapshot_json = "[snapshot_prefix]\"truncated\":[snapshot["truncated"] ? "true" : "false"]}"
+	return "[copytext(other_json, 1, -1)],\"status\":[status_json],\"snapshot\":[snapshot_json]}"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
@@ -228,8 +421,8 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/payload = build_tick_payload()
 	if(!islist(payload))
 		return
-	if(!islist(payload["status"]))
-		report_failure("AI agent tick has no valid status; retrying with backoff.")
+	if(!islist(payload["status"]) || !islist(payload["snapshot"]))
+		report_failure("AI agent tick has no complete status or snapshot; retrying with backoff.")
 		schedule_retry()
 		return
 	var/tick_id = next_tick_id++
