@@ -173,3 +173,189 @@
 		TEST_ASSERT(!controller.reset_complete && controller.reset_pending, "Failed reset must remain pending")
 		TEST_ASSERT(controller.next_request_time > world.time, "Failed reset must back off before retrying")
 	TEST_ASSERT_EQUAL(controller.failures, length(responses), "Every reset failure should be reported explicitly")
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick
+	var/list/test_payload
+	var/request_count = 0
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/build_tick_payload()
+	return test_payload?.Copy()
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/start_request(kind, body, tick_id)
+	if(in_flight_request)
+		return
+	var/datum/http_request/ai_agent/test_reset/request = new
+	request.body = body
+	in_flight_request = request
+	in_flight_kind = kind
+	in_flight_tick_id = tick_id
+	in_flight_ai = kind == "tick" ? agent_ai : null
+	in_flight_generation = round_generation
+	request_count++
+
+/// Restore config even if a test assertion aborts Run().
+/datum/ai_agent_test_config_guard
+	var/datum/config_entry/flag/enabled
+	var/old_enabled
+
+/datum/ai_agent_test_config_guard/New()
+	. = ..()
+	enabled = config.entries_by_type[/datum/config_entry/flag/ai_agent_enabled]
+	old_enabled = enabled.config_entry_value
+	enabled.config_entry_value = TRUE
+
+/datum/ai_agent_test_config_guard/Destroy()
+	enabled.config_entry_value = old_enabled
+	enabled = null
+	return ..()
+
+/datum/unit_test/ai_agent_tick_transport
+
+/datum/unit_test/ai_agent_tick_transport/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_pending = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	controller.fire()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	TEST_ASSERT_EQUAL(controller.in_flight_kind, "reset", "Reset must precede ticks")
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.request_count, 1, "An incomplete reset must retain the request lock")
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"ok\":true}", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+	request = controller.in_flight_request
+	TEST_ASSERT_EQUAL(controller.in_flight_kind, "tick", "A tick may start after reset succeeds")
+	var/list/sent = json_decode(request.body)
+	TEST_ASSERT_EQUAL(sent["version"], 1, "Tick must carry the protocol version")
+	TEST_ASSERT_EQUAL(sent["tick_id"], 1, "The first tick must have a positive correlation ID")
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.request_count, 2, "An incomplete tick must retain the request lock")
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[]}", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+	TEST_ASSERT_NULL(controller.in_flight_request, "A completed tick must release the request lock")
+	TEST_ASSERT(controller.next_request_time > world.time, "Successful ticks must respect the configured interval")
+	controller.next_request_time = 0
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.in_flight_tick_id, 2, "Tick IDs must increase within the round")
+	QDEL_NULL(controller.in_flight_request)
+
+/datum/unit_test/ai_agent_tick_responses
+
+/datum/unit_test/ai_agent_tick_responses/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	var/list/bodies = list(
+		"not JSON",
+		"{\"version\":1,\"tick_id\":999,\"actions\":\[]}",
+		"{\"version\":2,\"tick_id\":1,\"actions\":\[]}",
+		"{\"version\":1,\"tick_id\":1,\"actions\":\"invalid\"}",
+		"{\"version\":1,\"tick_id\":1,\"actions\":\[1]}",
+		"{\"version\":1,\"tick_id\":1,\"actions\":\[{},{},{},{}]}",
+	)
+	for(var/body in bodies)
+		controller.next_request_time = 0
+		controller.next_tick_id = 1
+		controller.fire()
+		var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+		request._raw_response = json_encode(list("status_code" = 200, "body" = body, "headers" = list()))
+		request.complete = TRUE
+		controller.fire()
+		TEST_ASSERT_NULL(controller.in_flight_request, "Invalid completed responses must release the lock")
+		TEST_ASSERT(controller.next_request_time > world.time, "Invalid tick responses must back off")
+	TEST_ASSERT_EQUAL(controller.failures, length(bodies), "Each invalid tick response must be reported")
+	controller.next_request_time = 0
+	controller.fire()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	request.complete = TRUE
+	request._raw_response = "network timeout"
+	controller.fire()
+	TEST_ASSERT_NULL(controller.in_flight_request, "A completed timeout must release the request lock")
+	TEST_ASSERT(controller.next_request_time > world.time, "A timeout must back off")
+	TEST_ASSERT_EQUAL(controller.failures, length(bodies) + 1, "A timeout must be reported")
+	for(var/attempt in 1 to 2)
+		controller.next_request_time = 0
+		controller.next_tick_id = 1
+		controller.fire()
+		request = controller.in_flight_request
+		request.complete = TRUE
+		request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"say_radio\"}]}", "headers" = list()))
+		controller.fire()
+	TEST_ASSERT_EQUAL(controller.failures, length(bodies) + 2, "Unavailable action dispatch must be reported once")
+
+/datum/unit_test/ai_agent_tick_gates
+
+/datum/unit_test/ai_agent_tick_gates/Run()
+	var/datum/ai_agent_test_config_guard/guard = allocate(/datum/ai_agent_test_config_guard)
+	var/datum/config_entry/flag/enabled = guard.enabled
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.request_count, 0, "Missing perception must keep ticks disabled")
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	enabled.config_entry_value = FALSE
+	controller.fire()
+	enabled.config_entry_value = TRUE
+	ai.stat = DEAD
+	controller.fire()
+	ai.stat = 0
+	ai.is_agent_controlled = FALSE
+	controller.fire()
+	ai.is_agent_controlled = TRUE
+	controller.agent_ai = null
+	controller.fire()
+	controller.agent_ai = ai
+	controller.reset_complete = FALSE
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.request_count, 0, "Disabled, dead, unregistered or unreset agents must not tick")
+
+/datum/unit_test/ai_agent_tick_body_limit
+
+/datum/unit_test/ai_agent_tick_body_limit/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("oversized" = repeat_string(65536, "x"))
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.request_count, 0, "An oversized body must never be sent")
+	TEST_ASSERT(controller.next_request_time > world.time, "An oversized body must back off")
+	TEST_ASSERT_EQUAL(controller.failures, 1, "An oversized body must be reported")
+
+/datum/unit_test/ai_agent_tick_recovery_and_stale
+
+/datum/unit_test/ai_agent_tick_recovery_and_stale/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/original = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	original.agent_ai = ai
+	original.reset_complete = TRUE
+	original.round_generation = 2
+	original.test_payload = list("laws" = list(), "status" = list(), "camera" = list())
+	original.fire()
+	var/datum/http_request/ai_agent/test_reset/request = original.in_flight_request
+	recovered.copy_recovery_state(original)
+	original.in_flight_request = null
+	TEST_ASSERT_EQUAL(recovered.in_flight_request, request, "Recovery must preserve the in-flight lock")
+	TEST_ASSERT_EQUAL(recovered.in_flight_tick_id, 1, "Recovery must preserve response correlation")
+	TEST_ASSERT_EQUAL(recovered.next_tick_id, 2, "Recovery must preserve tick scheduling state")
+	recovered.round_generation++
+	recovered.reset_pending = TRUE
+	recovered.reset_complete = FALSE
+	request.complete = TRUE
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[]}", "headers" = list()))
+	recovered.fire()
+	TEST_ASSERT_EQUAL(recovered.in_flight_kind, "reset", "A new round must discard the old response and reset")
+	TEST_ASSERT(!recovered.reset_complete, "A stale tick must not complete the new round reset")
+	QDEL_NULL(recovered.in_flight_request)
