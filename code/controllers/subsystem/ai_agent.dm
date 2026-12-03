@@ -149,9 +149,78 @@ SUBSYSTEM_DEF(ai_agent)
 	return CONFIG_GET(flag/ai_agent_enabled) && reset_complete && !reset_pending && \
 		!QDELETED(agent_ai) && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
 
-/// Return null until #50 and #51 provide a complete, current protocol-v1 payload.
-/datum/controller/subsystem/ai_agent/proc/build_tick_payload()
+/// Camera perception remains unavailable until #51.
+/datum/controller/subsystem/ai_agent/proc/build_tick_camera()
 	return null
+
+/datum/controller/subsystem/ai_agent/proc/build_tick_payload()
+	var/list/camera = build_tick_camera()
+	if(!islist(camera))
+		return null
+	var/list/laws = serialize_laws(agent_ai?.laws)
+	var/list/status = serialize_status(agent_ai)
+	if(isnull(laws) || isnull(status))
+		report_failure("AI agent cannot serialize the complete lawset or status; retrying with backoff.")
+		schedule_retry()
+		return null
+	return list("laws" = laws, "status" = status, "camera" = camera)
+
+/// Preserve law order and text; ion laws have no stable numeric identifier.
+/datum/controller/subsystem/ai_agent/proc/serialize_laws(datum/ai_laws/lawset)
+	if(QDELETED(lawset))
+		return null
+	var/list/result = list()
+	if(lawset.zeroth)
+		if(!append_serialized_law(result, "zeroth", 0, lawset.zeroth))
+			return null
+	for(var/law in lawset.hacked)
+		if(!append_serialized_law(result, "hacked", null, law))
+			return null
+	var/number = 1
+	for(var/law, is_ioned in lawset.inherent)
+		if(!append_serialized_law(result, is_ioned ? "ion" : "inherent", is_ioned ? null : number, law))
+			return null
+		if(!is_ioned)
+			number++
+	for(var/law, is_ioned in lawset.supplied)
+		if(!append_serialized_law(result, is_ioned ? "ion" : "supplied", is_ioned ? null : number, law))
+			return null
+		if(!is_ioned)
+			number++
+	return result
+
+/datum/controller/subsystem/ai_agent/proc/append_serialized_law(list/result, kind, number, text)
+	if(!istext(text) || length_char(text) > 500)
+		return FALSE
+	result += list(list("kind" = kind, "number" = number, "text" = text))
+	return TRUE
+
+/datum/controller/subsystem/ai_agent/proc/serialize_status(mob/living/silicon/ai/ai)
+	if(QDELETED(ai) || !istext(ai.name) || !isnum(ai.health) || !isnum(ai.maxHealth))
+		return null
+	var/power = "normal"
+	if(ai.lacks_power())
+		power = ai.battery > 0 ? "backup_battery" : "none"
+	return list(
+		"name" = ai.name,
+		"health" = ai.health,
+		"max_health" = ai.maxHealth,
+		"power" = power,
+		"carded" = istype(ai.loc, /obj/item/aicard),
+		"shunted" = ai.shunted,
+	)
+
+/// DM represents booleans as numbers; write these protocol fields as JSON booleans.
+/datum/controller/subsystem/ai_agent/proc/encode_tick_payload(list/payload)
+	var/list/status = payload["status"]
+	var/list/other_fields = payload.Copy()
+	other_fields -= "status"
+	var/list/status_fields = status.Copy()
+	status_fields -= "carded"
+	status_fields -= "shunted"
+	var/status_prefix = length(status_fields) ? "[copytext(json_encode(status_fields), 1, -1)]," : "{"
+	var/other_json = json_encode(other_fields)
+	return "[copytext(other_json, 1, -1)],\"status\":[status_prefix]\"carded\":[status["carded"] ? "true" : "false"],\"shunted\":[status["shunted"] ? "true" : "false"]}}"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
@@ -159,10 +228,14 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/payload = build_tick_payload()
 	if(!islist(payload))
 		return
+	if(!islist(payload["status"]))
+		report_failure("AI agent tick has no valid status; retrying with backoff.")
+		schedule_retry()
+		return
 	var/tick_id = next_tick_id++
 	payload["version"] = 1
 	payload["tick_id"] = tick_id
-	var/body = json_encode(payload)
+	var/body = encode_tick_payload(payload)
 	if(length(body) > 65536)
 		report_failure("AI agent tick exceeds the protocol body limit; retrying with backoff.")
 		schedule_retry()
