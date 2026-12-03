@@ -32,8 +32,8 @@ GLOBAL_LIST_INIT(public_camera_networks, list(
 	interaction_flags_machine = INTERACT_MACHINE_ALLOW_SILICON|INTERACT_MACHINE_REQUIRES_SIGHT
 
 	var/list/network = list(CAMERANET_NETWORK_SS13)
-	/// List of custom networks that a player has created
-	var/list/custom_networks
+	/// Setting a custom list of networks locks us out of restricted camera networks
+	var/player_configured = FALSE
 	var/obj/machinery/camera/active_camera
 	/// The turf where the camera was last updated.
 	var/turf/last_camera_turf
@@ -69,22 +69,16 @@ GLOBAL_LIST_INIT(public_camera_networks, list(
 	. = ..()
 	circuit?.configure_machine(src)
 
-/// Applies the passed in networks, sorting them if they're a player-made network or a public one
+/// Applies player-configured networks
 /obj/machinery/computer/security/proc/set_networks(list/requested)
-	var/list/new_network = list()
-	var/list/new_custom = list()
-	for(var/network_name in requested)
-		if(network_name in GLOB.public_camera_networks)
-			new_network |= network_name
-		else
-			new_custom |= network_name
-	network = new_network
-	custom_networks = new_custom
+	network = requested.Copy()
+	player_configured = TRUE
+
+/obj/machinery/computer/security/proc/get_viewable_networks()
+	return player_configured ? network - SScameras.restricted_networks : network
 
 /obj/machinery/computer/security/proc/can_view_camera(obj/machinery/camera/camera)
-	if(length(camera.network & network))
-		return TRUE
-	return camera.custom_network && length(custom_networks) && length(camera.network & custom_networks)
+	return length(camera.network & get_viewable_networks()) > 0
 
 /obj/machinery/computer/security/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
@@ -134,7 +128,7 @@ GLOBAL_LIST_INIT(public_camera_networks, list(
 	var/list/data = list()
 	data["network"] = network
 	data["mapRef"] = cam_screen.assigned_map
-	data["cameras"] = SScameras.get_available_cameras_data(network, custom_networks_available = custom_networks)
+	data["cameras"] = SScameras.get_available_cameras_data(get_viewable_networks())
 	return data
 
 /obj/machinery/computer/security/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
