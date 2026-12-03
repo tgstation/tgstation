@@ -227,7 +227,7 @@ SUBSYSTEM_DEF(ai_agent)
 	for(var/distance in 0 to maximum_distance)
 		var/list/nearby_turfs = turfs_by_distance["[distance]"]
 		for(var/turf/seen_turf as anything in nearby_turfs)
-			for(var/mob/living/crew as anything in seen_turf)
+			for(var/mob/living/crew in seen_turf)
 				if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
 					continue
 				var/list/state = list()
@@ -241,7 +241,7 @@ SUBSYSTEM_DEF(ai_agent)
 	for(var/distance in 0 to maximum_distance)
 		var/list/nearby_turfs = turfs_by_distance["[distance]"]
 		for(var/turf/seen_turf as anything in nearby_turfs)
-			for(var/obj/machinery/door/airlock/airlock as anything in seen_turf)
+			for(var/obj/machinery/door/airlock/airlock in seen_turf)
 				if(airlock.invisibility > eye.see_invisible)
 					continue
 				var/list/state = list(airlock.density ? "closed" : "open")
