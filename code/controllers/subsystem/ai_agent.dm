@@ -5,6 +5,14 @@ SUBSYSTEM_DEF(ai_agent)
 
 	var/mob/living/silicon/ai/agent_controlled/agent_ai
 	var/datum/http_request/ai_agent/in_flight_request
+	/// Reset is the default for lifecycle tests and requests created before tick support.
+	var/in_flight_kind = "reset"
+	var/in_flight_tick_id
+	var/mob/living/silicon/ai/agent_controlled/in_flight_ai
+	var/round_generation = 0
+	var/in_flight_generation = 0
+	var/next_tick_id = 1
+	var/actions_unavailable_reported = FALSE
 	var/reset_pending = FALSE
 	var/next_request_time = 0
 	var/retry_delay = 1 SECONDS
@@ -17,16 +25,27 @@ SUBSYSTEM_DEF(ai_agent)
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/ai_agent/Recover()
-	agent_ai = SSai_agent.agent_ai
-	in_flight_request = SSai_agent.in_flight_request
-	reset_pending = SSai_agent.reset_pending
-	reset_complete = SSai_agent.reset_complete
-	next_request_time = SSai_agent.next_request_time
-	retry_delay = SSai_agent.retry_delay
+	copy_recovery_state(SSai_agent)
+
+/datum/controller/subsystem/ai_agent/proc/copy_recovery_state(datum/controller/subsystem/ai_agent/previous)
+	agent_ai = previous.agent_ai
+	in_flight_request = previous.in_flight_request
+	in_flight_kind = previous.in_flight_kind
+	in_flight_tick_id = previous.in_flight_tick_id
+	in_flight_ai = previous.in_flight_ai
+	round_generation = previous.round_generation
+	in_flight_generation = previous.in_flight_generation
+	next_tick_id = previous.next_tick_id
+	actions_unavailable_reported = previous.actions_unavailable_reported
+	reset_pending = previous.reset_pending
+	reset_complete = previous.reset_complete
+	next_request_time = previous.next_request_time
+	retry_delay = previous.retry_delay
 
 /datum/controller/subsystem/ai_agent/Destroy()
 	agent_ai = null
 	in_flight_request = null
+	in_flight_ai = null
 	return ..()
 
 /datum/controller/subsystem/ai_agent/proc/on_round_start()
@@ -34,8 +53,13 @@ SUBSYSTEM_DEF(ai_agent)
 	if(!CONFIG_GET(flag/ai_agent_enabled))
 		return
 	can_fire = TRUE
+	round_generation++
+	next_tick_id = 1
+	actions_unavailable_reported = FALSE
 	reset_pending = TRUE
 	reset_complete = FALSE
+	next_request_time = 0
+	retry_delay = 1 SECONDS
 	var/datum/job/ai/ai_job = SSjob.get_job_type(/datum/job/ai)
 	if(!can_fill_job(ai_job))
 		return
@@ -91,41 +115,114 @@ SUBSYSTEM_DEF(ai_agent)
 			return
 		var/datum/http_response/response = in_flight_request.into_response()
 		QDEL_NULL(in_flight_request)
-		reset_complete = FALSE
-		if(!response.errored && response.status_code == 200)
-			try
-				var/list/body = json_decode(response.body)
-				reset_complete = islist(body) && body["ok"] == TRUE
-			catch
-				reset_complete = FALSE
+		if(in_flight_generation == round_generation)
+			if(in_flight_kind == "reset")
+				finish_reset(response)
+			else if(in_flight_kind == "tick")
+				finish_tick(response)
 		qdel(response)
-		if(reset_complete)
-			reset_pending = FALSE
-			retry_delay = 1 SECONDS
-		else
-			report_failure("AI agent reset failed; retrying with backoff.")
-			schedule_retry()
-	if(!CONFIG_GET(flag/ai_agent_enabled) || !reset_pending || world.time < next_request_time)
+		in_flight_ai = null
+		in_flight_tick_id = null
+	if(!CONFIG_GET(flag/ai_agent_enabled) || world.time < next_request_time)
 		return
-	begin_reset()
+	if(reset_pending)
+		begin_reset()
+	else if(can_send_tick())
+		begin_tick()
+
+/datum/controller/subsystem/ai_agent/proc/finish_reset(datum/http_response/response)
+	reset_complete = FALSE
+	if(!response.errored && response.status_code == 200)
+		try
+			var/list/body = json_decode(response.body)
+			reset_complete = islist(body) && body["ok"] == TRUE
+		catch
+			reset_complete = FALSE
+	if(reset_complete)
+		reset_pending = FALSE
+		retry_delay = 1 SECONDS
+	else
+		report_failure("AI agent reset failed; retrying with backoff.")
+		schedule_retry()
+
+/datum/controller/subsystem/ai_agent/proc/can_send_tick()
+	return CONFIG_GET(flag/ai_agent_enabled) && reset_complete && !reset_pending && \
+		!QDELETED(agent_ai) && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
+
+/// Return null until #50 and #51 provide a complete, current protocol-v1 payload.
+/datum/controller/subsystem/ai_agent/proc/build_tick_payload()
+	return null
+
+/datum/controller/subsystem/ai_agent/proc/begin_tick()
+	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
+		return
+	var/list/payload = build_tick_payload()
+	if(!islist(payload))
+		return
+	var/tick_id = next_tick_id++
+	payload["version"] = 1
+	payload["tick_id"] = tick_id
+	var/body = json_encode(payload)
+	if(length(body) > 65536)
+		report_failure("AI agent tick exceeds the protocol body limit; retrying with backoff.")
+		schedule_retry()
+		return
+	start_request("tick", body, tick_id)
+
+/datum/controller/subsystem/ai_agent/proc/finish_tick(datum/http_response/response)
+	if(!can_send_tick() || agent_ai != in_flight_ai)
+		return
+	var/valid = FALSE
+	var/action_count = 0
+	if(!response.errored && response.status_code == 200)
+		try
+			var/list/body = json_decode(response.body)
+			if(islist(body) && body["version"] == 1 && body["tick_id"] == in_flight_tick_id)
+				var/list/actions = body["actions"]
+				valid = islist(actions) && length(actions) <= 3
+				if(valid)
+					action_count = length(actions)
+					for(var/action in actions)
+						if(!islist(action))
+							valid = FALSE
+							break
+		catch
+			valid = FALSE
+	if(!valid)
+		report_failure("AI agent tick failed or returned an invalid response; retrying with backoff.")
+		schedule_retry()
+		return
+	// Action execution remains disabled until the dispatcher in #52 validates every action.
+	if(action_count && !actions_unavailable_reported)
+		actions_unavailable_reported = TRUE
+		report_failure("AI agent actions ignored: the action dispatcher is not available.")
+	retry_delay = 1 SECONDS
+	next_request_time = world.time + CONFIG_GET(number/ai_agent_tick_interval_ds)
 
 /datum/controller/subsystem/ai_agent/proc/begin_reset()
+	start_request("reset", json_encode(list("version" = 1)))
+
+/datum/controller/subsystem/ai_agent/proc/start_request(kind, body, tick_id)
 	if(IsAdminAdvancedProcCall() || in_flight_request)
 		return
 	var/token = world.GetConfig("env", CONFIG_GET(string/ai_agent_token_env))
 	if(!length(token))
-		report_failure("Missing AI agent credentials; reset not sent.")
+		report_failure("Missing AI agent credentials; [kind] not sent.")
 		schedule_retry()
 		return
 	var/url = CONFIG_GET(string/ai_agent_url)
 	if(!length(url))
-		report_failure("Missing AI agent URL; reset not sent.")
+		report_failure("Missing AI agent URL; [kind] not sent.")
 		schedule_retry()
 		return
 	if(copytext(url, -1) == "/")
 		url = copytext(url, 1, -1)
 	in_flight_request = new
-	in_flight_request.prepare(RUSTG_HTTP_METHOD_POST, "[url]/reset", json_encode(list("version" = 1)), list(
+	in_flight_kind = kind
+	in_flight_tick_id = tick_id
+	in_flight_ai = kind == "tick" ? agent_ai : null
+	in_flight_generation = round_generation
+	in_flight_request.prepare(RUSTG_HTTP_METHOD_POST, "[url]/[kind]", body, list(
 		"Authorization" = "Bearer [token]",
 		"Content-Type" = "application/json",
 	), timeout_seconds = CONFIG_GET(number/ai_agent_timeout_seconds))
@@ -133,7 +230,9 @@ SUBSYSTEM_DEF(ai_agent)
 		in_flight_request.begin_async()
 	catch
 		QDEL_NULL(in_flight_request)
-		report_failure("Could not start AI agent reset request; retrying with backoff.")
+		in_flight_ai = null
+		in_flight_tick_id = null
+		report_failure("Could not start AI agent [kind] request; retrying with backoff.")
 		schedule_retry()
 
 /datum/controller/subsystem/ai_agent/proc/schedule_retry()

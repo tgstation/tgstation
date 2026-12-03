@@ -1,7 +1,8 @@
 ## External AI agent integration is disabled by default.
 ## When enabled, fill an unclaimed AI job at round start and reset the agent service.
 ## Human job assignments take priority. AI job limits and ALLOW_AI still apply.
-## Tick perception and action execution require the remaining integration work.
+## Tick requests remain disabled until law/status and camera perception are integrated.
+## Action execution requires the separate action dispatcher.
 ## Missing credentials leave the slot unfilled and produce an admin-visible error.
 ## An unreachable service does not despawn the AI or release its job slot.
 ## Reset failures retry with backoff; no human/disconnected AI is replaced.
