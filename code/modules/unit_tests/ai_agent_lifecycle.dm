@@ -600,6 +600,7 @@
 	TEST_ASSERT_EQUAL(length(decoded_snapshot["entities"]), 3, "Encoded ticks must preserve snapshot entities")
 	TEST_ASSERT(!decoded_snapshot["truncated"], "Encoded snapshots must preserve a false truncation flag")
 
+	controller.test_eye_visible_turfs = list(camera_turf)
 	controller.hidden_camera_turf = camera_turf
 	TEST_ASSERT_NULL(controller.build_tick_camera(), "Ticks must fail closed when the current eye turf is not camera-visible")
 	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "No snapshot may include entities without camera coverage")
