@@ -245,34 +245,44 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 		ending_module_index--
 
 	for(var/module_index in starting_module_index to ending_module_index step (damaging ? -1 : 1))
+		var/consider_camera = (module_index == 1 && builtInCamera)
 		if(damaging)
-			var/self_message = module_index > 1 ? span_userdanger("SYSTEM ERROR: module [module_index] OFFLINE.") : span_userdanger("CRITICAL ERROR: ALL modules OFFLINE.")
-			playsound(src, 'sound/machines/warning-buzzer.ogg', 60, TRUE, TRUE)
-			audible_message(
-				span_warning("[src] sounds an alarm! \"SYSTEM ERROR: Module [module_index] OFFLINE.\""),
-				span_warning("You see [src]'s posture weaken considerably!"),
-				self_message = self_message,
-				audible_message_flags = ALWAYS_SHOW_SELF_MESSAGE
-			)
+			emit_broken_module_message(module_index, consider_camera)
 			deactivate_module(get_item_for_held_index(module_index))
 			modules_activated = FALSE // Disorient the robot a little bit
-			if(module_index == 1 && builtInCamera)
+			if(consider_camera)
 				builtInCamera.camera_enabled = FALSE
-				to_chat(src, span_userdanger("CRITICAL ERROR: [builtInCamera.name] OFFLINE."))
 		else
-			playsound(src, 'sound/machines/beep/twobeep.ogg', 40, TRUE)
-			audible_message(
-				span_notice("[src] beeps confidently! \"ERROR CLEARED: module [module_index] ONLINE.\""),
-				span_notice("You see [src]'s posture get stronger!"),
-				self_message = span_big(span_boldnotice("ERROR CLEARED: module [module_index] ONLINE.")),
-				audible_message_flags = ALWAYS_SHOW_SELF_MESSAGE
-			)
-			if(module_index == 1 && builtInCamera)
+			emit_fixed_module_message(module_index, consider_camera)
+			if(consider_camera)
 				builtInCamera.camera_enabled = TRUE
-				to_chat(src, span_big(span_boldnotice("SYSTEM NOTICE: [builtInCamera.name] ONLINE.")))
 
 	last_working_module = new_module_index
 	update_held_items()
+
+/mob/living/silicon/robot/proc/emit_broken_module_message(broken_module, consider_camera)
+	var/module_message = broken_module > 1 ? "SYSERR: [get_held_index_name(broken_module)] OFFLINE." : "FATAL: ALL modules OFFLINE."
+	playsound(src, 'sound/machines/warning-buzzer.ogg', 60, TRUE)
+	audible_message(
+		span_warning("[src] sounds an alarm! \"[module_message]\""),
+		span_warning("You see [src]'s posture weaken considerably"),
+		self_message = span_userdanger(module_message),
+		audible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
+	)
+	if(consider_camera)
+		to_chat(src, span_userdanger("FATAL: [builtInCamera.name] OFFLINE."))
+
+/mob/living/silicon/robot/proc/emit_fixed_module_message(fixed_module, consider_camera)
+	var/module_message = "SYSINFO: [get_held_index_name(fixed_module)] ONLINE."
+	playsound(src, 'sound/machines/beep/twobeep.ogg', 40, TRUE)
+	audible_message(
+		span_notice("[src] beeps confidently! \"[module_message]\""),
+		span_notice("You see [src]'s posture get stronger!"),
+		self_message = span_big(span_boldnotice(module_message)),
+		audible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
+	)
+	if(consider_camera)
+		to_chat(src, span_big(span_boldnotice("SYSINFO: [builtInCamera.name] ONLINE.")))
 
 #define LOW_DAMAGE_UPPER_BOUND 1/3
 #define MODERATE_DAMAGE_UPPER_BOUND 2/3

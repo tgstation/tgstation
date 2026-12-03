@@ -2,10 +2,6 @@
 //as they handle all relevant stuff like adding it to the player's screen and such
 
 // We technically aren't *actively* holding anything if our modules aren't activated
-/mob/living/silicon/robot/get_active_held_item()
-	if(modules_activated)
-		return ..()
-
 /mob/living/silicon/robot/put_in_hand_check(obj/item/item_equipping)
 	return (item_equipping in model.modules)
 
@@ -84,6 +80,9 @@
 			module.icon_state = "[module.base_icon_state] +b"
 		else
 			module.icon_state = "[module.base_icon_state][modules_activated && active_hand_index == i ? " +a" : null]"
+
+/mob/living/silicon/robot/get_held_index_name(i)
+	return "[thtotext(i)] module"
 
 /mob/living/silicon/robot/change_number_of_hands(amt)
 	. = ..()
