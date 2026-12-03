@@ -71,3 +71,46 @@
 /// Sets the particles position to the passed coordinates
 /obj/effect/abstract/particle_holder/proc/set_particle_position(x = 0, y = 0, z = 0)
 	particles.position = list(x, y, z)
+
+
+/// Delay qdel for fadeout, maybe broken by straight edit particles vars
+/obj/effect/abstract/particle_holder/fadeout
+	/// The cache of delay_qdel_time
+	var/delay_qdel_time = 0
+
+/obj/effect/abstract/particle_holder/fadeout/Initialize(mapload, particle_path = /particles/smoke, particle_flags = NONE)
+	. = ..()
+	update_delay_qdel_time(particle_path)
+
+/// Calculate delay_qdel_time, so we can update to ensure fadeout
+/// no using fade_into_nothing, for we define effect in subtype
+/obj/effect/abstract/particle_holder/fadeout/proc/update_delay_qdel_time(particle_path)
+	var/particles_lifespan = particles.lifespan
+	if(isgenerator(particles_lifespan))
+		var/generator_args = return_generator_args(particles_lifespan)
+//		for(var/generator_arg as anything in generator_args)
+//			text2num(generator_arg)
+		delay_qdel_time = LAZYMIN(generator_args, 0)
+	else
+		delay_qdel_time = particles_lifespan
+
+/obj/effect/abstract/particle_holder/fadeout/parent_deleted(datum/source)
+	SIGNAL_HANDLER
+	QDEL_IN(src, delay_qdel_time)
+
+/obj/effect/abstract/particle_holder/fadeout/Destroy(force)
+	if(force)
+		return ..()
+	sleep(delay_qdel_time)
+	return ..()
+
+/// Sets spawning to 0, and spreads out particles
+/obj/effect/abstract/particle_holder/fadeout/spread_out
+
+/obj/effect/abstract/particle_holder/fadeout/spread_out/Destroy(force)
+	if(force)
+		return ..()
+
+	particles.spawning = 0
+	particles.velocity = generator(GEN_SPHERE, 2, 6, NORMAL_RAND)
+	return ..()

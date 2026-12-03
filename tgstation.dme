@@ -3768,6 +3768,7 @@
 #include "code\modules\antagonists\nightmare\nightmare.dm"
 #include "code\modules\antagonists\nightmare\nightmare_equipment.dm"
 #include "code\modules\antagonists\nightmare\nightmare_organs.dm"
+#include "code\modules\antagonists\nightmare\nightmare_particles.dm"
 #include "code\modules\antagonists\nightmare\nightmare_species.dm"
 #include "code\modules\antagonists\nukeop\outfits.dm"
 #include "code\modules\antagonists\nukeop\datums\operative.dm"
