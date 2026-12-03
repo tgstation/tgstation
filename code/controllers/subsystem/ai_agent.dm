@@ -468,9 +468,6 @@ SUBSYSTEM_DEF(ai_agent)
 	agent_ai.trim_agent_events()
 
 /datum/controller/subsystem/ai_agent/proc/finish_tick(datum/http_response/response)
-	if(!can_send_tick() || agent_ai != in_flight_ai)
-		restore_tick_events()
-		return
 	var/valid = FALSE
 	var/action_count = 0
 	if(!response.errored && response.status_code == 200)

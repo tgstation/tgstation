@@ -89,8 +89,10 @@
 	if(original_speaker == src)
 		return
 	var/obj/effect/overlay/holo_pad_hologram/hologram = original_speaker
-	if(istype(hologram) && hologram.Impersonation == src)
-		return
+	if(istype(hologram))
+		var/obj/machinery/holopad/active_pad = current
+		if(hologram.Impersonation == src || (istype(active_pad) && active_pad.masters[src] == hologram))
+			return
 	observe_agent_laws()
 	var/channel
 	if(radio_freq)

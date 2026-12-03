@@ -773,6 +773,13 @@
 	var/atom/movable/virtualspeaker/self_speaker = allocate(/atom/movable/virtualspeaker, null, ai, ai.radio)
 	ai.Hear(self_speaker, /datum/language/common, "Own radio", FREQ_COMMON, null, null, list(), list(), INFINITY)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "The AI must not react to its own radio speech")
+	var/obj/machinery/holopad/pad = allocate(/obj/machinery/holopad, run_loc_floor_bottom_left)
+	var/obj/effect/overlay/holo_pad_hologram/hologram = allocate(/obj/effect/overlay/holo_pad_hologram, run_loc_floor_bottom_left)
+	ai.current = pad
+	pad.masters = list()
+	pad.masters[ai] = hologram
+	ai.relay_speech(hologram, /datum/language/common, "Own holopad speech", null, list())
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "The AI must not capture speech from its own active holopad projection")
 
 	ADD_TRAIT(speaker, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
 	ai.Hear(radio_speaker, /datum/language/common, "Concealed voice", FREQ_COMMON, null, null, list(), list(), INFINITY)
@@ -906,9 +913,12 @@
 	sent = json_decode(request.body)
 	TEST_ASSERT_EQUAL(sent["dropped_events"], 4, "Retries must carry unacknowledged drop counts")
 	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "G"))
+	var/obj/item/aicard/card = allocate(/obj/item/aicard)
+	ai.forceMove(card)
 	request.complete = TRUE
 	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":2,\"actions\":\[]}", "headers" = list()))
 	controller.fire()
+	ai.forceMove(run_loc_floor_bottom_left)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Acknowledgement must preserve events received during the request")
 	TEST_ASSERT_EQUAL(ai.pending_events[1]["text"], "G", "A successful response must retire only its own batch")
 	TEST_ASSERT_EQUAL(ai.dropped_events, 0, "Acknowledged drop counts must not be reported again")
