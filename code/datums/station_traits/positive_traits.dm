@@ -305,7 +305,7 @@
 	SIGNAL_HANDLER
 
 	var/datum/quirk/body_purist/body_purist = /datum/quirk/body_purist
-	if(initial(body_purist.name) in player_client.prefs.all_quirks)
+	if(player_client && (initial(body_purist.name) in player_client.prefs.all_quirks))
 		return
 	var/cybernetic_type = job_to_cybernetic[job.type]
 	if(!cybernetic_type)

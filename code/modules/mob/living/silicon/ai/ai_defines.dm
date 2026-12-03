@@ -18,6 +18,8 @@
 
 
 	/* INITIALIZATION */
+	/// This AI belongs to the external agent, not a BYOND player.
+	var/is_agent_controlled = FALSE
 	/// If FALSE, attempts to [obj/item/aicard][card] the AI will be rejected
 	var/can_be_carded = TRUE
 	/// If TRUE, the AI will explode when killed

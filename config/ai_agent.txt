@@ -1,5 +1,10 @@
 ## External AI agent integration is disabled by default.
-## Enabling these settings alone does not spawn an AI or start the agent subsystem.
+## When enabled, fill an unclaimed AI job at round start and reset the agent service.
+## Human job assignments take priority. AI job limits and ALLOW_AI still apply.
+## Tick perception and action execution require the remaining integration work.
+## Missing credentials leave the slot unfilled and produce an admin-visible error.
+## An unreachable service does not despawn the AI or release its job slot.
+## Reset failures retry with backoff; no human/disconnected AI is replaced.
 #AI_AGENT_ENABLED
 
 ## Base URL accessible to BYOND on the private_tg network; do not include credentials.

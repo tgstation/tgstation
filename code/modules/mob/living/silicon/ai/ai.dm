@@ -11,11 +11,11 @@
  */
 /mob/living/silicon/ai/Initialize(mapload, mob/target_ai, datum/ai_laws/base_laws, obj/machinery/ai_law_rack/base/default_link, force_mind_move = FALSE)
 	. = ..()
-	if(isnull(target_ai)) //If there is no player/brain inside.
+	if(isnull(target_ai) && !(is_agent_controlled && CONFIG_GET(flag/ai_agent_enabled))) //If there is no player/brain inside.
 		new/obj/structure/ai_core(loc, CORE_STATE_FINISHED) //New empty terminal.
 		return INITIALIZE_HINT_QDEL //Delete AI.
 
-	if(target_ai.client)
+	if(target_ai?.client)
 		set_gender(target_ai.client)
 
 	ADD_TRAIT(src, TRAIT_NO_TELEPORT, AI_ANCHOR_TRAIT)
@@ -39,14 +39,14 @@
 
 	create_eye()
 
-	if(target_ai.mind && (target_ai.mind.active || force_mind_move))
+	if(target_ai?.mind && (target_ai.mind.active || force_mind_move))
 		target_ai.mind.transfer_to(src)
 		if(is_antag())
 			to_chat(src, span_userdanger("You have been installed as an AI! "))
 			to_chat(src, span_danger("You must obey your silicon laws above all else. Your objectives will consider you to be dead."))
 		mind.has_ever_been_ai = TRUE
 
-	else if(target_ai.ckey)
+	else if(target_ai?.ckey)
 		PossessByPlayer(target_ai.ckey)
 
 	to_chat(src, span_bold("You are playing the station's AI. The AI cannot move, but can interact with many objects while viewing them (through cameras)."))
@@ -1238,7 +1238,7 @@ GAME_VERB_DESC(/mob/living/silicon/ai, deploy_to_shell, "Deploy to Shell", "Tran
 	var/screen_state // Display
 	var/lights_state // Lights
 
-	if(!client && !mind)
+	if(!client && !mind && !is_agent_controlled)
 		screen_state = "ai-empty"
 
 		lights_state = "lights_active"
