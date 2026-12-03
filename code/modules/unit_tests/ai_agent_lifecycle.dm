@@ -554,10 +554,12 @@
 	TEST_ASSERT(istext(camera["area"]), "Camera metadata must contain the sanitized area name")
 
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, camera_turf)
+	crew.forceMove(camera_turf)
 	crew.real_name = "<b>Crew & One</b>"
 	crew.name = crew.real_name
 	crew.mind = allocate(/datum/mind)
 	var/mob/living/carbon/human/consistent/unseen_crew = allocate(/mob/living/carbon/human/consistent, unseen_turf)
+	unseen_crew.forceMove(unseen_turf)
 	unseen_crew.mind = allocate(/datum/mind)
 	var/obj/machinery/airalarm/air_alarm = allocate(/obj/machinery/airalarm, camera_turf)
 	air_alarm.forceMove(camera_turf)
