@@ -177,12 +177,17 @@
 /datum/controller/subsystem/ai_agent/test_reset/test_tick
 	var/list/test_payload
 	var/request_count = 0
+	var/refuse_start = FALSE
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/build_tick_payload()
 	return test_payload?.Copy()
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/start_request(kind, body, tick_id)
 	if(in_flight_request)
+		return
+	if(refuse_start)
+		report_failure("Simulated request startup failure.")
+		schedule_retry()
 		return
 	var/datum/http_request/ai_agent/test_reset/request = new
 	request.body = body
@@ -786,6 +791,12 @@
 	ai.Hear(radio_speaker, /datum/language/common, repeat_string(500, "&"), FREQ_COMMON, null, null, list(), list(), INFINITY)
 	event = ai.pending_events[5]
 	TEST_ASSERT_EQUAL(length_char(event["text"]), 500, "Sanitization must not expand text beyond the protocol limit")
+	ai.Hear(radio_speaker, null, "Untranslated secret", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	event = ai.pending_events[6]
+	TEST_ASSERT_EQUAL(event["text"], "makes a strange sound.", "Radio capture must use translated rather than raw language")
+	ai.relay_speech(speaker, null, "Relayed untranslated secret", null, list())
+	event = ai.pending_events[7]
+	TEST_ASSERT_EQUAL(event["text"], "makes a strange sound.", "Relayed capture must also use the translated language")
 
 /datum/unit_test/ai_agent_speech_gates
 
@@ -808,6 +819,11 @@
 	REMOVE_TRAIT(ai, TRAIT_DEAF, TRAIT_GENERIC)
 	ai.Hear(speaker, /datum/language/common, "Emote", null, null, null, list(), list(MODE_CUSTOM_SAY_ERASE_INPUT = TRUE), INFINITY)
 	ai.relay_speech(speaker, /datum/language/common, "Relayed emote", null, list(), list(MODE_CUSTOM_SAY_ERASE_INPUT = TRUE))
+	ai.become_blind(TRAIT_GENERIC)
+	ADD_TRAIT(speaker, TRAIT_SIGN_LANG, TRAIT_GENERIC)
+	ai.relay_speech(speaker, /datum/language/common, "Unseen signing", null, list())
+	REMOVE_TRAIT(speaker, TRAIT_SIGN_LANG, TRAIT_GENERIC)
+	ai.cure_blind(TRAIT_GENERIC)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Disabled, unregistered, dead, deaf and emote paths must not leak speech")
 	ai.Hear(speaker, /datum/language/common, "Whisper", null, null, null, list(), list(), -100)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Normal hearing distance filters must still reject inaudible speech")
@@ -904,6 +920,40 @@
 	controller.fire()
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Stale responses must not restore a previous round's events")
 	TEST_ASSERT_EQUAL(ai.pending_events[1]["text"], "New round", "New-round events must survive an old response")
+
+/datum/unit_test/ai_agent_event_failed_delivery
+
+/datum/unit_test/ai_agent_event_failed_delivery/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "Keep until acknowledged"))
+	ai.dropped_events = 2
+	controller.refuse_start = TRUE
+	controller.fire()
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Request startup failure must leave events pending")
+	TEST_ASSERT_EQUAL(ai.dropped_events, 2, "Request startup failure must retain drop accounting")
+	controller.refuse_start = FALSE
+	var/list/responses = list(
+		"network timeout",
+		json_encode(list("status_code" = 200, "body" = "not JSON", "headers" = list())),
+		json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":999,\"actions\":\[]}", "headers" = list())),
+	)
+	for(var/response in responses)
+		controller.next_request_time = 0
+		controller.fire()
+		var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+		TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Retry must move its batch out of the pending queue")
+		request.complete = TRUE
+		request._raw_response = response
+		controller.fire()
+		TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Timeout, malformed and uncorrelated responses must restore events")
+		TEST_ASSERT_EQUAL(ai.dropped_events, 2, "Failed delivery must not lose or duplicate drop accounting")
+		TEST_ASSERT(controller.next_request_time > world.time, "Failed event delivery must respect backoff")
 
 /datum/unit_test/ai_agent_event_body_budget
 
