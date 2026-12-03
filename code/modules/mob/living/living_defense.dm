@@ -901,10 +901,10 @@
 				attacker = src,
 				defender = target,
 				to_attacker = "You shove [target][knocked_down ? ", knocking [target.p_them()] down" : ""]!",
-				to_defender = "[target] shoves you[knocked_down ? ", knocking you down" : ""]!",
+				to_defender = "[src] shoves you[knocked_down ? ", knocking you down" : ""]!",
 				to_blind_attacker = "You shove someone[knocked_down ? ", knocking them down" : ""]!",
 				to_blind_defender = "Someone shoves you[knocked_down ? ", knocking you down" : ""]!",
-				to_viewers = "[name] shoves [target][knocked_down ? ", knocking [target.p_them()] down" : ""]!",
+				to_viewers = "[src] shoves [target][knocked_down ? ", knocking [target.p_them()] down" : ""]!",
 				to_blind_viewers = "You hear aggressive shuffling[knocked_down ? " followed by a loud thud!" : ""]!",
 			)
 			log_combat(src, target, "shoved", "[knocked_down ? "knocking them down[weapon ? " with [weapon]" : ""]" : ""]")
@@ -920,10 +920,10 @@
 				attacker = src,
 				defender = target,
 				to_attacker = "You kick [target] onto [target.p_their()] side!",
-				to_defender = "[name] kicks you onto your side!",
+				to_defender = "[src] kicks you onto your side!",
 				to_blind_attacker = "You kick someone onto their side!",
 				to_blind_defender = "Someone kicks you onto your side!",
-				to_viewers = "[name] kicks [target] onto [target.p_their()] side!",
+				to_viewers = "[src] kicks [target] onto [target.p_their()] side!",
 				to_blind_viewers = "You hear aggressive shuffling followed by a loud thud!",
 			)
 			addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, SetKnockdown), 0), SHOVE_CHAIN_PARALYZE)
@@ -942,7 +942,7 @@
 	if(!isnull(target_held_item) && (special_disarmable || generic_disarmable) && target.dropItemToGround(target_held_item))
 		append_message = "causing [target.p_them()] to drop [target_held_item]"
 		target.visible_message(
-			span_grey("[target.name] drops [target_held_item]!"),
+			span_grey("[target] drops [target_held_item]!"),
 			span_grey("You drop [target_held_item]!"),
 			vision_distance = COMBAT_MESSAGE_RANGE,
 		)
