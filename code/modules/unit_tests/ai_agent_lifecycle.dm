@@ -566,7 +566,8 @@
 	var/list/snapshot = controller.build_tick_snapshot()
 	TEST_ASSERT_NOTNULL(snapshot, "A camera-visible eye should produce an entity snapshot")
 	var/list/entities = snapshot["entities"]
-	TEST_ASSERT_EQUAL(length(entities), 3, "Only visible alarm, crew, and airlock entities should be serialized")
+	TEST_ASSERT_EQUAL(length(entities), 3, \
+		"Only visible alarm, crew, and airlock entities should be serialized: [json_encode(entities)]")
 	var/list/alarm_entity = entities[1]
 	var/list/crew_entity = entities[2]
 	var/list/door_entity = entities[3]
