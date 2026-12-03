@@ -778,6 +778,7 @@
 	ai.current = pad
 	pad.masters = list()
 	pad.masters[ai] = hologram
+	pad.holorays = list()
 	ai.relay_speech(hologram, /datum/language/common, "Own holopad speech", null, list())
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "The AI must not capture speech from its own active holopad projection")
 
