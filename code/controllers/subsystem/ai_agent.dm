@@ -195,13 +195,10 @@ SUBSYSTEM_DEF(ai_agent)
 		return null
 
 	var/list/visible_turfs = list()
-	var/maximum_distance = 0
 	for(var/turf/seen_turf as anything in eye_visible_turfs)
 		if(!is_camera_visible_turf(seen_turf))
 			continue
-		var/distance = get_dist(eye_turf, seen_turf)
 		visible_turfs += seen_turf
-		maximum_distance = max(maximum_distance, distance)
 
 	if(!length(visible_turfs))
 		return null
@@ -211,55 +208,46 @@ SUBSYSTEM_DEF(ai_agent)
 		"truncated" = FALSE,
 	)
 
-	// Report visible emergencies first, then crew and doors, with nearer entities first.
-	for(var/distance in 0 to maximum_distance)
-		for(var/turf/seen_turf as anything in visible_turfs)
-			if(get_dist(eye_turf, seen_turf) != distance)
+	// Report visible emergencies first, then crew and doors, in the eye's turf order.
+	for(var/turf/seen_turf as anything in visible_turfs)
+		for(var/atom/target as anything in seen_turf)
+			if(!is_snapshot_alarm(target))
 				continue
-			for(var/atom/target as anything in seen_turf)
-				if(!is_snapshot_alarm(target))
-					continue
-				var/list/alarm_state = snapshot_alarm_state(target)
-				if(!length(alarm_state))
-					continue
-				if(!append_snapshot_entity(snapshot, target, "alarm", alarm_state, eye))
-					return snapshot
+			var/list/alarm_state = snapshot_alarm_state(target)
+			if(!length(alarm_state))
+				continue
+			if(!append_snapshot_entity(snapshot, target, "alarm", alarm_state, eye))
+				return snapshot
 
-	for(var/distance in 0 to maximum_distance)
-		for(var/turf/seen_turf as anything in visible_turfs)
-			if(get_dist(eye_turf, seen_turf) != distance)
+	for(var/turf/seen_turf as anything in visible_turfs)
+		for(var/atom/crew_atom as anything in seen_turf)
+			if(!istype(crew_atom, /mob/living))
 				continue
-			for(var/atom/crew_atom as anything in seen_turf)
-				if(!istype(crew_atom, /mob/living))
-					continue
-				var/mob/living/crew = crew_atom
-				if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
-					continue
-				var/list/state = list()
-				if(crew.stat == DEAD)
-					state += "dead"
-				else if(crew.health <= crew.crit_threshold)
-					state += "crit"
-				if(!append_snapshot_entity(snapshot, crew, "crew", state, eye))
-					return snapshot
+			var/mob/living/crew = crew_atom
+			if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
+				continue
+			var/list/state = list()
+			if(crew.stat == DEAD)
+				state += "dead"
+			else if(crew.health <= crew.crit_threshold)
+				state += "crit"
+			if(!append_snapshot_entity(snapshot, crew, "crew", state, eye))
+				return snapshot
 
-	for(var/distance in 0 to maximum_distance)
-		for(var/turf/seen_turf as anything in visible_turfs)
-			if(get_dist(eye_turf, seen_turf) != distance)
+	for(var/turf/seen_turf as anything in visible_turfs)
+		for(var/atom/airlock_atom as anything in seen_turf)
+			if(!istype(airlock_atom, /obj/machinery/door/airlock))
 				continue
-			for(var/atom/airlock_atom as anything in seen_turf)
-				if(!istype(airlock_atom, /obj/machinery/door/airlock))
-					continue
-				var/obj/machinery/door/airlock/airlock = airlock_atom
-				if(airlock.invisibility > eye.see_invisible)
-					continue
-				var/list/state = list(airlock.density ? "closed" : "open")
-				if(airlock.locked)
-					state += "bolted"
-				if(airlock.isElectrified())
-					state += "electrified"
-				if(!append_snapshot_entity(snapshot, airlock, "airlock", state, eye))
-					return snapshot
+			var/obj/machinery/door/airlock/airlock = airlock_atom
+			if(airlock.invisibility > eye.see_invisible)
+				continue
+			var/list/state = list(airlock.density ? "closed" : "open")
+			if(airlock.locked)
+				state += "bolted"
+			if(airlock.isElectrified())
+				state += "electrified"
+			if(!append_snapshot_entity(snapshot, airlock, "airlock", state, eye))
+				return snapshot
 
 	return snapshot
 
