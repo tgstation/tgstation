@@ -572,8 +572,8 @@
 	name = "medical gauze"
 	desc = "A roll of elastic cloth, perfect for stabilizing all kinds of wounds, from cuts and burns, to broken bones."
 	singular_name = "medical gauze"
-	self_delay = 5 SECONDS
-	other_delay = 2 SECONDS
+	self_delay = 3 SECONDS
+	other_delay = 1 SECONDS
 	max_amount = 12
 	amount = 6
 	custom_price = PAYCHECK_CREW * 2
