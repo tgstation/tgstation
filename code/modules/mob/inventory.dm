@@ -301,7 +301,9 @@
 			return FALSE
 
 		if(merge_stacks)
-			var/list/obj/item/stack/held_stacks = shuffle_inplace(get_held_items_of_type(item_stack.merge_type) - item_stack)
+			var/list/obj/item/stack/held_stacks = get_held_items_of_type(item_stack.merge_type) - item_stack
+			if(held_stacks.len > 1)
+				sortTim(shuffle_inplace(held_stacks), GLOBAL_PROC_REF(cmp_stack_amount_asc))
 			for(var/obj/item/stack/other_stack as anything in held_stacks)
 				if(!item_stack.can_merge(other_stack, inhand = TRUE))
 					continue
