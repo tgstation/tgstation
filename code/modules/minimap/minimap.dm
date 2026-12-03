@@ -192,7 +192,7 @@ GLOBAL_DATUM_INIT(minimap_ui_data, /datum/minimap_data, new)
 		for(var/y_coord in min_y to max_y)
 			var/turf/target_turf = locate(x_coord, y_coord, z_level)
 			var/area/target_area = target_turf?.loc
-			column += (isnull(target_area) || target_area.outdoors || !target_area.name) ? "" : target_area.name
+			column += (isnull(target_area) || target_area.outdoors || !target_area.name) ? "" : format_text(target_area.name)
 		grid += list(column)
 
 	area_grid_cache[z_level] = grid
