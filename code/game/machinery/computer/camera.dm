@@ -74,9 +74,11 @@ GLOBAL_LIST_INIT(public_camera_networks, list(
 	network = requested.Copy()
 	player_configured = TRUE
 
+/// Returns a list of networks we are actually permitted to view
 /obj/machinery/computer/security/proc/get_viewable_networks()
 	return player_configured ? network - SScameras.restricted_networks : network
 
+/// Are we actually allowed to view this camera?
 /obj/machinery/computer/security/proc/can_view_camera(obj/machinery/camera/camera)
 	return length(camera.network & get_viewable_networks()) > 0
 
