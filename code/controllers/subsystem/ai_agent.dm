@@ -151,10 +151,15 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/can_send_tick()
 	return CONFIG_GET(flag/ai_agent_enabled) && reset_complete && !reset_pending && \
-		!QDELETED(agent_ai) && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
+		can_perceive_camera() && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
+
+/datum/controller/subsystem/ai_agent/proc/can_perceive_camera()
+	return !QDELETED(agent_ai) && isturf(agent_ai.loc) && !agent_ai.shunted
 
 /// Return null when the AI eye does not have a camera-visible location.
 /datum/controller/subsystem/ai_agent/proc/build_tick_camera()
+	if(!can_perceive_camera())
+		return null
 	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
 	if(QDELETED(eye))
 		return null
@@ -188,6 +193,8 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/build_tick_snapshot()
 	// This runs only for scheduled ticks; subsystem wait and tick interval bound scan frequency.
+	if(!can_perceive_camera())
+		return null
 	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
 	var/turf/eye_turf = get_turf(eye)
 	var/list/eye_visible_turfs = get_eye_visible_turfs()
@@ -210,44 +217,45 @@ SUBSYSTEM_DEF(ai_agent)
 
 	// Report visible emergencies first, then crew and doors, in the eye's turf order.
 	for(var/turf/seen_turf as anything in visible_turfs)
+		var/list/candidate_turfs = list(seen_turf)
+		for(var/direction in list(NORTH, SOUTH, EAST, WEST))
+			var/turf/neighbor = get_step(seen_turf, direction)
+			if(neighbor)
+				candidate_turfs += neighbor
+		for(var/turf/candidate_turf as anything in candidate_turfs)
+			for(var/atom/target as anything in candidate_turf)
+				if(!is_snapshot_alarm(target) || get_snapshot_entity_turf(target) != seen_turf)
+					continue
+				var/list/alarm_state = snapshot_alarm_state(target)
+				if(!length(alarm_state))
+					continue
+				if(!append_snapshot_entity(snapshot, target, "alarm", alarm_state, eye, visible_turfs))
+					return snapshot
+
+	for(var/turf/seen_turf as anything in visible_turfs)
 		for(var/atom/target as anything in seen_turf)
-			if(!is_snapshot_alarm(target))
-				continue
-			var/list/alarm_state = snapshot_alarm_state(target)
-			if(!length(alarm_state))
-				continue
-			if(!append_snapshot_entity(snapshot, target, "alarm", alarm_state, eye))
-				return snapshot
-
-	for(var/turf/seen_turf as anything in visible_turfs)
-		for(var/atom/crew_atom as anything in seen_turf)
-			if(!istype(crew_atom, /mob/living))
-				continue
-			var/mob/living/crew = crew_atom
-			if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
-				continue
-			var/list/state = list()
-			if(crew.stat == DEAD)
-				state += "dead"
-			else if(crew.health <= crew.crit_threshold)
-				state += "crit"
-			if(!append_snapshot_entity(snapshot, crew, "crew", state, eye))
-				return snapshot
-
-	for(var/turf/seen_turf as anything in visible_turfs)
-		for(var/atom/airlock_atom as anything in seen_turf)
-			if(!istype(airlock_atom, /obj/machinery/door/airlock))
-				continue
-			var/obj/machinery/door/airlock/airlock = airlock_atom
-			if(airlock.invisibility > eye.see_invisible)
-				continue
-			var/list/state = list(airlock.density ? "closed" : "open")
-			if(airlock.locked)
-				state += "bolted"
-			if(airlock.isElectrified())
-				state += "electrified"
-			if(!append_snapshot_entity(snapshot, airlock, "airlock", state, eye))
-				return snapshot
+			if(istype(target, /mob/living))
+				var/mob/living/crew = target
+				if(crew == agent_ai || QDELETED(crew.mind) || crew.invisibility > eye.see_invisible)
+					continue
+				var/list/state = list()
+				if(crew.stat == DEAD)
+					state += "dead"
+				else if(crew.health <= crew.crit_threshold)
+					state += "crit"
+				if(!append_snapshot_entity(snapshot, crew, "crew", state, eye, visible_turfs))
+					return snapshot
+			else if(istype(target, /obj/machinery/door/airlock))
+				var/obj/machinery/door/airlock/airlock = target
+				if(airlock.invisibility > eye.see_invisible)
+					continue
+				var/list/state = list(airlock.density ? "closed" : "open")
+				if(airlock.locked)
+					state += "bolted"
+				if(airlock.isElectrified())
+					state += "electrified"
+				if(!append_snapshot_entity(snapshot, airlock, "airlock", state, eye, visible_turfs))
+					return snapshot
 
 	return snapshot
 
@@ -273,10 +281,15 @@ SUBSYSTEM_DEF(ai_agent)
 			state += "power"
 	return state
 
+/datum/controller/subsystem/ai_agent/proc/get_snapshot_entity_turf(atom/target)
+	if(istype(target, /obj/machinery/power/apc))
+		return get_turf_pixel(target)
+	return get_turf(target)
+
 /datum/controller/subsystem/ai_agent/proc/append_snapshot_entity(list/snapshot, atom/target, kind, list/state, \
-		mob/eye/camera/ai/eye)
-	var/turf/entity_turf = get_turf(target)
-	if(!entity_turf || !is_camera_visible_turf(entity_turf) || target.invisibility > eye.see_invisible)
+		mob/eye/camera/ai/eye, list/visible_turfs)
+	var/turf/entity_turf = get_snapshot_entity_turf(target)
+	if(!entity_turf || !(entity_turf in visible_turfs) || target.invisibility > eye.see_invisible)
 		return TRUE
 	var/ref = REF(target)
 	if(!istext(ref) || length(ref) > 64)

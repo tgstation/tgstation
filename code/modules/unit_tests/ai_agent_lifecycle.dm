@@ -384,6 +384,11 @@
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/is_camera_visible_turf(turf/target)
 	return target && target != hidden_camera_turf
 
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/snapshot_alarm_state(atom/target)
+	if(istype(target, /obj/machinery/power/apc))
+		return list("power")
+	return ..()
+
 /mob/living/silicon/ai/agent_controlled/test_power
 	var/test_lacks_power = FALSE
 
@@ -540,11 +545,12 @@
 	allocate(/datum/ai_agent_test_config_guard)
 	var/turf/camera_turf = run_loc_floor_bottom_left
 	var/turf/unseen_turf = get_step(camera_turf, EAST)
-	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
+	var/turf/later_turf = get_step(unseen_turf, EAST)
+	var/mob/living/silicon/ai/agent_controlled/test_power/ai = allocate(/mob/living/silicon/ai/agent_controlled/test_power, camera_turf, null, /datum/ai_laws/default/asimov)
 	ai.eyeobj.see_invisible = INVISIBILITY_MAXIMUM
 	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot)
 	controller.agent_ai = ai
-	controller.test_eye_visible_turfs = list(camera_turf, unseen_turf)
+	controller.test_eye_visible_turfs = list(camera_turf, unseen_turf, later_turf)
 	controller.hidden_camera_turf = unseen_turf
 
 	var/list/camera = controller.build_tick_camera()
@@ -554,7 +560,7 @@
 	TEST_ASSERT(istext(camera["area"]), "Camera metadata must contain the sanitized area name")
 
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, camera_turf)
-	crew.forceMove(camera_turf)
+	crew.forceMove(later_turf)
 	crew.real_name = "<b>Crew & One</b>"
 	crew.name = crew.real_name
 	crew.mind = allocate(/datum/mind)
@@ -570,19 +576,27 @@
 	airlock.invisibility = 0
 	airlock.locked = TRUE
 	airlock.secondsElectrified = MACHINE_ELECTRIFIED_PERMANENT
+	var/obj/machinery/power/apc/apc = allocate(/obj/machinery/power/apc, unseen_turf)
+	apc.setDir(WEST)
+	apc.invisibility = 0
 
 	var/list/snapshot = controller.build_tick_snapshot()
 	TEST_ASSERT_NOTNULL(snapshot, "A camera-visible eye should produce an entity snapshot")
 	var/list/entities = snapshot["entities"]
-	TEST_ASSERT_EQUAL(length(entities), 3, \
+	TEST_ASSERT_EQUAL(length(entities), 4, \
 		"Only visible alarm, crew, and airlock entities should be serialized: [json_encode(entities)]")
 	var/list/alarm_entity = entities[1]
-	var/list/crew_entity = entities[2]
+	var/list/apc_entity = entities[2]
 	var/list/door_entity = entities[3]
+	var/list/crew_entity = entities[4]
 	TEST_ASSERT_EQUAL(alarm_entity["kind"], "alarm", "Visible active alarms should be prioritized")
+	TEST_ASSERT_EQUAL(apc_entity["kind"], "alarm", "Offset APC alarms should use their rendered turf")
+	TEST_ASSERT_EQUAL(apc_entity["x"], camera_turf.x, "Offset APC location should use its rendered turf")
 	TEST_ASSERT_EQUAL(crew_entity["kind"], "crew", "Visible crew should be included")
 	TEST_ASSERT(!findtext(crew_entity["name"], "<"), "Crew names must have markup stripped")
 	TEST_ASSERT_EQUAL(door_entity["kind"], "airlock", "Visible airlocks should be included")
+	TEST_ASSERT(entities[3]["kind"] == "airlock" && entities[4]["kind"] == "crew", \
+		"Airlocks on earlier turfs must be selected before crew on later turfs")
 	TEST_ASSERT(door_entity["ref"] == REF(airlock), "Snapshot refs must identify the actual airlock")
 	var/list/door_state = door_entity["state"]
 	TEST_ASSERT(("closed" in door_state) && ("bolted" in door_state) && ("electrified" in door_state), \
@@ -597,13 +611,23 @@
 	var/list/decoded_camera = decoded["camera"]
 	var/list/decoded_snapshot = decoded["snapshot"]
 	TEST_ASSERT_EQUAL(decoded_camera["x"], camera_turf.x, "Encoded ticks must preserve current camera coordinates")
-	TEST_ASSERT_EQUAL(length(decoded_snapshot["entities"]), 3, "Encoded ticks must preserve snapshot entities")
+	TEST_ASSERT_EQUAL(length(decoded_snapshot["entities"]), 4, "Encoded ticks must preserve snapshot entities")
 	TEST_ASSERT(!decoded_snapshot["truncated"], "Encoded snapshots must preserve a false truncation flag")
 
 	controller.test_eye_visible_turfs = list(camera_turf)
 	controller.hidden_camera_turf = camera_turf
 	TEST_ASSERT_NULL(controller.build_tick_camera(), "Ticks must fail closed when the current eye turf is not camera-visible")
 	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "No snapshot may include entities without camera coverage")
+	controller.hidden_camera_turf = null
+	var/obj/item/aicard/card = allocate(/obj/item/aicard)
+	ai.forceMove(card)
+	TEST_ASSERT_NULL(controller.build_tick_camera(), "Carded AIs must not expose stale camera locations")
+	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Carded AIs must not expose stale camera entities")
+	ai.forceMove(camera_turf)
+	ai.set_test_shunted(TRUE)
+	TEST_ASSERT_NULL(controller.build_tick_camera(), "Shunted AIs must not expose stale camera locations")
+	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Shunted AIs must not expose stale camera entities")
+	ai.set_test_shunted(FALSE)
 
 /datum/unit_test/ai_agent_snapshot_entity_limit
 
@@ -613,9 +637,10 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot)
 	controller.agent_ai = ai
 	var/list/snapshot = list("entities" = list(), "truncated" = FALSE)
+	var/list/visible_turfs = list(run_loc_floor_bottom_left)
 	var/obj/machinery/door/airlock/airlock = allocate(/obj/machinery/door/airlock, run_loc_floor_bottom_left)
 	for(var/index in 1 to 61)
-		var/added = controller.append_snapshot_entity(snapshot, airlock, "airlock", list("closed"), ai.eyeobj)
+		var/added = controller.append_snapshot_entity(snapshot, airlock, "airlock", list("closed"), ai.eyeobj, visible_turfs)
 		if(index <= 60)
 			TEST_ASSERT(added, "Entities within the protocol cap must be kept")
 		else
