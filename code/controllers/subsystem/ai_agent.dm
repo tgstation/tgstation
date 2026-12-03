@@ -194,19 +194,16 @@ SUBSYSTEM_DEF(ai_agent)
 	if(!eye_turf || !islist(eye_visible_turfs))
 		return null
 
-	var/list/turfs_by_distance = list()
+	var/list/visible_turfs = list()
 	var/maximum_distance = 0
 	for(var/turf/seen_turf as anything in eye_visible_turfs)
 		if(!is_camera_visible_turf(seen_turf))
 			continue
 		var/distance = get_dist(eye_turf, seen_turf)
-		var/distance_key = "[distance]"
-		if(!turfs_by_distance[distance_key])
-			turfs_by_distance[distance_key] = list()
-		turfs_by_distance[distance_key] += seen_turf
+		visible_turfs += seen_turf
 		maximum_distance = max(maximum_distance, distance)
 
-	if(!length(turfs_by_distance))
+	if(!length(visible_turfs))
 		return null
 
 	var/list/snapshot = list(
@@ -216,8 +213,9 @@ SUBSYSTEM_DEF(ai_agent)
 
 	// Report visible emergencies first, then crew and doors, with nearer entities first.
 	for(var/distance in 0 to maximum_distance)
-		var/list/nearby_turfs = turfs_by_distance["[distance]"]
-		for(var/turf/seen_turf as anything in nearby_turfs)
+		for(var/turf/seen_turf as anything in visible_turfs)
+			if(get_dist(eye_turf, seen_turf) != distance)
+				continue
 			for(var/atom/target as anything in seen_turf)
 				if(!is_snapshot_alarm(target))
 					continue
@@ -228,8 +226,9 @@ SUBSYSTEM_DEF(ai_agent)
 					return snapshot
 
 	for(var/distance in 0 to maximum_distance)
-		var/list/nearby_turfs = turfs_by_distance["[distance]"]
-		for(var/turf/seen_turf as anything in nearby_turfs)
+		for(var/turf/seen_turf as anything in visible_turfs)
+			if(get_dist(eye_turf, seen_turf) != distance)
+				continue
 			for(var/atom/crew_atom as anything in seen_turf)
 				if(!istype(crew_atom, /mob/living))
 					continue
@@ -245,8 +244,9 @@ SUBSYSTEM_DEF(ai_agent)
 					return snapshot
 
 	for(var/distance in 0 to maximum_distance)
-		var/list/nearby_turfs = turfs_by_distance["[distance]"]
-		for(var/turf/seen_turf as anything in nearby_turfs)
+		for(var/turf/seen_turf as anything in visible_turfs)
+			if(get_dist(eye_turf, seen_turf) != distance)
+				continue
 			for(var/atom/airlock_atom as anything in seen_turf)
 				if(!istype(airlock_atom, /obj/machinery/door/airlock))
 					continue
