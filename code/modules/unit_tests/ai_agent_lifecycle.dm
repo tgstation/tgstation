@@ -541,9 +541,11 @@
 	var/turf/camera_turf = run_loc_floor_bottom_left
 	var/turf/unseen_turf = get_step(camera_turf, EAST)
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
+	ai.eyeobj.see_invisible = INVISIBILITY_MAXIMUM
 	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot)
 	controller.agent_ai = ai
 	controller.test_eye_visible_turfs = list(camera_turf, unseen_turf)
+	controller.hidden_camera_turf = unseen_turf
 
 	var/list/camera = controller.build_tick_camera()
 	TEST_ASSERT_NOTNULL(camera, "A camera-visible AI eye should produce camera metadata")
@@ -558,8 +560,12 @@
 	var/mob/living/carbon/human/consistent/unseen_crew = allocate(/mob/living/carbon/human/consistent, unseen_turf)
 	unseen_crew.mind = allocate(/datum/mind)
 	var/obj/machinery/airalarm/air_alarm = allocate(/obj/machinery/airalarm, camera_turf)
+	air_alarm.forceMove(camera_turf)
+	air_alarm.invisibility = 0
 	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
 	var/obj/machinery/door/airlock/airlock = allocate(/obj/machinery/door/airlock, camera_turf)
+	airlock.forceMove(camera_turf)
+	airlock.invisibility = 0
 	airlock.locked = TRUE
 	airlock.secondsElectrified = MACHINE_ELECTRIFIED_PERMANENT
 
