@@ -154,7 +154,7 @@ SUBSYSTEM_DEF(ai_agent)
 		can_perceive_camera() && agent_ai.is_agent_controlled && !agent_ai.client && agent_ai.stat != DEAD
 
 /datum/controller/subsystem/ai_agent/proc/can_perceive_camera()
-	return !QDELETED(agent_ai) && isturf(agent_ai.loc) && !agent_ai.shunted
+	return !QDELETED(agent_ai) && isturf(agent_ai.loc) && !agent_ai.shunted && !agent_ai.aiRestorePowerRoutine
 
 /// Return null when the AI eye does not have a camera-visible location.
 /datum/controller/subsystem/ai_agent/proc/build_tick_camera()
@@ -268,10 +268,14 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/state = list()
 	if(istype(target, /obj/machinery/firealarm))
 		var/obj/machinery/firealarm/fire_alarm = target
+		if(fire_alarm.panel_open || (fire_alarm.machine_stat & NOPOWER) || (fire_alarm.obj_flags & EMAGGED))
+			return state
 		if(fire_alarm.my_area?.fire || LAZYLEN(fire_alarm.my_area?.active_firelocks))
 			state += "fire"
 	else if(istype(target, /obj/machinery/airalarm))
 		var/obj/machinery/airalarm/air_alarm = target
+		if(air_alarm.panel_open || (air_alarm.machine_stat & (NOPOWER|BROKEN)) || air_alarm.shorted)
+			return state
 		if(air_alarm.danger_level || air_alarm.area_danger)
 			state += "atmos"
 	else if(istype(target, /obj/machinery/power/apc))

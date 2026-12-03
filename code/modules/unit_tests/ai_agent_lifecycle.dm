@@ -580,6 +580,8 @@
 	apc.invisibility = 0
 
 	// APC initialization refreshes area power and makes air alarms recheck the atmosphere.
+	air_alarm.machine_stat = 0
+	air_alarm.panel_open = FALSE
 	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
 	var/list/snapshot = controller.build_tick_snapshot()
 	TEST_ASSERT_NOTNULL(snapshot, "A camera-visible eye should produce an entity snapshot")
@@ -631,6 +633,70 @@
 	TEST_ASSERT_NULL(controller.build_tick_camera(), "Shunted AIs must not expose stale camera locations")
 	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Shunted AIs must not expose stale camera entities")
 	ai.set_test_shunted(FALSE)
+	controller.reset_complete = TRUE
+	TEST_ASSERT(controller.can_send_tick(), "An available camera should permit ticks after reset")
+	for(var/restoration_state in list(POWER_RESTORATION_START, POWER_RESTORATION_SEARCH_APC, POWER_RESTORATION_APC_FOUND))
+		ai.setAiRestorePowerRoutine(restoration_state)
+		TEST_ASSERT(!controller.can_send_tick(), "Power restoration must prevent camera ticks")
+		TEST_ASSERT_NULL(controller.build_tick_camera(), "Power restoration must not expose camera locations")
+		TEST_ASSERT_NULL(controller.build_tick_snapshot(), "Power restoration must not expose camera entities")
+	ai.setAiRestorePowerRoutine(POWER_RESTORATION_OFF)
+	TEST_ASSERT(controller.can_send_tick(), "Restored power should permit camera ticks again")
+	TEST_ASSERT_NOTNULL(controller.build_tick_camera(), "Restored power should permit camera metadata again")
+	TEST_ASSERT_NOTNULL(controller.build_tick_snapshot(), "Restored power should permit camera snapshots again")
+
+/datum/unit_test/ai_agent_snapshot_alarm_display
+
+/datum/unit_test/ai_agent_snapshot_alarm_display/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/obj/machinery/airalarm/air_alarm = allocate(/obj/machinery/airalarm, run_loc_floor_bottom_left)
+	var/obj/machinery/firealarm/fire_alarm = allocate(/obj/machinery/firealarm, run_loc_floor_bottom_left)
+	air_alarm.machine_stat = 0
+	air_alarm.panel_open = FALSE
+	air_alarm.shorted = FALSE
+	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
+	air_alarm.area_danger = FALSE
+	TEST_ASSERT("atmos" in controller.snapshot_alarm_state(air_alarm), "A displayed air hazard must be reported")
+	for(var/unavailable_state in list(NOPOWER, BROKEN))
+		air_alarm.machine_stat = unavailable_state
+		TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Unpowered or broken air alarms must not report stale hazards")
+	air_alarm.machine_stat = 0
+	air_alarm.shorted = TRUE
+	TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Shorted air alarms must not report stale hazards")
+	air_alarm.shorted = FALSE
+	air_alarm.panel_open = TRUE
+	TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Open air alarm panels must hide hazard warnings")
+	air_alarm.panel_open = FALSE
+	air_alarm.danger_level = AIR_ALARM_ALERT_WARNING
+	TEST_ASSERT("atmos" in controller.snapshot_alarm_state(air_alarm), "A displayed air warning must be reported")
+	air_alarm.danger_level = AIR_ALARM_ALERT_NONE
+	air_alarm.area_danger = TRUE
+	TEST_ASSERT("atmos" in controller.snapshot_alarm_state(air_alarm), "A displayed area warning must be reported")
+	air_alarm.area_danger = FALSE
+	TEST_ASSERT(!length(controller.snapshot_alarm_state(air_alarm)), "Safe air alarms must not report warnings")
+
+	var/area/fire_area = fire_alarm.my_area
+	var/original_fire = fire_area.fire
+	fire_area.fire = TRUE
+	fire_alarm.machine_stat = 0
+	fire_alarm.panel_open = FALSE
+	var/list/active_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.machine_stat = NOPOWER
+	var/list/unpowered_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.machine_stat = 0
+	fire_alarm.panel_open = TRUE
+	var/list/open_panel_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.panel_open = FALSE
+	fire_alarm.obj_flags |= EMAGGED
+	var/list/emagged_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_alarm.obj_flags &= ~EMAGGED
+	var/list/restored_fire = controller.snapshot_alarm_state(fire_alarm)
+	fire_area.fire = original_fire
+	TEST_ASSERT("fire" in active_fire, "A displayed fire warning must be reported")
+	TEST_ASSERT(!length(unpowered_fire), "Unpowered fire alarms must not report warnings")
+	TEST_ASSERT(!length(open_panel_fire), "Open fire alarm panels must hide warnings")
+	TEST_ASSERT(!length(emagged_fire), "Emagged fire alarm displays must override area fire warnings")
+	TEST_ASSERT("fire" in restored_fire, "An available fire alarm must report warnings again")
 
 /datum/unit_test/ai_agent_snapshot_entity_limit
 
