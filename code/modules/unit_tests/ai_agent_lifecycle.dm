@@ -570,7 +570,6 @@
 	var/obj/machinery/airalarm/air_alarm = allocate(/obj/machinery/airalarm, camera_turf)
 	air_alarm.forceMove(camera_turf)
 	air_alarm.invisibility = 0
-	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
 	var/obj/machinery/door/airlock/airlock = allocate(/obj/machinery/door/airlock, camera_turf)
 	airlock.forceMove(camera_turf)
 	airlock.invisibility = 0
@@ -580,6 +579,8 @@
 	apc.setDir(WEST)
 	apc.invisibility = 0
 
+	// APC initialization refreshes area power and makes air alarms recheck the atmosphere.
+	air_alarm.danger_level = AIR_ALARM_ALERT_HAZARD
 	var/list/snapshot = controller.build_tick_snapshot()
 	TEST_ASSERT_NOTNULL(snapshot, "A camera-visible eye should produce an entity snapshot")
 	var/list/entities = snapshot["entities"]
@@ -590,6 +591,8 @@
 	var/list/door_entity = entities[3]
 	var/list/crew_entity = entities[4]
 	TEST_ASSERT_EQUAL(alarm_entity["kind"], "alarm", "Visible active alarms should be prioritized")
+	TEST_ASSERT_EQUAL(alarm_entity["ref"], REF(air_alarm), "The active air alarm must be included")
+	TEST_ASSERT("atmos" in alarm_entity["state"], "Air alarm state must include its active atmos warning")
 	TEST_ASSERT_EQUAL(apc_entity["kind"], "alarm", "Offset APC alarms should use their rendered turf")
 	TEST_ASSERT_EQUAL(apc_entity["x"], camera_turf.x, "Offset APC location should use its rendered turf")
 	TEST_ASSERT_EQUAL(crew_entity["kind"], "crew", "Visible crew should be included")
