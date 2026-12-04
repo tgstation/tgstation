@@ -486,7 +486,7 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/encode_action_results(list/action_results)
 	var/list/encoded_results = list()
-	for(var/action_result_entry as anything in action_results)
+	for(var/action_result_entry in action_results)
 		if(!islist(action_result_entry))
 			continue
 		var/list/action_result = action_result_entry
@@ -755,3 +755,7 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/http_request/ai_agent/vv_edit_var(var_name, var_value)
 	return FALSE
+
+#undef AI_AGENT_MAX_ACTIONS
+#undef AI_AGENT_MAX_ACTION_RESULTS
+#undef AI_AGENT_ACTION_COOLDOWN
