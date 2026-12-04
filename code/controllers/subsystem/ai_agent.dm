@@ -89,6 +89,8 @@ SUBSYSTEM_DEF(ai_agent)
 	if(!length(world.GetConfig("env", CONFIG_GET(string/ai_agent_token_env))))
 		report_failure("Missing AI agent credentials; leaving the AI job unfilled.")
 		return
+	if(!valid_agent_names())
+		return
 	var/has_spawn_point = FALSE
 	for(var/obj/structure/ai_core/latejoin_inactive/core as anything in GLOB.latejoin_ai_cores)
 		if(core.is_available())
@@ -107,6 +109,8 @@ SUBSYSTEM_DEF(ai_agent)
 /datum/controller/subsystem/ai_agent/proc/fill_job(datum/job/ai/ai_job, atom/destination)
 	if(!can_fill_job(ai_job))
 		return FALSE
+	if(!valid_agent_names())
+		return FALSE
 	var/turf/spawn_turf = get_turf(destination)
 	if(!spawn_turf)
 		report_failure("AI spawn point has no turf; leaving the AI job unfilled.")
@@ -121,6 +125,16 @@ SUBSYSTEM_DEF(ai_agent)
 	ai_job.after_spawn(agent_ai, null)
 	log_game("AI agent filled the unclaimed AI job at round start.")
 	message_admins("AI agent filled the unclaimed AI job at round start.")
+	return TRUE
+
+/datum/controller/subsystem/ai_agent/proc/valid_agent_names()
+	if(!length(GLOB.ai_agent_names))
+		report_failure("AI agent name list is missing or empty; leaving the AI job unfilled.")
+		return FALSE
+	for(var/agent_name in GLOB.ai_agent_names)
+		if(!istext(agent_name) || agent_name != reject_bad_name(agent_name, allow_numbers = TRUE, strict = TRUE, cap_after_symbols = FALSE, cap_at_start = FALSE))
+			report_failure("AI agent name list contains an invalid name; leaving the AI job unfilled.")
+			return FALSE
 	return TRUE
 
 /datum/controller/subsystem/ai_agent/proc/can_fill_job(datum/job/ai/ai_job)

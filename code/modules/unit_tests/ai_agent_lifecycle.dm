@@ -12,10 +12,14 @@
 	TEST_ASSERT_NOTNULL(ai.laws, "Agent AI should have normal AI laws")
 	TEST_ASSERT_NOTNULL(ai.eyeobj, "Agent AI should have a camera eye")
 	TEST_ASSERT_NULL(ai.mind, "Keyless initialization should not require a player mind")
+	TEST_ASSERT(ai.name in GLOB.ai_agent_names, "Agent name must come from the agent-specific pool")
+	TEST_ASSERT_EQUAL(ai.real_name, ai.name, "Agent identity must use the selected in-game name")
+	TEST_ASSERT_EQUAL(ai.eyeobj.name, "[ai.name] (AI Eye)", "The AI eye must use the selected name")
 	var/datum/job/ai/ai_job = allocate(/datum/job/ai)
 	var/datum/job/ai/original_job = SSjob.get_job_type(/datum/job/ai)
 	SSjob.type_occupations[/datum/job/ai] = ai_job
 	ai.mind_initialize()
+	TEST_ASSERT_EQUAL(ai.mind.name, ai.name, "The agent mind must use the selected name")
 	if(original_job)
 		SSjob.type_occupations[/datum/job/ai] = original_job
 	else
@@ -120,6 +124,33 @@
 	TEST_ASSERT(!second_fill, "A second lifecycle call must not spawn another AI")
 	TEST_ASSERT_EQUAL(assigned_role, ai_job, "Agent should have the normal AI job assigned")
 	TEST_ASSERT_EQUAL(get_turf(ai), run_loc_floor_bottom_left, "Agent should spawn on the chosen turf")
+
+/datum/unit_test/ai_agent_name_pool
+
+/datum/unit_test/ai_agent_name_pool/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/datum/job/ai/ai_job = allocate(/datum/job/ai)
+	var/datum/config_entry/flag/enabled = config.entries_by_type[/datum/config_entry/flag/ai_agent_enabled]
+	var/datum/config_entry/flag/allow_ai = config.entries_by_type[/datum/config_entry/flag/allow_ai]
+	var/old_enabled = enabled.config_entry_value
+	var/old_allow = allow_ai.config_entry_value
+	var/list/original_names = GLOB.ai_agent_names
+	enabled.config_entry_value = TRUE
+	allow_ai.config_entry_value = TRUE
+	GLOB.ai_agent_names = list()
+	var/empty_filled = controller.fill_job(ai_job, run_loc_floor_bottom_left)
+	GLOB.ai_agent_names = list(" ")
+	var/invalid_filled = controller.fill_job(ai_job, run_loc_floor_bottom_left)
+	GLOB.ai_agent_names = original_names
+	enabled.config_entry_value = old_enabled
+	allow_ai.config_entry_value = old_allow
+
+	TEST_ASSERT(length(original_names), "The agent name pool must not be empty")
+	for(var/agent_name in original_names)
+		TEST_ASSERT_EQUAL(reject_bad_name(agent_name, allow_numbers = TRUE, strict = TRUE, cap_after_symbols = FALSE, cap_at_start = FALSE), agent_name, "Agent names must be valid AI character names")
+	TEST_ASSERT(!empty_filled && !invalid_filled, "An empty or invalid pool must not fill the AI job")
+	TEST_ASSERT_EQUAL(controller.failures, 2, "Invalid name pools must report a failure")
+	TEST_ASSERT_NULL(controller.agent_ai, "Invalid name pools must not spawn an AI")
 
 /datum/http_request/ai_agent/test_reset
 	var/complete = FALSE
@@ -652,8 +683,11 @@
 	var/obj/item/aicard/card = allocate(/obj/item/aicard)
 	var/mob/living/silicon/ai/agent_controlled/test_power/ai = allocate(/mob/living/silicon/ai/agent_controlled/test_power, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
 	ai.set_health(55)
-	ai.name = "Agent AI"
+	var/initial_name = ai.name
 	var/list/normal = controller.serialize_status(ai)
+	ai.create_modularInterface()
+	ai.fully_replace_character_name(null, "Renamed Agent")
+	var/list/renamed = controller.serialize_status(ai)
 	ai.test_lacks_power = TRUE
 	ai.battery = 1
 	var/list/backup = controller.serialize_status(ai)
@@ -665,7 +699,8 @@
 	ai.forceMove(card)
 	var/list/carded = controller.serialize_status(ai)
 	ai.forceMove(run_loc_floor_bottom_left)
-	TEST_ASSERT_EQUAL(normal["name"], "Agent AI", "Status must include the current AI name")
+	TEST_ASSERT_EQUAL(normal["name"], initial_name, "Status must include the selected in-game AI name")
+	TEST_ASSERT_EQUAL(renamed["name"], "Renamed Agent", "Status must follow an explicit in-game rename")
 	TEST_ASSERT_EQUAL(normal["health"], 55, "Status must include current health")
 	TEST_ASSERT_EQUAL(normal["max_health"], ai.maxHealth, "Status must include maximum health")
 	TEST_ASSERT_EQUAL(normal["power"], "normal", "External power must take precedence over battery charge")
