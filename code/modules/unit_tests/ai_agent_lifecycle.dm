@@ -559,7 +559,7 @@
 	var/regex/old_filter = config.ic_filter_regex
 	var/list/old_reasons = config.ic_filter_reasons
 	config.ic_filter_reasons = list("agentblocked" = "test")
-	config.ic_filter_regex = regex("agentblocked", "i")
+	config.ic_filter_regex = config.compile_filter_regex(config.ic_filter_reasons)
 	var/list/filtered_radio = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = "Common", "message" = "agentblocked"),
 	))
@@ -875,7 +875,7 @@
 	var/regex/old_filter = config.ic_outside_pda_filter_regex
 	var/list/old_reasons = config.ic_filter_reasons
 	config.ic_filter_reasons = list("agentblocked" = "test")
-	config.ic_outside_pda_filter_regex = regex("agentblocked", "i")
+	config.ic_outside_pda_filter_regex = config.compile_filter_regex(config.ic_filter_reasons)
 	var/list/filtered_pda = controller.handle_tick_actions(list(
 		list("type" = "pda_message", "target_ref" = crew_ref, "message" = "agentblocked"),
 	))
