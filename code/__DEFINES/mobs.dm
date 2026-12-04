@@ -32,9 +32,6 @@
 /// Determines how high saline can bring up your blood volume
 #define SALINE_DILUTION_CAP BLOOD_VOLUME_NORMAL
 
-/// Temperature at which blood loss and regen stops. [/mob/living/carbon/human/proc/handle_blood]
-#define BLOOD_STOP_TEMP 225
-
 // Blood exposure behavior flag defines
 /// Add our DNA to turfs/mobs/items, does not correlate with adding decals/overlays
 /// mob/turf/item flags will add DNA when triggered even if this flag is false
