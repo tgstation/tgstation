@@ -1,0 +1,5 @@
+author: "TheRyeGuyWhoWillNowDie"
+delete-after: True
+changes:
+  - bugfix: "Book bags are no longer a direct upgrade to regular backpacks"
+  - bugfix: "Bibles are now small size, matching their internal inventory"
