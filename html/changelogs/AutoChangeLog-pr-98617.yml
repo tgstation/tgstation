@@ -1,4 +1,0 @@
-author: "DeliciousPlushie"
-delete-after: True
-changes:
-  - bugfix: "fixed lattices don't block z in up."

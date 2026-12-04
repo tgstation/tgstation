@@ -19,5 +19,11 @@
   - qol: Wigs are affected by hats like normal hair (being pressed down when wearing
       a beret, for example)
 2026-12-04:
+  DeliciousPlushie:
+  - bugfix: fixed lattices don't block z in up.
   Melbert:
   - qol: Right clicking when placing floor tiles reapplies the tile's original decals
+  - bugfix: Fix hooded items breaking if their hood breaks
+  TheRyeGuyWhoWillNowDie:
+  - bugfix: Book bags are no longer a direct upgrade to regular backpacks
+  - bugfix: Bibles are now small size, matching their internal inventory
