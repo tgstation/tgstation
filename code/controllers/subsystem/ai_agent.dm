@@ -18,6 +18,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/in_flight_kind = "reset"
 	var/in_flight_tick_id
 	var/mob/living/silicon/ai/agent_controlled/in_flight_ai
+	var/in_flight_control_generation = 0
 	var/list/in_flight_events = list()
 	var/in_flight_dropped_events = 0
 	var/round_generation = 0
@@ -52,6 +53,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	in_flight_kind = previous.in_flight_kind
 	in_flight_tick_id = previous.in_flight_tick_id
 	in_flight_ai = previous.in_flight_ai
+	in_flight_control_generation = previous.in_flight_control_generation
 	in_flight_events = previous.in_flight_events
 	in_flight_dropped_events = previous.in_flight_dropped_events
 	can_fire = previous.can_fire
@@ -577,10 +579,22 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	last_tick_response_at = world.time
 	last_tick_response_id = in_flight_tick_id
 	// Receipt acknowledges the event batch even if the AI became unable to act while waiting.
-	if(can_send_tick() && agent_ai == in_flight_ai && !agent_ai.key)
-		pending_action_results = handle_tick_actions(actions)
+	var/mob/living/silicon/ai/agent_controlled/batch_ai = in_flight_ai
+	var/batch_generation = in_flight_generation
+	var/batch_control_generation = in_flight_control_generation
+	if(can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+		var/list/results = handle_tick_actions(actions)
+		if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+			return
+		pending_action_results = results
+	if(batch_generation != round_generation)
+		return
 	retry_delay = 1 SECONDS
 	next_request_time = world.time + CONFIG_GET(number/ai_agent_tick_interval_ds)
+
+/datum/controller/subsystem/ai_agent/proc/can_execute_action_batch(mob/living/silicon/ai/agent_controlled/batch_ai, batch_generation, batch_control_generation)
+	return batch_generation == round_generation && agent_ai == batch_ai && can_send_tick() && !batch_ai.key && \
+		batch_ai.control_generation == batch_control_generation
 
 /// Keep the v1 action allowlist and handler names together.
 /datum/controller/subsystem/ai_agent/proc/get_action_handler(action_type)
@@ -678,8 +692,14 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(ai.get_message_mods(message, list()) != message || findtext(message, "*"))
 		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
 	var/list/message_mods = channel == RADIO_CHANNEL_COMMON ? list(MODE_HEADSET = TRUE) : list(RADIO_EXTENSION = channel)
+	var/list/transmission = list("accepted" = null)
+	message_mods["ai_agent_transmission"] = transmission
 	if(!ai.say(message, message_mods = message_mods))
 		return agent_action_result("say_radio", action_index, FALSE, "failed")
+	if(isnull(transmission["accepted"]))
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
+	if(!transmission["accepted"])
+		return agent_action_result("say_radio", action_index, FALSE, "network_unavailable")
 	return agent_action_result("say_radio", action_index, TRUE)
 
 /datum/controller/subsystem/ai_agent/proc/handle_agent_announcement(list/action, action_index)
@@ -778,7 +798,12 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"everyone" = FALSE,
 		"automated" = TRUE,
 	))
-	if(!send_agent_pda_signal(signal))
+	var/batch_generation = round_generation
+	var/batch_control_generation = ai.control_generation
+	var/delivered = send_agent_pda_signal(signal)
+	if(!can_execute_action_batch(ai, batch_generation, batch_control_generation))
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
+	if(!delivered)
 		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
 
 	ai.log_talk(message, LOG_PDA, tag = "Agent PDA: [ai.name] to [get_messenger_name(target_messenger)]")
@@ -818,10 +843,15 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 
 /datum/controller/subsystem/ai_agent/proc/handle_tick_actions(list/actions)
 	var/list/results = list()
+	var/mob/living/silicon/ai/agent_controlled/batch_ai = agent_ai
+	var/batch_generation = round_generation
+	var/batch_control_generation = batch_ai?.control_generation
 	var/action_count = min(length(actions), AI_AGENT_MAX_ACTIONS)
 	if(length(actions) > AI_AGENT_MAX_ACTIONS)
 		log_game("AI agent actions capped at [AI_AGENT_MAX_ACTIONS] per tick; dropping [length(actions) - AI_AGENT_MAX_ACTIONS].")
 	for(var/action_index in 1 to action_count)
+		if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+			return null
 		var/list/action = actions[action_index]
 		var/action_type = istext(action["type"]) ? copytext_char(action["type"], 1, 65) : ""
 		var/list/result
@@ -850,6 +880,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			)
 		else
 			result = call(src, handler)(action, action_index - 1)
+			if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+				return null
 			if(islist(result) && result["ok"])
 				start_action_cooldown(action_type, action_cooldown_target(action, action_type), AI_AGENT_ACTION_COOLDOWN)
 		results += list(result)
@@ -886,6 +918,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	in_flight_kind = kind
 	in_flight_tick_id = tick_id
 	in_flight_ai = kind == "tick" ? agent_ai : null
+	in_flight_control_generation = in_flight_ai?.control_generation
 	in_flight_generation = round_generation
 	in_flight_request.prepare(RUSTG_HTTP_METHOD_POST, "[url]/[kind]", body, list(
 		"Authorization" = "Bearer [token]",

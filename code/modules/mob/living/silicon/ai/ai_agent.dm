@@ -4,6 +4,7 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	is_agent_controlled = TRUE
 	var/list/pending_events = list()
 	var/dropped_events = 0
+	var/control_generation = 0
 	var/last_agent_laws
 	var/speech_seen_at = -1
 	var/list/speech_seen = list()
@@ -17,6 +18,10 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		return
 	last_agent_laws = agent_law_fingerprint()
 	RegisterSignal(src, COMSIG_MOVABLE_HEAR, PROC_REF(on_agent_hear))
+
+/mob/living/silicon/ai/agent_controlled/Login()
+	control_generation++
+	return ..()
 
 /mob/living/silicon/ai/agent_controlled/proc/can_capture_agent_events()
 	return CONFIG_GET(flag/ai_agent_enabled) && is_agent_controlled && !client && stat != DEAD && SSai_agent?.agent_ai == src

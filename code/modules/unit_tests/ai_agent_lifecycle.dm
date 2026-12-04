@@ -226,6 +226,7 @@
 	in_flight_kind = kind
 	in_flight_tick_id = tick_id
 	in_flight_ai = kind == "tick" ? agent_ai : null
+	in_flight_control_generation = in_flight_ai?.control_generation
 	in_flight_generation = round_generation
 	request_count++
 
@@ -383,7 +384,7 @@
 	controller.reset_complete = TRUE
 	controller.round_id = "handoff-round"
 	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
-	for(var/gate in list("disabled", "dead", "unregistered", "replaced", "reset", "carded", "eligible"))
+	for(var/gate in list("disabled", "dead", "unregistered", "replaced", "reset", "carded", "transient_login", "eligible"))
 		controller.next_request_time = 0
 		controller.fire()
 		var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
@@ -403,6 +404,8 @@
 				controller.reset_complete = FALSE
 			if("carded")
 				ai.forceMove(card)
+			if("transient_login")
+				ai.control_generation++
 		request.complete = TRUE
 		request._raw_response = json_encode(list("status_code" = 200, "body" = \
 			"{\"version\":1,\"tick_id\":[controller.in_flight_tick_id],\"actions\":\[]}", "headers" = list()))
@@ -570,17 +573,30 @@
 	config.ic_filter_reasons = old_reasons
 	TEST_ASSERT_EQUAL(filtered_radio[1]["reason"], "invalid_args", "Filtered radio text must use a coarse reason")
 	TEST_ASSERT_EQUAL(filtered_announcement[1]["reason"], "invalid_args", "Filtered announcements must use a coarse reason")
+	var/list/old_telecomms = GLOB.telecomm_machines
+	GLOB.telecomm_machines = list()
+	var/list/offline_radio = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "Common", "message" = "Offline"),
+	))
+	var/offline_cooldown = controller.action_on_cooldown("say_radio", null)
+	var/obj/machinery/telecomms/allinone/mainframe = allocate(/obj/machinery/telecomms/allinone, run_loc_floor_bottom_left)
+	mainframe.on = TRUE
 	var/list/radio_result = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = RADIO_CHANNEL_COMMAND, "message" = "<b>Hello</b>"),
 	))
-	TEST_ASSERT(radio_result[1]["ok"], "A valid, supported radio action should be sent")
-	TEST_ASSERT_EQUAL(agent_said_message, "Hello", "Radio actions must strip untrusted BYOND markup")
-	TEST_ASSERT_EQUAL(agent_said_channel, RADIO_CHANNEL_COMMAND, "Radio actions must use the requested supported channel")
+	var/sent_message = agent_said_message
+	var/sent_channel = agent_said_channel
 	controller.action_cooldowns = list()
 	var/list/radio_cooldowns = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = "Common", "message" = "First"),
 		list("type" = "say_radio", "channel" = "Command", "message" = "Second"),
 	))
+	GLOB.telecomm_machines = old_telecomms
+	TEST_ASSERT_EQUAL(offline_radio[1]["reason"], "network_unavailable", "Offline telecomms must reject radio actions")
+	TEST_ASSERT(!offline_cooldown, "An offline transmission must not start a cooldown")
+	TEST_ASSERT(radio_result[1]["ok"], "A valid, supported radio action should be sent")
+	TEST_ASSERT_EQUAL(sent_message, "Hello", "Radio actions must strip untrusted BYOND markup")
+	TEST_ASSERT_EQUAL(sent_channel, RADIO_CHANNEL_COMMAND, "Radio actions must use the requested supported channel")
 	TEST_ASSERT_EQUAL(radio_cooldowns[2]["reason"], "cooldown", "Targetless actions should share a per-type cooldown")
 	controller.action_cooldowns = list()
 
@@ -827,9 +843,24 @@
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test
 	var/list/sent_pda_data
 	var/deliver_pda = TRUE
+	var/send_count = 0
+	var/handoff_mode
+	var/mob/living/silicon/ai/agent_controlled/replacement
 
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test/send_agent_pda_signal(datum/signal/subspace/messaging/tablet_message/signal)
 	sent_pda_data = signal.data.Copy()
+	send_count++
+	if(handoff_mode)
+		sleep(1)
+		switch(handoff_mode)
+			if("unregistered")
+				agent_ai.is_agent_controlled = FALSE
+			if("replaced")
+				agent_ai = replacement
+			if("round")
+				round_generation++
+			if("transient_login")
+				agent_ai.control_generation++
 	return deliver_pda
 
 /datum/unit_test/ai_agent_pda_communication
@@ -840,6 +871,7 @@
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
 	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test)
 	controller.agent_ai = ai
+	controller.reset_complete = TRUE
 	controller.test_eye_visible_turfs = list(camera_turf)
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, camera_turf)
 	crew.mind = allocate(/datum/mind)
@@ -904,6 +936,29 @@
 	add_messenger(second_messenger)
 	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Ambiguous carried messengers must not be misrouted")
 	remove_messenger(second_messenger)
+	var/mob/living/silicon/ai/agent_controlled/replacement = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
+	controller.replacement = replacement
+	controller.deliver_pda = TRUE
+	for(var/mode in list("unregistered", "replaced", "round", "transient_login"))
+		controller.agent_ai = ai
+		controller.action_cooldowns = list()
+		controller.pending_action_results = list(list("type" = "prior"))
+		controller.in_flight_ai = ai
+		controller.in_flight_control_generation = ai.control_generation
+		controller.in_flight_generation = controller.round_generation
+		controller.in_flight_tick_id = 1
+		controller.handoff_mode = mode
+		controller.send_count = 0
+		var/datum/http_response/response = allocate(/datum/http_response)
+		response.status_code = 200
+		response.body = json_encode(list("version" = 1, "tick_id" = 1, "actions" = list(action, action)))
+		controller.finish_tick(response)
+		TEST_ASSERT_EQUAL(controller.send_count, 1, "A handoff during a yielding send must stop the remaining batch")
+		TEST_ASSERT_EQUAL(controller.pending_action_results[1]["type"], "prior", "A stale batch must not publish results")
+		TEST_ASSERT(!length(controller.action_cooldowns), "A stale batch must not start a cooldown")
+		ai.is_agent_controlled = TRUE
+	controller.handoff_mode = null
+	controller.agent_ai = ai
 	remove_messenger(messenger)
 	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Unregistered messengers must not resolve")
 
