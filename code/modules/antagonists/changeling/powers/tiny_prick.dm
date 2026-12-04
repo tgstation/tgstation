@@ -172,7 +172,7 @@
 /datum/action/changeling/sting/false_armblade/sting_action(mob/user, mob/target)
 
 	var/obj/item/held = target.get_active_held_item()
-	if(held && !target.dropItemToGround(held))
+	if(held && !target.dropItemToGround(held, willing = TRUE)) // Immunity to dropping items doesn't equate to immunity to losing your hands entirely.
 		to_chat(user, span_warning("[held] is stuck to [target.p_their()] hand, we cannot grow a false armblade over it!"))
 		return
 

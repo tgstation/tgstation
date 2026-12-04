@@ -94,7 +94,7 @@
 		return ..()
 
 	var/obj/item/pipe_meter/meter = tool
-	user.dropItemToGround(meter)
+	user.dropItemToGround(meter, willing = TRUE)
 	meter.setAttachLayer(piping_layer)
 	return ITEM_INTERACT_SUCCESS
 
