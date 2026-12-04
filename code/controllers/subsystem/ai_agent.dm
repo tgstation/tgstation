@@ -36,7 +36,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/last_tick_response_at
 	var/last_tick_response_id
 
-GLOBAL_VAR_INIT(ai_announcement_cooldown_until, 0)
+GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 
 /datum/controller/subsystem/ai_agent/Initialize()
 	can_fire = CONFIG_GET(flag/ai_agent_enabled)
@@ -700,7 +700,7 @@ GLOBAL_VAR_INIT(ai_announcement_cooldown_until, 0)
 		if(!GLOB.vox_sounds[word])
 			return agent_action_result("ai_announcement", action_index, FALSE, "invalid_message")
 #endif
-	if(GLOB.ai_announcement_cooldown_until > world.time)
+	if(GLOB.ai_agent_announcement_cooldown_until > world.time)
 		return agent_action_result("ai_announcement", action_index, FALSE, "cooldown")
 
 	var/turf/ai_turf = get_turf(ai)
@@ -712,7 +712,7 @@ GLOBAL_VAR_INIT(ai_announcement_cooldown_until, 0)
 		if(is_valid_z_level(ai_turf, player_turf))
 			players += player_mob
 
-	GLOB.ai_announcement_cooldown_until = world.time + AI_AGENT_ANNOUNCEMENT_COOLDOWN
+	GLOB.ai_agent_announcement_cooldown_until = world.time + AI_AGENT_ANNOUNCEMENT_COOLDOWN
 	ai.last_announcement = message
 	ai.log_message("made a vocal announcement with the following message: [message].", LOG_GAME)
 	ai.log_talk(message, LOG_SAY, tag = "VOX Announcement")

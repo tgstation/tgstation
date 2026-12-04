@@ -568,8 +568,8 @@
 	))
 	TEST_ASSERT_EQUAL(pda_result[1]["reason"], "invalid_target", "PDA messages must reject refs outside the messenger network")
 #ifdef AI_VOX
-	var/old_announcement_cooldown = GLOB.ai_announcement_cooldown_until
-	GLOB.ai_announcement_cooldown_until = 0
+	var/old_announcement_cooldown = GLOB.ai_agent_announcement_cooldown_until
+	GLOB.ai_agent_announcement_cooldown_until = 0
 	var/list/invalid_announcement = controller.handle_agent_announcement(list("message" = "definitely_not_a_vox_word"), 0)
 	var/first_vox_word
 	for(var/vox_word in GLOB.vox_sounds)
@@ -577,10 +577,10 @@
 		break
 	var/list/announcement_result = controller.handle_agent_announcement(list("message" = first_vox_word), 0)
 	var/list/announcement_cooldown = controller.handle_agent_announcement(list("message" = first_vox_word), 0)
-	GLOB.ai_announcement_cooldown_until = old_announcement_cooldown
+	GLOB.ai_agent_announcement_cooldown_until = old_announcement_cooldown
 	TEST_ASSERT_EQUAL(invalid_announcement["reason"], "invalid_message", "Announcements must reject words not supported by VOX")
 	TEST_ASSERT(announcement_result["ok"], "A valid VOX announcement should be sent")
-	TEST_ASSERT_EQUAL(announcement_cooldown["reason"], "cooldown", "AI announcements must share a global cooldown")
+	TEST_ASSERT_EQUAL(announcement_cooldown["reason"], "cooldown", "Agent announcements must share a global cooldown")
 #endif
 	controller.in_flight_ai = ai
 	controller.in_flight_tick_id = 1
