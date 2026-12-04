@@ -481,8 +481,6 @@
 	if(!item_dropping) //If there's nothing to drop, the drop is automatically successful. If(unEquip) should generally be used to check for TRAIT_NODROP.
 		return TRUE
 
-	to_chat(src, span_notice("willing: [willing], forced: [force]"))
-
 	if(HAS_TRAIT(item_dropping, TRAIT_NODROP) && !force)
 		if(willing)
 			to_chat(src, span_warning("You can't put down the [item_dropping]!"))
