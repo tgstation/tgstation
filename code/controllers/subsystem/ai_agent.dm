@@ -511,7 +511,7 @@ SUBSYSTEM_DEF(ai_agent)
 	last_tick_response_at = world.time
 	last_tick_response_id = in_flight_tick_id
 	// Receipt acknowledges the event batch even if the AI became unable to act while waiting.
-	if(can_send_tick() && agent_ai == in_flight_ai)
+	if(can_send_tick() && agent_ai == in_flight_ai && !agent_ai.key)
 		handle_tick_actions(actions)
 	retry_delay = 1 SECONDS
 	next_request_time = world.time + CONFIG_GET(number/ai_agent_tick_interval_ds)
