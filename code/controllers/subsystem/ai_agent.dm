@@ -486,9 +486,10 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/encode_action_results(list/action_results)
 	var/list/encoded_results = list()
-	for(var/action_result as anything in action_results)
-		if(!islist(action_result))
+	for(var/action_result_entry as anything in action_results)
+		if(!islist(action_result_entry))
 			continue
+		var/list/action_result = action_result_entry
 		var/list/other_fields = action_result.Copy()
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
