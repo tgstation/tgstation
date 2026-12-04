@@ -2,6 +2,10 @@
 ## When enabled, fill an unclaimed AI job at round start and reset the agent service.
 ## Human job assignments take priority. AI job limits and ALLOW_AI still apply.
 ## Tick requests include current laws/status, camera perception and buffered speech/law-change events.
+## The optional top-level station_name is omitted until GLOB.station_name is initialized, then
+## reflects the current sanitized name (up to 80 Unicode characters) on each tick.
+## Deploy service support for this protocol field before enabling the integration; older service
+## versions reject unknown fields. The authoritative wire contract and documentation live in tgstation-agent.
 ## Action execution requires the separate action dispatcher.
 ## Missing credentials leave the slot unfilled and produce an admin-visible error.
 ## An unreachable service does not despawn the AI or release its job slot.

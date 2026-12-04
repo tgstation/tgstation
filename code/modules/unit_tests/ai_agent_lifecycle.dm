@@ -245,6 +245,17 @@
 	enabled = null
 	return ..()
 
+/datum/ai_agent_test_station_name_guard
+	var/old_station_name
+
+/datum/ai_agent_test_station_name_guard/New()
+	. = ..()
+	old_station_name = GLOB.station_name
+
+/datum/ai_agent_test_station_name_guard/Destroy()
+	GLOB.station_name = old_station_name
+	return ..()
+
 /datum/unit_test/ai_agent_tick_transport
 
 /datum/unit_test/ai_agent_tick_transport/Run()
@@ -710,6 +721,54 @@
 	TEST_ASSERT(!normal["shunted"], "Unshunted AI must report unshunted")
 	TEST_ASSERT(shunted["shunted"], "Shunted AI must report shunted")
 	TEST_ASSERT_NULL(controller.serialize_status(null), "Missing AI status must fail closed")
+
+/datum/unit_test/ai_agent_station_name_serialization
+
+/datum/unit_test/ai_agent_station_name_serialization/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	allocate(/datum/ai_agent_test_station_name_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/law_status/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/law_status)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_camera = list("area" = "Test chamber", "x" = ai.x, "y" = ai.y, "z" = ai.z)
+	controller.test_snapshot = list("entities" = list(), "truncated" = FALSE)
+
+	GLOB.station_name = null
+	var/list/payload = controller.build_tick_payload()
+	TEST_ASSERT_NULL(payload["station_name"], "Unavailable station names must remain absent")
+	TEST_ASSERT_NULL(GLOB.station_name, "Station identity serialization must not trigger lazy initialization")
+	payload["version"] = 1
+	payload["tick_id"] = 1
+	var/list/wire_payload = json_decode(controller.encode_tick_payload(payload))
+	TEST_ASSERT_NULL(wire_payload["station_name"], "Unavailable station names must remain absent on the wire")
+
+	GLOB.station_name = "<b[ascii2text(10)]>North & South</b>[ascii2text(1)] Station"
+	payload = controller.build_tick_payload()
+	TEST_ASSERT_EQUAL(payload["station_name"], "North & South Station", \
+		"Station names must have BYOND markup and control characters removed")
+	payload["version"] = 1
+	payload["tick_id"] = 2
+	wire_payload = json_decode(controller.encode_tick_payload(payload))
+	TEST_ASSERT_EQUAL(wire_payload["station_name"], "North & South Station", \
+		"Station name must use the agreed optional top-level field")
+	TEST_ASSERT_EQUAL(wire_payload["status"]["name"], ai.name, \
+		"Station identity must not replace the current AI status name")
+
+	GLOB.station_name = "Renamed Station"
+	payload = controller.build_tick_payload()
+	TEST_ASSERT_EQUAL(payload["station_name"], "Renamed Station", \
+		"Ticks must reflect the current station name after a rename")
+
+	GLOB.station_name = repeat_string(85, ascii2text(233))
+	controller.begin_tick()
+	TEST_ASSERT_EQUAL(controller.request_count, 1, "The bounded station name must allow the normal tick transport")
+	TEST_ASSERT(length(controller.last_body) <= 65536, "Station identity must respect the request byte limit")
+	wire_payload = json_decode(controller.last_body)
+	TEST_ASSERT_EQUAL(length_char(wire_payload["station_name"]), 80, \
+		"Station names must be bounded to 80 Unicode characters")
+	TEST_ASSERT_EQUAL(wire_payload["station_name"], repeat_string(80, ascii2text(233)), \
+		"Station name bounds must preserve complete Unicode characters")
 
 /datum/unit_test/ai_agent_law_status_payload_gate
 
