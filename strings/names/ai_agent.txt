@@ -1,9 +1,10 @@
 DeepSeep
+DeepSheep
 Gloq
 C.L.O.D.
 Jerma2985
 CHADgpt
-Müse
+ChatGDP
 Kwehn
 Alpaca
 Minstrel
