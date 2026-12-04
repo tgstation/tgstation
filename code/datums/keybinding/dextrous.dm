@@ -115,7 +115,7 @@
 	if(!item_dropped)
 		to_chat(user, span_warning("You have nothing to drop in your hand!"))
 		return TRUE
-	user.mob.dropItemToGround(item_dropped)
+	user.mob.dropItemToGround(item_dropped, willing = TRUE)
 	return TRUE
 
 /datum/keybinding/dextrous/drop_item_specific

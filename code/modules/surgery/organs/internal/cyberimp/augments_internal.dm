@@ -102,32 +102,11 @@
 
 /obj/item/organ/cyberimp/brain/anti_drop
 	name = "anti-drop implant"
-	desc = "This cybernetic brain implant will allow you to force your hand muscles to contract, preventing item dropping. Twitch ear to toggle."
+	desc = "This cybernetic brain implant forces your hand muscles to contract reflexively, preventing accidental item dropping."
 	icon_state = "brain_implant_antidrop"
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 0.6, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.6, /datum/material/silver = SMALL_MATERIAL_AMOUNT * 4, /datum/material/gold = SMALL_MATERIAL_AMOUNT * 4)
-	var/active = FALSE
-	var/list/stored_items = list()
 	slot = ORGAN_SLOT_BRAIN_CEREBELLUM
-	actions_types = list(/datum/action/item_action/organ_action/toggle)
-
-/obj/item/organ/cyberimp/brain/anti_drop/ui_action_click()
-	active = !active
-	if(active)
-		var/list/held_list = owner.get_active_held_indexes()
-		if(!length(held_list))
-			to_chat(owner, span_notice("You are not holding any items, your hands relax..."))
-			active = FALSE
-			return
-		for(var/held_index in held_list)
-			var/obj/item/held_item = owner.get_item_for_held_index(held_index)
-			stored_items += held_item
-			to_chat(owner, span_notice("Your [owner.get_held_index_name(held_index)]'s grip tightens."))
-			ADD_TRAIT(held_item, TRAIT_NODROP, IMPLANT_TRAIT)
-			RegisterSignal(held_item, COMSIG_ITEM_DROPPED, PROC_REF(on_held_item_dropped))
-	else
-		release_items()
-		to_chat(owner, span_notice("Your hands relax..."))
-
+	organ_traits = list(TRAIT_NO_FORCED_DROP)
 
 /obj/item/organ/cyberimp/brain/anti_drop/emp_act(severity)
 	. = ..()
@@ -135,32 +114,12 @@
 		return
 	var/range = 10 / severity
 	var/atom/throw_target
-	if(active)
-		release_items()
-	for(var/obj/item/stored_item as anything in stored_items)
+	for(var/obj/item/each_item as anything in owner.get_held_items())
+		if(HAS_TRAIT(each_item, TRAIT_NODROP))
+			return
 		throw_target = pick(oview(range))
-		stored_item.throw_at(throw_target, range, 2)
-		to_chat(owner, span_warning("Your [owner.get_held_index_name(owner.get_held_index_of_item(stored_item))] spasms and throws \the [stored_item]!"))
-	stored_items = list()
-
-
-/obj/item/organ/cyberimp/brain/anti_drop/proc/release_items()
-	for(var/obj/item/stored_item as anything in stored_items)
-		REMOVE_TRAIT(stored_item, TRAIT_NODROP, IMPLANT_TRAIT)
-		UnregisterSignal(stored_item, COMSIG_ITEM_DROPPED)
-	stored_items = list()
-
-
-/obj/item/organ/cyberimp/brain/anti_drop/Remove(mob/living/carbon/implant_owner, special, movement_flags)
-	if(active)
-		ui_action_click()
-	..()
-
-/obj/item/organ/cyberimp/brain/anti_drop/proc/on_held_item_dropped(obj/item/source, mob/user)
-	SIGNAL_HANDLER
-	REMOVE_TRAIT(source, TRAIT_NODROP, IMPLANT_TRAIT)
-	UnregisterSignal(source, COMSIG_ITEM_DROPPED)
-	stored_items -= source
+		each_item.throw_at(throw_target, range, 2)
+		to_chat(owner, span_warning("Your [owner.get_held_index_name(owner.get_held_index_of_item(each_item))] spasms and throws \the [each_item]!"))
 
 /obj/item/organ/cyberimp/brain/anti_stun
 	name = "CNS rebooter implant"

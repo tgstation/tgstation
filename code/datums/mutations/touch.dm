@@ -49,9 +49,7 @@
 			var/obj/item/bodypart/affecting = carbon_victim.get_bodypart(carbon_victim.get_random_valid_zone(caster.zone_selected))
 			var/armor_block = carbon_victim.run_armor_check(affecting, ENERGY)
 			carbon_victim.apply_damage(20, STAMINA, def_zone = affecting, blocked = armor_block)
-
-			carbon_victim.dropItemToGround(carbon_victim.get_active_held_item())
-			carbon_victim.dropItemToGround(carbon_victim.get_inactive_held_item())
+			carbon_victim.drop_all_held_items()
 			carbon_victim.adjust_confusion(15 SECONDS)
 			carbon_victim.visible_message(
 				span_danger("[caster] electrocutes [victim]!"),

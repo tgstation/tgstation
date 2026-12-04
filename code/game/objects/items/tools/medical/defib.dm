@@ -229,7 +229,7 @@
 		remove_paddles(user)
 		update_power()
 
-/obj/item/defibrillator/proc/remove_paddles(mob/user) //this fox the bug with the paddles when other player stole you the defib when you have the paddles equiped
+/obj/item/defibrillator/proc/remove_paddles(mob/user) //this fixes the bug with the paddles when other player stole you the defib when you have the paddles equiped
 	if(ismob(paddles.loc))
 		var/mob/M = paddles.loc
 		M.dropItemToGround(paddles, TRUE)
@@ -699,7 +699,7 @@
 /obj/item/shockpaddles/proc/on_non_storage_hotkey(datum/source,  mob/living/carbon/human/user, obj/item/possible_storage)
 	SIGNAL_HANDLER
 	if(possible_storage == defib)
-		user.dropItemToGround(src)
+		user.dropItemToGround(src, willing = TRUE)
 		return COMPONENT_STORAGE_HOTKEY_HANDLED
 	return NONE
 

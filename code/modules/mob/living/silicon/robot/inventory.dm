@@ -54,13 +54,14 @@
 /mob/living/silicon/robot/proc/deactivate_module(obj/item/item_module)
 	return transferItemToLoc(item_module, newloc = model)
 
-/mob/living/silicon/robot/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop, silent)
+/mob/living/silicon/robot/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop, silent, willing = FALSE)
 	//borgs can drop items that aren't part of the module (used for apparatus modules, the stored item isn't a module).
 	if(isnull(model) || !(item_dropping in model.modules))
 		return ..()
 
 	if(newloc != model)
-		to_chat(src, span_notice("You can't drop your [item_dropping.name] module."))
+		if(willing)
+			to_chat(src, span_notice("You can't drop your [item_dropping.name] module."))
 		return FALSE
 
 	var/module_num = get_selected_module()

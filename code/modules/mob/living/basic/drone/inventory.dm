@@ -1,6 +1,6 @@
 // Drone inventory procs
 
-/mob/living/basic/drone/doUnEquip(obj/item/item_dropping, force, newloc, no_move, invdrop = TRUE, silent = FALSE)
+/mob/living/basic/drone/doUnEquip(obj/item/item_dropping, force, newloc, no_move, invdrop = TRUE, silent = FALSE, willing = FALSE)
 	if(..())
 		update_held_items()
 		if(item_dropping == head)

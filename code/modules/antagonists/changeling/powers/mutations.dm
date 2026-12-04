@@ -61,7 +61,7 @@
 
 /datum/action/changeling/weapon/sting_action(mob/living/carbon/user)
 	var/obj/item/held = user.get_active_held_item()
-	if(held && !user.dropItemToGround(held))
+	if(held && !user.dropItemToGround(held, willing = TRUE))
 		user.balloon_alert(user, "hand occupied!")
 		return
 	if(!istype(user))

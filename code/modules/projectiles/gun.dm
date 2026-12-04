@@ -463,7 +463,7 @@
 				process_fire(user, user, FALSE, null, target_zone)
 				SEND_SIGNAL(user, COMSIG_MOB_CLUMSY_SHOOT_FOOT)
 				if(!tk_firing(user) && !HAS_TRAIT(src, TRAIT_NODROP))
-					user.dropItemToGround(src, TRUE)
+					user.dropItemToGround(src)
 				return TRUE
 
 /obj/item/gun/can_trigger_gun(mob/living/user, akimbo_usage)

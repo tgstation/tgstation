@@ -544,7 +544,7 @@
 		TRAIT_STUNIMMUNE,
 		TRAIT_NEVER_WOUNDED,
 		TRAIT_PACIFISM,
-		TRAIT_NOHUNGER
+		TRAIT_NOHUNGER,
 	)
 	texture_type = /datum/bodypart_texture/mesh/firesuit
 	/// Boolean if you are brain dead so the sound doesn't spam during the delay
