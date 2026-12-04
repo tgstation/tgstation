@@ -27,6 +27,9 @@ Before starting an issue, check its parent, sub-issues, blockers and related pul
 - Before changing the AI tick payload or response handling here, coordinate with the protocol owner and follow the agreed service schema and compatibility policy. Update the TG serializer and its tests to match; do not send new fields until the service accepts them.
 - Preserve the existing single-in-flight asynchronous transport and request-size limits when changing serialization.
 
+## AI agent modularity
+
+- Keep AI agent functionality modular and minimize changes to non-AI-agent files to preserve upstream code integrity. Prefer agent-specific types and integration points over changes to shared upstream behavior.
 ## Conventions
 
 - Use Conventional Commits for commits and pull request titles: `<type>(<scope>): <description>`

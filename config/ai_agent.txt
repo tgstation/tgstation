@@ -20,6 +20,9 @@
 ## Action handoff also requires current registration, a live keyless agent, and perception eligibility.
 #AI_AGENT_ENABLED
 
+## The agent must accept the protocol v1 communication action-result reasons
+## invalid_channel and network_unavailable; older versions reject these tick requests.
+
 ## Base URL accessible to BYOND on the private_tg network; do not include credentials.
 #AI_AGENT_URL http://tgstation-agent:8000
 

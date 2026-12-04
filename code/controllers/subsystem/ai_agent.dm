@@ -5,6 +5,7 @@
 #define AI_AGENT_MAX_ACTION_RESULTS 3
 #define AI_AGENT_ACTION_COOLDOWN (1 SECONDS)
 #define AI_AGENT_STATION_NAME_LIMIT 80
+#define AI_AGENT_ANNOUNCEMENT_COOLDOWN (1 MINUTES)
 
 SUBSYSTEM_DEF(ai_agent)
 	name = "AI Agent"
@@ -17,6 +18,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/in_flight_kind = "reset"
 	var/in_flight_tick_id
 	var/mob/living/silicon/ai/agent_controlled/in_flight_ai
+	var/in_flight_control_generation = 0
 	var/list/in_flight_events = list()
 	var/in_flight_dropped_events = 0
 	var/round_generation = 0
@@ -35,6 +37,8 @@ SUBSYSTEM_DEF(ai_agent)
 	var/last_tick_response_at
 	var/last_tick_response_id
 
+GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
+
 /datum/controller/subsystem/ai_agent/Initialize()
 	can_fire = CONFIG_GET(flag/ai_agent_enabled)
 	RegisterSignal(SSticker, COMSIG_TICKER_ROUND_STARTING, PROC_REF(on_round_start))
@@ -49,6 +53,7 @@ SUBSYSTEM_DEF(ai_agent)
 	in_flight_kind = previous.in_flight_kind
 	in_flight_tick_id = previous.in_flight_tick_id
 	in_flight_ai = previous.in_flight_ai
+	in_flight_control_generation = previous.in_flight_control_generation
 	in_flight_events = previous.in_flight_events
 	in_flight_dropped_events = previous.in_flight_dropped_events
 	can_fire = previous.can_fire
@@ -574,17 +579,29 @@ SUBSYSTEM_DEF(ai_agent)
 	last_tick_response_at = world.time
 	last_tick_response_id = in_flight_tick_id
 	// Receipt acknowledges the event batch even if the AI became unable to act while waiting.
-	if(can_send_tick() && agent_ai == in_flight_ai && !agent_ai.key)
-		pending_action_results = handle_tick_actions(actions)
+	var/mob/living/silicon/ai/agent_controlled/batch_ai = in_flight_ai
+	var/batch_generation = in_flight_generation
+	var/batch_control_generation = in_flight_control_generation
+	if(can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+		var/list/results = handle_tick_actions(actions)
+		if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+			return
+		pending_action_results = results
+	if(batch_generation != round_generation)
+		return
 	retry_delay = 1 SECONDS
 	next_request_time = world.time + CONFIG_GET(number/ai_agent_tick_interval_ds)
 
-/// Keep the v1 action allowlist and handler names together; later action handlers replace the disabled stubs.
+/datum/controller/subsystem/ai_agent/proc/can_execute_action_batch(mob/living/silicon/ai/agent_controlled/batch_ai, batch_generation, batch_control_generation)
+	return batch_generation == round_generation && agent_ai == batch_ai && can_send_tick() && !batch_ai.key && \
+		batch_ai.control_generation == batch_control_generation
+
+/// Keep the v1 action allowlist and handler names together.
 /datum/controller/subsystem/ai_agent/proc/get_action_handler(action_type)
 	var/static/list/action_handlers = list(
-		"say_radio" = "handle_agent_action_disabled",
-		"ai_announcement" = "handle_agent_action_disabled",
-		"pda_message" = "handle_agent_action_disabled",
+		"say_radio" = "handle_agent_say_radio",
+		"ai_announcement" = "handle_agent_announcement",
+		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_action_disabled",
 		"track_mob" = "handle_agent_action_disabled",
 		"toggle_door_open" = "handle_agent_action_disabled",
@@ -606,7 +623,7 @@ SUBSYSTEM_DEF(ai_agent)
 		return list("reason" = "not_visible")
 	return list("target" = target)
 
-/datum/controller/subsystem/ai_agent/proc/action_on_cooldown(action_type, target_ref, cooldown)
+/datum/controller/subsystem/ai_agent/proc/action_on_cooldown(action_type, target_ref)
 	var/cooldown_key = "[action_type]:[target_ref]"
 	var/expiry = action_cooldowns[cooldown_key]
 	if(isnum(expiry) && world.time < expiry)
@@ -615,14 +632,17 @@ SUBSYSTEM_DEF(ai_agent)
 		var/key = action_cooldowns[index]
 		if(action_cooldowns[key] <= world.time)
 			action_cooldowns.Cut(index, index + 1)
-	action_cooldowns[cooldown_key] = world.time + cooldown
 	return FALSE
 
+/datum/controller/subsystem/ai_agent/proc/start_action_cooldown(action_type, target_ref, cooldown)
+	var/cooldown_key = "[action_type]:[target_ref]"
+	action_cooldowns[cooldown_key] = world.time + cooldown
+
 /datum/controller/subsystem/ai_agent/proc/action_cooldown_target(list/action, action_type)
-	// Targetless actions share a per-type cooldown; targeted actions cool independently.
+	// Targeted world actions cool independently; communications share a per-action cooldown.
 	if(action_type == "track_mob")
 		return action["mob_ref"]
-	if(action_type == "pda_message" || action_type == "jump_to_camera")
+	if(action_type == "jump_to_camera")
 		return action["target_ref"]
 	if(action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified"))
 		return action["door_ref"]
@@ -635,6 +655,163 @@ SUBSYSTEM_DEF(ai_agent)
 		"ok" = FALSE,
 		"reason" = "disabled",
 	)
+
+/datum/controller/subsystem/ai_agent/proc/agent_action_result(action_type, action_index, success, reason)
+	var/list/result = list(
+		"action_index" = action_index,
+		"type" = action_type,
+		"ok" = success,
+	)
+	if(!success)
+		result["reason"] = reason
+	return result
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_say_radio(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("say_radio", action_index, FALSE, "dead")
+	var/obj/item/radio/headset/silicon/ai/ai_radio = ai.radio
+	if(QDELETED(ai_radio) || !ai.radio_enabled || !ai_radio.is_on() || !ai_radio.get_broadcasting() || ai_radio.wires.is_cut(WIRE_TX))
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
+	if(is_within_radio_jammer_range(ai_radio) && !(ai_radio.special_channels & RADIO_SPECIAL_SYNDIE))
+		return agent_action_result("say_radio", action_index, FALSE, "network_unavailable")
+
+	var/channel = action["channel"]
+	if(channel == RADIO_CHANNEL_COMMON)
+		if(ai_radio.get_frequency() != FREQ_COMMON)
+			return agent_action_result("say_radio", action_index, FALSE, "invalid_channel")
+	else if(!(channel in ai_radio.channels) || !ai_radio.channels[channel])
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_channel")
+
+	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
+	if(!length(message))
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
+	if(is_ic_filtered(message) || is_soft_ic_filtered(message))
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
+
+	if(ai.get_message_mods(message, list()) != message || findtext(message, "*"))
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
+	var/list/message_mods = channel == RADIO_CHANNEL_COMMON ? list(MODE_HEADSET = TRUE) : list(RADIO_EXTENSION = channel)
+	var/list/transmission = list("accepted" = null)
+	message_mods["ai_agent_transmission"] = transmission
+	if(!ai.say(message, message_mods = message_mods))
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
+	if(isnull(transmission["accepted"]))
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
+	if(!transmission["accepted"])
+		return agent_action_result("say_radio", action_index, FALSE, "network_unavailable")
+	return agent_action_result("say_radio", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_announcement(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("ai_announcement", action_index, FALSE, "dead")
+	if(ai.incapacitated || ai.control_disabled)
+		return agent_action_result("ai_announcement", action_index, FALSE, "failed")
+
+	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
+	if(!length(message) || is_ic_filtered(message) || is_soft_ic_filtered(message))
+		return agent_action_result("ai_announcement", action_index, FALSE, "invalid_args")
+	var/list/words = list()
+	for(var/raw_word in splittext(message, " "))
+		var/word = LOWER_TEXT(trim(raw_word))
+		if(length(word))
+			words += word
+	if(length(words) > 30)
+		return agent_action_result("ai_announcement", action_index, FALSE, "invalid_args")
+#ifdef AI_VOX
+	for(var/word in words)
+		if(!GLOB.vox_sounds[word])
+			return agent_action_result("ai_announcement", action_index, FALSE, "invalid_args")
+#endif
+	if(GLOB.ai_agent_announcement_cooldown_until > world.time)
+		return agent_action_result("ai_announcement", action_index, FALSE, "cooldown")
+
+	var/turf/ai_turf = get_turf(ai)
+	if(!ai_turf)
+		return agent_action_result("ai_announcement", action_index, FALSE, "failed")
+	var/list/players = list()
+	for(var/mob/player_mob as anything in GLOB.player_list)
+		var/turf/player_turf = get_turf(player_mob)
+		if(is_valid_z_level(ai_turf, player_turf))
+			players += player_mob
+
+	GLOB.ai_agent_announcement_cooldown_until = world.time + AI_AGENT_ANNOUNCEMENT_COOLDOWN
+	ai.last_announcement = message
+	ai.log_message("made a vocal announcement with the following message: [message].", LOG_GAME)
+	ai.log_talk(message, LOG_SAY, tag = "VOX Announcement")
+#ifdef AI_VOX
+	minor_announce(capitalize(message), "[ai.name] announces:", players = players, should_play_sound = CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(does_target_have_vox_off)))
+	for(var/word in words)
+		play_vox_word(word, ai_turf, null)
+#else
+	minor_announce(capitalize(message), "[ai.name] announces:", players = players)
+#endif
+	return agent_action_result("ai_announcement", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/resolve_agent_messenger(target_ref)
+	if(target_ref in GLOB.pda_messengers)
+		return GLOB.pda_messengers[target_ref]
+	var/mob/living/crew = locate(target_ref)
+	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
+	if(!can_perceive_camera() || !istype(crew) || crew == agent_ai || QDELETED(crew) || QDELETED(crew.mind) || QDELETED(eye) || \
+		!isturf(crew.loc) || crew.invisibility > eye.see_invisible || \
+		!is_camera_visible_turf(crew.loc) || !(crew.loc in get_eye_visible_turfs()))
+		return null
+	var/datum/computer_file/program/messenger/recipient
+	for(var/messenger_ref in GLOB.pda_messengers)
+		var/datum/computer_file/program/messenger/candidate = GLOB.pda_messengers[messenger_ref]
+		if(QDELETED(candidate) || QDELETED(candidate.computer) || candidate.invisible || candidate.computer.loc != crew)
+			continue
+		if(recipient)
+			return null
+		recipient = candidate
+	return recipient
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_pda_message(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("pda_message", action_index, FALSE, "dead")
+	if(ai.incapacitated || ai.control_disabled)
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
+
+	var/target_ref = action["target_ref"]
+	var/datum/computer_file/program/messenger/target_messenger = resolve_agent_messenger(target_ref)
+	if(QDELETED(target_messenger) || QDELETED(target_messenger.computer) || target_messenger.invisible)
+		return agent_action_result("pda_message", action_index, FALSE, "invalid_ref")
+	if(!target_messenger.sending_and_receiving)
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
+	if(is_within_radio_jammer_range(ai))
+		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
+
+	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
+	if(!length(message) || is_ic_filtered_for_pdas(message) || is_soft_ic_filtered_for_pdas(message))
+		return agent_action_result("pda_message", action_index, FALSE, "invalid_args")
+
+	var/datum/signal/subspace/messaging/tablet_message/signal = new(ai, list(
+		"fakename" = ai.name,
+		"fakejob" = "Artificial Intelligence",
+		"message" = html_encode(message),
+		"targets" = list(target_messenger),
+		"ref" = null,
+		"rigged" = FALSE,
+		"everyone" = FALSE,
+		"automated" = TRUE,
+	))
+	var/batch_generation = round_generation
+	var/batch_control_generation = ai.control_generation
+	var/delivered = send_agent_pda_signal(signal)
+	if(!can_execute_action_batch(ai, batch_generation, batch_control_generation))
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
+	if(!delivered)
+		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
+
+	ai.log_talk(message, LOG_PDA, tag = "Agent PDA: [ai.name] to [get_messenger_name(target_messenger)]")
+	return agent_action_result("pda_message", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/send_agent_pda_signal(datum/signal/subspace/messaging/tablet_message/signal)
+	signal.send_to_receivers()
+	return signal.data["done"]
 
 /datum/controller/subsystem/ai_agent/proc/valid_action_args(list/action, action_type)
 	var/static/list/required_fields = list(
@@ -658,7 +835,7 @@ SUBSYSTEM_DEF(ai_agent)
 			if(!istext(action[field]) || !length(action[field]) || length(action[field]) > 64)
 				return FALSE
 		else if(field == "channel")
-			if(!istext(action[field]) || !length(action[field]))
+			if(!istext(action[field]) || !length(action[field]) || length(action[field]) > 64)
 				return FALSE
 		else if(field == "state" && (!isnum(action[field]) || !(action[field] in list(FALSE, TRUE))))
 			return FALSE
@@ -666,10 +843,15 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/handle_tick_actions(list/actions)
 	var/list/results = list()
+	var/mob/living/silicon/ai/agent_controlled/batch_ai = agent_ai
+	var/batch_generation = round_generation
+	var/batch_control_generation = batch_ai?.control_generation
 	var/action_count = min(length(actions), AI_AGENT_MAX_ACTIONS)
 	if(length(actions) > AI_AGENT_MAX_ACTIONS)
 		log_game("AI agent actions capped at [AI_AGENT_MAX_ACTIONS] per tick; dropping [length(actions) - AI_AGENT_MAX_ACTIONS].")
 	for(var/action_index in 1 to action_count)
+		if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+			return null
 		var/list/action = actions[action_index]
 		var/action_type = istext(action["type"]) ? copytext_char(action["type"], 1, 65) : ""
 		var/list/result
@@ -689,7 +871,7 @@ SUBSYSTEM_DEF(ai_agent)
 				"ok" = FALSE,
 				"reason" = "invalid_args",
 			)
-		else if(action_on_cooldown(action_type, action_cooldown_target(action, action_type), AI_AGENT_ACTION_COOLDOWN))
+		else if(action_on_cooldown(action_type, action_cooldown_target(action, action_type)))
 			result = list(
 				"action_index" = action_index - 1,
 				"type" = action_type,
@@ -698,6 +880,10 @@ SUBSYSTEM_DEF(ai_agent)
 			)
 		else
 			result = call(src, handler)(action, action_index - 1)
+			if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
+				return null
+			if(islist(result) && result["ok"])
+				start_action_cooldown(action_type, action_cooldown_target(action, action_type), AI_AGENT_ACTION_COOLDOWN)
 		results += list(result)
 	return results
 
@@ -732,6 +918,7 @@ SUBSYSTEM_DEF(ai_agent)
 	in_flight_kind = kind
 	in_flight_tick_id = tick_id
 	in_flight_ai = kind == "tick" ? agent_ai : null
+	in_flight_control_generation = in_flight_ai?.control_generation
 	in_flight_generation = round_generation
 	in_flight_request.prepare(RUSTG_HTTP_METHOD_POST, "[url]/[kind]", body, list(
 		"Authorization" = "Bearer [token]",
@@ -764,3 +951,4 @@ SUBSYSTEM_DEF(ai_agent)
 #undef AI_AGENT_MAX_ACTIONS
 #undef AI_AGENT_MAX_ACTION_RESULTS
 #undef AI_AGENT_ACTION_COOLDOWN
+#undef AI_AGENT_ANNOUNCEMENT_COOLDOWN
