@@ -9,8 +9,14 @@
 	return ..()
 
 /obj/machinery/door/airlock/shell
-	name = "circuit airlock"
+	// name = "circuit airlock"
 	autoclose = FALSE
+
+/obj/machinery/door/airlock/shell/glass
+	// name = "circuit glass airlock"
+	autoclose = FALSE
+	opacity = FALSE
+	glass = TRUE
 
 /obj/machinery/door/airlock/shell/Initialize(mapload)
 	. = ..()
@@ -44,7 +50,8 @@
 
 	/// The shell, if it is an airlock.
 	var/obj/machinery/door/airlock/attached_airlock
-
+	/// Automatically closes the door (if possible)
+	var/datum/port/input/autoclose
 	/// Bolts the airlock (if possible)
 	var/datum/port/input/bolt
 	/// Unbolts the airlock (if possible)
@@ -70,12 +77,14 @@
 	var/datum/port/output/unbolted
 
 /obj/item/circuit_component/airlock/populate_ports()
+	// Input States
+	autoclose = add_input_port("Autoclose", PORT_TYPE_BOOLEAN)
 	// Input Signals
 	bolt = add_input_port("Bolt", PORT_TYPE_SIGNAL)
 	unbolt = add_input_port("Unbolt", PORT_TYPE_SIGNAL)
 	open = add_input_port("Open", PORT_TYPE_SIGNAL)
 	close = add_input_port("Close", PORT_TYPE_SIGNAL)
-	// States
+	// Output States
 	is_open = add_output_port("Is Open", PORT_TYPE_BOOLEAN)
 	is_bolted = add_output_port("Is Bolted", PORT_TYPE_BOOLEAN)
 	// Output Signals
@@ -123,6 +132,11 @@
 
 	if(!attached_airlock)
 		return
+
+	if(autoclose.value)
+		attached_airlock.autoclose = TRUE
+	else
+		attached_airlock.autoclose = FALSE
 
 	if(COMPONENT_TRIGGERED_BY(bolt, port))
 		attached_airlock.bolt()
