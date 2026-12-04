@@ -813,3 +813,5 @@
 		return heart.Stop()
 
 	return heart.Restart()
+
+/mob/living/carbon/proc/handle_cyber_tolerance()

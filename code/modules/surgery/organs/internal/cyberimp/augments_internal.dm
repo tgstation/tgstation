@@ -102,7 +102,7 @@
 
 /obj/item/organ/cyberimp/brain/anti_drop
 	name = "anti-drop implant"
-	desc = "This cybernetic brain implant forces your hand muscles to contract reflexively, preventing accidental item dropping."
+	desc = "This cybernetic brain implant forces your hand muscles to contract reflexively, preventing you from accidentally dropping held items."
 	icon_state = "brain_implant_antidrop"
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 0.6, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.6, /datum/material/silver = SMALL_MATERIAL_AMOUNT * 4, /datum/material/gold = SMALL_MATERIAL_AMOUNT * 4)
 	slot = ORGAN_SLOT_BRAIN_CEREBELLUM
