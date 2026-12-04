@@ -463,7 +463,7 @@
 		"{\"version\":2,\"tick_id\":1,\"actions\":\[]}",
 		"{\"version\":1,\"tick_id\":1,\"actions\":\"invalid\"}",
 		"{\"version\":1,\"tick_id\":1,\"actions\":\[1]}",
-		"{\"version\":1,\"tick_id\":1,\"actions\":\[{},{},{},{}]}",
+		"{\"version\":1,\"tick_id\":1,\"actions\":\[{},{},1,{}]}",
 	)
 	for(var/body in bodies)
 		controller.next_request_time = 0
@@ -494,6 +494,17 @@
 		request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"say_radio\"}]}", "headers" = list()))
 		controller.fire()
 	TEST_ASSERT_EQUAL(controller.failures, length(bodies) + 1, "Action failures should be reported as per-action results, not transport failures")
+	controller.next_request_time = 0
+	controller.next_tick_id = 1
+	controller.fire()
+	request = controller.in_flight_request
+	request.complete = TRUE
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"first\"},{\"type\":\"second\"},{\"type\":\"third\"},1]}", "headers" = list()))
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.failures, length(bodies) + 1, "Excess actions must not cause a transport failure")
+	TEST_ASSERT_EQUAL(controller.last_tick_response_id, 1, "Oversized responses must acknowledge the tick")
+	TEST_ASSERT_EQUAL(length(controller.pending_action_results), 3, "Only the first three actions should be dispatched")
+	TEST_ASSERT_EQUAL(controller.pending_action_results[3]["type"], "third", "Actions must be dispatched in order")
 
 /datum/unit_test/ai_agent_action_dispatch
 
@@ -533,6 +544,14 @@
 	var/cooldown_target = REF(ai)
 	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "The first action should start its cooldown")
 	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "Repeated actions on the same target should be cooled down")
+	controller.action_cooldowns["expired:first"] = world.time
+	controller.action_cooldowns["expired:second"] = world.time - 1
+	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", "another-target", 1 SECONDS), "A different target should start its own cooldown")
+	TEST_ASSERT_NULL(controller.action_cooldowns["expired:first"], "Cooldowns expiring now must be removed")
+	TEST_ASSERT_NULL(controller.action_cooldowns["expired:second"], "Expired cooldowns must be removed")
+	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "Pruning must preserve active cooldowns")
+	TEST_ASSERT(!controller.action_on_cooldown("expired", "first", 1 SECONDS), "An expired cooldown should be reusable")
+	TEST_ASSERT(controller.action_on_cooldown("expired", "first", 1 SECONDS), "A reused cooldown should become active again")
 	controller.in_flight_ai = ai
 	controller.in_flight_tick_id = 1
 	var/datum/http_response/response = allocate(/datum/http_response)

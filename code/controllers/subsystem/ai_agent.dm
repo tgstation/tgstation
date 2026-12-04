@@ -558,10 +558,10 @@ SUBSYSTEM_DEF(ai_agent)
 			if(islist(body) && length(body) == 3 && body["version"] == 1 && \
 				isnum(body["tick_id"]) && body["tick_id"] > 0 && body["tick_id"] == in_flight_tick_id)
 				actions = body["actions"]
-				valid = islist(actions) && length(actions) <= 3
+				valid = islist(actions)
 				if(valid)
-					for(var/action in actions)
-						if(!islist(action))
+					for(var/action_index in 1 to min(length(actions), AI_AGENT_MAX_ACTIONS))
+						if(!islist(actions[action_index]))
 							valid = FALSE
 							break
 		catch
@@ -611,6 +611,10 @@ SUBSYSTEM_DEF(ai_agent)
 	var/expiry = action_cooldowns[cooldown_key]
 	if(isnum(expiry) && world.time < expiry)
 		return TRUE
+	for(var/index = length(action_cooldowns), index >= 1, index--)
+		var/key = action_cooldowns[index]
+		if(action_cooldowns[key] <= world.time)
+			action_cooldowns.Cut(index, index + 1)
 	action_cooldowns[cooldown_key] = world.time + cooldown
 	return FALSE
 
