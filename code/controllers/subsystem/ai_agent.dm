@@ -1,6 +1,9 @@
 /// Keep in sync with MAX_ENTITIES in the agent protocol.
 #define AI_AGENT_MAX_SNAPSHOT_ENTITIES 60
 #define AI_AGENT_SNAPSHOT_TEXT_LIMIT 128
+#define AI_AGENT_MAX_ACTIONS 3
+#define AI_AGENT_MAX_ACTION_RESULTS 3
+#define AI_AGENT_ACTION_COOLDOWN (1 SECONDS)
 
 SUBSYSTEM_DEF(ai_agent)
 	name = "AI Agent"
@@ -19,7 +22,9 @@ SUBSYSTEM_DEF(ai_agent)
 	var/round_id
 	var/in_flight_generation = 0
 	var/next_tick_id = 1
-	var/actions_unavailable_reported = FALSE
+	var/list/pending_action_results = list()
+	var/list/in_flight_action_results = list()
+	var/list/action_cooldowns = list()
 	var/reset_pending = FALSE
 	var/next_request_time = 0
 	var/retry_delay = 1 SECONDS
@@ -50,7 +55,9 @@ SUBSYSTEM_DEF(ai_agent)
 	round_id = previous.round_id
 	in_flight_generation = previous.in_flight_generation
 	next_tick_id = previous.next_tick_id
-	actions_unavailable_reported = previous.actions_unavailable_reported
+	pending_action_results = previous.pending_action_results
+	in_flight_action_results = previous.in_flight_action_results
+	action_cooldowns = previous.action_cooldowns
 	reset_pending = previous.reset_pending
 	reset_complete = previous.reset_complete
 	next_request_time = previous.next_request_time
@@ -78,7 +85,9 @@ SUBSYSTEM_DEF(ai_agent)
 	last_tick_response_id = null
 	agent_ai?.clear_agent_events()
 	next_tick_id = 1
-	actions_unavailable_reported = FALSE
+	pending_action_results = list()
+	in_flight_action_results = list()
+	action_cooldowns = list()
 	reset_pending = TRUE
 	reset_complete = FALSE
 	next_request_time = 0
@@ -164,6 +173,7 @@ SUBSYSTEM_DEF(ai_agent)
 		in_flight_tick_id = null
 		in_flight_events = list()
 		in_flight_dropped_events = 0
+		in_flight_action_results = list()
 	if(!CONFIG_GET(flag/ai_agent_enabled) || world.time < next_request_time)
 		return
 	if(reset_pending)
@@ -441,6 +451,8 @@ SUBSYSTEM_DEF(ai_agent)
 	if(!islist(snapshot))
 		return null
 	other_fields -= "snapshot"
+	var/list/action_results = islist(payload["action_results"]) ? payload["action_results"] : list()
+	other_fields -= "action_results"
 	var/list/status_fields = status.Copy()
 	status_fields -= "carded"
 	status_fields -= "shunted"
@@ -449,10 +461,23 @@ SUBSYSTEM_DEF(ai_agent)
 	snapshot_fields -= "truncated"
 	var/snapshot_prefix = length(snapshot_fields) ? "[copytext(json_encode(snapshot_fields), 1, -1)]," : "{"
 	var/other_json = json_encode(other_fields)
+	var/action_results_json = encode_action_results(action_results)
 	var/status_json = "[status_prefix]\"carded\":[status["carded"] ? "true" : "false"], \
 		\"shunted\":[status["shunted"] ? "true" : "false"]}"
 	var/snapshot_json = "[snapshot_prefix]\"truncated\":[snapshot["truncated"] ? "true" : "false"]}"
-	return "[copytext(other_json, 1, -1)],\"status\":[status_json],\"snapshot\":[snapshot_json]}"
+	return "[copytext(other_json, 1, -1)],\"action_results\":[action_results_json],\"status\":[status_json],\"snapshot\":[snapshot_json]}"
+
+/datum/controller/subsystem/ai_agent/proc/encode_action_results(list/action_results)
+	var/list/encoded_results = list()
+	for(var/action_result as anything in action_results)
+		if(!islist(action_result))
+			continue
+		var/list/other_fields = action_result.Copy()
+		var/success = other_fields["ok"]
+		other_fields -= "ok"
+		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
+		encoded_results += "[result_prefix]\"ok\":[success ? "true" : "false"]}"
+	return "[jointext(encoded_results, ",")]"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
@@ -471,6 +496,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/dropped_events = agent_ai.dropped_events
 	payload["events"] = events
 	payload["dropped_events"] = dropped_events
+	payload["action_results"] = pending_action_results.Copy()
 	payload["version"] = 1
 	payload["tick_id"] = tick_id
 	payload["round_id"] = round_id
@@ -487,6 +513,8 @@ SUBSYSTEM_DEF(ai_agent)
 	if(in_flight_request && in_flight_ai == agent_ai)
 		in_flight_events = events
 		in_flight_dropped_events = dropped_events
+		in_flight_action_results = pending_action_results
+		pending_action_results = list()
 		agent_ai.pending_events = list()
 		agent_ai.dropped_events = 0
 
@@ -497,6 +525,8 @@ SUBSYSTEM_DEF(ai_agent)
 	agent_ai.pending_events = in_flight_events + agent_ai.pending_events
 	agent_ai.dropped_events += in_flight_dropped_events
 	agent_ai.trim_agent_events()
+	pending_action_results = in_flight_action_results + pending_action_results
+	pending_action_results = pending_action_results.Copy(1, AI_AGENT_MAX_ACTION_RESULTS + 1)
 
 /datum/controller/subsystem/ai_agent/proc/finish_tick(datum/http_response/response)
 	if(in_flight_generation != round_generation)
@@ -526,16 +556,127 @@ SUBSYSTEM_DEF(ai_agent)
 	last_tick_response_id = in_flight_tick_id
 	// Receipt acknowledges the event batch even if the AI became unable to act while waiting.
 	if(can_send_tick() && agent_ai == in_flight_ai && !agent_ai.key)
-		handle_tick_actions(actions)
+		pending_action_results = handle_tick_actions(actions)
 	retry_delay = 1 SECONDS
 	next_request_time = world.time + CONFIG_GET(number/ai_agent_tick_interval_ds)
 
-/// #52 must validate every action independently here before enabling execution.
+/// Keep the v1 action allowlist and handler names together; later action handlers replace the disabled stubs.
+/datum/controller/subsystem/ai_agent/proc/get_action_handler(action_type)
+	var/static/list/action_handlers = list(
+		"say_radio" = "handle_agent_action_disabled",
+		"ai_announcement" = "handle_agent_action_disabled",
+		"pda_message" = "handle_agent_action_disabled",
+		"jump_to_camera" = "handle_agent_action_disabled",
+		"track_mob" = "handle_agent_action_disabled",
+		"toggle_door_open" = "handle_agent_action_disabled",
+		"toggle_door_bolt" = "handle_agent_action_disabled",
+		"set_door_electrified" = "handle_agent_action_disabled",
+	)
+	return action_handlers[action_type]
+
+/// Shared ref resolver for action handlers. Keep target type and visibility checks at the dispatch boundary.
+/datum/controller/subsystem/ai_agent/proc/resolve_action_target(target_ref, expected_type, check_visibility = TRUE)
+	if(!istext(target_ref) || !length(target_ref) || length(target_ref) > 64)
+		return list("reason" = "invalid_ref")
+	if(QDELETED(agent_ai) || agent_ai.stat == DEAD)
+		return list("reason" = "dead")
+	var/atom/target = locate(target_ref)
+	if(QDELETED(target) || !istype(target, expected_type))
+		return list("reason" = "invalid_ref")
+	if(check_visibility && !agent_ai.can_see(target))
+		return list("reason" = "not_visible")
+	return list("target" = target)
+
+/datum/controller/subsystem/ai_agent/proc/action_on_cooldown(action_type, target_ref, cooldown)
+	var/cooldown_key = "[action_type]:[target_ref]"
+	var/expiry = action_cooldowns[cooldown_key]
+	if(isnum(expiry) && world.time < expiry)
+		return TRUE
+	action_cooldowns[cooldown_key] = world.time + cooldown
+	return FALSE
+
+/datum/controller/subsystem/ai_agent/proc/action_cooldown_target(list/action, action_type)
+	// Targetless actions share a per-type cooldown; targeted actions cool independently.
+	if(action_type == "track_mob")
+		return action["mob_ref"]
+	if(action_type == "pda_message" || action_type == "jump_to_camera")
+		return action["target_ref"]
+	if(action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified"))
+		return action["door_ref"]
+	return null
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_action_disabled(list/action, action_index)
+	return list(
+		"action_index" = action_index,
+		"type" = action["type"],
+		"ok" = FALSE,
+		"reason" = "disabled",
+	)
+
+/datum/controller/subsystem/ai_agent/proc/valid_action_args(list/action, action_type)
+	var/static/list/required_fields = list(
+		"say_radio" = list("channel", "message"),
+		"ai_announcement" = list("message"),
+		"pda_message" = list("target_ref", "message"),
+		"jump_to_camera" = list("target_ref"),
+		"track_mob" = list("mob_ref"),
+		"toggle_door_open" = list("door_ref"),
+		"toggle_door_bolt" = list("door_ref"),
+		"set_door_electrified" = list("door_ref", "state"),
+	)
+	var/list/fields = required_fields[action_type]
+	if(!islist(fields) || length(action) != length(fields) + 1)
+		return FALSE
+	for(var/field in fields)
+		if(field == "message")
+			if(!istext(action[field]) || length_char(action[field]) > 500)
+				return FALSE
+		else if(findtext(field, "_ref"))
+			if(!istext(action[field]) || !length(action[field]) || length(action[field]) > 64)
+				return FALSE
+		else if(field == "channel")
+			if(!istext(action[field]) || !length(action[field]))
+				return FALSE
+		else if(field == "state" && (!isnum(action[field]) || !(action[field] in list(FALSE, TRUE))))
+			return FALSE
+	return TRUE
+
 /datum/controller/subsystem/ai_agent/proc/handle_tick_actions(list/actions)
-	// Action execution remains disabled until the dispatcher in #52 validates every action.
-	if(length(actions) && !actions_unavailable_reported)
-		actions_unavailable_reported = TRUE
-		report_failure("AI agent actions ignored: the action dispatcher is not available.")
+	var/list/results = list()
+	var/action_count = min(length(actions), AI_AGENT_MAX_ACTIONS)
+	if(length(actions) > AI_AGENT_MAX_ACTIONS)
+		log_game("AI agent actions capped at [AI_AGENT_MAX_ACTIONS] per tick; dropping [length(actions) - AI_AGENT_MAX_ACTIONS].")
+	for(var/action_index in 1 to action_count)
+		var/list/action = actions[action_index]
+		var/action_type = istext(action["type"]) ? copytext_char(action["type"], 1, 65) : ""
+		var/list/result
+		var/handler = get_action_handler(action_type)
+		if(!handler)
+			log_game("AI agent action [action_index - 1] dropped: unknown type [json_encode(action_type)].")
+			result = list(
+				"action_index" = action_index - 1,
+				"type" = action_type,
+				"ok" = FALSE,
+				"reason" = "unknown_type",
+			)
+		else if(!valid_action_args(action, action_type))
+			result = list(
+				"action_index" = action_index - 1,
+				"type" = action_type,
+				"ok" = FALSE,
+				"reason" = "invalid_args",
+			)
+		else if(action_on_cooldown(action_type, action_cooldown_target(action, action_type), AI_AGENT_ACTION_COOLDOWN))
+			result = list(
+				"action_index" = action_index - 1,
+				"type" = action_type,
+				"ok" = FALSE,
+				"reason" = "cooldown",
+			)
+		else
+			result = call(src, handler)(action, action_index - 1)
+		results += list(result)
+	return results
 
 /datum/controller/subsystem/ai_agent/proc/begin_reset()
 	// Clear all previous service sessions before starting this round's identified tick session.

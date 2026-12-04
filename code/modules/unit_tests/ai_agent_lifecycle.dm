@@ -482,7 +482,62 @@
 		request.complete = TRUE
 		request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"say_radio\"}]}", "headers" = list()))
 		controller.fire()
-	TEST_ASSERT_EQUAL(controller.failures, length(bodies) + 2, "Unavailable action dispatch must be reported once")
+	TEST_ASSERT_EQUAL(controller.failures, length(bodies) + 1, "Action failures should be reported as per-action results, not transport failures")
+
+/datum/unit_test/ai_agent_action_dispatch
+
+/datum/unit_test/ai_agent_action_dispatch/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	var/list/actions = list(
+		list("type" = "not_allowlisted"),
+		list("type" = "say_radio", "channel" = "Common", "message" = "Hello", "extra" = "rejected"),
+		list("type" = "say_radio", "channel" = "Common", "message" = "Hello"),
+		list("type" = "say_radio", "channel" = "Common", "message" = "A fourth action is dropped"),
+	)
+	var/list/results = controller.handle_tick_actions(actions)
+	TEST_ASSERT_EQUAL(length(results), 3, "The dispatcher must enforce its per-tick action cap")
+	TEST_ASSERT_EQUAL(results[1]["reason"], "unknown_type", "Unknown action types must be dropped")
+	TEST_ASSERT_EQUAL(results[2]["reason"], "invalid_args", "Action arguments must match the allowlisted schema")
+	TEST_ASSERT_EQUAL(results[3]["reason"], "disabled", "Allowlisted actions must route through their registered handler")
+	controller.action_cooldowns = list()
+	var/list/radio_cooldowns = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "Common", "message" = "First"),
+		list("type" = "say_radio", "channel" = "Command", "message" = "Second"),
+	))
+	TEST_ASSERT_EQUAL(radio_cooldowns[2]["reason"], "cooldown", "Targetless actions should share a per-type cooldown")
+	controller.action_cooldowns = list()
+
+	var/list/target_result = controller.resolve_action_target(REF(ai), /mob/living/silicon/ai/agent_controlled, FALSE)
+	TEST_ASSERT_EQUAL(target_result["target"], ai, "Shared target validation should resolve a live target of the requested type")
+	TEST_ASSERT_EQUAL(controller.resolve_action_target("not-a-ref", /mob/living, FALSE)["reason"], "invalid_ref", "Malformed refs must be rejected")
+	ai.stat = DEAD
+	TEST_ASSERT_EQUAL(controller.resolve_action_target(REF(ai), /mob/living, FALSE)["reason"], "dead", "Dead agent AIs must not resolve action targets")
+	ai.stat = 0
+
+	var/cooldown_target = REF(ai)
+	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "The first action should start its cooldown")
+	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "Repeated actions on the same target should be cooled down")
+	controller.in_flight_ai = ai
+	controller.in_flight_tick_id = 1
+	var/datum/http_response/response = allocate(/datum/http_response)
+	response.status_code = 200
+	response.body = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"unrecognized\"}]}"
+	controller.finish_tick(response)
+	TEST_ASSERT_EQUAL(controller.pending_action_results[1]["reason"], "unknown_type", "Dispatch failures must be queued for the next tick")
+	controller.next_request_time = 0
+	controller.begin_tick()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	var/list/tick_payload = json_decode(request.body)
+	TEST_ASSERT_EQUAL(length(tick_payload["action_results"]), 1, "Action results must be sent to the agent on the next tick")
+	TEST_ASSERT_EQUAL(tick_payload["action_results"][1]["action_index"], 0, "Action result indices must be zero-based")
+	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Action result booleans must use JSON booleans")
+	TEST_ASSERT_EQUAL(length(controller.pending_action_results), 0, "Reported results must be cleared after the request starts")
+	QDEL_NULL(controller.in_flight_request)
 
 /datum/unit_test/ai_agent_tick_gates
 
