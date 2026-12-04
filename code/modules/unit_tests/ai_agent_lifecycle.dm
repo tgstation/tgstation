@@ -901,6 +901,13 @@
 	TEST_ASSERT_EQUAL(controller.sent_pda_data["targets"][1], messenger, "The signal must target the resolved messenger")
 	TEST_ASSERT_EQUAL(controller.handle_tick_actions(list(action))[1]["reason"], "cooldown", "Successful PDA sends must start the cooldown")
 	controller.action_cooldowns = list()
+	ai.set_incapacitated(10 SECONDS, TRUE)
+	TEST_ASSERT(ai.incapacitated, "The test AI must be incapacitated")
+	var/send_count_before_incapacitated = controller.send_count
+	var/list/incapacitated_result = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(incapacitated_result[1]["reason"], "failed", "Incapacitated AIs must not send PDA messages")
+	TEST_ASSERT_EQUAL(controller.send_count, send_count_before_incapacitated, "Incapacitated AIs must not dispatch PDA signals")
+	ai.set_incapacitated(0, TRUE)
 	var/list/empty_message = controller.handle_tick_actions(list(
 		list("type" = "pda_message", "target_ref" = crew_ref, "message" = " "),
 	))

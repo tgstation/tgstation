@@ -772,7 +772,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	if(QDELETED(ai) || ai.stat == DEAD)
 		return agent_action_result("pda_message", action_index, FALSE, "dead")
-	if(ai.control_disabled)
+	if(ai.incapacitated || ai.control_disabled)
 		return agent_action_result("pda_message", action_index, FALSE, "failed")
 
 	var/target_ref = action["target_ref"]
