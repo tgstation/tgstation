@@ -496,12 +496,6 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		var/list/other_fields = action_result.Copy()
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
-		if(!CONFIG_GET(flag/ai_agent_communication_reasons))
-			switch(other_fields["reason"])
-				if("invalid_channel")
-					other_fields["reason"] = "invalid_args"
-				if("network_unavailable")
-					other_fields["reason"] = "failed"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
 		encoded_results += "[result_prefix]\"ok\":[success ? "true" : "false"]}"
 	return "\[[jointext(encoded_results, ",")]]"

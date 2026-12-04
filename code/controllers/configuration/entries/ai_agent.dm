@@ -1,9 +1,6 @@
 /// Enable the external AI agent integration.
 /datum/config_entry/flag/ai_agent_enabled
 
-/// Enable communication failure reasons accepted by newer agent receivers.
-/datum/config_entry/flag/ai_agent_communication_reasons
-
 /// Base URL of the AI agent service.
 /datum/config_entry/string/ai_agent_url
 	default = "http://tgstation-agent:8000"

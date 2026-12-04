@@ -245,20 +245,6 @@
 	enabled = null
 	return ..()
 
-/datum/ai_agent_test_communication_reasons_guard
-	var/datum/config_entry/flag/entry
-	var/old_value
-
-/datum/ai_agent_test_communication_reasons_guard/New()
-	. = ..()
-	entry = config.entries_by_type[/datum/config_entry/flag/ai_agent_communication_reasons]
-	old_value = entry.config_entry_value
-
-/datum/ai_agent_test_communication_reasons_guard/Destroy()
-	entry.config_entry_value = old_value
-	entry = null
-	return ..()
-
 /datum/ai_agent_test_station_name_guard
 	var/old_station_name
 
@@ -660,17 +646,15 @@
 	var/list/message_mods = say_args[11]
 	agent_said_channel = message_mods[MODE_HEADSET] ? RADIO_CHANNEL_COMMON : message_mods[RADIO_EXTENSION]
 
-/datum/unit_test/ai_agent_communication_reason_rollout
+/datum/unit_test/ai_agent_communication_reason_serialization
 
-/datum/unit_test/ai_agent_communication_reason_rollout/Run()
+/datum/unit_test/ai_agent_communication_reason_serialization/Run()
 	allocate(/datum/ai_agent_test_config_guard)
-	var/datum/ai_agent_test_communication_reasons_guard/guard = allocate(/datum/ai_agent_test_communication_reasons_guard)
-	TEST_ASSERT(!guard.entry.default, "Communication reason extensions must be disabled by default")
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
-	controller.round_id = "reason-rollout"
+	controller.round_id = "reason-serialization"
 	controller.test_payload = list(
 		"laws" = list(),
 		"status" = list("name" = "Test AI", "health" = 100, "max_health" = 100, "power" = "normal", "carded" = FALSE, "shunted" = FALSE),
@@ -687,23 +671,21 @@
 	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_ref", "Invalid PDA refs must retain their existing reason")
 	results[3] = list("action_index" = 2, "type" = "pda_message", "ok" = FALSE, "reason" = "network_unavailable")
 	controller.pending_action_results = results
-	guard.entry.config_entry_value = TRUE
 	controller.begin_tick()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
-	var/list/modern = json_decode(request.body)
-	TEST_ASSERT_EQUAL(modern["action_results"][1]["reason"], "invalid_channel", "An upgraded receiver must receive the new channel reason")
-	TEST_ASSERT_EQUAL(modern["action_results"][2]["reason"], "invalid_args", "The coarse argument reason must be preserved")
-	TEST_ASSERT_EQUAL(modern["action_results"][3]["reason"], "network_unavailable", "An upgraded receiver must receive the new network reason")
+	var/list/payload = json_decode(request.body)
+	TEST_ASSERT_EQUAL(payload["action_results"][1]["reason"], "invalid_channel", "The channel reason must be serialized")
+	TEST_ASSERT_EQUAL(payload["action_results"][2]["reason"], "invalid_args", "The coarse argument reason must be preserved")
+	TEST_ASSERT_EQUAL(payload["action_results"][3]["reason"], "network_unavailable", "The network reason must be serialized")
 	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Serialized action results must use JSON booleans")
-	guard.entry.config_entry_value = FALSE
 	controller.restore_tick_events()
 	QDEL_NULL(controller.in_flight_request)
 	controller.begin_tick()
 	request = controller.in_flight_request
-	var/list/legacy = json_decode(request.body)
-	TEST_ASSERT_EQUAL(legacy["action_results"][1]["reason"], "invalid_args", "Rollback must downgrade queued channel failures")
-	TEST_ASSERT_EQUAL(legacy["action_results"][2]["reason"], "invalid_args", "Rollback must preserve existing reasons")
-	TEST_ASSERT_EQUAL(legacy["action_results"][3]["reason"], "failed", "Rollback must downgrade queued network failures")
+	var/list/retry = json_decode(request.body)
+	TEST_ASSERT_EQUAL(retry["action_results"][1]["reason"], "invalid_channel", "Retries must preserve channel failures")
+	TEST_ASSERT_EQUAL(retry["action_results"][2]["reason"], "invalid_args", "Retries must preserve existing reasons")
+	TEST_ASSERT_EQUAL(retry["action_results"][3]["reason"], "network_unavailable", "Retries must preserve network failures")
 	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "Serialization must not mutate queued results")
 	var/list/success = json_decode(controller.encode_action_results(list(
 		controller.agent_action_result("say_radio", 0, TRUE),
@@ -854,7 +836,6 @@
 
 /datum/unit_test/ai_agent_pda_communication/Run()
 	allocate(/datum/ai_agent_test_config_guard)
-	var/datum/ai_agent_test_communication_reasons_guard/guard = allocate(/datum/ai_agent_test_communication_reasons_guard)
 	var/turf/camera_turf = run_loc_floor_bottom_left
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
 	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test)
@@ -904,12 +885,8 @@
 	controller.deliver_pda = FALSE
 	var/list/network_failure = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(network_failure[1]["reason"], "network_unavailable", "PDA network failures must use the agreed reason")
-	guard.entry.config_entry_value = TRUE
-	var/list/modern_results = json_decode(controller.encode_action_results(network_failure))
-	TEST_ASSERT_EQUAL(modern_results[1]["reason"], "network_unavailable", "PDA network failures must serialize for upgraded receivers")
-	guard.entry.config_entry_value = FALSE
-	var/list/legacy_results = json_decode(controller.encode_action_results(network_failure))
-	TEST_ASSERT_EQUAL(legacy_results[1]["reason"], "failed", "PDA network failures must remain compatible with older receivers")
+	var/list/serialized_results = json_decode(controller.encode_action_results(network_failure))
+	TEST_ASSERT_EQUAL(serialized_results[1]["reason"], "network_unavailable", "PDA network failures must be serialized")
 	TEST_ASSERT(!controller.action_on_cooldown("pda_message", null), "Failed PDA sends must not start a cooldown")
 	controller.hidden_camera_turf = camera_turf
 	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Crew outside camera coverage must not resolve")
