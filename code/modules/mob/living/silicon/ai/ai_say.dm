@@ -97,9 +97,8 @@ GAME_VERB_DESC(/mob/living/silicon/ai, announcement_help, "Announcement Help", "
 
 
 /mob/living/silicon/ai/proc/announcement()
-	var/static/announcing_vox = 0 // Stores the time of the last announcement
-	if(announcing_vox > world.time)
-		to_chat(src, span_notice("Please wait [DisplayTimeText(announcing_vox - world.time)]."))
+	if(GLOB.ai_announcement_cooldown_until > world.time)
+		to_chat(src, span_notice("Please wait [DisplayTimeText(GLOB.ai_announcement_cooldown_until - world.time)]."))
 		return
 
 	var/message = tgui_input_text(
@@ -110,7 +109,7 @@ GAME_VERB_DESC(/mob/living/silicon/ai, announcement_help, "Announcement Help", "
 		max_length = MAX_MESSAGE_LEN,
 	)
 
-	if(!message || announcing_vox > world.time)
+	if(!message || GLOB.ai_announcement_cooldown_until > world.time)
 		return
 
 	last_announcement = message
@@ -140,7 +139,7 @@ GAME_VERB_DESC(/mob/living/silicon/ai, announcement_help, "Announcement Help", "
 		to_chat(src, span_notice("These words are not available on the announcement system: [english_list(incorrect_words)]."))
 		return
 
-	announcing_vox = world.time + VOX_DELAY
+	GLOB.ai_announcement_cooldown_until = world.time + VOX_DELAY
 
 	log_message("made a vocal announcement with the following message: [message].", LOG_GAME)
 	log_talk(message, LOG_SAY, tag="VOX Announcement")

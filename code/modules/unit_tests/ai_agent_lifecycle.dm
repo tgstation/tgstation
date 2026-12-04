@@ -507,10 +507,13 @@
 	TEST_ASSERT_EQUAL(controller.pending_action_results[3]["type"], "third", "Actions must be dispatched in order")
 
 /datum/unit_test/ai_agent_action_dispatch
+	var/agent_said_message
+	var/agent_said_channel
 
 /datum/unit_test/ai_agent_action_dispatch/Run()
 	allocate(/datum/ai_agent_test_config_guard)
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	RegisterSignal(ai, COMSIG_MOB_SAY, PROC_REF(capture_agent_speech))
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
@@ -518,14 +521,20 @@
 	var/list/actions = list(
 		list("type" = "not_allowlisted"),
 		list("type" = "say_radio", "channel" = "Common", "message" = "Hello", "extra" = "rejected"),
-		list("type" = "say_radio", "channel" = "Common", "message" = "Hello"),
+		list("type" = "say_radio", "channel" = "Syndicate", "message" = "Hello"),
 		list("type" = "say_radio", "channel" = "Common", "message" = "A fourth action is dropped"),
 	)
 	var/list/results = controller.handle_tick_actions(actions)
 	TEST_ASSERT_EQUAL(length(results), 3, "The dispatcher must enforce its per-tick action cap")
 	TEST_ASSERT_EQUAL(results[1]["reason"], "unknown_type", "Unknown action types must be dropped")
 	TEST_ASSERT_EQUAL(results[2]["reason"], "invalid_args", "Action arguments must match the allowlisted schema")
-	TEST_ASSERT_EQUAL(results[3]["reason"], "disabled", "Allowlisted actions must route through their registered handler")
+	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_channel", "Radio actions must reject channels not supported by the AI headset")
+	var/list/radio_result = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = RADIO_CHANNEL_COMMAND, "message" = "<b>Hello</b>"),
+	))
+	TEST_ASSERT(radio_result[1]["ok"], "A valid, supported radio action should be sent")
+	TEST_ASSERT_EQUAL(agent_said_message, "Hello", "Radio actions must strip untrusted BYOND markup")
+	TEST_ASSERT_EQUAL(agent_said_channel, RADIO_CHANNEL_COMMAND, "Radio actions must use the requested supported channel")
 	controller.action_cooldowns = list()
 	var/list/radio_cooldowns = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = "Common", "message" = "First"),
@@ -542,16 +551,37 @@
 	ai.stat = 0
 
 	var/cooldown_target = REF(ai)
-	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "The first action should start its cooldown")
-	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "Repeated actions on the same target should be cooled down")
+	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", cooldown_target), "A new action should not be on cooldown")
+	controller.start_action_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS)
+	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target), "Repeated actions on the same target should be cooled down")
 	controller.action_cooldowns["expired:first"] = world.time
 	controller.action_cooldowns["expired:second"] = world.time - 1
-	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", "another-target", 1 SECONDS), "A different target should start its own cooldown")
+	TEST_ASSERT(!controller.action_on_cooldown("toggle_door_bolt", "another-target"), "A different target should start its own cooldown")
 	TEST_ASSERT_NULL(controller.action_cooldowns["expired:first"], "Cooldowns expiring now must be removed")
 	TEST_ASSERT_NULL(controller.action_cooldowns["expired:second"], "Expired cooldowns must be removed")
-	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target, 1 SECONDS), "Pruning must preserve active cooldowns")
-	TEST_ASSERT(!controller.action_on_cooldown("expired", "first", 1 SECONDS), "An expired cooldown should be reusable")
-	TEST_ASSERT(controller.action_on_cooldown("expired", "first", 1 SECONDS), "A reused cooldown should become active again")
+	TEST_ASSERT(controller.action_on_cooldown("toggle_door_bolt", cooldown_target), "Pruning must preserve active cooldowns")
+	TEST_ASSERT(!controller.action_on_cooldown("expired", "first"), "An expired cooldown should be reusable")
+	controller.start_action_cooldown("expired", "first", 1 SECONDS)
+	TEST_ASSERT(controller.action_on_cooldown("expired", "first"), "A reused cooldown should become active again")
+	var/list/pda_result = controller.handle_tick_actions(list(
+		list("type" = "pda_message", "target_ref" = "invalid-ref", "message" = "Hello"),
+	))
+	TEST_ASSERT_EQUAL(pda_result[1]["reason"], "invalid_target", "PDA messages must reject refs outside the messenger network")
+#ifdef AI_VOX
+	var/old_announcement_cooldown = GLOB.ai_announcement_cooldown_until
+	GLOB.ai_announcement_cooldown_until = 0
+	var/list/invalid_announcement = controller.handle_agent_announcement(list("message" = "definitely_not_a_vox_word"), 0)
+	var/first_vox_word
+	for(var/vox_word in GLOB.vox_sounds)
+		first_vox_word = vox_word
+		break
+	var/list/announcement_result = controller.handle_agent_announcement(list("message" = first_vox_word), 0)
+	var/list/announcement_cooldown = controller.handle_agent_announcement(list("message" = first_vox_word), 0)
+	GLOB.ai_announcement_cooldown_until = old_announcement_cooldown
+	TEST_ASSERT_EQUAL(invalid_announcement["reason"], "invalid_message", "Announcements must reject words not supported by VOX")
+	TEST_ASSERT(announcement_result["ok"], "A valid VOX announcement should be sent")
+	TEST_ASSERT_EQUAL(announcement_cooldown["reason"], "cooldown", "AI announcements must share a global cooldown")
+#endif
 	controller.in_flight_ai = ai
 	controller.in_flight_tick_id = 1
 	var/datum/http_response/response = allocate(/datum/http_response)
@@ -568,6 +598,12 @@
 	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Action result booleans must use JSON booleans")
 	TEST_ASSERT_EQUAL(length(controller.pending_action_results), 0, "Reported results must be cleared after the request starts")
 	QDEL_NULL(controller.in_flight_request)
+
+/datum/unit_test/ai_agent_action_dispatch/proc/capture_agent_speech(mob/living/source, list/say_args)
+	SIGNAL_HANDLER
+	agent_said_message = say_args[1]
+	var/list/message_mods = say_args[11]
+	agent_said_channel = message_mods[MODE_HEADSET] ? RADIO_CHANNEL_COMMON : message_mods[RADIO_EXTENSION]
 
 /datum/unit_test/ai_agent_tick_gates
 
