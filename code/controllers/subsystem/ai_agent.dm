@@ -236,7 +236,7 @@ SUBSYSTEM_DEF(ai_agent)
 	if(!istext(station_name))
 		return null
 	var/static/regex/control_characters = regex(@"[\x00-\x1f\x7f]", "g")
-	station_name = control_characters.Replace(station_name, "")
+	station_name = control_characters.Replace(html_decode(station_name), "")
 	var/plain_text = STRIP_HTML_FULL(station_name, length(station_name) + 1)
 	if(!length_char(plain_text))
 		return null
