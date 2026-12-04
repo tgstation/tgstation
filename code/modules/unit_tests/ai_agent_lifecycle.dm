@@ -248,6 +248,160 @@
 	TEST_ASSERT_EQUAL(controller.in_flight_tick_id, 2, "Tick IDs must increase within the round")
 	QDEL_NULL(controller.in_flight_request)
 
+/datum/http_request/ai_agent/test_transport
+	var/fail_start = FALSE
+	var/started = FALSE
+
+/datum/http_request/ai_agent/test_transport/begin_async()
+	if(fail_start)
+		CRASH("Simulated async transport startup failure")
+	started = TRUE
+
+/datum/controller/subsystem/ai_agent/test_reset/request_setup
+	var/test_token = "unit-test-token-not-a-credential"
+	var/fail_start = FALSE
+
+/datum/controller/subsystem/ai_agent/test_reset/request_setup/get_request_token()
+	return test_token
+
+/datum/controller/subsystem/ai_agent/test_reset/request_setup/create_request()
+	var/datum/http_request/ai_agent/test_transport/request = new
+	request.fail_start = fail_start
+	return request
+
+/datum/ai_agent_test_transport_config
+	var/datum/config_entry/string/url
+	var/old_url
+	var/datum/config_entry/number/timeout
+	var/old_timeout
+
+/datum/ai_agent_test_transport_config/New()
+	. = ..()
+	url = config.entries_by_type[/datum/config_entry/string/ai_agent_url]
+	timeout = config.entries_by_type[/datum/config_entry/number/ai_agent_timeout_seconds]
+	old_url = url.config_entry_value
+	old_timeout = timeout.config_entry_value
+	url.config_entry_value = "http://agent.invalid:8000/"
+	timeout.config_entry_value = 12.5
+
+/datum/ai_agent_test_transport_config/Destroy()
+	url.config_entry_value = old_url
+	timeout.config_entry_value = old_timeout
+	return ..()
+
+/datum/unit_test/ai_agent_request_setup
+
+/datum/unit_test/ai_agent_request_setup/Run()
+	var/datum/ai_agent_test_transport_config/settings = allocate(/datum/ai_agent_test_transport_config)
+	var/datum/controller/subsystem/ai_agent/test_reset/request_setup/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/request_setup)
+	controller.test_token = ""
+	controller.begin_reset()
+	TEST_ASSERT_NULL(controller.in_flight_request, "Missing credentials must not create an HTTP request")
+	TEST_ASSERT_EQUAL(controller.failures, 1, "Missing credentials must be reported")
+	controller.test_token = "unit-test-token-not-a-credential"
+	settings.url.config_entry_value = ""
+	controller.begin_reset()
+	TEST_ASSERT_NULL(controller.in_flight_request, "Missing URL must not create an HTTP request")
+	TEST_ASSERT_EQUAL(controller.failures, 2, "Missing URL must be reported")
+	settings.url.config_entry_value = "http://agent.invalid:8000/"
+	controller.fail_start = TRUE
+	controller.begin_reset()
+	TEST_ASSERT_NULL(controller.in_flight_request, "Synchronous startup failure must release the unstarted request")
+	TEST_ASSERT_EQUAL(controller.failures, 3, "Startup failure must be reported")
+	controller.fail_start = FALSE
+	controller.begin_reset()
+	var/datum/http_request/ai_agent/test_transport/request = controller.in_flight_request
+	TEST_ASSERT_NOTNULL(request, "Configured reset should prepare an asynchronous request")
+	TEST_ASSERT(request.started, "Requests must use begin_async")
+	TEST_ASSERT_EQUAL(request.url, "http://agent.invalid:8000/reset", "URL joining must avoid double slashes")
+	TEST_ASSERT_EQUAL(request.timeout_seconds, 12.5, "HTTP timeout must be passed in seconds without rounding")
+	var/list/headers = json_decode(request.headers)
+	TEST_ASSERT_EQUAL(headers["Authorization"], "Bearer unit-test-token-not-a-credential", "Requests must send bearer auth")
+	TEST_ASSERT_EQUAL(headers["Content-Type"], "application/json", "Requests must declare JSON")
+	TEST_ASSERT(!request.can_vv_get("headers"), "Variable viewing must not expose bearer headers")
+	controller.begin_reset()
+	TEST_ASSERT_EQUAL(controller.in_flight_request, request, "Request setup must never replace an existing lock")
+	QDEL_NULL(controller.in_flight_request)
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff
+	var/handoffs = 0
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff/handle_tick_actions(list/actions)
+	handoffs++
+
+/datum/unit_test/ai_agent_tick_handoff
+
+/datum/unit_test/ai_agent_tick_handoff/Run()
+	var/datum/ai_agent_test_config_guard/guard = allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/mob/living/silicon/ai/agent_controlled/replacement = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/obj/item/aicard/card = allocate(/obj/item/aicard)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "handoff-round"
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	for(var/gate in list("disabled", "dead", "unregistered", "replaced", "reset", "carded", "eligible"))
+		controller.next_request_time = 0
+		controller.fire()
+		var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+		TEST_ASSERT_NOTNULL(request, "The fixture must start a tick before changing eligibility")
+		var/list/payload = json_decode(request.body)
+		TEST_ASSERT_EQUAL(payload["round_id"], "handoff-round", "Ticks must use the current round session")
+		switch(gate)
+			if("disabled")
+				guard.enabled.config_entry_value = FALSE
+			if("dead")
+				ai.stat = DEAD
+			if("unregistered")
+				ai.is_agent_controlled = FALSE
+			if("replaced")
+				controller.agent_ai = replacement
+			if("reset")
+				controller.reset_complete = FALSE
+			if("carded")
+				ai.forceMove(card)
+		request.complete = TRUE
+		request._raw_response = json_encode(list("status_code" = 200, "body" = \
+			"{\"version\":1,\"tick_id\":[controller.in_flight_tick_id],\"actions\":\[]}", "headers" = list()))
+		controller.fire()
+		TEST_ASSERT_EQUAL(controller.handoffs, gate == "eligible" ? 1 : 0, "Ineligible responses must acknowledge receipt without handing off actions")
+		TEST_ASSERT_EQUAL(controller.last_tick_response_id, payload["tick_id"], "Empty actions establish transport receipt only")
+		guard.enabled.config_entry_value = TRUE
+		ai.stat = 0
+		ai.is_agent_controlled = TRUE
+		controller.agent_ai = ai
+		controller.reset_complete = TRUE
+		ai.forceMove(run_loc_floor_bottom_left)
+
+/datum/unit_test/ai_agent_round_session_and_backoff
+
+/datum/unit_test/ai_agent_round_session_and_backoff/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.last_tick_response_id = 12
+	controller.last_tick_response_at = world.time
+	controller.on_round_start()
+	var/first_round = controller.round_id
+	TEST_ASSERT(istext(first_round) && length(first_round), "Round start must assign a service session without a database")
+	TEST_ASSERT_NULL(controller.last_tick_response_id, "New rounds must clear prior response evidence")
+	controller.on_round_start()
+	TEST_ASSERT(controller.round_id != first_round, "Repeated round lifecycle must not reuse a session")
+	for(var/attempt in 1 to 12)
+		var/expected_delay = min((2 ** (attempt - 1)) SECONDS, 5 MINUTES)
+		controller.schedule_retry()
+		TEST_ASSERT_EQUAL(controller.next_request_time, world.time + expected_delay, "Backoff must double and cap at five minutes")
+		TEST_ASSERT(controller.retry_delay <= 5 MINUTES, "Stored retry delay must remain bounded")
+	var/datum/http_response/response = allocate(/datum/http_response)
+	response.status_code = 200
+	response.body = "{\"ok\":true}"
+	controller.finish_reset(response)
+	TEST_ASSERT(controller.reset_complete && !controller.reset_pending, "Successful reset must release readiness gate")
+	TEST_ASSERT_EQUAL(controller.retry_delay, 1 SECONDS, "Successful reset must restore the initial retry delay")
+	TEST_ASSERT_NULL(controller.last_tick_response_at, "Reset acknowledgement must not imply generation or tick success")
+
 /datum/unit_test/ai_agent_tick_responses
 
 /datum/unit_test/ai_agent_tick_responses/Run()
@@ -259,6 +413,10 @@
 	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	var/list/bodies = list(
 		"not JSON",
+		"null",
+		"\[]",
+		"{\"version\":1,\"tick_id\":1}",
+		"{\"version\":1,\"tick_id\":1,\"actions\":\[],\"unexpected\":true}",
 		"{\"version\":1,\"tick_id\":999,\"actions\":\[]}",
 		"{\"version\":2,\"tick_id\":1,\"actions\":\[]}",
 		"{\"version\":1,\"tick_id\":1,\"actions\":\"invalid\"}",
@@ -347,6 +505,10 @@
 	original.agent_ai = ai
 	original.reset_complete = TRUE
 	original.round_generation = 2
+	original.round_id = "recovery-test-round"
+	original.last_tick_response_at = world.time
+	original.last_tick_response_id = 7
+	original.can_fire = FALSE
 	original.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	original.fire()
 	var/datum/http_request/ai_agent/test_reset/request = original.in_flight_request
@@ -355,6 +517,9 @@
 	TEST_ASSERT_EQUAL(recovered.in_flight_request, request, "Recovery must preserve the in-flight lock")
 	TEST_ASSERT_EQUAL(recovered.in_flight_tick_id, 1, "Recovery must preserve response correlation")
 	TEST_ASSERT_EQUAL(recovered.next_tick_id, 2, "Recovery must preserve tick scheduling state")
+	TEST_ASSERT_EQUAL(recovered.round_id, "recovery-test-round", "Recovery must preserve the service session identity")
+	TEST_ASSERT_EQUAL(recovered.last_tick_response_id, 7, "Recovery must preserve historical response evidence")
+	TEST_ASSERT(!recovered.can_fire, "Recovery must preserve an administratively paused subsystem")
 	recovered.round_generation++
 	recovered.reset_pending = TRUE
 	recovered.reset_complete = FALSE
@@ -369,6 +534,7 @@
 	var/list/test_camera
 	var/list/test_snapshot
 	var/request_count = 0
+	var/last_body
 
 /datum/controller/subsystem/ai_agent/test_reset/law_status/build_tick_camera()
 	return test_camera
@@ -378,6 +544,30 @@
 
 /datum/controller/subsystem/ai_agent/test_reset/law_status/start_request(kind, body, tick_id)
 	request_count++
+	last_body = body
+
+/datum/unit_test/ai_agent_complete_tick_payload
+
+/datum/unit_test/ai_agent_complete_tick_payload/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/law_status/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/law_status)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "complete-payload-round"
+	controller.test_camera = list("area" = "Test chamber", "x" = ai.x, "y" = ai.y, "z" = ai.z)
+	controller.test_snapshot = list("entities" = list(), "truncated" = FALSE)
+	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "source" = "Crew", "text" = "Hello AI"))
+	controller.begin_tick()
+	TEST_ASSERT_EQUAL(controller.request_count, 1, "The integrated serializers must produce a sendable tick")
+	var/list/payload = json_decode(controller.last_body)
+	TEST_ASSERT_EQUAL(payload["round_id"], "complete-payload-round", "The integrated tick must identify its session")
+	TEST_ASSERT_EQUAL(payload["laws"][1]["text"], ai.laws.inherent[1], "Tick laws must come from the actual current lawset")
+	TEST_ASSERT_EQUAL(payload["status"]["name"], ai.name, "Tick status must describe the registered AI")
+	TEST_ASSERT_EQUAL(payload["camera"]["area"], "Test chamber", "Tick camera metadata must survive encoding")
+	TEST_ASSERT_EQUAL(payload["events"][1]["text"], "Hello AI", "Tick events must use the existing bounded FIFO")
+	TEST_ASSERT_NOTNULL(payload["snapshot"], "Tick snapshot must be present")
+	TEST_ASSERT_EQUAL(payload["dropped_events"], 0, "Complete ticks must carry event loss accounting")
 
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot
 	var/list/test_eye_visible_turfs
