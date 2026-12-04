@@ -495,7 +495,7 @@ SUBSYSTEM_DEF(ai_agent)
 		other_fields -= "ok"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
 		encoded_results += "[result_prefix]\"ok\":[success ? "true" : "false"]}"
-	return "[jointext(encoded_results, ",")]"
+	return "\[[jointext(encoded_results, ",")]]"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
@@ -544,7 +544,8 @@ SUBSYSTEM_DEF(ai_agent)
 	agent_ai.dropped_events += in_flight_dropped_events
 	agent_ai.trim_agent_events()
 	pending_action_results = in_flight_action_results + pending_action_results
-	pending_action_results = pending_action_results.Copy(1, AI_AGENT_MAX_ACTION_RESULTS + 1)
+	if(length(pending_action_results) > AI_AGENT_MAX_ACTION_RESULTS)
+		pending_action_results.Cut(AI_AGENT_MAX_ACTION_RESULTS + 1)
 
 /datum/controller/subsystem/ai_agent/proc/finish_tick(datum/http_response/response)
 	if(in_flight_generation != round_generation)
