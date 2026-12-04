@@ -6,6 +6,10 @@
 ## Missing credentials leave the slot unfilled and produce an admin-visible error.
 ## An unreachable service does not despawn the AI or release its job slot.
 ## Reset failures retry with backoff; no human/disconnected AI is replaced.
+## Agent names are chosen once per AI from strings/names/ai_agent.txt (one per line,
+## loaded at startup). Use valid AI character names, up to 42 characters.
+## An empty or invalid list leaves the AI slot unfilled and reports an error.
+## Human AI names are unaffected. Names can repeat in later rounds.
 #AI_AGENT_ENABLED
 
 ## Base URL accessible to BYOND on the private_tg network; do not include credentials.

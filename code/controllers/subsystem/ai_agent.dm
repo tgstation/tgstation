@@ -93,6 +93,13 @@ SUBSYSTEM_DEF(ai_agent)
 /datum/controller/subsystem/ai_agent/proc/fill_job(datum/job/ai/ai_job, atom/destination)
 	if(!can_fill_job(ai_job))
 		return FALSE
+	if(!length(GLOB.ai_agent_names))
+		report_failure("AI agent name list is missing or empty; leaving the AI job unfilled.")
+		return FALSE
+	for(var/agent_name in GLOB.ai_agent_names)
+		if(!istext(agent_name) || agent_name != reject_bad_name(agent_name, allow_numbers = TRUE, strict = TRUE, cap_after_symbols = FALSE, cap_at_start = FALSE))
+			report_failure("AI agent name list contains an invalid name; leaving the AI job unfilled.")
+			return FALSE
 	var/turf/spawn_turf = get_turf(destination)
 	if(!spawn_turf)
 		report_failure("AI spawn point has no turf; leaving the AI job unfilled.")

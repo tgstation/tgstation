@@ -1,3 +1,5 @@
+GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
+
 /mob/living/silicon/ai/agent_controlled
 	is_agent_controlled = TRUE
 	var/list/pending_events = list()
@@ -7,6 +9,9 @@
 	var/list/speech_seen = list()
 
 /mob/living/silicon/ai/agent_controlled/Initialize(mapload, mob/target_ai, datum/ai_laws/base_laws, obj/machinery/ai_law_rack/base/default_link, force_mind_move = FALSE)
+	if(length(GLOB.ai_agent_names))
+		real_name = pick(GLOB.ai_agent_names)
+		name = real_name
 	. = ..()
 	if(. == INITIALIZE_HINT_QDEL)
 		return
