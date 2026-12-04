@@ -1,7 +1,82 @@
 GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 
+/obj/item/radio/headset/silicon/ai/agent_controlled
+
+/obj/item/radio/headset/silicon/ai/agent_controlled/talk_into(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
+	var/list/agent_transmission = LAZYACCESS(message_mods, "ai_agent_transmission")
+	if(!islist(agent_transmission))
+		return ..()
+	if(SEND_SIGNAL(talking_movable, COMSIG_MOVABLE_USING_RADIO, src) & COMPONENT_CANNOT_USE_RADIO)
+		return NONE
+	if(SEND_SIGNAL(src, COMSIG_RADIO_NEW_MESSAGE, talking_movable, message, channel) & COMPONENT_CANNOT_USE_RADIO)
+		return NONE
+
+	if(!spans)
+		spans = list(talking_movable.speech_span)
+	if(!language)
+		language = talking_movable.get_selected_language()
+	var/list/radio_mods = message_mods.Copy()
+	radio_mods -= "ai_agent_transmission"
+	agent_transmission["accepted"] = talk_into_impl(talking_movable, message, channel, LAZYLISTDUPLICATE(spans), language, radio_mods)
+	return ITALICS | REDUCE_RANGE
+
+// Keep in sync with /obj/item/radio/proc/talk_into_impl; agent actions need its result synchronously.
+/obj/item/radio/headset/silicon/ai/agent_controlled/talk_into_impl(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
+	if(!broadcasting || !on || !talking_movable || !message || wires.is_cut(WIRE_TX))
+		return FALSE
+	if(!talking_movable.try_speak(message, ignore_spam = TRUE, filterproof = TRUE))
+		return FALSE
+
+	if(use_command)
+		spans |= SPAN_COMMAND
+
+	var/radio_message = message
+	if(LAZYACCESS(message_mods, WHISPER_MODE))
+		radio_message = stars(radio_message)
+		spans |= SPAN_ITALICS
+
+	flick_overlay_view(overlay_mic_active, 5 SECONDS)
+
+	var/freq
+	if(channel && channels && channels.len > 0)
+		if(channel == MODE_DEPARTMENT)
+			channel = channels[1]
+		freq = LAZYACCESS(secure_radio_connections, channel)
+		if(!channels[channel])
+			return FALSE
+	else
+		freq = frequency
+		channel = null
+
+	if(is_within_radio_jammer_range(src) && !(special_channels & RADIO_SPECIAL_SYNDIE))
+		return FALSE
+
+	var/atom/movable/virtualspeaker/speaker = new(null, talking_movable, src)
+	var/datum/signal/subspace/vocal/signal = new(src, freq, speaker, language, radio_message, spans, message_mods)
+
+	if((special_channels & RADIO_SPECIAL_CENTCOM) && (freq == FREQ_CENTCOM || freq == FREQ_STATUS_DISPLAYS))
+		signal.data["compression"] = 0
+		signal.transmission_method = TRANSMISSION_SUPERSPACE
+		signal.levels = list(0)
+		signal.broadcast()
+		return TRUE
+
+	if(isliving(talking_movable))
+		var/mob/living/talking_living = talking_movable
+		var/volume_modifier = talking_living.client?.prefs.read_preference(/datum/preference/numeric/volume/sound_radio_noise)
+		if(radio_noise && !HAS_TRAIT(talking_living, TRAIT_DEAF) && volume_modifier && signal.frequency != FREQ_COMMON && \
+			!LAZYACCESS(message_mods, MODE_SEQUENTIAL) && COOLDOWN_FINISHED(src, audio_cooldown))
+			COOLDOWN_START(src, audio_cooldown, 0.5 SECONDS)
+			var/sound/radio_noise = sound('sound/items/radio/radio_talk.ogg', volume = volume_modifier)
+			radio_noise.frequency = get_rand_frequency_low_range()
+			SEND_SOUND(talking_living, radio_noise)
+
+	signal.send_to_receivers()
+	return !!signal.data["done"]
+
 /mob/living/silicon/ai/agent_controlled
 	is_agent_controlled = TRUE
+	radio = /obj/item/radio/headset/silicon/ai/agent_controlled
 	var/list/pending_events = list()
 	var/dropped_events = 0
 	var/control_generation = 0

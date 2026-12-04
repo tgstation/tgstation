@@ -517,6 +517,7 @@
 	allocate(/datum/ai_agent_test_config_guard)
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
 	RegisterSignal(ai, COMSIG_MOB_SAY, PROC_REF(capture_agent_speech))
+	TEST_ASSERT(istype(ai.radio, /obj/item/radio/headset/silicon/ai/agent_controlled), "Agent-controlled AIs must use the agent-specific radio")
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE

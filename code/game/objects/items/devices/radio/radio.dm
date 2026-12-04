@@ -292,13 +292,7 @@
 		spans = list(talking_movable.speech_span)
 	if(!language)
 		language = talking_movable.get_selected_language()
-	var/list/agent_transmission = LAZYACCESS(message_mods, "ai_agent_transmission")
-	if(islist(agent_transmission))
-		var/list/radio_mods = message_mods.Copy()
-		radio_mods -= "ai_agent_transmission"
-		agent_transmission["accepted"] = talk_into_impl(talking_movable, message, channel, LAZYLISTDUPLICATE(spans), language, radio_mods)
-	else
-		INVOKE_ASYNC(src, PROC_REF(talk_into_impl), talking_movable, message, channel, LAZYLISTDUPLICATE(spans), language, LAZYLISTDUPLICATE(message_mods))
+	INVOKE_ASYNC(src, PROC_REF(talk_into_impl), talking_movable, message, channel, LAZYLISTDUPLICATE(spans), language, LAZYLISTDUPLICATE(message_mods))
 	return ITALICS | REDUCE_RANGE
 
 /**
@@ -372,7 +366,7 @@
 		signal.transmission_method = TRANSMISSION_SUPERSPACE
 		signal.levels = list(0)
 		signal.broadcast()
-		return TRUE
+		return
 
 	if(isliving(talking_movable))
 		var/mob/living/talking_living = talking_movable
@@ -388,12 +382,11 @@
 
 	// If the radio is subspace-only, that's all it can do
 	if (subspace_transmission)
-		return !!signal.data["done"]
+		return
 
 	// Non-subspace radios will check in a couple of seconds, and if the signal
 	// was never received, send a mundane broadcast (no headsets).
 	addtimer(CALLBACK(src, PROC_REF(backup_transmission), signal), 2 SECONDS)
-	return !!signal.data["done"]
 
 /obj/item/radio/proc/backup_transmission(datum/signal/subspace/vocal/signal)
 	var/turf/T = get_turf(src)
