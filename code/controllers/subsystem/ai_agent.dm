@@ -658,28 +658,28 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return agent_action_result("say_radio", action_index, FALSE, "dead")
 	var/obj/item/radio/headset/silicon/ai/ai_radio = ai.radio
 	if(QDELETED(ai_radio) || !ai.radio_enabled || !ai_radio.is_on() || !ai_radio.get_broadcasting() || ai_radio.wires.is_cut(WIRE_TX))
-		return agent_action_result("say_radio", action_index, FALSE, "radio_unavailable")
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
 	if(is_within_radio_jammer_range(ai_radio) && !(ai_radio.special_channels & RADIO_SPECIAL_SYNDIE))
-		return agent_action_result("say_radio", action_index, FALSE, "jammed")
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
 
 	var/channel = action["channel"]
 	if(channel == RADIO_CHANNEL_COMMON)
 		if(ai_radio.get_frequency() != FREQ_COMMON)
-			return agent_action_result("say_radio", action_index, FALSE, "invalid_channel")
+			return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
 	else if(!(channel in ai_radio.channels) || !ai_radio.channels[channel])
-		return agent_action_result("say_radio", action_index, FALSE, "invalid_channel")
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
 
 	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
 	if(!length(message))
-		return agent_action_result("say_radio", action_index, FALSE, "invalid_message")
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
 	if(is_ic_filtered(message) || is_soft_ic_filtered(message))
-		return agent_action_result("say_radio", action_index, FALSE, "filtered")
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
 
-	if(ai.get_message_mods(message, list()) != message || copytext_char(message, 1, 2) == "*")
-		return agent_action_result("say_radio", action_index, FALSE, "invalid_message")
+	if(ai.get_message_mods(message, list()) != message || findtext(message, "*"))
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
 	var/list/message_mods = channel == RADIO_CHANNEL_COMMON ? list(MODE_HEADSET = TRUE) : list(RADIO_EXTENSION = channel)
 	if(!ai.say(message, message_mods = message_mods))
-		return agent_action_result("say_radio", action_index, FALSE, "unavailable")
+		return agent_action_result("say_radio", action_index, FALSE, "failed")
 	return agent_action_result("say_radio", action_index, TRUE)
 
 /datum/controller/subsystem/ai_agent/proc/handle_agent_announcement(list/action, action_index)
@@ -687,29 +687,29 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(QDELETED(ai) || ai.stat == DEAD)
 		return agent_action_result("ai_announcement", action_index, FALSE, "dead")
 	if(ai.incapacitated || ai.control_disabled)
-		return agent_action_result("ai_announcement", action_index, FALSE, "unavailable")
+		return agent_action_result("ai_announcement", action_index, FALSE, "failed")
 
 	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
 	if(!length(message) || is_ic_filtered(message) || is_soft_ic_filtered(message))
-		return agent_action_result("ai_announcement", action_index, FALSE, "filtered")
+		return agent_action_result("ai_announcement", action_index, FALSE, "invalid_args")
 	var/list/words = list()
 	for(var/raw_word in splittext(message, " "))
 		var/word = LOWER_TEXT(trim(raw_word))
 		if(length(word))
 			words += word
 	if(length(words) > 30)
-		return agent_action_result("ai_announcement", action_index, FALSE, "invalid_message")
+		return agent_action_result("ai_announcement", action_index, FALSE, "invalid_args")
 #ifdef AI_VOX
 	for(var/word in words)
 		if(!GLOB.vox_sounds[word])
-			return agent_action_result("ai_announcement", action_index, FALSE, "invalid_message")
+			return agent_action_result("ai_announcement", action_index, FALSE, "invalid_args")
 #endif
 	if(GLOB.ai_agent_announcement_cooldown_until > world.time)
 		return agent_action_result("ai_announcement", action_index, FALSE, "cooldown")
 
 	var/turf/ai_turf = get_turf(ai)
 	if(!ai_turf)
-		return agent_action_result("ai_announcement", action_index, FALSE, "unavailable")
+		return agent_action_result("ai_announcement", action_index, FALSE, "failed")
 	var/list/players = list()
 	for(var/mob/player_mob as anything in GLOB.player_list)
 		var/turf/player_turf = get_turf(player_mob)
@@ -729,44 +729,64 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 #endif
 	return agent_action_result("ai_announcement", action_index, TRUE)
 
+/datum/controller/subsystem/ai_agent/proc/resolve_agent_messenger(target_ref)
+	if(target_ref in GLOB.pda_messengers)
+		return GLOB.pda_messengers[target_ref]
+	var/mob/living/crew = locate(target_ref)
+	var/mob/eye/camera/ai/eye = agent_ai?.eyeobj
+	if(!can_perceive_camera() || !istype(crew) || crew == agent_ai || QDELETED(crew) || QDELETED(crew.mind) || QDELETED(eye) || \
+		!isturf(crew.loc) || crew.invisibility > eye.see_invisible || \
+		!is_camera_visible_turf(crew.loc) || !(crew.loc in get_eye_visible_turfs()))
+		return null
+	var/datum/computer_file/program/messenger/recipient
+	for(var/messenger_ref in GLOB.pda_messengers)
+		var/datum/computer_file/program/messenger/candidate = GLOB.pda_messengers[messenger_ref]
+		if(QDELETED(candidate) || QDELETED(candidate.computer) || candidate.invisible || candidate.computer.loc != crew)
+			continue
+		if(recipient)
+			return null
+		recipient = candidate
+	return recipient
+
 /datum/controller/subsystem/ai_agent/proc/handle_agent_pda_message(list/action, action_index)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	if(QDELETED(ai) || ai.stat == DEAD)
 		return agent_action_result("pda_message", action_index, FALSE, "dead")
 	if(ai.control_disabled)
-		return agent_action_result("pda_message", action_index, FALSE, "unavailable")
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
 
 	var/target_ref = action["target_ref"]
-	if(!(target_ref in GLOB.pda_messengers))
-		return agent_action_result("pda_message", action_index, FALSE, "invalid_target")
-	var/datum/computer_file/program/messenger/target_messenger = GLOB.pda_messengers[target_ref]
+	var/datum/computer_file/program/messenger/target_messenger = resolve_agent_messenger(target_ref)
 	if(QDELETED(target_messenger) || QDELETED(target_messenger.computer) || target_messenger.invisible)
-		return agent_action_result("pda_message", action_index, FALSE, "invalid_target")
+		return agent_action_result("pda_message", action_index, FALSE, "invalid_ref")
 	if(!target_messenger.sending_and_receiving)
-		return agent_action_result("pda_message", action_index, FALSE, "unavailable")
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
 	if(is_within_radio_jammer_range(ai))
-		return agent_action_result("pda_message", action_index, FALSE, "jammed")
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
 
 	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
 	if(!length(message) || is_ic_filtered_for_pdas(message) || is_soft_ic_filtered_for_pdas(message))
-		return agent_action_result("pda_message", action_index, FALSE, "filtered")
+		return agent_action_result("pda_message", action_index, FALSE, "invalid_args")
 
 	var/datum/signal/subspace/messaging/tablet_message/signal = new(ai, list(
 		"fakename" = ai.name,
 		"fakejob" = "Artificial Intelligence",
-		"message" = message,
+		"message" = html_encode(message),
 		"targets" = list(target_messenger),
 		"ref" = null,
 		"rigged" = FALSE,
 		"everyone" = FALSE,
 		"automated" = TRUE,
 	))
-	signal.send_to_receivers()
-	if(!signal.data["done"])
-		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
+	if(!send_agent_pda_signal(signal))
+		return agent_action_result("pda_message", action_index, FALSE, "failed")
 
 	ai.log_talk(message, LOG_PDA, tag = "Agent PDA: [ai.name] to [get_messenger_name(target_messenger)]")
 	return agent_action_result("pda_message", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/send_agent_pda_signal(datum/signal/subspace/messaging/tablet_message/signal)
+	signal.send_to_receivers()
+	return signal.data["done"]
 
 /datum/controller/subsystem/ai_agent/proc/valid_action_args(list/action, action_type)
 	var/static/list/required_fields = list(

@@ -528,7 +528,26 @@
 	TEST_ASSERT_EQUAL(length(results), 3, "The dispatcher must enforce its per-tick action cap")
 	TEST_ASSERT_EQUAL(results[1]["reason"], "unknown_type", "Unknown action types must be dropped")
 	TEST_ASSERT_EQUAL(results[2]["reason"], "invalid_args", "Action arguments must match the allowlisted schema")
-	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_channel", "Radio actions must reject channels not supported by the AI headset")
+	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_args", "Radio actions must reject channels not supported by the AI headset")
+	for(var/message in list("*now", "Check engine*now", "Check engine*"))
+		var/list/rejected = controller.handle_tick_actions(list(
+			list("type" = "say_radio", "channel" = "Common", "message" = message),
+		))
+		TEST_ASSERT_EQUAL(rejected[1]["reason"], "invalid_args", "Radio actions must reject custom-say delimiters anywhere")
+	var/list/empty_radio = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "Common", "message" = " "),
+	))
+	TEST_ASSERT_EQUAL(empty_radio[1]["reason"], "invalid_args", "Invalid radio messages must use a v1 reason")
+	var/list/empty_announcement = controller.handle_tick_actions(list(
+		list("type" = "ai_announcement", "message" = " "),
+	))
+	TEST_ASSERT_EQUAL(empty_announcement[1]["reason"], "invalid_args", "Invalid announcements must use a v1 reason")
+	ai.radio_enabled = FALSE
+	var/list/unavailable_radio = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "Common", "message" = "Hello"),
+	))
+	ai.radio_enabled = TRUE
+	TEST_ASSERT_EQUAL(unavailable_radio[1]["reason"], "failed", "Unavailable radios must use a v1 reason")
 	var/list/radio_result = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = RADIO_CHANNEL_COMMAND, "message" = "<b>Hello</b>"),
 	))
@@ -566,7 +585,7 @@
 	var/list/pda_result = controller.handle_tick_actions(list(
 		list("type" = "pda_message", "target_ref" = "invalid-ref", "message" = "Hello"),
 	))
-	TEST_ASSERT_EQUAL(pda_result[1]["reason"], "invalid_target", "PDA messages must reject refs outside the messenger network")
+	TEST_ASSERT_EQUAL(pda_result[1]["reason"], "invalid_ref", "PDA messages must reject refs outside the messenger network")
 #ifdef AI_VOX
 	var/old_announcement_cooldown = GLOB.ai_agent_announcement_cooldown_until
 	GLOB.ai_agent_announcement_cooldown_until = 0
@@ -578,7 +597,7 @@
 	var/list/announcement_result = controller.handle_agent_announcement(list("message" = first_vox_word), 0)
 	var/list/announcement_cooldown = controller.handle_agent_announcement(list("message" = first_vox_word), 0)
 	GLOB.ai_agent_announcement_cooldown_until = old_announcement_cooldown
-	TEST_ASSERT_EQUAL(invalid_announcement["reason"], "invalid_message", "Announcements must reject words not supported by VOX")
+	TEST_ASSERT_EQUAL(invalid_announcement["reason"], "invalid_args", "Announcements must reject words not supported by VOX")
 	TEST_ASSERT(announcement_result["ok"], "A valid VOX announcement should be sent")
 	TEST_ASSERT_EQUAL(announcement_cooldown["reason"], "cooldown", "Agent announcements must share a global cooldown")
 #endif
@@ -735,6 +754,76 @@
 	if(istype(target, /obj/machinery/power/apc))
 		return list("power")
 	return ..()
+
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test
+	var/list/sent_pda_data
+	var/deliver_pda = TRUE
+
+/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test/send_agent_pda_signal(datum/signal/subspace/messaging/tablet_message/signal)
+	sent_pda_data = signal.data.Copy()
+	return deliver_pda
+
+/datum/unit_test/ai_agent_pda_communication
+
+/datum/unit_test/ai_agent_pda_communication/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/turf/camera_turf = run_loc_floor_bottom_left
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test)
+	controller.agent_ai = ai
+	controller.test_eye_visible_turfs = list(camera_turf)
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, camera_turf)
+	crew.mind = allocate(/datum/mind)
+	var/obj/item/modular_computer/pda/pda = allocate(/obj/item/modular_computer/pda, crew)
+	pda.saved_identification = "Test Crew"
+	pda.saved_job = "Assistant"
+	var/datum/computer_file/program/messenger/messenger = locate() in pda.stored_files
+	add_messenger(messenger)
+	var/list/snapshot = controller.build_tick_snapshot()
+	var/list/entities = snapshot["entities"]
+	var/crew_ref
+	for(var/list/entity as anything in entities)
+		if(entity["ref"] == REF(crew))
+			crew_ref = entity["ref"]
+	TEST_ASSERT_EQUAL(crew_ref, REF(crew), "The PDA target must be an exposed crew reference")
+	TEST_ASSERT_EQUAL(controller.resolve_agent_messenger(crew_ref), messenger, "Visible crew refs must resolve to their registered carried messenger")
+	TEST_ASSERT_EQUAL(controller.resolve_agent_messenger(REF(messenger)), messenger, "Registered messenger refs must remain supported")
+
+	var/message = "Hello <img[ascii2text(10)]src=x> & crew"
+	var/list/action = list("type" = "pda_message", "target_ref" = crew_ref, "message" = message)
+	var/list/results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT(results[1]["ok"], "A visible crew member's messenger should accept PDA messages")
+	TEST_ASSERT_EQUAL(controller.sent_pda_data["message"], html_encode(trim(ai.sanitize_agent_text(message, 500))), \
+		"PDA signal text must be HTML encoded after sanitization")
+	TEST_ASSERT(!findtext(controller.sent_pda_data["message"], "<"), "PDA signal text must not contain active HTML")
+	TEST_ASSERT_EQUAL(controller.sent_pda_data["targets"][1], messenger, "The signal must target the resolved messenger")
+	TEST_ASSERT_EQUAL(controller.handle_tick_actions(list(action))[1]["reason"], "cooldown", "Successful PDA sends must start the cooldown")
+	controller.action_cooldowns = list()
+	var/list/empty_message = controller.handle_tick_actions(list(
+		list("type" = "pda_message", "target_ref" = crew_ref, "message" = " "),
+	))
+	TEST_ASSERT_EQUAL(empty_message[1]["reason"], "invalid_args", "Invalid PDA messages must use a v1 reason")
+	controller.deliver_pda = FALSE
+	TEST_ASSERT_EQUAL(controller.handle_tick_actions(list(action))[1]["reason"], "failed", "Network failures must use a v1 reason")
+	TEST_ASSERT(!controller.action_on_cooldown("pda_message", null), "Failed PDA sends must not start a cooldown")
+	controller.hidden_camera_turf = camera_turf
+	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Crew outside camera coverage must not resolve")
+	controller.hidden_camera_turf = null
+	controller.test_eye_visible_turfs = list()
+	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Crew outside the eye view must not resolve")
+	controller.test_eye_visible_turfs = list(camera_turf)
+	messenger.invisible = TRUE
+	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Hidden messengers must not resolve")
+	messenger.invisible = FALSE
+	var/obj/item/modular_computer/pda/second_pda = allocate(/obj/item/modular_computer/pda, crew)
+	second_pda.saved_identification = "Other Crew"
+	second_pda.saved_job = "Assistant"
+	var/datum/computer_file/program/messenger/second_messenger = locate() in second_pda.stored_files
+	add_messenger(second_messenger)
+	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Ambiguous carried messengers must not be misrouted")
+	remove_messenger(second_messenger)
+	remove_messenger(messenger)
+	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Unregistered messengers must not resolve")
 
 /mob/living/silicon/ai/agent_controlled/test_power
 	var/test_lacks_power = FALSE
