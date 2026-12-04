@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - qol: "Right clicking when placing floor tiles reapplies the tile's original decals"

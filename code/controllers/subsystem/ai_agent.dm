@@ -16,6 +16,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/in_flight_events = list()
 	var/in_flight_dropped_events = 0
 	var/round_generation = 0
+	var/round_id
 	var/in_flight_generation = 0
 	var/next_tick_id = 1
 	var/actions_unavailable_reported = FALSE
@@ -24,6 +25,9 @@ SUBSYSTEM_DEF(ai_agent)
 	var/retry_delay = 1 SECONDS
 	/// A successful reset is not evidence that the model can generate actions.
 	var/reset_complete = FALSE
+	/// Historical transport evidence only; neither value establishes provider readiness.
+	var/last_tick_response_at
+	var/last_tick_response_id
 
 /datum/controller/subsystem/ai_agent/Initialize()
 	can_fire = CONFIG_GET(flag/ai_agent_enabled)
@@ -41,7 +45,9 @@ SUBSYSTEM_DEF(ai_agent)
 	in_flight_ai = previous.in_flight_ai
 	in_flight_events = previous.in_flight_events
 	in_flight_dropped_events = previous.in_flight_dropped_events
+	can_fire = previous.can_fire
 	round_generation = previous.round_generation
+	round_id = previous.round_id
 	in_flight_generation = previous.in_flight_generation
 	next_tick_id = previous.next_tick_id
 	actions_unavailable_reported = previous.actions_unavailable_reported
@@ -49,6 +55,11 @@ SUBSYSTEM_DEF(ai_agent)
 	reset_complete = previous.reset_complete
 	next_request_time = previous.next_request_time
 	retry_delay = previous.retry_delay
+	last_tick_response_at = previous.last_tick_response_at
+	last_tick_response_id = previous.last_tick_response_id
+
+/datum/controller/subsystem/ai_agent/stat_entry(msg)
+	return ..("Reset:[reset_complete ? "acknowledged" : "pending"] Tick:[last_tick_response_id || "none"] Provider:unknown")
 
 /datum/controller/subsystem/ai_agent/Destroy()
 	agent_ai = null
@@ -62,6 +73,9 @@ SUBSYSTEM_DEF(ai_agent)
 		return
 	can_fire = TRUE
 	round_generation++
+	round_id = "ai-agent-[world.realtime]-[round_generation]"
+	last_tick_response_at = null
+	last_tick_response_id = null
 	agent_ai?.clear_agent_events()
 	next_tick_id = 1
 	actions_unavailable_reported = FALSE
@@ -74,6 +88,8 @@ SUBSYSTEM_DEF(ai_agent)
 		return
 	if(!length(world.GetConfig("env", CONFIG_GET(string/ai_agent_token_env))))
 		report_failure("Missing AI agent credentials; leaving the AI job unfilled.")
+		return
+	if(!valid_agent_names())
 		return
 	var/has_spawn_point = FALSE
 	for(var/obj/structure/ai_core/latejoin_inactive/core as anything in GLOB.latejoin_ai_cores)
@@ -93,13 +109,8 @@ SUBSYSTEM_DEF(ai_agent)
 /datum/controller/subsystem/ai_agent/proc/fill_job(datum/job/ai/ai_job, atom/destination)
 	if(!can_fill_job(ai_job))
 		return FALSE
-	if(!length(GLOB.ai_agent_names))
-		report_failure("AI agent name list is missing or empty; leaving the AI job unfilled.")
+	if(!valid_agent_names())
 		return FALSE
-	for(var/agent_name in GLOB.ai_agent_names)
-		if(!istext(agent_name) || agent_name != reject_bad_name(agent_name, allow_numbers = TRUE, strict = TRUE, cap_after_symbols = FALSE, cap_at_start = FALSE))
-			report_failure("AI agent name list contains an invalid name; leaving the AI job unfilled.")
-			return FALSE
 	var/turf/spawn_turf = get_turf(destination)
 	if(!spawn_turf)
 		report_failure("AI spawn point has no turf; leaving the AI job unfilled.")
@@ -114,6 +125,16 @@ SUBSYSTEM_DEF(ai_agent)
 	ai_job.after_spawn(agent_ai, null)
 	log_game("AI agent filled the unclaimed AI job at round start.")
 	message_admins("AI agent filled the unclaimed AI job at round start.")
+	return TRUE
+
+/datum/controller/subsystem/ai_agent/proc/valid_agent_names()
+	if(!length(GLOB.ai_agent_names))
+		report_failure("AI agent name list is missing or empty; leaving the AI job unfilled.")
+		return FALSE
+	for(var/agent_name in GLOB.ai_agent_names)
+		if(!istext(agent_name) || agent_name != reject_bad_name(agent_name, allow_numbers = TRUE, strict = TRUE, cap_after_symbols = FALSE, cap_at_start = FALSE))
+			report_failure("AI agent name list contains an invalid name; leaving the AI job unfilled.")
+			return FALSE
 	return TRUE
 
 /datum/controller/subsystem/ai_agent/proc/can_fill_job(datum/job/ai/ai_job)
@@ -152,10 +173,12 @@ SUBSYSTEM_DEF(ai_agent)
 
 /datum/controller/subsystem/ai_agent/proc/finish_reset(datum/http_response/response)
 	reset_complete = FALSE
+	last_tick_response_at = null
+	last_tick_response_id = null
 	if(!response.errored && response.status_code == 200)
 		try
 			var/list/body = json_decode(response.body)
-			reset_complete = islist(body) && body["ok"] == TRUE
+			reset_complete = islist(body) && length(body) == 1 && body["ok"] == TRUE
 		catch
 			reset_complete = FALSE
 	if(reset_complete)
@@ -450,6 +473,7 @@ SUBSYSTEM_DEF(ai_agent)
 	payload["dropped_events"] = dropped_events
 	payload["version"] = 1
 	payload["tick_id"] = tick_id
+	payload["round_id"] = round_id
 	var/body = encode_tick_payload(payload)
 	while(length(body) > 65536 && length(events))
 		events.Cut(1, 2)
@@ -475,16 +499,18 @@ SUBSYSTEM_DEF(ai_agent)
 	agent_ai.trim_agent_events()
 
 /datum/controller/subsystem/ai_agent/proc/finish_tick(datum/http_response/response)
+	if(in_flight_generation != round_generation)
+		return
 	var/valid = FALSE
-	var/action_count = 0
-	if(!response.errored && response.status_code == 200)
+	var/list/actions
+	if(!response.errored && response.status_code == 200 && istext(response.body) && length(response.body) <= 65536)
 		try
 			var/list/body = json_decode(response.body)
-			if(islist(body) && body["version"] == 1 && body["tick_id"] == in_flight_tick_id)
-				var/list/actions = body["actions"]
+			if(islist(body) && length(body) == 3 && body["version"] == 1 && \
+				isnum(body["tick_id"]) && body["tick_id"] > 0 && body["tick_id"] == in_flight_tick_id)
+				actions = body["actions"]
 				valid = islist(actions) && length(actions) <= 3
 				if(valid)
-					action_count = length(actions)
 					for(var/action in actions)
 						if(!islist(action))
 							valid = FALSE
@@ -496,20 +522,37 @@ SUBSYSTEM_DEF(ai_agent)
 		report_failure("AI agent tick failed or returned an invalid response; retrying with backoff.")
 		schedule_retry()
 		return
-	// Action execution remains disabled until the dispatcher in #52 validates every action.
-	if(action_count && !actions_unavailable_reported)
-		actions_unavailable_reported = TRUE
-		report_failure("AI agent actions ignored: the action dispatcher is not available.")
+	last_tick_response_at = world.time
+	last_tick_response_id = in_flight_tick_id
+	// Receipt acknowledges the event batch even if the AI became unable to act while waiting.
+	if(can_send_tick() && agent_ai == in_flight_ai && !agent_ai.key)
+		handle_tick_actions(actions)
 	retry_delay = 1 SECONDS
 	next_request_time = world.time + CONFIG_GET(number/ai_agent_tick_interval_ds)
 
+/// #52 must validate every action independently here before enabling execution.
+/datum/controller/subsystem/ai_agent/proc/handle_tick_actions(list/actions)
+	// Action execution remains disabled until the dispatcher in #52 validates every action.
+	if(length(actions) && !actions_unavailable_reported)
+		actions_unavailable_reported = TRUE
+		report_failure("AI agent actions ignored: the action dispatcher is not available.")
+
 /datum/controller/subsystem/ai_agent/proc/begin_reset()
+	// Clear all previous service sessions before starting this round's identified tick session.
 	start_request("reset", json_encode(list("version" = 1)))
+
+/datum/controller/subsystem/ai_agent/proc/get_request_token()
+	if(IsAdminAdvancedProcCall())
+		return null
+	return world.GetConfig("env", CONFIG_GET(string/ai_agent_token_env))
+
+/datum/controller/subsystem/ai_agent/proc/create_request()
+	return new /datum/http_request/ai_agent
 
 /datum/controller/subsystem/ai_agent/proc/start_request(kind, body, tick_id)
 	if(IsAdminAdvancedProcCall() || in_flight_request)
 		return
-	var/token = world.GetConfig("env", CONFIG_GET(string/ai_agent_token_env))
+	var/token = get_request_token()
 	if(!length(token))
 		report_failure("Missing AI agent credentials; [kind] not sent.")
 		schedule_retry()
@@ -521,7 +564,7 @@ SUBSYSTEM_DEF(ai_agent)
 		return
 	if(copytext(url, -1) == "/")
 		url = copytext(url, 1, -1)
-	in_flight_request = new
+	in_flight_request = create_request()
 	in_flight_kind = kind
 	in_flight_tick_id = tick_id
 	in_flight_ai = kind == "tick" ? agent_ai : null

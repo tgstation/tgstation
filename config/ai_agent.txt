@@ -10,6 +10,10 @@
 ## loaded at startup). Use valid AI character names, up to 42 characters.
 ## An empty or invalid list leaves the AI slot unfilled and reports an error.
 ## Human AI names are unaffected. Names can repeat in later rounds.
+## Each round uses an identified tick session; round-start reset clears old service sessions.
+## Subsystem statistics show reset acknowledgement and the last valid tick ID only.
+## Provider readiness remains unknown: a valid empty-action response can represent provider failure.
+## Action handoff also requires current registration, a live keyless agent, and perception eligibility.
 #AI_AGENT_ENABLED
 
 ## Base URL accessible to BYOND on the private_tg network; do not include credentials.
@@ -24,7 +28,8 @@
 #AI_AGENT_TICK_INTERVAL_DS 30
 
 ## HTTP request timeout in seconds (default: 10). Keep this above the agent's
-## generation deadline (9 seconds by default).
+## generation deadline (9 seconds by default), with margin for transport and subsystem polling.
+## Keep provider request timeout < agent generation deadline < game HTTP timeout.
 #AI_AGENT_TIMEOUT_SECONDS 10
 
 ## Maximum queued events and events per tick (1-50; protocol v1 maximum: 50).
