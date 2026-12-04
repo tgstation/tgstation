@@ -245,6 +245,20 @@
 	enabled = null
 	return ..()
 
+/datum/ai_agent_test_communication_reasons_guard
+	var/datum/config_entry/flag/entry
+	var/old_value
+
+/datum/ai_agent_test_communication_reasons_guard/New()
+	. = ..()
+	entry = config.entries_by_type[/datum/config_entry/flag/ai_agent_communication_reasons]
+	old_value = entry.config_entry_value
+
+/datum/ai_agent_test_communication_reasons_guard/Destroy()
+	entry.config_entry_value = old_value
+	entry = null
+	return ..()
+
 /datum/ai_agent_test_station_name_guard
 	var/old_station_name
 
@@ -528,7 +542,7 @@
 	TEST_ASSERT_EQUAL(length(results), 3, "The dispatcher must enforce its per-tick action cap")
 	TEST_ASSERT_EQUAL(results[1]["reason"], "unknown_type", "Unknown action types must be dropped")
 	TEST_ASSERT_EQUAL(results[2]["reason"], "invalid_args", "Action arguments must match the allowlisted schema")
-	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_args", "Radio actions must reject channels not supported by the AI headset")
+	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_channel", "Radio actions must reject channels not supported by the AI headset")
 	for(var/message in list("*now", "Check engine*now", "Check engine*"))
 		var/list/rejected = controller.handle_tick_actions(list(
 			list("type" = "say_radio", "channel" = "Common", "message" = message),
@@ -548,6 +562,28 @@
 	))
 	ai.radio_enabled = TRUE
 	TEST_ASSERT_EQUAL(unavailable_radio[1]["reason"], "failed", "Unavailable radios must use a v1 reason")
+	var/obj/item/jammer/jammer = allocate(/obj/item/jammer, run_loc_floor_bottom_left)
+	GLOB.active_jammers |= jammer
+	var/list/jammed_radio = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "Common", "message" = "Hello"),
+	))
+	GLOB.active_jammers -= jammer
+	TEST_ASSERT_EQUAL(jammed_radio[1]["reason"], "network_unavailable", "A jammed radio cannot dispatch through its network")
+	TEST_ASSERT(!controller.action_on_cooldown("say_radio", null), "A jammed transmission must not start a cooldown")
+	var/regex/old_filter = config.ic_filter_regex
+	var/list/old_reasons = config.ic_filter_reasons
+	config.ic_filter_reasons = list("agentblocked" = "test")
+	config.ic_filter_regex = regex("agentblocked", "i")
+	var/list/filtered_radio = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "Common", "message" = "agentblocked"),
+	))
+	var/list/filtered_announcement = controller.handle_tick_actions(list(
+		list("type" = "ai_announcement", "message" = "agentblocked"),
+	))
+	config.ic_filter_regex = old_filter
+	config.ic_filter_reasons = old_reasons
+	TEST_ASSERT_EQUAL(filtered_radio[1]["reason"], "invalid_args", "Filtered radio text must use a coarse reason")
+	TEST_ASSERT_EQUAL(filtered_announcement[1]["reason"], "invalid_args", "Filtered announcements must use a coarse reason")
 	var/list/radio_result = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = RADIO_CHANNEL_COMMAND, "message" = "<b>Hello</b>"),
 	))
@@ -623,6 +659,57 @@
 	agent_said_message = say_args[1]
 	var/list/message_mods = say_args[11]
 	agent_said_channel = message_mods[MODE_HEADSET] ? RADIO_CHANNEL_COMMON : message_mods[RADIO_EXTENSION]
+
+/datum/unit_test/ai_agent_communication_reason_rollout
+
+/datum/unit_test/ai_agent_communication_reason_rollout/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/ai_agent_test_communication_reasons_guard/guard = allocate(/datum/ai_agent_test_communication_reasons_guard)
+	TEST_ASSERT(!guard.entry.default, "Communication reason extensions must be disabled by default")
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "reason-rollout"
+	controller.test_payload = list(
+		"laws" = list(),
+		"status" = list("name" = "Test AI", "health" = 100, "max_health" = 100, "power" = "normal", "carded" = FALSE, "shunted" = FALSE),
+		"camera" = list("area" = "Test", "x" = 1, "y" = 1, "z" = 1),
+		"snapshot" = list("entities" = list(), "truncated" = FALSE),
+	)
+	var/list/results = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = "not-a-channel", "message" = "Hello"),
+		list("type" = "say_radio", "channel" = "Common", "message" = " "),
+		list("type" = "pda_message", "target_ref" = "invalid-ref", "message" = "Hello"),
+	))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "An unsupported radio channel must have a distinct internal reason")
+	TEST_ASSERT_EQUAL(results[2]["reason"], "invalid_args", "Malformed text must retain the coarse reason")
+	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_ref", "Invalid PDA refs must retain their existing reason")
+	results[3] = list("action_index" = 2, "type" = "pda_message", "ok" = FALSE, "reason" = "network_unavailable")
+	controller.pending_action_results = results
+	guard.entry.config_entry_value = TRUE
+	controller.begin_tick()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	var/list/modern = json_decode(request.body)
+	TEST_ASSERT_EQUAL(modern["action_results"][1]["reason"], "invalid_channel", "An upgraded receiver must receive the new channel reason")
+	TEST_ASSERT_EQUAL(modern["action_results"][2]["reason"], "invalid_args", "The coarse argument reason must be preserved")
+	TEST_ASSERT_EQUAL(modern["action_results"][3]["reason"], "network_unavailable", "An upgraded receiver must receive the new network reason")
+	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Serialized action results must use JSON booleans")
+	guard.entry.config_entry_value = FALSE
+	controller.restore_tick_events()
+	QDEL_NULL(controller.in_flight_request)
+	controller.begin_tick()
+	request = controller.in_flight_request
+	var/list/legacy = json_decode(request.body)
+	TEST_ASSERT_EQUAL(legacy["action_results"][1]["reason"], "invalid_args", "Rollback must downgrade queued channel failures")
+	TEST_ASSERT_EQUAL(legacy["action_results"][2]["reason"], "invalid_args", "Rollback must preserve existing reasons")
+	TEST_ASSERT_EQUAL(legacy["action_results"][3]["reason"], "failed", "Rollback must downgrade queued network failures")
+	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "Serialization must not mutate queued results")
+	var/list/success = json_decode(controller.encode_action_results(list(
+		controller.agent_action_result("say_radio", 0, TRUE),
+	)))
+	TEST_ASSERT(success[1]["ok"] && isnull(success[1]["reason"]), "Successful actions must not gain a failure reason")
+	QDEL_NULL(controller.in_flight_request)
 
 /datum/unit_test/ai_agent_tick_gates
 
@@ -767,6 +854,7 @@
 
 /datum/unit_test/ai_agent_pda_communication/Run()
 	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/ai_agent_test_communication_reasons_guard/guard = allocate(/datum/ai_agent_test_communication_reasons_guard)
 	var/turf/camera_turf = run_loc_floor_bottom_left
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, camera_turf, null, /datum/ai_laws/default/asimov)
 	var/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test)
@@ -803,8 +891,25 @@
 		list("type" = "pda_message", "target_ref" = crew_ref, "message" = " "),
 	))
 	TEST_ASSERT_EQUAL(empty_message[1]["reason"], "invalid_args", "Invalid PDA messages must use a v1 reason")
+	var/regex/old_filter = config.ic_outside_pda_filter_regex
+	var/list/old_reasons = config.ic_filter_reasons
+	config.ic_filter_reasons = list("agentblocked" = "test")
+	config.ic_outside_pda_filter_regex = regex("agentblocked", "i")
+	var/list/filtered_pda = controller.handle_tick_actions(list(
+		list("type" = "pda_message", "target_ref" = crew_ref, "message" = "agentblocked"),
+	))
+	config.ic_outside_pda_filter_regex = old_filter
+	config.ic_filter_reasons = old_reasons
+	TEST_ASSERT_EQUAL(filtered_pda[1]["reason"], "invalid_args", "Filtered PDA text must use a coarse reason")
 	controller.deliver_pda = FALSE
-	TEST_ASSERT_EQUAL(controller.handle_tick_actions(list(action))[1]["reason"], "failed", "Network failures must use a v1 reason")
+	var/list/network_failure = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(network_failure[1]["reason"], "network_unavailable", "PDA network failures must use the agreed reason")
+	guard.entry.config_entry_value = TRUE
+	var/list/modern_results = json_decode(controller.encode_action_results(network_failure))
+	TEST_ASSERT_EQUAL(modern_results[1]["reason"], "network_unavailable", "PDA network failures must serialize for upgraded receivers")
+	guard.entry.config_entry_value = FALSE
+	var/list/legacy_results = json_decode(controller.encode_action_results(network_failure))
+	TEST_ASSERT_EQUAL(legacy_results[1]["reason"], "failed", "PDA network failures must remain compatible with older receivers")
 	TEST_ASSERT(!controller.action_on_cooldown("pda_message", null), "Failed PDA sends must not start a cooldown")
 	controller.hidden_camera_turf = camera_turf
 	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew_ref), "Crew outside camera coverage must not resolve")

@@ -496,6 +496,12 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		var/list/other_fields = action_result.Copy()
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
+		if(!CONFIG_GET(flag/ai_agent_communication_reasons))
+			switch(other_fields["reason"])
+				if("invalid_channel")
+					other_fields["reason"] = "invalid_args"
+				if("network_unavailable")
+					other_fields["reason"] = "failed"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
 		encoded_results += "[result_prefix]\"ok\":[success ? "true" : "false"]}"
 	return "\[[jointext(encoded_results, ",")]]"
@@ -660,14 +666,14 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(QDELETED(ai_radio) || !ai.radio_enabled || !ai_radio.is_on() || !ai_radio.get_broadcasting() || ai_radio.wires.is_cut(WIRE_TX))
 		return agent_action_result("say_radio", action_index, FALSE, "failed")
 	if(is_within_radio_jammer_range(ai_radio) && !(ai_radio.special_channels & RADIO_SPECIAL_SYNDIE))
-		return agent_action_result("say_radio", action_index, FALSE, "failed")
+		return agent_action_result("say_radio", action_index, FALSE, "network_unavailable")
 
 	var/channel = action["channel"]
 	if(channel == RADIO_CHANNEL_COMMON)
 		if(ai_radio.get_frequency() != FREQ_COMMON)
-			return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
+			return agent_action_result("say_radio", action_index, FALSE, "invalid_channel")
 	else if(!(channel in ai_radio.channels) || !ai_radio.channels[channel])
-		return agent_action_result("say_radio", action_index, FALSE, "invalid_args")
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_channel")
 
 	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
 	if(!length(message))
@@ -762,7 +768,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(!target_messenger.sending_and_receiving)
 		return agent_action_result("pda_message", action_index, FALSE, "failed")
 	if(is_within_radio_jammer_range(ai))
-		return agent_action_result("pda_message", action_index, FALSE, "failed")
+		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
 
 	var/message = trim(ai.sanitize_agent_text(action["message"], 500))
 	if(!length(message) || is_ic_filtered_for_pdas(message) || is_soft_ic_filtered_for_pdas(message))
@@ -779,7 +785,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"automated" = TRUE,
 	))
 	if(!send_agent_pda_signal(signal))
-		return agent_action_result("pda_message", action_index, FALSE, "failed")
+		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
 
 	ai.log_talk(message, LOG_PDA, tag = "Agent PDA: [ai.name] to [get_messenger_name(target_messenger)]")
 	return agent_action_result("pda_message", action_index, TRUE)
