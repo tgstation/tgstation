@@ -1,6 +1,7 @@
 /// Keep in sync with MAX_ENTITIES in the agent protocol.
 #define AI_AGENT_MAX_SNAPSHOT_ENTITIES 60
 #define AI_AGENT_SNAPSHOT_TEXT_LIMIT 128
+#define AI_AGENT_STATION_NAME_LIMIT 80
 
 SUBSYSTEM_DEF(ai_agent)
 	name = "AI Agent"
@@ -230,6 +231,17 @@ SUBSYSTEM_DEF(ai_agent)
 		return null
 	return strip_html_full(text, AI_AGENT_SNAPSHOT_TEXT_LIMIT)
 
+/datum/controller/subsystem/ai_agent/proc/serialize_station_name()
+	var/station_name = GLOB.station_name
+	if(!istext(station_name))
+		return null
+	var/static/regex/control_characters = regex(@"[\x00-\x1f\x7f]", "g")
+	var/plain_text = STRIP_HTML_FULL(station_name, length(station_name) + 1)
+	plain_text = control_characters.Replace(plain_text, "")
+	if(!length_char(plain_text))
+		return null
+	return copytext_char(plain_text, 1, AI_AGENT_STATION_NAME_LIMIT + 1)
+
 /datum/controller/subsystem/ai_agent/proc/build_tick_snapshot()
 	// This runs only for scheduled ticks; subsystem wait and tick interval bound scan frequency.
 	if(!can_perceive_camera())
@@ -382,7 +394,11 @@ SUBSYSTEM_DEF(ai_agent)
 			retrying with backoff.")
 		schedule_retry()
 		return null
-	return list("laws" = laws, "status" = status, "camera" = camera, "snapshot" = snapshot)
+	var/list/payload = list("laws" = laws, "status" = status, "camera" = camera, "snapshot" = snapshot)
+	var/station_name = serialize_station_name()
+	if(!isnull(station_name))
+		payload["station_name"] = station_name
+	return payload
 
 /// Preserve law order and text; ion laws have no stable numeric identifier.
 /datum/controller/subsystem/ai_agent/proc/serialize_laws(datum/ai_laws/lawset)
@@ -416,6 +432,7 @@ SUBSYSTEM_DEF(ai_agent)
 
 #undef AI_AGENT_MAX_SNAPSHOT_ENTITIES
 #undef AI_AGENT_SNAPSHOT_TEXT_LIMIT
+#undef AI_AGENT_STATION_NAME_LIMIT
 
 /datum/controller/subsystem/ai_agent/proc/serialize_status(mob/living/silicon/ai/ai)
 	if(QDELETED(ai) || !istext(ai.name) || !isnum(ai.health) || !isnum(ai.maxHealth))
