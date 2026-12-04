@@ -84,7 +84,7 @@ jobs:
       - name: Generate app token
         if: inputs.publish && env.APP_ID != '' && env.APP_PRIVATE_KEY != ''
         id: app_token
-        uses: actions/create-github-app-token@v3.3.0
+        uses: actions/create-github-app-token@v3.4.0
         with:
           client-id: ${{ secrets.APP_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}

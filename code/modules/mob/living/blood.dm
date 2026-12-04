@@ -353,6 +353,29 @@
 	to_chat(src, span_warning("[bleeding_severity][rate_of_change]"))
 	COOLDOWN_START(src, bleeding_message_cd, next_cooldown)
 
+/mob/living/carbon/proc/bleed_rate_changed()
+	var/sum_blood_flow = get_total_bleed_rate()
+	if(HAS_MIND_TRAIT(src, TRAIT_MORBID))
+		sum_blood_flow *= 0.25
+	if(HAS_PERSONALITY(src, /datum/personality/apathetic) || HAS_PERSONALITY(src, /datum/personality/brave))
+		sum_blood_flow *= 0.5
+	if(HAS_PERSONALITY(src, /datum/personality/paranoid) || HAS_PERSONALITY(src, /datum/personality/cowardly))
+		sum_blood_flow *= 2
+
+	switch(sum_blood_flow)
+		if(-INFINITY to 0)
+			clear_mood_event("bleeding")
+		if(0 to 1)
+			mob_mood?.add_mood_event("bleeding", /datum/mood_event/bleeding/low)
+		if(1 to 3)
+			mob_mood?.add_mood_event("bleeding", /datum/mood_event/bleeding/med)
+		if(3 to 5)
+			mob_mood?.add_mood_event("bleeding", /datum/mood_event/bleeding/high)
+		if(5 to 7)
+			mob_mood?.add_mood_event("bleeding", /datum/mood_event/bleeding/vhigh)
+		if(7 to INFINITY)
+			mob_mood?.add_mood_event("bleeding", /datum/mood_event/bleeding/critical)
+
 /mob/living/proc/restore_blood()
 	set_blood_volume(default_blood_volume)
 

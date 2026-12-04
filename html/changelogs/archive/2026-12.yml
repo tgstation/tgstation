@@ -1,0 +1,20 @@
+2026-12-01:
+  Arceniu:
+  - bugfix: fixed aas configs test fail message
+  ErdemWilkinson:
+  - image: Added Engineer, Security, and Mining spraypaint sprites for advanced robotic
+      limbs
+  - bugfix: Spraypainting advanced robotic limbs no longer turns their sprite into
+      basic robotic limbs
+2026-12-02:
+  lelandkemble:
+  - balance: TCG's "Taunt" ability now actually does something
+2026-12-03:
+  Kocma-san:
+  - admin: fixed a bug where faxes printed from the request manager were not interactive
+  - admin: fax machine located at the centcom can now send exotic types
+  Melbert:
+  - qol: Flipping your winter coat's hood up or down no longer unzips or rezips it
+  - qol: Winter coats (and other hooded items) can be flipped over wigs
+  - qol: Wigs are affected by hats like normal hair (being pressed down when wearing
+      a beret, for example)
