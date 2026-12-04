@@ -197,6 +197,10 @@
 	var/word = pick("dizzy","woozy","faint")
 	switch(modified_blood_volume)
 		// Way too much blood!
+		if(BLOOD_VOLUME_MAX_LETHAL to INFINITY)
+			to_chat(src, span_userdanger("Your blood pressure quickly tears your skin apart. You're going to burst!"))
+			investigate_log("has been gibbed by having way too much blood.", INVESTIGATE_DEATHS)
+			inflate_gib()
 		if(BLOOD_VOLUME_EXCESS to BLOOD_VOLUME_MAX_LETHAL)
 			if(SPT_PROB(7.5, seconds_per_tick))
 				to_chat(src, span_userdanger("Blood starts to tear your skin apart. You're going to burst!"))
