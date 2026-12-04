@@ -743,7 +743,7 @@
 	var/list/wire_payload = json_decode(controller.encode_tick_payload(payload))
 	TEST_ASSERT_NULL(wire_payload["station_name"], "Unavailable station names must remain absent on the wire")
 
-	GLOB.station_name = "<b>North & South</b>[ascii2text(1)] Station"
+	GLOB.station_name = "<b[ascii2text(10)]>North & South</b>[ascii2text(1)] Station"
 	payload = controller.build_tick_payload()
 	TEST_ASSERT_EQUAL(payload["station_name"], "North & South Station", \
 		"Station names must have BYOND markup and control characters removed")
