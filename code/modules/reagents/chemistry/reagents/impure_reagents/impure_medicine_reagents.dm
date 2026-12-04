@@ -948,7 +948,7 @@ Basically, we fill the time between now and 2s from now with hands based off the
 
 /datum/reagent/inverse/krokodil/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
-	affected_mob.add_mood_event("smacked out", /datum/mood_event/narcotic_heavy)
+	affected_mob.add_mood_event("smacked out", /datum/mood_event/narcotic/heavy)
 
 /datum/reagent/inverse/krokodil/overdose_process(mob/living/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()

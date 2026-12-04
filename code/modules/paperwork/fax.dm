@@ -119,6 +119,7 @@ GLOBAL_VAR_INIT(fax_autoprinting, FALSE)
 
 /obj/machinery/fax/admin
 	name = "CentCom Fax Machine"
+	allow_exotic_faxes = TRUE
 
 /obj/machinery/fax/admin/Initialize(mapload)
 	if (!fax_name)

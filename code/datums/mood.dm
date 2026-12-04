@@ -36,9 +36,14 @@
 	var/sanity_level = SANITY_LEVEL_NEUTRAL
 	/// Is the owner being punished for low mood? if so, how much?
 	var/insanity_effect = 0
-
+	/// The screen object for the current mood level
+	var/atom/movable/screen/mood/mood_screen_object
 	/// List of mood events currently active on this datum
 	var/list/mood_events = list()
+	/// Lazylist that maps mood text slots currently active so we can avoid stacking them on top of each other
+	var/list/active_mood_maptexts
+	/// Assoc lazylist of mood event types to the next world.time where we show that mood text again, to prevent spam
+	var/list/mood_maptext_cooldowns
 
 /datum/mood/New(mob/living/mob_to_make_moody)
 	if (!istype(mob_to_make_moody))
@@ -53,7 +58,7 @@
 	RegisterSignal(mob_to_make_moody, COMSIG_MOB_HUD_CREATED, PROC_REF(modify_hud))
 	RegisterSignal(mob_to_make_moody, COMSIG_ENTER_AREA, PROC_REF(check_area_mood))
 	RegisterSignal(mob_to_make_moody, COMSIG_EXIT_AREA, PROC_REF(exit_area))
-	RegisterSignal(mob_to_make_moody, COMSIG_LIVING_REVIVE, PROC_REF(on_revive))
+	RegisterSignal(mob_to_make_moody, COMSIG_LIVING_POST_FULLY_HEAL, PROC_REF(on_aheal))
 	RegisterSignal(mob_to_make_moody, COMSIG_MOB_STATCHANGE, PROC_REF(handle_mob_death))
 	RegisterSignal(mob_to_make_moody, COMSIG_QDELETING, PROC_REF(clear_parent_ref))
 
@@ -72,7 +77,7 @@
 
 	unmodify_hud()
 	mob_parent.lose_area_sensitivity(MOOD_DATUM_TRAIT)
-	UnregisterSignal(mob_parent, list(COMSIG_MOB_HUD_CREATED, COMSIG_ENTER_AREA, COMSIG_EXIT_AREA, COMSIG_LIVING_REVIVE, COMSIG_MOB_STATCHANGE, COMSIG_QDELETING))
+	UnregisterSignal(mob_parent, list(COMSIG_MOB_HUD_CREATED, COMSIG_ENTER_AREA, COMSIG_EXIT_AREA, COMSIG_LIVING_POST_FULLY_HEAL, COMSIG_MOB_STATCHANGE, COMSIG_QDELETING))
 	var/area/our_area = get_area(mob_parent)
 	if(our_area)
 		UnregisterSignal(our_area, COMSIG_AREA_BEAUTY_UPDATED)
@@ -85,25 +90,46 @@
 	return ..()
 
 /datum/mood/process(seconds_per_tick)
+	var/change = 0
+	var/new_min = SANITY_INSANE
+	var/new_max = SANITY_GREAT
 	switch(mood_level)
 		if(MOOD_LEVEL_SAD4)
-			adjust_sanity(-0.3 * seconds_per_tick, SANITY_INSANE)
+			change = -0.3
 		if(MOOD_LEVEL_SAD3)
-			adjust_sanity(-0.15 * seconds_per_tick, SANITY_CRAZY)
+			change = -0.15
+			new_min = SANITY_CRAZY
 		if(MOOD_LEVEL_SAD2)
-			adjust_sanity(-0.1 * seconds_per_tick, SANITY_UNSTABLE)
+			change = -0.1
+			new_min = SANITY_UNSTABLE
 		if(MOOD_LEVEL_SAD1)
-			adjust_sanity(-0.05 * seconds_per_tick, SANITY_UNSTABLE)
+			change = -0.05
+			new_min = SANITY_UNSTABLE
 		if(MOOD_LEVEL_NEUTRAL)
-			adjust_sanity(0, SANITY_UNSTABLE) //This makes sure that mood gets increased should you be below the minimum.
+			new_min = SANITY_UNSTABLE
 		if(MOOD_LEVEL_HAPPY1)
-			adjust_sanity(0.2 * seconds_per_tick, SANITY_UNSTABLE)
+			change = 0.2
+			new_min = SANITY_UNSTABLE
 		if(MOOD_LEVEL_HAPPY2)
-			adjust_sanity(0.3 * seconds_per_tick, SANITY_UNSTABLE)
+			change = 0.3
+			new_min = SANITY_UNSTABLE
 		if(MOOD_LEVEL_HAPPY3)
-			adjust_sanity(0.4 * seconds_per_tick, SANITY_NEUTRAL, SANITY_MAXIMUM)
+			change = 0.4
+			new_min = SANITY_NEUTRAL
+			new_max = SANITY_MAXIMUM
 		if(MOOD_LEVEL_HAPPY4)
-			adjust_sanity(0.6 * seconds_per_tick, SANITY_NEUTRAL, SANITY_MAXIMUM)
+			change = 0.6
+			new_min = SANITY_NEUTRAL
+			new_max = SANITY_MAXIMUM
+
+	// If our sanity is beneath our new lower threshold,
+	// a significant boost is added to help recover up to it
+	if(sanity < new_min)
+		change += 0.7
+		new_min = SANITY_INSANE
+
+	if(change)
+		adjust_sanity(change * seconds_per_tick, new_min, new_max)
 
 /datum/mood/proc/handle_mob_death(datum/source, new_stat, old_stat)
 	SIGNAL_HANDLER
@@ -185,11 +211,16 @@
 			update_mood()
 			qdel(new_event)
 			return
+		// instantly refreshes mood text cooldown if the new event is stronger than any existing one
+		if(abs(existing_event.mood_change) < abs(new_event.mood_change))
+			LAZYREMOVE(active_mood_maptexts, existing_event.screentext_id)
 		clear_mood_event(category)
 
 	new_event.on_add(src, mob_parent, params)
 	mood_events[category] = new_event
 	update_mood()
+	show_mood_maptext(new_event)
+
 	if(new_event.mood_change == 0 || new_event.hidden)
 		return
 	if(new_event.mood_change > 0)
@@ -202,6 +233,91 @@
 			/datum/personality/empathetic = /datum/mood_event/empathetic_sad,
 			/datum/personality/misanthropic = /datum/mood_event/misanthropic_happy
 		), range = 4)
+
+/datum/mood/proc/show_mood_maptext(datum/mood_event/event)
+	if(isnull(mob_parent.client) || IS_UNCONSCIOUS(mob_parent) || LAZYACCESS(mood_maptext_cooldowns, event.screentext_id) > world.time)
+		return
+	LAZYINITLISTLEN(active_mood_maptexts, mob_parent.client.prefs.read_preference(/datum/preference/numeric/mood_text_cap))
+	var/first_open_index = 1
+	while(LAZYACCESS(active_mood_maptexts, first_open_index))
+		first_open_index += 1
+	if(first_open_index > LAZYLEN(active_mood_maptexts))
+		return
+	var/maptext_location = mob_parent.client.prefs.read_preference(/datum/preference/choiced/mood_text_location)
+	if(maptext_location == MOOD_TEXT_NONE)
+		return
+	if(maptext_location == MOOD_TEXT_IN_CHAT)
+		to_chat(mob_parent, "[icon2html('icons/hud/screen_gen.dmi', mob_parent, "mood5")] <font color=[event.get_text_color()]><span class='small'><i>[event.description]</i></span></font>")
+		return
+
+	var/atom/movable/screen/mood_maptext/new_maptext = new(null, null, event, first_open_index, maptext_location)
+	new_maptext.alpha = 255 * mob_parent.client.prefs.read_preference(/datum/preference/numeric/mood_text_alpha)
+	mob_parent.client.screen += new_maptext
+	addtimer(CALLBACK(src, PROC_REF(fade_mood_maptext), new_maptext, first_open_index), new_maptext.running_time_length + 1 SECONDS, TIMER_DELETE_ME)
+	LAZYSET(active_mood_maptexts, first_open_index, REF(new_maptext))
+	LAZYSET(mood_maptext_cooldowns, event.screentext_id, world.time + event.screentext_cooldown)
+
+/datum/mood/proc/fade_mood_maptext(atom/movable/screen/mood_maptext/maptext_to_fade, index)
+	animate(maptext_to_fade, time = 1 SECONDS, alpha = 0)
+	addtimer(CALLBACK(src, PROC_REF(clear_mood_maptext), maptext_to_fade, index), 2 SECONDS)
+
+/datum/mood/proc/clear_mood_maptext(atom/movable/screen/mood_maptext/maptext_to_clear, index)
+	LAZYSET(active_mood_maptexts, index, null)
+	mob_parent.client?.screen -= maptext_to_clear
+	qdel(maptext_to_clear)
+
+/atom/movable/screen/mood_maptext
+	maptext_width = 200
+	maptext_height = 40
+	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
+	layer = BELOW_OBJ_LAYER // render underneath storage
+	VAR_FINAL/maptext_color
+	VAR_FINAL/running_time_length = 0
+
+/atom/movable/screen/mood_maptext/Initialize(mapload, datum/hud/hud_owner, datum/mood_event/base, offset = 0, maptext_location = MOOD_TEXT_ABOVE_CHARACTER)
+	. = ..()
+	if(isnull(base))
+		return INITIALIZE_HINT_QDEL
+
+	add_filter("dropshadow-a", 1, outline_filter(size = 0.1, color = "#04080F", flags = OUTLINE_SQUARE))
+	add_filter("dropshadow-b", 2, drop_shadow_filter(x = 0, y = -1, size = 0.5, color = "#04080F"))
+
+	maptext_color = base.get_text_color()
+
+	var/shown_text = base.description
+	var/list/shown_words = splittext(shown_text, " ")
+	if(length(shown_words) == 1)
+		maptext = "<center>[MAPTEXT(shown_text)]</center>"
+	else
+		var/list/words = list(shown_words[1])
+		maptext = construct_maptext(words)
+		for(var/i in 2 to length(shown_words))
+			var/new_time_length = max(1, floor(length_char(shown_words[i - 1]) * 0.75))
+			words += shown_words[i]
+			animate(src, time = new_time_length, maptext = construct_maptext(words), flags = ANIMATION_CONTINUE)
+			running_time_length += new_time_length
+
+	switch(maptext_location)
+		if(MOOD_TEXT_ABOVE_CHARACTER)
+			screen_loc = "CENTER-3:16,NORTH-1:[(offset - 1) * -20]"
+		if(MOOD_TEXT_BELOW_CHARACTER)
+			screen_loc = "CENTER-3:16,SOUTH+3:[(offset - 1) * 20]"
+
+/atom/movable/screen/mood_maptext/proc/construct_maptext(list/words)
+	var/output = ""
+	var/linebreaks = 0
+	for(var/i in 1 to  length(words))
+		var/word = words[i]
+		if(i == length(words))
+			output += "[word]"
+
+		else if(linebreaks < 1 && findtext(word, GLOB.is_punctuation))
+			output += "[word]<br>"
+			linebreaks += 1
+		else
+			output += "[word] "
+
+	return "<center>[MAPTEXT("<font color='[maptext_color]'>[output]</font>")]</center>"
 
 /**
  * Adds a conditional mood event to the mob
@@ -566,29 +682,25 @@
 	UnregisterSignal(old_area, COMSIG_AREA_BEAUTY_UPDATED)
 
 /// Called when parent is ahealed.
-/datum/mood/proc/on_revive(datum/source, full_heal)
+/datum/mood/proc/on_aheal(datum/source, heal_flags)
 	SIGNAL_HANDLER
 
-	if (!full_heal)
+	if (!(heal_flags & HEAL_ADMIN))
 		return
 	remove_temp_moods()
 	set_sanity(initial(sanity), override = TRUE)
 
 /// Sets sanity to the specified amount and applies effects.
-/datum/mood/proc/set_sanity(amount, minimum = SANITY_INSANE, maximum = SANITY_GREAT, override = FALSE)
-	// If we're out of the acceptable minimum-maximum range move back towards it in steps of 0.7
-	// If the new amount would move towards the acceptable range faster then use it instead
-	if(amount < minimum && sanity < minimum)
-		amount = sanity + 0.7
-
-	if(!override && HAS_TRAIT(mob_parent, TRAIT_UNSTABLE))
-		amount = min(sanity, amount)
-
-	if (amount > maximum)
-		amount = min(amount, maximum)
-
+/datum/mood/proc/set_sanity(amount, minimum = SANITY_INSANE, maximum = SANITY_MAXIMUM, override = FALSE)
 	if (HAS_TRAIT(mob_parent, TRAIT_APATHETIC))
 		amount = SANITY_NEUTRAL
+
+	else
+		if(!override && HAS_TRAIT(mob_parent, TRAIT_UNSTABLE))
+			maximum = sanity
+			minimum = min(minimum, maximum)
+
+		amount = clamp(round(amount, 0.01), minimum, maximum)
 
 	if(amount == sanity) //Prevents stuff from flicking around.
 		return
@@ -612,14 +724,13 @@
 	set_crit_threshold()
 	set_movespeed_effect()
 	set_actionspeed_effect()
+	update_mood_icon()
 
 	// Crazy or insane = add some uncommon hallucinations
 	if(sanity_level >= SANITY_LEVEL_CRAZY)
 		mob_parent.apply_status_effect(/datum/status_effect/hallucination/sanity)
 	else
 		mob_parent.remove_status_effect(/datum/status_effect/hallucination/sanity)
-
-	update_mood_icon()
 
 /// Sets sanity to a specific amount, useful for callbacks
 /datum/mood/proc/reset_sanity(amount)
