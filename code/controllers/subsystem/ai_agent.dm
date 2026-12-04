@@ -659,6 +659,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/obj/item/radio/headset/silicon/ai/ai_radio = ai.radio
 	if(QDELETED(ai_radio) || !ai.radio_enabled || !ai_radio.is_on() || !ai_radio.get_broadcasting() || ai_radio.wires.is_cut(WIRE_TX))
 		return agent_action_result("say_radio", action_index, FALSE, "radio_unavailable")
+	if(is_within_radio_jammer_range(ai_radio) && !(ai_radio.special_channels & RADIO_SPECIAL_SYNDIE))
+		return agent_action_result("say_radio", action_index, FALSE, "jammed")
 
 	var/channel = action["channel"]
 	if(channel == RADIO_CHANNEL_COMMON)
@@ -673,6 +675,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(is_ic_filtered(message) || is_soft_ic_filtered(message))
 		return agent_action_result("say_radio", action_index, FALSE, "filtered")
 
+	if(ai.get_message_mods(message, list()) != message || copytext_char(message, 1, 2) == "*")
+		return agent_action_result("say_radio", action_index, FALSE, "invalid_message")
 	var/list/message_mods = channel == RADIO_CHANNEL_COMMON ? list(MODE_HEADSET = TRUE) : list(RADIO_EXTENSION = channel)
 	if(!ai.say(message, message_mods = message_mods))
 		return agent_action_result("say_radio", action_index, FALSE, "unavailable")
@@ -729,6 +733,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	if(QDELETED(ai) || ai.stat == DEAD)
 		return agent_action_result("pda_message", action_index, FALSE, "dead")
+	if(ai.control_disabled)
+		return agent_action_result("pda_message", action_index, FALSE, "unavailable")
 
 	var/target_ref = action["target_ref"]
 	if(!(target_ref in GLOB.pda_messengers))
@@ -756,7 +762,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"automated" = TRUE,
 	))
 	signal.send_to_receivers()
-	if(signal.data["reject"])
+	if(!signal.data["done"])
 		return agent_action_result("pda_message", action_index, FALSE, "network_unavailable")
 
 	ai.log_talk(message, LOG_PDA, tag = "Agent PDA: [ai.name] to [get_messenger_name(target_messenger)]")
