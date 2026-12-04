@@ -18,3 +18,6 @@
   - qol: Winter coats (and other hooded items) can be flipped over wigs
   - qol: Wigs are affected by hats like normal hair (being pressed down when wearing
       a beret, for example)
+2026-12-04:
+  Melbert:
+  - qol: Right clicking when placing floor tiles reapplies the tile's original decals
