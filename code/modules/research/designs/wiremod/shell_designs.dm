@@ -67,14 +67,14 @@
 	)
 	build_path = /obj/item/shell/server
 
-/datum/design/wiremod_shell/airlock
-	name = "Airlock Shell"
-	desc = "A door shell that cannot be moved around when assembled."
-	materials = list(
-		/datum/material/glass =SHEET_MATERIAL_AMOUNT * 2.5,
-		/datum/material/iron = SHEET_MATERIAL_AMOUNT*7.5,
-	)
-	build_path = /obj/item/shell/airlock
+// /datum/design/wiremod_shell/airlock
+// 	name = "Airlock Shell"
+// 	desc = "A door shell that cannot be moved around when assembled."
+// 	materials = list(
+// 		/datum/material/glass =SHEET_MATERIAL_AMOUNT * 2.5,
+// 		/datum/material/iron = SHEET_MATERIAL_AMOUNT*7.5,
+// 	)
+// 	build_path = /obj/item/shell/airlock
 
 /datum/design/wiremod_shell/dispenser
 	name = "Dispenser Shell"
