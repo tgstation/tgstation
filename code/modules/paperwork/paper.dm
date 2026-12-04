@@ -825,6 +825,8 @@ GAME_VERB_SRC(/obj/item/paper, rename, usr, "Rename paper", null)
 						if(field_index >= fields_before_multiline_field)
 							field_input.field_index = "[field_index + new_fields_count]"
 
+				paper_input = "<div class=\"Paper__MulilineField\">[paper_input]</div>"
+
 				var/datum/paper_input/new_paper_input = new /datum/paper_input(
 					paper_input,
 					writing_implement_data["font"],
