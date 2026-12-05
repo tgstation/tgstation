@@ -1,5 +1,7 @@
 GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 
+#define AI_AGENT_SPEECH_DEDUPE_WINDOW (15 SECONDS)
+
 /obj/item/radio/headset/silicon/ai/agent_controlled
 
 /obj/item/radio/headset/silicon/ai/agent_controlled/talk_into(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
@@ -81,7 +83,6 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	var/dropped_events = 0
 	var/control_generation = 0
 	var/last_agent_laws
-	var/speech_seen_at = -1
 	var/list/speech_seen = list()
 
 /mob/living/silicon/ai/agent_controlled/Initialize(mapload, mob/target_ai, datum/ai_laws/base_laws, obj/machinery/ai_law_rack/base/default_link, force_mind_move = FALSE)
@@ -105,7 +106,6 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	pending_events = list()
 	dropped_events = 0
 	speech_seen = list()
-	speech_seen_at = -1
 	last_agent_laws = agent_law_fingerprint()
 
 /mob/living/silicon/ai/agent_controlled/proc/trim_agent_events()
@@ -194,14 +194,18 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	var/clean_text = sanitize_agent_text(text, 500)
 	if(!length(clean_text))
 		return
-	// Multiple eyes/pads/radios may relay the same utterance in the same game tick.
-	if(speech_seen_at != world.time)
-		speech_seen_at = world.time
-		speech_seen.Cut()
+	// Correlate repeat deliveries locally; never serialize the speaker ref to the agent.
 	var/key = json_encode(list(REF(original_speaker), radio_freq, text))
-	if(key in speech_seen)
-		return
-	speech_seen += key
+	var/expiry_time = world.time - AI_AGENT_SPEECH_DEDUPE_WINDOW
+	while(length(speech_seen))
+		var/list/oldest_seen = speech_seen[1]
+		if(oldest_seen["time"] >= expiry_time)
+			break
+		speech_seen.Cut(1, 2)
+	for(var/list/seen as anything in speech_seen)
+		if(seen["key"] == key)
+			return
+	speech_seen += list(list("key" = key, "time" = world.time))
 	// Keep duplicate tracking bounded even during a flood.
 	if(length(speech_seen) > 100)
 		speech_seen.Cut(1, 2)
@@ -223,3 +227,5 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	if(radio_freq)
 		event["channel"] = channel
 	enqueue_agent_event(event)
+
+#undef AI_AGENT_SPEECH_DEDUPE_WINDOW
