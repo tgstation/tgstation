@@ -2,6 +2,7 @@
 	name = "\improper Cerulean"
 	id = SPECIES_CERULEAN
 	mutant_organs = list(/obj/item/organ/tail/fish/cerulean = /datum/sprite_accessory/tails/fish/cerulean::name)
+	mutantbrain = /obj/item/organ/brain
 	mutanttongue = /obj/item/organ/tongue/fish
 	mutantlungs = /obj/item/organ/lungs/fish
 	mutantstomach = /obj/item/organ/stomach/fish
@@ -229,7 +230,7 @@
 	)
 
 /datum/bodypart_overlay/mutant/tail/fish/cerulean/can_draw_on_bodypart(obj/item/bodypart/bodypart_owner, mob/living/carbon/owner)
-	return (bodypart_owner && owner) ? TRUE : ..()
+	return (bodypart_owner && owner) || ..()
 
 // simpler than parent. we don't care about locked/natural_spawn. all the accessories in our pool are locked
 /datum/bodypart_overlay/mutant/tail/fish/cerulean/get_random_appearance()
