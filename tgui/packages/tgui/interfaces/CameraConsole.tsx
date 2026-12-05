@@ -14,18 +14,30 @@ import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { Window } from '../layouts';
+import {
+  convertXCoordiate,
+  convertYCoordiate,
+  type MultizMapData,
+  StationMap,
+} from './common/StationMap';
+
+type ByondRef = string;
 
 type Data = {
   activeCamera: Camera & { status: BooleanLike };
   cameras: Camera[];
+  mobileCameras: Record<ByondRef, Camera>[] | null;
   can_spy: BooleanLike;
   mapRef: string;
   network: string[];
+  mapData?: MultizMapData;
 };
 
 type Camera = {
   name: string;
-  ref: string;
+  ref: ByondRef;
+  mobile: BooleanLike;
+  position?: { x: number | null; y: number | null; z: number | null };
 };
 
 /**
@@ -81,9 +93,11 @@ const selectCameras = (cameras: Camera[], searchText = ''): Camera[] => {
   return queriedCameras;
 };
 
-export const CameraConsole = (props) => {
+export const CameraConsole = () => {
+  const { data } = useBackend<Data>();
+  const { mapData } = data;
   return (
-    <Window width={850} height={708}>
+    <Window width={mapData ? 1200 : 850} height={675}>
       <Window.Content>
         <CameraContent />
       </Window.Content>
@@ -91,13 +105,94 @@ export const CameraConsole = (props) => {
   );
 };
 
-export const CameraContent = (props) => {
+export const CameraContent = () => {
+  const { act, data } = useBackend<Data>();
   const [searchText, setSearchText] = useState('');
-
+  const { mapData, cameras, activeCamera, mobileCameras } = data;
   return (
     <Stack fill>
-      <Stack.Item grow>
-        <CameraSelector searchText={searchText} setSearchText={setSearchText} />
+      <Stack.Item grow width={mapData ? '33%' : undefined}>
+        {mapData ? (
+          <StationMap
+            title={false}
+            allMapData={mapData}
+            targetX={convertXCoordiate(
+              activeCamera?.position?.x,
+              mapData[activeCamera?.position?.z ?? 0],
+            )}
+            targetY={convertYCoordiate(
+              activeCamera?.position?.y,
+              mapData[activeCamera?.position?.z ?? 0],
+            )}
+            targetZ={activeCamera?.position?.z ?? undefined}
+            buttonsInStack
+            preStackChildren={
+              <NoticeBox>Click any dot to view that camera.</NoticeBox>
+            }
+          >
+            {(zoom, activeZ) =>
+              cameras
+                .filter((camera) => camera.position?.z === activeZ)
+                .map((camera) => {
+                  const isSelected = activeCamera?.ref === camera.ref;
+                  const iconScale = 1 / zoom;
+
+                  // mobile camera position updates contantly
+                  // while camera position is static
+                  const xPct = convertXCoordiate(
+                    mobileCameras?.[camera.ref]?.position?.x ??
+                      camera.position?.x,
+                    mapData[activeZ],
+                  );
+                  const yPct = convertYCoordiate(
+                    mobileCameras?.[camera.ref]?.position?.y ??
+                      camera.position?.y,
+                    mapData[activeZ],
+                  );
+
+                  return (
+                    <Button
+                      key={camera.ref}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        act('switch_camera', {
+                          camera: isSelected ? null : camera.ref,
+                        });
+                      }}
+                      width="16px"
+                      height="16px"
+                      backgroundColor={
+                        isSelected
+                          ? camera.mobile
+                            ? '#00ffff'
+                            : '#00FF00'
+                          : camera.mobile
+                            ? 'blue'
+                            : 'red'
+                      }
+                      style={{
+                        position: 'absolute',
+                        left: `${xPct}%`,
+                        bottom: `${yPct}%`,
+                        transform: `translate(-50%, 50%) scale(${iconScale})`,
+                        transformOrigin: 'center center',
+                        cursor: 'pointer',
+                        zIndex: isSelected ? 20 : 2,
+                        opacity: isSelected ? 1 : 0.85,
+                        borderRadius: '50%',
+                        border: `2px solid black`,
+                      }}
+                    />
+                  );
+                })
+            }
+          </StationMap>
+        ) : (
+          <CameraSelector
+            searchText={searchText}
+            setSearchText={setSearchText}
+          />
+        )}
       </Stack.Item>
       <Stack.Item grow={3}>
         <CameraControls searchText={searchText} />
