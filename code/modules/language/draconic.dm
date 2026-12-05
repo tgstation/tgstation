@@ -28,7 +28,7 @@
 	random_name_spacer = "-"
 
 	mutual_understanding = list(
-		/datum/language/draconic/imperial = 66,
+		/datum/language/draconic/imperial = 80,
 	)
 
 /datum/language/draconic/get_random_name(
@@ -62,5 +62,5 @@
 	default_priority = 85
 
 	mutual_understanding = list(
-		/datum/language/draconic = 66,
+		/datum/language/draconic = 80,
 	)
