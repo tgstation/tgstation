@@ -22,6 +22,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/in_flight_events = list()
 	var/in_flight_dropped_events = 0
 	var/list/arrival_participants = list()
+	var/list/datum/ai_agent_pending_arrival/pending_arrivals = list()
 	var/next_arrival_id = 1
 	var/round_generation = 0
 	var/round_id
@@ -44,6 +45,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 /datum/controller/subsystem/ai_agent/Initialize()
 	can_fire = CONFIG_GET(flag/ai_agent_enabled)
 	RegisterSignal(SSticker, COMSIG_TICKER_ROUND_STARTING, PROC_REF(on_round_start))
+	RegisterSignal(SSdcs, COMSIG_GLOB_JOB_AFTER_LATEJOIN_SPAWN, PROC_REF(on_latejoin_spawn))
 	return SS_INIT_SUCCESS
 
 /datum/controller/subsystem/ai_agent/Recover()
@@ -59,6 +61,10 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	in_flight_events = previous.in_flight_events
 	in_flight_dropped_events = previous.in_flight_dropped_events
 	arrival_participants = previous.arrival_participants
+	pending_arrivals = previous.pending_arrivals
+	previous.pending_arrivals = list()
+	for(var/datum/ai_agent_pending_arrival/pending as anything in pending_arrivals)
+		pending.controller = src
 	next_arrival_id = previous.next_arrival_id
 	can_fire = previous.can_fire
 	round_generation = previous.round_generation
@@ -79,6 +85,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	return ..("Reset:[reset_complete ? "acknowledged" : "pending"] Tick:[last_tick_response_id || "none"] Provider:unknown")
 
 /datum/controller/subsystem/ai_agent/Destroy()
+	clear_pending_arrivals()
 	agent_ai = null
 	in_flight_request = null
 	in_flight_ai = null
@@ -91,6 +98,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	can_fire = TRUE
 	round_generation++
 	round_id = "ai-agent-[world.realtime]-[round_generation]"
+	clear_pending_arrivals()
 	arrival_participants = list()
 	next_arrival_id = 1
 	last_tick_response_at = null
@@ -137,6 +145,28 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return null
 	return participant.ckey
 
+/datum/controller/subsystem/ai_agent/proc/clear_pending_arrivals()
+	while(length(pending_arrivals))
+		qdel(pending_arrivals[1])
+
+/datum/controller/subsystem/ai_agent/proc/on_latejoin_spawn(datum/source, datum/job/job, mob/living/spawned)
+	SIGNAL_HANDLER
+	if(!has_active_agent() || !istext(round_id) || !length(round_id) || !ishuman(spawned))
+		return
+	var/mob/living/carbon/human/participant = spawned
+	if(!participant.mind?.late_joiner || participant.mind.assigned_role != job)
+		return
+	var/participant_key = arrival_participant_key(participant)
+	if(!participant_key || (participant_key in GLOB.joined_player_list) || (participant_key in arrival_participants))
+		return
+	for(var/datum/ai_agent_pending_arrival/pending as anything in pending_arrivals)
+		if(pending.participant_key == participant_key)
+			return
+	var/obj/docking_port/mobile/arrivals/shuttle = SSshuttle.arrivals
+	if(shuttle?.mode != SHUTTLE_CALL)
+		shuttle = null
+	pending_arrivals += new /datum/ai_agent_pending_arrival(src, participant, participant_key, shuttle)
+
 /datum/controller/subsystem/ai_agent/proc/capture_roundstart_arrivals()
 	for(var/mob/possible_participant as anything in GLOB.player_list)
 		if(!ishuman(possible_participant))
@@ -177,6 +207,65 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			event["arrival_job"] = arrival_job
 	agent_ai.enqueue_agent_event(event)
 	return TRUE
+
+/// Wait for character setup and, when applicable, the arrivals shuttle's destination movement.
+/datum/ai_agent_pending_arrival
+	var/datum/controller/subsystem/ai_agent/controller
+	var/mob/living/carbon/human/participant
+	var/participant_key
+	var/obj/docking_port/mobile/arrivals/shuttle
+	var/setup_finished = FALSE
+	var/shuttle_arrived = FALSE
+
+/datum/ai_agent_pending_arrival/New(datum/controller/subsystem/ai_agent/controller, mob/living/carbon/human/participant, participant_key, obj/docking_port/mobile/arrivals/shuttle)
+	. = ..()
+	src.controller = controller
+	src.participant = participant
+	src.participant_key = participant_key
+	src.shuttle = shuttle
+	RegisterSignal(participant, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED, PROC_REF(on_setup_finished))
+	RegisterSignals(participant, list(COMSIG_QDELETING, COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH), PROC_REF(cancel))
+	if(shuttle)
+		RegisterSignal(shuttle, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, PROC_REF(on_shuttle_move))
+		RegisterSignal(shuttle, COMSIG_QDELETING, PROC_REF(cancel))
+	else
+		shuttle_arrived = TRUE
+
+/datum/ai_agent_pending_arrival/Destroy()
+	if(controller)
+		controller.pending_arrivals -= src
+	if(participant)
+		UnregisterSignal(participant, list(COMSIG_HUMAN_CHARACTER_SETUP_FINISHED, COMSIG_QDELETING, COMSIG_MOB_LOGOUT, COMSIG_LIVING_DEATH))
+	if(shuttle)
+		UnregisterSignal(shuttle, list(COMSIG_ATOM_AFTER_SHUTTLE_MOVE, COMSIG_QDELETING))
+	controller = null
+	participant = null
+	shuttle = null
+	return ..()
+
+/datum/ai_agent_pending_arrival/proc/cancel(datum/source)
+	SIGNAL_HANDLER
+	qdel(src)
+
+/datum/ai_agent_pending_arrival/proc/on_setup_finished(datum/source)
+	SIGNAL_HANDLER
+	setup_finished = TRUE
+	emit_if_ready()
+
+/datum/ai_agent_pending_arrival/proc/on_shuttle_move(datum/source)
+	SIGNAL_HANDLER
+	var/obj/docking_port/stationary/dock = shuttle.get_docked()
+	if(!dock || dock != shuttle.destination || dock == shuttle.assigned_transit)
+		return
+	shuttle_arrived = TRUE
+	emit_if_ready()
+
+/datum/ai_agent_pending_arrival/proc/emit_if_ready()
+	if(!setup_finished || !shuttle_arrived)
+		return
+	if(controller.arrival_participant_key(participant) == participant_key)
+		controller.capture_human_arrival(participant, "late_join")
+	qdel(src)
 
 /datum/controller/subsystem/ai_agent/proc/fill_job(datum/job/ai/ai_job, atom/destination)
 	if(!can_fill_job(ai_job))

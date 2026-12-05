@@ -1376,6 +1376,128 @@
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/arrival_participant_key(mob/living/carbon/human/participant)
 	return test_participant_keys[REF(participant)]
 
+/obj/docking_port/mobile/arrivals/ai_agent_test
+	var/obj/docking_port/stationary/test_dock
+
+/obj/docking_port/mobile/arrivals/ai_agent_test/register()
+	return
+
+/obj/docking_port/mobile/arrivals/ai_agent_test/unregister()
+	return
+
+/obj/docking_port/mobile/arrivals/ai_agent_test/LateInitialize()
+	return
+
+/obj/docking_port/mobile/arrivals/ai_agent_test/get_docked()
+	return test_dock
+
+/obj/docking_port/stationary/ai_agent_test/register()
+	return
+
+/obj/docking_port/stationary/ai_agent_test/unregister()
+	return
+
+/datum/ai_agent_test_arrival_shuttle
+	var/obj/docking_port/mobile/arrivals/previous
+	var/obj/docking_port/mobile/arrivals/ai_agent_test/shuttle
+	var/obj/docking_port/stationary/ai_agent_test/destination
+
+/datum/ai_agent_test_arrival_shuttle/New(turf/location)
+	. = ..()
+	previous = SSshuttle.arrivals
+	shuttle = new(location)
+	destination = new(location)
+	shuttle.destination = destination
+	SSshuttle.arrivals = shuttle
+
+/datum/ai_agent_test_arrival_shuttle/Destroy()
+	SSshuttle.arrivals = previous
+	qdel(shuttle, force = TRUE)
+	qdel(destination, force = TRUE)
+	shuttle = null
+	destination = null
+	previous = null
+	return ..()
+
+/datum/unit_test/ai_agent_latejoin_signals
+
+/datum/unit_test/ai_agent_latejoin_signals/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/datum/ai_agent_test_arrival_shuttle/fixture = allocate(/datum/ai_agent_test_arrival_shuttle, run_loc_floor_bottom_left)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival)
+	controller.agent_ai = ai
+	controller.round_id = "arrival-signal-test"
+	ai.clear_agent_events()
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	crew.mind = allocate(/datum/mind)
+	crew.mind.late_joiner = TRUE
+	var/datum/job/assistant/job = allocate(/datum/job/assistant)
+	crew.mind.assigned_role = job
+	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-one"
+	fixture.shuttle.mode = SHUTTLE_CALL
+
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	TEST_ASSERT_EQUAL(length(controller.pending_arrivals), 1, "Duplicate spawn signals must not create pending arrivals")
+	SEND_SIGNAL(crew, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "An in-transit arrival must wait for the shuttle")
+	SEND_SIGNAL(fixture.shuttle, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, run_loc_floor_bottom_left)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Movement without reaching the destination must not report an arrival")
+	fixture.shuttle.test_dock = fixture.destination
+	SEND_SIGNAL(fixture.shuttle, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, run_loc_floor_bottom_left)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "The destination movement must release the completed arrival")
+	TEST_ASSERT_EQUAL(ai.pending_events[1]["arrival_kind"], "late_join", "A late join must retain its event kind")
+	TEST_ASSERT_EQUAL(length(controller.pending_arrivals), 0, "Completed arrivals must release signal listeners")
+
+	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-two"
+	fixture.shuttle.test_dock = null
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	fixture.shuttle.test_dock = fixture.destination
+	SEND_SIGNAL(fixture.shuttle, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, run_loc_floor_bottom_left)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Movement before setup must wait for the character")
+	SEND_SIGNAL(crew, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "Setup must release an arrival after its shuttle has moved")
+
+	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-three"
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	SEND_SIGNAL(crew, COMSIG_MOB_LOGOUT)
+	TEST_ASSERT_EQUAL(length(controller.pending_arrivals), 0, "Disconnects must discard pending arrivals")
+	SEND_SIGNAL(crew, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "A disconnected participant must not be reported")
+
+	fixture.shuttle.mode = SHUTTLE_IDLE
+	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-four"
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	SEND_SIGNAL(crew, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 3, "An already docked shuttle must not delay arrival capture")
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	TEST_ASSERT_EQUAL(length(controller.pending_arrivals), 0, "Previously captured participants must not be reported twice")
+	crew.mind.late_joiner = FALSE
+	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-five"
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	TEST_ASSERT_EQUAL(length(controller.pending_arrivals), 0, "Non-latejoin spawns must not create pending arrivals")
+	crew.mind.late_joiner = TRUE
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	controller.test_participant_keys[REF(crew)] = "different-participant"
+	SEND_SIGNAL(crew, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 3, "A different participant must not inherit a pending arrival")
+
+	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-six"
+	fixture.shuttle.mode = SHUTTLE_CALL
+	fixture.shuttle.test_dock = null
+	controller.on_latejoin_spawn(SSdcs, job, crew)
+	SEND_SIGNAL(crew, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival)
+	recovered.copy_recovery_state(controller)
+	recovered.test_participant_keys[REF(crew)] = "arrival-signal-test-six"
+	TEST_ASSERT_EQUAL(length(controller.pending_arrivals), 0, "Recovery must transfer pending arrivals from the old subsystem")
+	fixture.shuttle.test_dock = fixture.destination
+	SEND_SIGNAL(fixture.shuttle, COMSIG_ATOM_AFTER_SHUTTLE_MOVE, run_loc_floor_bottom_left)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 4, "Pending arrivals must survive subsystem recovery")
+	TEST_ASSERT_EQUAL(length(recovered.pending_arrivals), 0, "Recovered arrivals must clean up after delivery")
+
 /datum/unit_test/ai_agent_human_arrivals
 
 /datum/unit_test/ai_agent_human_arrivals/Run()
@@ -1495,10 +1617,8 @@
 	crew.mind = allocate(/datum/mind)
 	crew.mind.assigned_role = allocate(/datum/job/assistant)
 
-	ai.clear_agent_events()
-	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE, first_latejoin_key = "other-participant")
+	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
 	TEST_ASSERT_EQUAL(announcement_count, 1, "An active agent must not suppress the automatic arrival broadcast")
-	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "A delayed announcement must not report a different participant")
 	guard.enabled.config_entry_value = FALSE
 	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
 	TEST_ASSERT_EQUAL(announcement_count, 2, "A disabled integration must not affect the automatic announcement")

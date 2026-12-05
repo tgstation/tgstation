@@ -212,13 +212,12 @@
  * Arguments:
  * * mob - The arriving mob.
  * * rank - The job of the arriving mob.
- * * first_latejoin_key - The first-time participant's key, used only to validate the delayed callback.
  */
-/obj/docking_port/mobile/arrivals/proc/QueueAnnounce(mob, rank, first_latejoin_key)
+/obj/docking_port/mobile/arrivals/proc/QueueAnnounce(mob, rank)
 	if(mode != SHUTTLE_CALL)
-		announce_arrival(mob, rank, first_latejoin_key = first_latejoin_key)
+		announce_arrival(mob, rank)
 	else
-		LAZYADD(queued_announces, CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(announce_arrival), mob, rank, TRUE, first_latejoin_key))
+		LAZYADD(queued_announces, CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(announce_arrival), mob, rank))
 
 /obj/docking_port/mobile/arrivals/vv_edit_var(var_name, var_value)
 	switch(var_name)
