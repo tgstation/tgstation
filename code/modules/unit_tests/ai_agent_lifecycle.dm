@@ -87,6 +87,21 @@
 	TEST_ASSERT(!human_claimed, "Agent must not spawn if a human claimed the AI job")
 	TEST_ASSERT(!closed_slot && !ai_disabled && !agent_disabled, "Agent must respect job limits and config gates")
 
+/datum/unit_test/ai_agent_subsystem_registration
+	test_flags = UNIT_TEST_MAP_TEST
+
+/datum/unit_test/ai_agent_subsystem_registration/Run()
+	var/list/valid_subsystems = valid_subtypesof(/datum/controller/subsystem)
+	for(var/fixture_type in typesof(/datum/controller/subsystem/ai_agent/test_reset))
+		TEST_ASSERT(!(fixture_type in valid_subsystems), "AI agent test controllers must not be automatically constructed: [fixture_type]")
+	var/agent_controllers = 0
+	for(var/datum/controller/subsystem/controller as anything in Master.subsystems)
+		if(!istype(controller, /datum/controller/subsystem/ai_agent))
+			continue
+		agent_controllers++
+		TEST_ASSERT_EQUAL(controller, SSai_agent, "Only the live AI agent subsystem should be managed by the master controller")
+	TEST_ASSERT_EQUAL(agent_controllers, 1, "Exactly one AI agent subsystem should be managed")
+
 /datum/unit_test/ai_agent_job_accounting
 
 /datum/unit_test/ai_agent_job_accounting/Run()
@@ -159,6 +174,7 @@
 	return complete
 
 /datum/controller/subsystem/ai_agent/test_reset
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset
 	var/failures = 0
 
 /datum/controller/subsystem/ai_agent/test_reset/New()
@@ -206,6 +222,7 @@
 	TEST_ASSERT_EQUAL(controller.failures, length(responses), "Every reset failure should be reported explicitly")
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/test_tick
 	var/list/test_payload
 	var/request_count = 0
 	var/refuse_start = FALSE
@@ -301,6 +318,7 @@
 	started = TRUE
 
 /datum/controller/subsystem/ai_agent/test_reset/request_setup
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/request_setup
 	var/test_token = "unit-test-token-not-a-credential"
 	var/fail_start = FALSE
 
@@ -367,6 +385,7 @@
 	QDEL_NULL(controller.in_flight_request)
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff
 	var/handoffs = 0
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff/handle_tick_actions(list/actions)
@@ -788,6 +807,7 @@
 	QDEL_NULL(recovered.in_flight_request)
 
 /datum/controller/subsystem/ai_agent/test_reset/law_status
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/law_status
 	var/list/test_camera
 	var/list/test_snapshot
 	var/request_count = 0
@@ -827,6 +847,7 @@
 	TEST_ASSERT_EQUAL(payload["dropped_events"], 0, "Complete ticks must carry event loss accounting")
 
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot
 	var/list/test_eye_visible_turfs
 	var/turf/hidden_camera_turf
 
@@ -842,6 +863,7 @@
 	return ..()
 
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/pda_test
 	var/list/sent_pda_data
 	var/deliver_pda = TRUE
 	var/send_count = 0
@@ -1371,6 +1393,7 @@
 	return ..()
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival
 	var/list/test_participant_keys = list()
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/arrival_participant_key(mob/living/carbon/human/participant)
