@@ -1776,6 +1776,26 @@
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 12, "Identical radio text from a different speaker must remain eligible")
 	ai.Hear(radio_speaker, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMAND, null, null, list(), list(), INFINITY)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 13, "Identical speech on a different radio channel must remain eligible")
+	var/mob/living/carbon/human/consistent/local_radio_speaker = allocate(/mob/living/carbon/human/consistent)
+	var/atom/movable/virtualspeaker/local_radio_virtual = allocate(/atom/movable/virtualspeaker, null, local_radio_speaker, ai.radio)
+	ai.Hear(local_radio_speaker, /datum/language/common, "Same local-radio text", null, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 14, "Local speech must be captured before a separate radio-path observation")
+	ai.Hear(local_radio_virtual, /datum/language/common, "Same local-radio text", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 15, "Local and radio observations are not correlated by the current heuristic")
+
+/datum/unit_test/ai_agent_vocal_signal_copy
+
+/datum/unit_test/ai_agent_vocal_signal_copy/Run()
+	var/obj/item/radio/radio = allocate(/obj/item/radio)
+	var/mob/living/carbon/human/consistent/speaker = allocate(/mob/living/carbon/human/consistent)
+	var/atom/movable/virtualspeaker/virtual_speaker = allocate(/atom/movable/virtualspeaker, null, speaker, radio)
+	var/list/mods = list("trace_fixture_id" = "opaque-round-local-fixture")
+	var/datum/signal/subspace/vocal/original = new(radio, FREQ_COMMON, virtual_speaker, /datum/language/common, "fixture", list(), mods)
+	original.data["trace_fixture_id"] = "opaque-round-local-fixture"
+	var/datum/signal/subspace/vocal/copied = original.copy()
+	TEST_ASSERT_EQUAL(copied.data["trace_fixture_id"], "opaque-round-local-fixture", "Vocal signal copies must retain top-level data fields")
+	TEST_ASSERT_EQUAL(copied.data["mods"]["trace_fixture_id"], "opaque-round-local-fixture", "Vocal signal copies must retain message modifier fields")
+	TEST_ASSERT_EQUAL(copied.data["message"], "fixture", "Signal metadata must not change the message payload")
 
 /datum/unit_test/ai_agent_speech_gates
 
