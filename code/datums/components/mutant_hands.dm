@@ -69,7 +69,7 @@
 				// It can stay, for now, but if it gets dropped / unequipped we'll swoop in to replace the slot
 				continue
 			// Drop any existing non-nodrop items to the ground
-			human_parent.dropItemToGround(hand_slot)
+			human_parent.dropItemToGround(hand_slot, willing = TRUE)
 
 		// Put in hands has a sleep somewhere in there
 		human_parent.put_in_hands(new mutant_hand_path(), del_on_fail = TRUE)

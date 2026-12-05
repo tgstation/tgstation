@@ -769,7 +769,7 @@
 	user.stop_sound_channel(CHANNEL_HEARTBEAT)
 	REMOVE_TRAIT(src, TRAIT_NODROP, "psycho")
 	if(user.is_holding(src))
-		user.dropItemToGround(src)
+		user.dropItemToGround(src, willing = TRUE)
 	for(var/mob/living/carbon/human/viewing_mob in viewers(2, user))
 		if(IS_UNCONSCIOUS_OR_CRIT(viewing_mob) || viewing_mob == user)
 			continue

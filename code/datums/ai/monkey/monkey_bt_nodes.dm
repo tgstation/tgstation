@@ -97,7 +97,7 @@
 		return FALSE
 
 	if(target.force > best_force) // better weapon
-		living_pawn.drop_all_held_items()
+		living_pawn.drop_all_held_items(TRUE)
 		living_pawn.put_in_hands(target)
 		controller.set_blackboard_key(BB_MONKEY_BEST_FORCE_FOUND, target.force)
 		return TRUE
