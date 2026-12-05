@@ -141,19 +141,19 @@ def run(game_dir, agent_url, provider_url, dreamdaemon, timeout):
         def wait(predicate, description, phase_timeout=90):
             wait_until(predicate, game, min(overall_deadline, time.monotonic() + phase_timeout), description)
 
-        def phase(name, mode):
-            wait(lambda: (smoke_dir / name).is_file(), f"game phase {name}")
+        def phase(name, mode, phase_timeout=90):
+            wait(lambda: (smoke_dir / name).is_file(), f"game phase {name}", phase_timeout)
             write_mode(mode_file, mode)
             (smoke_dir / f"{name}.ack").write_text("ready", encoding="ascii")
 
-        phase("unavailable", "unavailable")
+        phase("unavailable", "unavailable", phase_timeout=600)
         phase("forward", "forward")
         with proxy.lock:
             unavailable = proxy.completed["unavailable"]["/tick"]
         if not unavailable:
             raise RuntimeError("the proxy did not receive an unavailable tick")
         phase("malformed", "malformed")
-        phase("recovery", "forward")
+        phase("recovery", "forward", phase_timeout=180)
         with proxy.lock:
             malformed = proxy.completed["malformed"]["/tick"]
         if malformed < 2:

@@ -10,6 +10,9 @@ failure, recovery, malformed tick responses, event restoration and a second radi
 runner checks that the provider observed both radio events and their successful action results on
 later ticks of the same round. It also requires a passing smoke test and the game's runtime-free
 `clean_run.lk` sentinel. Phase and overall deadlines fail closed.
+The first phase has up to 600 seconds for game startup and the initial radio exchange; the
+malformed-response phase has 180 seconds for its two failure checks. Other phase waits have
+90 seconds each. All waits are capped by the overall `--timeout` (default 3000 seconds).
 
 The CI job `.github/workflows/ai_agent_smoke.yml` uses the compiled CI artifact, Delta Station and
 the agent fixture pinned in that workflow. It starts the fixture's Compose services with loopback

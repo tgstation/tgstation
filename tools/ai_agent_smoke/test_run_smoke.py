@@ -8,7 +8,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from run_smoke import TEST_NAME, local_origin, run, verify_observations
+from run_smoke import TEST_NAME, local_origin, run, verify_observations, wait_until
 
 
 def observation(round_id, tick_id, *, event=False, result=False):
@@ -21,6 +21,18 @@ def observation(round_id, tick_id, *, event=False, result=False):
 
 
 class SmokeRunnerTest(unittest.TestCase):
+    def test_wait_fails_on_timeout_or_game_exit(self):
+        class Game:
+            returncode = 1
+
+            def poll(self):
+                return self.returncode
+
+        with self.assertRaisesRegex(TimeoutError, "timed out waiting for startup"):
+            wait_until(lambda: False, Game(), time.monotonic() - 1, "startup")
+        with self.assertRaisesRegex(RuntimeError, "game exited before startup"):
+            wait_until(lambda: False, Game(), time.monotonic() + 1, "startup")
+
     def test_requires_radio_events_and_successful_results_from_the_same_round(self):
         complete = [
             observation("round", 1, event=True),
@@ -151,12 +163,30 @@ class SmokeRunnerTest(unittest.TestCase):
                 (game_dir / "data" / "logs" / "ci").mkdir(parents=True)
                 config = game_dir / "config" / "config.txt"
                 config.write_text("test config\n")
-                with patch("run_smoke.read_json", side_effect=fake_json), patch("run_smoke.subprocess.Popen", FakeGame):
+                deadlines = {}
+
+                def record_wait(predicate, game, deadline, description):
+                    deadlines[description] = deadline - time.monotonic()
+                    wait_until(predicate, game, deadline, description)
+
+                timeout = 1000 if produce_sentinel else 10
+                with patch("run_smoke.read_json", side_effect=fake_json), \
+                        patch("run_smoke.subprocess.Popen", FakeGame), \
+                        patch("run_smoke.wait_until", side_effect=record_wait):
                     if produce_sentinel:
-                        run(game_dir, "http://127.0.0.1:1", "http://127.0.0.1:2", "fake", 10)
+                        run(game_dir, "http://127.0.0.1:1", "http://127.0.0.1:2", "fake", timeout)
                     else:
                         with self.assertRaisesRegex(RuntimeError, "runtime-free"):
-                            run(game_dir, "http://127.0.0.1:1", "http://127.0.0.1:2", "fake", 10)
+                            run(game_dir, "http://127.0.0.1:1", "http://127.0.0.1:2", "fake", timeout)
+                if produce_sentinel:
+                    self.assertGreater(deadlines["game phase unavailable"], 590)
+                    self.assertLessEqual(deadlines["game phase unavailable"], 600)
+                    self.assertGreater(deadlines["game phase recovery"], 170)
+                    self.assertLessEqual(deadlines["game phase recovery"], 180)
+                    self.assertLessEqual(deadlines["game phase forward"], 90)
+                else:
+                    self.assertLessEqual(deadlines["game phase unavailable"], timeout)
+                    self.assertLessEqual(deadlines["game phase recovery"], timeout)
                 self.assertEqual(config.read_text(), "test config\n")
 
 
