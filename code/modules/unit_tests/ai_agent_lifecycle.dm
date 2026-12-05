@@ -1763,6 +1763,20 @@
 	ai.relay_speech(speaker, /datum/language/common, "Poly wants a cracker.", null, list())
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 10, "Ordinary crew speech mentioning Poly must remain in agent perception")
 
+	var/list/first_seen = ai.speech_seen[1]
+	first_seen["time"] = world.time - 10 SECONDS
+	ai.Hear(duplicate, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 10, "The same radio message must remain suppressed within the dedupe window")
+	first_seen["time"] = world.time - (15 SECONDS + 1)
+	ai.Hear(duplicate, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 11, "The same message must be eligible again after the dedupe window")
+	var/mob/living/carbon/human/consistent/second_speaker = allocate(/mob/living/carbon/human/consistent)
+	var/atom/movable/virtualspeaker/second_radio_speaker = allocate(/atom/movable/virtualspeaker, null, second_speaker, ai.radio)
+	ai.Hear(second_radio_speaker, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 12, "Identical radio text from a different speaker must remain eligible")
+	ai.Hear(radio_speaker, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMAND, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 13, "Identical speech on a different radio channel must remain eligible")
+
 /datum/unit_test/ai_agent_speech_gates
 
 /datum/unit_test/ai_agent_speech_gates/Run()
