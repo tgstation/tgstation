@@ -372,7 +372,7 @@ structure_check() searches for nearby cultist structures required for the invoca
 				to_chat(invoker, span_cult_large("\"I accept this meager sacrifice.\""))
 
 	// post-message
-	if(signal_result & STOP_SACRIFICE)
+	if((signal_result & STOP_SACRIFICE) || QDELETED(sacrificial))
 		return FALSE
 
 	if(iscyborg(sacrificial))
@@ -386,14 +386,61 @@ structure_check() searches for nearby cultist structures required for the invoca
 		sacriborg.mmi = null
 		qdel(sacrificial)
 		return TRUE
-	if(sacrificial && (signal_result & DUST_SACRIFICE)) // No soulstone when dusted
+
+	if(signal_result & DUST_SACRIFICE) // No soulstone when dusted
 		playsound(sacrificial, 'sound/effects/magic/teleport_diss.ogg', 100, TRUE)
 		sacrificial.investigate_log("has been sacrificially dusted by the cult.", INVESTIGATE_DEATHS)
 		sacrificial.dust(TRUE, FALSE, TRUE)
-	else if (sacrificial)
-		var/obj/item/soulstone/stone = new(loc)
-		if(sacrificial.mind && !HAS_TRAIT(sacrificial, TRAIT_SUICIDED))
-			stone.capture_soul(sacrificial,  invokers[1], forced = TRUE)
+
+	else if(ishuman(sacrificial) && !target_sac)
+		for(var/blood_dir in GLOB.alldirs)
+			if(prob(66))
+				sacrificial.spray_blood(blood_dir, 2)
+
+		playsound(sacrificial, 'sound/effects/wounds/blood3.ogg', 50, TRUE)
+		sacrificial.apply_status_effect(
+			/datum/status_effect/ghoul/cult,
+			sacrificial.maxHealth * 0.75,
+			null,
+			null,
+			cult_team,
+		)
+
+		var/mob/living/carbon/human/new_ghoul = sacrificial
+		new_ghoul.dropItemToGround(new_ghoul.wear_suit)
+		new_ghoul.dropItemToGround(new_ghoul.head)
+		new_ghoul.dropItemToGround(new_ghoul.shoes)
+		for(var/obj/item/implant/mindshield/implant in new_ghoul.implants)
+			qdel(implant)
+
+		var/datum/outfit/ghost_cultist/outfit = new()
+		outfit.l_hand = null
+		outfit.r_hand = null
+
+		new_ghoul.mind?.add_antag_datum(/datum/antagonist/cult)
+		new_ghoul.equipOutfit(outfit)
+
+		playsound(sacrificial, 'sound/effects/magic/mutate.ogg', 100, TRUE)
+		sacrificial.investigate_log("has been transformed into a blood wight by the cult.", INVESTIGATE_DEATHS)
+		sacrificial.flash_act(1, override_blindness_check = TRUE, visual = TRUE, length = 3 SECONDS)
+
+		to_chat(sacrificial, span_cult_italic("You feel your blood get siphoned from your body in an instant. \
+			The world goes black. Then red. Then a, blinding light."))
+		to_chat(sacrificial, span_cult_italic("After the light subsides, you look down. Your skin is dry and grey, \
+			and your heart no longer beats. <b>You are now a blood wight,</b> a husk of a former human, enslaved to the Geometer. \
+			As a blood wight, you are weaker than most humanoids. \
+			However, you can transfer your ravaged soul into a construct shell."))
+		to_chat(sacrificial, span_cult_bold_italic("You are subservient to all human members of the cult - \
+			But more importantly, you serve the Geometer above all else. \
+			Assist your new masters in their dark dealings. Your goal is theirs, and theirs is yours."))
+
+	else
+		// the target is claimed entirely by nar'sie, no shade, no nothin'.
+		if(!target_sac)
+			var/obj/item/soulstone/stone = new(loc)
+			if(sacrificial.mind && !HAS_TRAIT(sacrificial, TRAIT_SUICIDED))
+				stone.capture_soul(sacrificial,  invokers[1], forced = TRUE)
+
 		playsound(sacrificial, 'sound/effects/magic/disintegrate.ogg', 100, TRUE)
 		sacrificial.investigate_log("has been sacrificially gibbed by the cult.", INVESTIGATE_DEATHS)
 		sacrificial.gib(DROP_ALL_REMAINS)
