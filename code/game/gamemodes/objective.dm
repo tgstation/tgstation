@@ -717,15 +717,15 @@ GLOBAL_LIST_EMPTY(possible_items)
 
 /datum/objective/capture/check_completion()//Basically runs through all the mobs in the area to determine how much they are worth.
 	var/captured_amount = 0
-	var/area/centcom/central_command_areas/holding/containment_zone = GLOB.areas_by_type[/area/centcom/central_command_areas/holding]
+	var/area/centcom/central_command_areas/holding/capture_zone = GLOB.areas_by_type[/area/centcom/central_command_areas/holding]
 	for(var/mob/living/carbon/captured as anything in GLOB.carbon_list)
-		if(get_area(captured) != containment_zone)
+		if(get_area(captured) != capture_zone)
 			continue
 
 		var/value = 1
 		if(HAS_TRAIT(captured, TRAIT_LESSER_HUMANOID))
 			value *= 0.1
-		if(captured.stat == dead)
+		if(captured.stat == DEAD)
 			value *= 0.5
 
 		if(isalienqueen(captured))
