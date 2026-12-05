@@ -100,7 +100,7 @@
 	misfire_increment = 2
 	casing_pressure = AMMO_CASING_PRESSURE_EXTREME //Little too much powder in there
 
-/obj/item/ammo_casing/shotgun/buckshot/old/fire_casing(atom/target, mob/living/user, params, distro, quiet, zone_override, spread, atom/fired_from)
+/obj/item/ammo_casing/shotgun/buckshot/old/fire_casing(atom/target, mob/living/user, params, quiet, zone_override, spread, atom/fired_from)
 	. = ..()
 	if(fired_from)
 		do_smoke(0, fired_from, fired_from)
