@@ -482,8 +482,6 @@
 		return TRUE
 
 	if(HAS_TRAIT(item_dropping, TRAIT_NODROP) && !force)
-		if(willing)
-			to_chat(src, span_warning("You can't put down the [item_dropping]!"))
 		return FALSE
 
 	if(HAS_TRAIT(src, TRAIT_NO_FORCED_DROP) && (item_dropping in held_items) && !force && !willing)

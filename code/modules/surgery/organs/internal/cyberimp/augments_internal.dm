@@ -114,12 +114,18 @@
 		return
 	var/range = 10 / severity
 	var/atom/throw_target
+	var/needs_sound
 	for(var/obj/item/each_item as anything in owner.get_held_items())
-		if(HAS_TRAIT(each_item, TRAIT_NODROP))
+		if(!owner.dropItemToGround(each_item, silent = TRUE, willing = TRUE))
 			return
 		throw_target = pick(oview(range))
 		each_item.throw_at(throw_target, range, 2)
-		to_chat(owner, span_warning("Your [owner.get_held_index_name(owner.get_held_index_of_item(each_item))] spasms and throws \the [each_item]!"))
+		do_attack_animation(throw_target, no_effect = 1)
+		owner.visible_message(span_danger("[owner] throws \the [each_item] as [owner.p_their()] hand spasms!"), span_danger("Your [owner.get_held_index_name(owner.get_held_index_of_item(each_item))] spasms and throws \the [each_item]!"))
+		log_message("was forced to throw [each_item] by their [src].", LOG_ATTACK)
+		needs_sound = TRUE
+	if(needs_sound)
+		playsound(src, 'sound/items/weapons/throw.ogg', clamp(range * 8, 10, 50), vary = TRUE)
 
 /obj/item/organ/cyberimp/brain/anti_stun
 	name = "CNS rebooter implant"
