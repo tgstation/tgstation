@@ -71,7 +71,7 @@ class SmokeHandler(BaseHTTPRequestHandler):
             length = int(self.headers["Content-Length"])
             if not 0 <= length <= MAX_BODY:
                 raise ValueError("invalid length")
-        except (KeyError, ValueError):
+        except (KeyError, TypeError, ValueError):
             self.respond(400, b'{"error":"invalid content length"}')
             return
 
