@@ -185,7 +185,7 @@
 /datum/reagent/medicine/cryoxadone/proc/blood_stop(mob/living/affected_mob)
 	SIGNAL_HANDLER
 	if(affected_mob.bodytemperature < T0C && IS_UNCONSCIOUS(affected_mob))
-		return HANDLE_BLOOD_HANDLED
+		return HANDLE_BLOOD_NO_OXYLOSS
 	return NONE
 
 // Healing
@@ -242,7 +242,7 @@
 /datum/reagent/medicine/pyroxadone/proc/blood_stop(mob/living/affected_mob)
 	SIGNAL_HANDLER
 	if(affected_mob.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT)
-		return HANDLE_BLOOD_HANDLED
+		return HANDLE_BLOOD_NO_OXYLOSS
 	return NONE
 
 /datum/reagent/medicine/rezadone
