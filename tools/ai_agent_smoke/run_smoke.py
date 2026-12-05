@@ -80,7 +80,7 @@ def verify_observations(observations, expected_round):
                 and 0 < result["response_tick_id"] < tick_id
             ):
                 results.setdefault(tick_id, set()).add(result["response_tick_id"])
-    first_event = None
+    first_event_ids = None
     first_result_tick = None
     for event_tick in sorted(events):
         acknowledged = min(
@@ -90,10 +90,10 @@ def verify_observations(observations, expected_round):
         if acknowledged is None:
             continue
         if first_result_tick is not None and event_tick > first_result_tick:
-            if any(event_id != first_event for event_id in events[event_tick]):
+            if events[event_tick] - first_event_ids:
                 return True
-        if first_event is None:
-            first_event = next(iter(events[event_tick]))
+        if first_event_ids is None:
+            first_event_ids = events[event_tick]
             first_result_tick = acknowledged
     return False
 
