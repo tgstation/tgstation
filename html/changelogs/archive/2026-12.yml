@@ -27,3 +27,7 @@
   TheRyeGuyWhoWillNowDie:
   - bugfix: Book bags are no longer a direct upgrade to regular backpacks
   - bugfix: Bibles are now small size, matching their internal inventory
+2026-12-05:
+  Melbert:
+  - balance: Humans experience more adrenaline from being wounded that other species,
+      representing the indomitable human spirit
