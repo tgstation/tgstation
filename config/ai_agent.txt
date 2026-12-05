@@ -2,8 +2,8 @@
 ## When enabled, fill an unclaimed AI job at round start and reset the agent service.
 ## Human job assignments take priority. AI job limits and ALLOW_AI still apply.
 ## Tick requests include current laws/status, camera perception and buffered speech/law-change events.
-## Public first-time crew arrivals are queued for agent greetings; the automatic arrival radio
-## announcement is suppressed while the agent AI is active. Ghost notifications are unchanged.
+## Public first-time crew arrivals are queued for agent greetings; existing automatic arrival
+## announcements and ghost notifications are unchanged.
 ## Greetings are best effort and depend on the agent service's greeting support.
 ## The agent must accept human_arrival events before this integration is enabled. Disable the
 ## integration before rolling back to a receiver that does not support them.

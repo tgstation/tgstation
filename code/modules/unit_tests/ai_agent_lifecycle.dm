@@ -1424,7 +1424,7 @@
 	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Participants without an active client must not be reported")
 	controller.test_participant_keys[REF(crew)] = "participant-two"
 	guard.enabled.config_entry_value = FALSE
-	TEST_ASSERT(!controller.has_active_agent(), "Disabled integrations must not suppress ordinary announcements")
+	TEST_ASSERT(!controller.has_active_agent(), "Disabled integrations must not capture arrivals")
 	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Disabled integrations must not capture arrivals")
 	guard.enabled.config_entry_value = TRUE
 	crew.obscured_slots |= HIDEFACE
@@ -1495,15 +1495,17 @@
 	crew.mind = allocate(/datum/mind)
 	crew.mind.assigned_role = allocate(/datum/job/assistant)
 
-	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
-	TEST_ASSERT_EQUAL(announcement_count, 0, "An active agent must suppress the automatic arrival broadcast")
+	ai.clear_agent_events()
+	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE, first_latejoin_key = "other-participant")
+	TEST_ASSERT_EQUAL(announcement_count, 1, "An active agent must not suppress the automatic arrival broadcast")
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "A delayed announcement must not report a different participant")
 	guard.enabled.config_entry_value = FALSE
 	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
-	TEST_ASSERT_EQUAL(announcement_count, 1, "Disabling the integration must restore the automatic announcement")
+	TEST_ASSERT_EQUAL(announcement_count, 2, "A disabled integration must not affect the automatic announcement")
 	guard.enabled.config_entry_value = TRUE
 	ai.stat = DEAD
 	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
-	TEST_ASSERT_EQUAL(announcement_count, 2, "A dead agent must not suppress the automatic announcement")
+	TEST_ASSERT_EQUAL(announcement_count, 3, "A dead agent must not suppress the automatic announcement")
 	ai.stat = 0
 
 /datum/unit_test/ai_agent_arrival_announcement/proc/block_test_announcement(datum/source)
