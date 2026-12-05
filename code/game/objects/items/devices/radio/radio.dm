@@ -292,6 +292,8 @@
 		spans = list(talking_movable.speech_span)
 	if(!language)
 		language = talking_movable.get_selected_language()
+	message_mods ||= list()
+	SSai_agent?.ensure_agent_speech_event_id(message_mods)
 	INVOKE_ASYNC(src, PROC_REF(talk_into_impl), talking_movable, message, channel, LAZYLISTDUPLICATE(spans), language, LAZYLISTDUPLICATE(message_mods))
 	return ITALICS | REDUCE_RANGE
 
@@ -424,6 +426,8 @@
 				return
 	if (message_mods[MODE_TTS_IDENTIFIER])
 		filtered_mods[MODE_TTS_IDENTIFIER] = message_mods[MODE_TTS_IDENTIFIER]
+	if (message_mods["ai_agent_event_id"])
+		filtered_mods["ai_agent_event_id"] = message_mods["ai_agent_event_id"]
 	talk_into(speaker, raw_message, spans=spans, language=message_language, message_mods=filtered_mods)
 
 /// Checks if this radio can receive on the given frequency.

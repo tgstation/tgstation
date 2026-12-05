@@ -26,6 +26,7 @@ SUBSYSTEM_DEF(ai_agent)
 	var/next_arrival_id = 1
 	var/round_generation = 0
 	var/round_id
+	var/next_speech_event_id = 1
 	var/in_flight_generation = 0
 	var/next_tick_id = 1
 	var/list/pending_action_results = list()
@@ -69,6 +70,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	can_fire = previous.can_fire
 	round_generation = previous.round_generation
 	round_id = previous.round_id
+	next_speech_event_id = previous.next_speech_event_id
 	in_flight_generation = previous.in_flight_generation
 	next_tick_id = previous.next_tick_id
 	pending_action_results = previous.pending_action_results
@@ -98,6 +100,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	can_fire = TRUE
 	round_generation++
 	round_id = "ai-agent-[world.realtime]-[round_generation]"
+	next_speech_event_id = 1
 	clear_pending_arrivals()
 	arrival_participants = list()
 	next_arrival_id = 1
@@ -135,6 +138,17 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/atom/destination = ai_job.get_roundstart_spawn_point()
 	if(fill_job(ai_job, destination))
 		capture_roundstart_arrivals()
+
+/datum/controller/subsystem/ai_agent/proc/ensure_agent_speech_event_id(list/message_mods, force_new = FALSE)
+	if(!CONFIG_GET(flag/ai_agent_enabled) || !round_id || !islist(message_mods))
+		return null
+	var/event_id = message_mods["ai_agent_event_id"]
+	var/static/regex/event_id_format = regex(@"^[A-Za-z0-9_-]{1,64}$")
+	if(!force_new && istext(event_id) && event_id_format.Find(event_id))
+		return event_id
+	event_id = "e[next_speech_event_id++]"
+	message_mods["ai_agent_event_id"] = event_id
+	return event_id
 
 /datum/controller/subsystem/ai_agent/proc/has_active_agent()
 	return CONFIG_GET(flag/ai_agent_enabled) && !QDELETED(agent_ai) && agent_ai.is_agent_controlled && \
@@ -731,6 +745,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/batch_control_generation = in_flight_control_generation
 	if(can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
 		var/list/results = handle_tick_actions(actions)
+		for(var/list/action_result as anything in results)
+			action_result["response_tick_id"] = in_flight_tick_id
 		if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
 			return
 		pending_action_results = results

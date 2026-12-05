@@ -671,12 +671,14 @@
 	response.body = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"unrecognized\"}]}"
 	controller.finish_tick(response)
 	TEST_ASSERT_EQUAL(controller.pending_action_results[1]["reason"], "unknown_type", "Dispatch failures must be queued for the next tick")
+	TEST_ASSERT_EQUAL(controller.pending_action_results[1]["response_tick_id"], 1, "Action results must correlate to the response that produced them")
 	controller.next_request_time = 0
 	controller.begin_tick()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
 	var/list/tick_payload = json_decode(request.body)
 	TEST_ASSERT_EQUAL(length(tick_payload["action_results"]), 1, "Action results must be sent to the agent on the next tick")
 	TEST_ASSERT_EQUAL(tick_payload["action_results"][1]["action_index"], 0, "Action result indices must be zero-based")
+	TEST_ASSERT_EQUAL(tick_payload["action_results"][1]["response_tick_id"], 1, "Action-result correlation must be serialized")
 	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Action result booleans must use JSON booleans")
 	TEST_ASSERT_EQUAL(length(controller.pending_action_results), 0, "Reported results must be cleared after the request starts")
 	QDEL_NULL(controller.in_flight_request)
@@ -710,7 +712,13 @@
 	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "An unsupported radio channel must have a distinct internal reason")
 	TEST_ASSERT_EQUAL(results[2]["reason"], "invalid_args", "Malformed text must retain the coarse reason")
 	TEST_ASSERT_EQUAL(results[3]["reason"], "invalid_ref", "Invalid PDA refs must retain their existing reason")
-	results[3] = list("action_index" = 2, "type" = "pda_message", "ok" = FALSE, "reason" = "network_unavailable")
+	results[3] = list(
+		"action_index" = 2,
+		"type" = "pda_message",
+		"ok" = FALSE,
+		"reason" = "network_unavailable",
+		"response_tick_id" = 41,
+	)
 	controller.pending_action_results = results
 	controller.begin_tick()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
@@ -718,6 +726,7 @@
 	TEST_ASSERT_EQUAL(payload["action_results"][1]["reason"], "invalid_channel", "The channel reason must be serialized")
 	TEST_ASSERT_EQUAL(payload["action_results"][2]["reason"], "invalid_args", "The coarse argument reason must be preserved")
 	TEST_ASSERT_EQUAL(payload["action_results"][3]["reason"], "network_unavailable", "The network reason must be serialized")
+	TEST_ASSERT_EQUAL(payload["action_results"][3]["response_tick_id"], 41, "Response correlation must be serialized")
 	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Serialized action results must use JSON booleans")
 	controller.restore_tick_events()
 	QDEL_NULL(controller.in_flight_request)
@@ -727,6 +736,7 @@
 	TEST_ASSERT_EQUAL(retry["action_results"][1]["reason"], "invalid_channel", "Retries must preserve channel failures")
 	TEST_ASSERT_EQUAL(retry["action_results"][2]["reason"], "invalid_args", "Retries must preserve existing reasons")
 	TEST_ASSERT_EQUAL(retry["action_results"][3]["reason"], "network_unavailable", "Retries must preserve network failures")
+	TEST_ASSERT_EQUAL(retry["action_results"][3]["response_tick_id"], 41, "Retries must preserve response correlation")
 	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "Serialization must not mutate queued results")
 	var/list/success = json_decode(controller.encode_action_results(list(
 		controller.agent_action_result("say_radio", 0, TRUE),
@@ -1696,6 +1706,7 @@
 	TEST_ASSERT_EQUAL(event["job"], JOB_CAPTAIN, "Radio events must use the visible radio identity")
 	TEST_ASSERT_EQUAL(event["text"], "HelloAI", "Event text must strip markup and controls")
 	TEST_ASSERT_EQUAL(event["time"], world.time / 10, "Event time must be in seconds")
+	TEST_ASSERT_NULL(event["event_id"], "Uncorrelated observations must not receive a guessed event ID")
 	var/atom/movable/virtualspeaker/duplicate = allocate(/atom/movable/virtualspeaker, null, speaker, ai.radio)
 	ai.Hear(duplicate, /datum/language/common, "<b>Hello</b>\nAI", FREQ_COMMON, null, null, list(), list(), INFINITY)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Duplicate radio deliveries from the same source must be suppressed")
@@ -1718,12 +1729,23 @@
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "The AI must not capture speech from its own active holopad projection")
 
 	ADD_TRAIT(speaker, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
-	ai.Hear(radio_speaker, /datum/language/common, "Concealed voice", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	ai.Hear(
+		radio_speaker,
+		/datum/language/common,
+		"Concealed voice",
+		FREQ_COMMON,
+		null,
+		null,
+		list(),
+		list("ai_agent_event_id" = "e100"),
+		INFINITY,
+	)
 	REMOVE_TRAIT(speaker, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
 	event = ai.pending_events[3]
 	TEST_ASSERT_EQUAL(event["source"], "Unknown", "A virtualspeaker must not reveal a concealed original voice")
 	TEST_ASSERT_NULL(event["job"], "Concealed voices must not reveal jobs")
 	TEST_ASSERT_NULL(event["ref"], "Concealed voices must not reveal their source ref")
+	TEST_ASSERT_EQUAL(event["event_id"], "e100", "Correlation IDs must not reveal concealed speaker identity")
 	var/obj/item/radio/anonymous_radio = allocate(/obj/item/radio)
 	anonymous_radio.anonymize = TRUE
 	var/atom/movable/virtualspeaker/anonymous = allocate(/atom/movable/virtualspeaker, null, speaker, anonymous_radio)
@@ -1782,6 +1804,66 @@
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 14, "Local speech must be captured before a separate radio-path observation")
 	ai.Hear(local_radio_virtual, /datum/language/common, "Same local-radio text", FREQ_COMMON, null, null, list(), list(), INFINITY)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 15, "Local and radio observations are not correlated by the current heuristic")
+	var/list/first_utterance_mods = list("ai_agent_event_id" = "e101")
+	ai.Hear(radio_speaker, /datum/language/common, "Same text", FREQ_COMMON, null, null, list(), first_utterance_mods, INFINITY)
+	event = ai.pending_events[16]
+	TEST_ASSERT_EQUAL(event["event_id"], "e101", "Speech events must preserve known utterance IDs")
+	var/atom/movable/virtualspeaker/repeated_utterance = allocate(/atom/movable/virtualspeaker, null, speaker, ai.radio)
+	ai.Hear(repeated_utterance, /datum/language/common, "Same text", FREQ_COMMON, null, null, list(), first_utterance_mods, INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 16, "Repeated delivery of the same identified utterance must be deduplicated")
+	for(var/list/identified_seen as anything in ai.speech_seen)
+		identified_seen["time"] = world.time - (15 SECONDS + 1)
+	ai.Hear(repeated_utterance, /datum/language/common, "Same text", FREQ_COMMON, null, null, list(), first_utterance_mods, INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 17, "Expired utterance IDs must be eligible after the bounded dedupe window")
+	var/list/second_utterance_mods = list("ai_agent_event_id" = "e102")
+	ai.Hear(radio_speaker, /datum/language/common, "Same text", FREQ_COMMAND, null, null, list(), second_utterance_mods, INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 18, "Independent identical utterances with distinct IDs must be preserved")
+	TEST_ASSERT_EQUAL(ai.pending_events[18]["event_id"], "e102", "Independent utterance IDs must reach the event")
+	TEST_ASSERT_EQUAL(ai.pending_events[18]["channel"], "Command", "Independent radio channels must retain their own event")
+
+/obj/item/radio/ai_agent_event_id_test
+	var/captured_event_id
+
+/obj/item/radio/ai_agent_event_id_test/talk_into(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
+	captured_event_id = message_mods?["ai_agent_event_id"]
+	return TRUE
+
+/datum/unit_test/ai_agent_event_id_propagation
+
+/datum/unit_test/ai_agent_event_id_propagation/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	controller.round_id = "speech-event-test"
+	controller.round_generation = 1
+	controller.next_speech_event_id = 1
+	var/list/first_mods = list()
+	var/first_id = controller.ensure_agent_speech_event_id(first_mods, force_new = TRUE)
+	TEST_ASSERT_EQUAL(first_id, "e1", "Event IDs must be opaque, bounded round-local counters")
+	TEST_ASSERT_EQUAL(controller.ensure_agent_speech_event_id(first_mods), first_id, "A fanout must reuse its origin ID")
+	var/list/second_mods = list()
+	var/second_id = controller.ensure_agent_speech_event_id(second_mods, force_new = TRUE)
+	TEST_ASSERT(second_id != first_id, "Independent utterances must receive distinct IDs")
+	var/datum/controller/subsystem/ai_agent/test_reset/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	recovered.copy_recovery_state(controller)
+	var/list/recovered_mods = list()
+	var/recovered_id = recovered.ensure_agent_speech_event_id(recovered_mods, force_new = TRUE)
+	TEST_ASSERT_EQUAL(recovered_id, "e3", "Subsystem recovery must preserve the speech event sequence")
+	recovered.round_id = "next-speech-event-round"
+	recovered.next_speech_event_id = 1
+	var/list/new_round_mods = list()
+	var/new_round_id = recovered.ensure_agent_speech_event_id(new_round_mods, force_new = TRUE)
+	TEST_ASSERT_EQUAL(new_round_id, first_id, "A new round can safely restart its local event ID namespace")
+
+	var/obj/item/radio/ai_agent_event_id_test/microphone = allocate(/obj/item/radio/ai_agent_event_id_test, run_loc_floor_bottom_left)
+	microphone.set_broadcasting(TRUE)
+	var/mob/living/carbon/human/consistent/speaker = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	microphone.Hear(speaker, /datum/language/common, "Radio test", null, null, null, list(), first_mods, 0)
+	TEST_ASSERT_EQUAL(microphone.captured_event_id, first_id, "Radio microphone filtering must preserve the utterance ID")
+
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	ai.relay_speech(speaker, /datum/language/common, "Local test", null, list(), first_mods)
+	TEST_ASSERT_EQUAL(ai.pending_events[1]["event_id"], first_id, "Local relay capture must retain the origin ID")
 
 /datum/unit_test/ai_agent_vocal_signal_copy
 
@@ -1789,12 +1871,12 @@
 	var/obj/item/radio/radio = allocate(/obj/item/radio)
 	var/mob/living/carbon/human/consistent/speaker = allocate(/mob/living/carbon/human/consistent)
 	var/atom/movable/virtualspeaker/virtual_speaker = allocate(/atom/movable/virtualspeaker, null, speaker, radio)
-	var/list/mods = list("trace_fixture_id" = "opaque-round-local-fixture")
+	var/list/mods = list("ai_agent_event_id" = "e1")
 	var/datum/signal/subspace/vocal/original = new(radio, FREQ_COMMON, virtual_speaker, /datum/language/common, "fixture", list(), mods)
-	original.data["trace_fixture_id"] = "opaque-round-local-fixture"
+	original.data["ai_agent_event_id"] = "e1"
 	var/datum/signal/subspace/vocal/copied = original.copy()
-	TEST_ASSERT_EQUAL(copied.data["trace_fixture_id"], "opaque-round-local-fixture", "Vocal signal copies must retain top-level data fields")
-	TEST_ASSERT_EQUAL(copied.data["mods"]["trace_fixture_id"], "opaque-round-local-fixture", "Vocal signal copies must retain message modifier fields")
+	TEST_ASSERT_EQUAL(copied.data["ai_agent_event_id"], "e1", "Vocal signal copies must retain top-level data fields")
+	TEST_ASSERT_EQUAL(copied.data["mods"]["ai_agent_event_id"], "e1", "Vocal signal copies must retain message modifier fields")
 	TEST_ASSERT_EQUAL(copied.data["message"], "fixture", "Signal metadata must not change the message payload")
 
 /datum/unit_test/ai_agent_speech_gates
@@ -1875,11 +1957,12 @@
 	controller.reset_complete = TRUE
 	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
 	for(var/text in list("A", "B", "C"))
-		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = text))
+		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = text, "event_id" = "e[text]"))
 	controller.fire()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
 	var/list/sent = json_decode(request.body)
 	TEST_ASSERT_EQUAL(sent["events"][1]["text"], "B", "Overflow must discard the oldest event")
+	TEST_ASSERT_EQUAL(sent["events"][1]["event_id"], "eB", "Event IDs must remain attached to FIFO observations")
 	TEST_ASSERT_EQUAL(sent["dropped_events"], 1, "Overflow must be reported to the agent")
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "The in-flight batch must be separate from new arrivals")
 	for(var/text in list("D", "E", "F"))
@@ -1901,6 +1984,7 @@
 	request = controller.in_flight_request
 	sent = json_decode(request.body)
 	TEST_ASSERT_EQUAL(sent["dropped_events"], 4, "Retries must carry unacknowledged drop counts")
+	TEST_ASSERT_EQUAL(sent["events"][1]["event_id"], "eE", "Restored events must retain their original event IDs")
 	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "G"))
 	var/obj/item/aicard/card = allocate(/obj/item/aicard)
 	ai.forceMove(card)

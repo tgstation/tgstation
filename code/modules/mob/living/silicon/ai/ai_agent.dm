@@ -155,6 +155,8 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		hearing_args[HEARING_RAW_MESSAGE],
 		hearing_args[HEARING_RADIO_FREQ],
 		hearing_args[HEARING_RADIO_FREQ_NAME],
+		null,
+		message_mods,
 	)
 
 /mob/living/silicon/ai/agent_controlled/proc/sanitize_agent_text(text, limit)
@@ -165,7 +167,7 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	return copytext_char(control_characters.Replace(plain_text, ""), 1, limit + 1)
 
 /// Accept only text already translated/filtered by the normal hearing or relay path.
-/mob/living/silicon/ai/agent_controlled/proc/capture_agent_speech(atom/movable/speaker, text, radio_freq, radio_freq_name, relayed_job)
+/mob/living/silicon/ai/agent_controlled/proc/capture_agent_speech(atom/movable/speaker, text, radio_freq, radio_freq_name, relayed_job, list/message_mods)
 	if(!can_capture_agent_events() || QDELETED(speaker) || stat || HAS_TRAIT(src, TRAIT_DEAF))
 		return
 	if(HAS_TRAIT(speaker, TRAIT_SIGN_LANG) && is_blind())
@@ -194,8 +196,15 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	var/clean_text = sanitize_agent_text(text, 500)
 	if(!length(clean_text))
 		return
-	// Correlate repeat deliveries locally; never serialize the speaker ref to the agent.
-	var/key = json_encode(list(REF(original_speaker), radio_freq, text))
+	var/event_id = message_mods?["ai_agent_event_id"]
+	var/static/regex/event_id_format = regex(@"^[A-Za-z0-9_-]{1,64}$")
+	if(!istext(event_id) || !event_id_format.Find(event_id))
+		event_id = null
+	// Use true utterance identity where available; retain the bounded legacy heuristic for paths
+	// that cannot yet propagate IDs.
+	var/key = event_id \
+		? json_encode(list("event_id", event_id)) \
+		: json_encode(list("legacy", REF(original_speaker), radio_freq, text))
 	var/expiry_time = world.time - AI_AGENT_SPEECH_DEDUPE_WINDOW
 	while(length(speech_seen))
 		var/list/oldest_seen = speech_seen[1]
@@ -206,7 +215,6 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		if(seen["key"] == key)
 			return
 	speech_seen += list(list("key" = key, "time" = world.time))
-	// Keep duplicate tracking bounded even during a flood.
 	if(length(speech_seen) > 100)
 		speech_seen.Cut(1, 2)
 	var/obj/item/radio/source_radio = speaker.GetRadio()
@@ -222,6 +230,8 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		"source" = length(speaker_name) ? speaker_name : "Unknown",
 		"text" = clean_text,
 	)
+	if(event_id)
+		event["event_id"] = event_id
 	if(!concealed && istext(job))
 		event["job"] = sanitize_agent_text(job, 128)
 	if(radio_freq)

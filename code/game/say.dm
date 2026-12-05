@@ -60,6 +60,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 		message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
 	if(!message || message == "")
 		return
+	SSai_agent?.ensure_agent_speech_event_id(message_mods, force_new = TRUE)
 	spans |= speech_span
 	language ||= get_selected_language()
 	message_mods[SAY_MOD_VERB] ||= say_mod(message, message_mods)
