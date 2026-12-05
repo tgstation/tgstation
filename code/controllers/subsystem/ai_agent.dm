@@ -163,7 +163,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		if(pending.participant_key == participant_key)
 			return
 	var/obj/docking_port/mobile/arrivals/shuttle = SSshuttle.arrivals
-	if(shuttle?.mode != SHUTTLE_CALL)
+	var/obj/docking_port/stationary/dock = shuttle?.get_docked()
+	if(shuttle?.mode != SHUTTLE_CALL || (dock && dock == shuttle.destination && dock != shuttle.assigned_transit))
 		shuttle = null
 	pending_arrivals += new /datum/ai_agent_pending_arrival(src, participant, participant_key, shuttle)
 
