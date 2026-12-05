@@ -151,6 +151,14 @@
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
 
+/datum/reagent/medicine/cryoxadone/on_mob_metabolize(mob/living/affected_mob)
+	. = ..()
+	RegisterSignal(affected_mob, COMSIG_HUMAN_ON_HANDLE_BLOOD, PROC_REF(blood_stop))
+
+/datum/reagent/medicine/cryoxadone/on_mob_end_metabolize(mob/living/affected_mob, metabolization_ratio)
+	. = ..()
+	UnregisterSignal(affected_mob, COMSIG_HUMAN_ON_HANDLE_BLOOD)
+
 /datum/reagent/medicine/cryoxadone/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 	metabolization_rate = REAGENTS_METABOLISM * (0.00001 * (affected_mob.bodytemperature ** 2) + 0.5)
@@ -174,6 +182,12 @@
 	if(need_mob_update)
 		return UPDATE_MOB_HEALTH
 
+/datum/reagent/medicine/cryoxadone/proc/blood_stop(mob/living/affected_mob)
+	SIGNAL_HANDLER
+	if(affected_mob.bodytemperature < T0C && IS_UNCONSCIOUS(affected_mob))
+		return HANDLE_BLOOD_HANDLED
+	return NONE
+
 // Healing
 /datum/reagent/medicine/cryoxadone/on_hydroponics_apply(obj/machinery/hydroponics/mytray, mob/user)
 	mytray.adjust_plant_health(round(volume * 3))
@@ -187,6 +201,14 @@
 	ph = 12
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
+
+/datum/reagent/medicine/pyroxadone/on_mob_metabolize(mob/living/affected_mob)
+	. = ..()
+	RegisterSignal(affected_mob, COMSIG_HUMAN_ON_HANDLE_BLOOD, PROC_REF(blood_stop))
+
+/datum/reagent/medicine/pyroxadone/on_mob_end_metabolize(mob/living/affected_mob, metabolization_ratio)
+	. = ..()
+	UnregisterSignal(affected_mob, COMSIG_HUMAN_ON_HANDLE_BLOOD)
 
 /datum/reagent/medicine/pyroxadone/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
@@ -216,6 +238,12 @@
 	var/obj/item/bodypart/head = affected_mob.get_bodypart(BODY_ZONE_HEAD)
 	if (head)
 		REMOVE_TRAIT(head, TRAIT_DISFIGURED, TRAIT_GENERIC)
+
+/datum/reagent/medicine/pyroxadone/proc/blood_stop(mob/living/affected_mob)
+	SIGNAL_HANDLER
+	if(affected_mob.bodytemperature > BODYTEMP_HEAT_DAMAGE_LIMIT)
+		return HANDLE_BLOOD_HANDLED
+	return NONE
 
 /datum/reagent/medicine/rezadone
 	name = "Rezadone"
