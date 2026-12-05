@@ -431,3 +431,12 @@
       off
   - bugfix: Chameleon Module will no longer drop disguise when clicked while disguised,
       but open up the menu to pick one
+2026-11-30:
+  Melbert:
+  - qol: Moon heretics can alt-click their hood to show their luscious locks
+  Melbert, Aliceee2ch:
+  - rscadd: Crew monitoring console now has a station map integrated, visually showing
+      crew locations
+  lelandkemble:
+  - rscadd: Added Child-Safe Technology to medicine lids. You might need to help some
+      of your less bright coworkers open them.
