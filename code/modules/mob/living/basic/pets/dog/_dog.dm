@@ -80,6 +80,9 @@
 	)
 	AddComponent(/datum/component/tameable, food_types = food_types, tame_chance = 30, bonus_tame_chance = 15, unique = FALSE)
 	AddComponent(/datum/component/obeys_commands, pet_commands)
+	return INITIALIZE_HINT_LATELOAD
+
+/mob/living/basic/pet/dog/LateInitialize()
 	for(var/obj/structure/bed/dogbed/dog_bed in view(7, src))
 		if(dog_bed.update_owner(src)) //No muscling in on my turf you fucking parrot
 			break
