@@ -76,7 +76,7 @@
 	INVOKE_ASYNC(src, PROC_REF(async_on_get_pulled), source, puller)
 
 /datum/ai_controller/robot_customer/proc/async_on_get_pulled(datum/source, mob/living/puller)
-	var/datum/ai_controller/robot_customer/customer = pawn
+	var/mob/living/basic/robot_customer/customer = pawn
 	var/datum/customer_data/customer_data = blackboard[BB_CUSTOMER_CUSTOMERINFO]
 	var/datum/venue/attending_venue = blackboard[BB_CUSTOMER_ATTENDING_VENUE]
 
@@ -90,12 +90,12 @@
 
 
 /datum/ai_controller/robot_customer/proc/dont_want_that(mob/living/chef, obj/item/thing)
-	var/datum/ai_controller/robot_customer/customer = pawn
+	var/mob/living/basic/robot_customer/customer = pawn
 	var/datum/customer_data/customer_data = blackboard[BB_CUSTOMER_CUSTOMERINFO]
 	customer.say(customer_data.wrong_item_line)
 
 /datum/ai_controller/robot_customer/proc/warn_greytider(mob/living/greytider)
-	var/datum/ai_controller/robot_customer/customer = pawn
+	var/mob/living/basic/robot_customer/customer = pawn
 	var/datum/venue/attending_venue = blackboard[BB_CUSTOMER_ATTENDING_VENUE]
 	var/datum/customer_data/customer_data = blackboard[BB_CUSTOMER_CUSTOMERINFO]
 	//Living mobs are tagged, so these will always be valid
