@@ -15,4 +15,16 @@
     word-break: break-word;
     word-wrap: break-word;
   }
+  &__MulilineField {
+    display: block;
+    box-sizing: border-box;
+    margin: 5px 0;
+    padding: 5px;
+    width: 100%;
+    min-height: 70px;
+    field-sizing: content;
+    resize: none;
+    white-space: pre-wrap;
+    border: 2px inset rgba(118, 118, 118, 0.3);
+  }
 }
