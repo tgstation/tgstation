@@ -1823,10 +1823,97 @@
 
 /obj/item/radio/ai_agent_event_id_test
 	var/captured_event_id
+	var/list/captured_mods
 
 /obj/item/radio/ai_agent_event_id_test/talk_into(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
 	captured_event_id = message_mods?["ai_agent_event_id"]
+	captured_mods = message_mods?.Copy()
 	return TRUE
+
+/datum/ai_agent_test_controller_speech_guard
+	var/datum/config_entry/flag/hear_controller
+	var/old_value
+
+/datum/ai_agent_test_controller_speech_guard/New()
+	. = ..()
+	hear_controller = config.entries_by_type[/datum/config_entry/flag/ai_agent_hear_controller_speech]
+	old_value = hear_controller.config_entry_value
+	hear_controller.config_entry_value = FALSE
+
+/datum/ai_agent_test_controller_speech_guard/Destroy()
+	hear_controller.config_entry_value = old_value
+	return ..()
+
+/obj/ai_agent_controller_speech_test
+	var/list/captured_mods
+
+/obj/ai_agent_controller_speech_test/send_speech(message, range, obj/source, bubble_type, list/spans, datum/language/message_language, list/message_mods, forced, tts_message, list/tts_filter)
+	captured_mods = message_mods.Copy()
+
+/datum/unit_test/ai_agent_controller_speech
+	var/list/heard_mods
+	var/heard_count = 0
+
+/datum/unit_test/ai_agent_controller_speech/proc/on_test_hear(datum/source, list/hearing_args)
+	SIGNAL_HANDLER
+	heard_count++
+	var/list/message_mods = hearing_args[HEARING_MESSAGE_MODE]
+	heard_mods = message_mods.Copy()
+
+/datum/unit_test/ai_agent_controller_speech/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/ai_agent_test_controller_speech_guard/guard = allocate(/datum/ai_agent_test_controller_speech_guard)
+	var/mob/living/carbon/human/consistent/speaker = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	var/mob/living/carbon/human/consistent/listener = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	listener.mock_client = new /datum/client_interface()
+	RegisterSignal(listener, COMSIG_MOVABLE_HEAR, PROC_REF(on_test_hear))
+	var/list/reused_mods = list()
+	speaker.say("Controller speech", language = /datum/language/common, forced = "AI Controller", message_mods = reused_mods)
+	TEST_ASSERT_EQUAL(heard_count, 1, "Controller speech must still reach a normal human listener")
+	TEST_ASSERT(heard_mods["ai_agent_controller_speech"], "Living speech must carry its controller origin")
+	var/list/controller_mods = heard_mods.Copy()
+	speaker.say("Other forced speech", language = /datum/language/common, forced = "hulk", message_mods = reused_mods)
+	TEST_ASSERT_EQUAL(heard_count, 2, "Other forced speech must still reach normal listeners")
+	TEST_ASSERT_NULL(heard_mods["ai_agent_controller_speech"], "A reused modifier list must not retain controller origin")
+	var/list/other_forced_mods = heard_mods.Copy()
+	speaker.say("FORCED by AI Controller", language = /datum/language/common, message_mods = reused_mods)
+	TEST_ASSERT_EQUAL(heard_count, 3, "Ordinary speech must still reach normal listeners")
+	TEST_ASSERT_NULL(heard_mods["ai_agent_controller_speech"], "Ordinary speech must not be marked as controller speech")
+	var/list/ordinary_mods = heard_mods.Copy()
+	speaker.say("Lowercase controller", language = /datum/language/common, forced = "ai controller", message_mods = reused_mods)
+	TEST_ASSERT(heard_mods["ai_agent_controller_speech"], "Existing controller case variants must be recognized")
+	controller_mods["ai_agent_event_id"] = "test-controller-radio"
+	var/list/relay_mods = controller_mods.Copy()
+	relay_mods["ai_agent_event_id"] = "test-controller-relay"
+
+	var/obj/ai_agent_controller_speech_test/object_speaker = allocate(/obj/ai_agent_controller_speech_test, run_loc_floor_bottom_left)
+	object_speaker.say("Object speech", forced = "AI Controller", message_mods = reused_mods)
+	TEST_ASSERT(object_speaker.captured_mods["ai_agent_controller_speech"], "Movable speech must carry its controller origin")
+	object_speaker.say("Object normal speech", message_mods = reused_mods)
+	TEST_ASSERT_NULL(object_speaker.captured_mods["ai_agent_controller_speech"], "Movable speech must clear stale origin metadata")
+
+	var/obj/item/radio/ai_agent_event_id_test/microphone = allocate(/obj/item/radio/ai_agent_event_id_test, run_loc_floor_bottom_left)
+	microphone.set_broadcasting(TRUE)
+	microphone.Hear(speaker, /datum/language/common, "Controller speech", null, null, null, list(), controller_mods, 0)
+	TEST_ASSERT(microphone.captured_mods["ai_agent_controller_speech"], "Radio microphone forwarding must preserve controller origin")
+
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	var/atom/movable/virtualspeaker/radio_speaker = allocate(/atom/movable/virtualspeaker, null, speaker, ai.radio)
+	ai.Hear(radio_speaker, /datum/language/common, "Controller radio", FREQ_COMMON, null, null, list(), microphone.captured_mods, INFINITY)
+	ai.relay_speech(speaker, /datum/language/common, "Controller relay", null, list(), relay_mods)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Controller radio and local relay speech must be excluded")
+	ai.relay_speech(speaker, /datum/language/common, "FORCED by AI Controller", null, list(), ordinary_mods)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Ordinary speech must remain eligible even if its text resembles a log annotation")
+	ai.relay_speech(speaker, /datum/language/common, "Other forced relay", null, list(), other_forced_mods)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "Other forced speech must remain eligible")
+	guard.hear_controller.config_entry_value = TRUE
+	ai.Hear(radio_speaker, /datum/language/common, "Allowed controller radio", FREQ_COMMON, null, null, list(), microphone.captured_mods, INFINITY)
+	ai.relay_speech(speaker, /datum/language/common, "Allowed controller relay", null, list(), relay_mods)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 4, "The opt-out must restore controller speech on both paths")
+	var/mob/living/basic/parrot/poly/poly = allocate(/mob/living/basic/parrot/poly, run_loc_floor_bottom_left)
+	ai.relay_speech(poly, /datum/language/common, "Poly speech", null, list(), controller_mods)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 4, "Allowing controller speech must not disable the Poly filter")
 
 /datum/unit_test/ai_agent_event_id_propagation
 

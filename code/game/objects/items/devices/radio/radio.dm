@@ -428,6 +428,8 @@
 		filtered_mods[MODE_TTS_IDENTIFIER] = message_mods[MODE_TTS_IDENTIFIER]
 	if (message_mods["ai_agent_event_id"])
 		filtered_mods["ai_agent_event_id"] = message_mods["ai_agent_event_id"]
+	if (message_mods["ai_agent_controller_speech"])
+		filtered_mods["ai_agent_controller_speech"] = TRUE
 	talk_into(speaker, raw_message, spans=spans, language=message_language, message_mods=filtered_mods)
 
 /// Checks if this radio can receive on the given frequency.

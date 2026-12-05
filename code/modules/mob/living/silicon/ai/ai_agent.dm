@@ -170,6 +170,8 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 /mob/living/silicon/ai/agent_controlled/proc/capture_agent_speech(atom/movable/speaker, text, radio_freq, radio_freq_name, relayed_job, list/message_mods)
 	if(!can_capture_agent_events() || QDELETED(speaker) || stat || HAS_TRAIT(src, TRAIT_DEAF))
 		return
+	if(message_mods?["ai_agent_controller_speech"] && !CONFIG_GET(flag/ai_agent_hear_controller_speech))
+		return
 	if(HAS_TRAIT(speaker, TRAIT_SIGN_LANG) && is_blind())
 		return
 	var/atom/movable/original_speaker = speaker.GetSource() || speaker

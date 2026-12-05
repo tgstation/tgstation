@@ -62,6 +62,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 		return
 	if(CONFIG_GET(flag/ai_agent_enabled))
 		message_mods = message_mods.Copy()
+		SSai_agent?.mark_agent_speech_origin(message_mods, forced)
 		SSai_agent?.ensure_agent_speech_event_id(message_mods, force_new = TRUE)
 	spans |= speech_span
 	language ||= get_selected_language()

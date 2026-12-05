@@ -139,6 +139,14 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(fill_job(ai_job, destination))
 		capture_roundstart_arrivals()
 
+/// Mark a new utterance without relying on speaker identity or visible speech text.
+/datum/controller/subsystem/ai_agent/proc/mark_agent_speech_origin(list/message_mods, forced)
+	if(!CONFIG_GET(flag/ai_agent_enabled) || !islist(message_mods))
+		return
+	message_mods -= "ai_agent_controller_speech"
+	if(istext(forced) && lowertext(forced) == "ai controller")
+		message_mods["ai_agent_controller_speech"] = TRUE
+
 /datum/controller/subsystem/ai_agent/proc/ensure_agent_speech_event_id(list/message_mods, force_new = FALSE)
 	if(!CONFIG_GET(flag/ai_agent_enabled) || !round_id || !islist(message_mods))
 		return null
