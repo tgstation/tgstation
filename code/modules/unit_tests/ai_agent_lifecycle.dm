@@ -98,8 +98,12 @@
 	for(var/datum/controller/subsystem/controller as anything in Master.subsystems)
 		if(!istype(controller, /datum/controller/subsystem/ai_agent))
 			continue
+		if(istype(controller, /datum/controller/subsystem/ai_agent/test_reset))
+			TEST_ASSERT(controller.ss_flags & SS_NO_INIT, "Master-managed AI agent fixtures must not initialize")
+			TEST_ASSERT(controller.ss_flags & SS_NO_FIRE, "Master-managed AI agent fixtures must not fire")
+			continue
 		agent_controllers++
-		TEST_ASSERT_EQUAL(controller, SSai_agent, "Only the live AI agent subsystem should be managed by the master controller")
+		TEST_ASSERT_EQUAL(controller, SSai_agent, "The active AI agent subsystem must be the live singleton")
 	TEST_ASSERT_EQUAL(agent_controllers, 1, "Exactly one AI agent subsystem should be managed")
 
 /datum/unit_test/ai_agent_job_accounting
@@ -175,6 +179,7 @@
 
 /datum/controller/subsystem/ai_agent/test_reset
 	abstract_type = /datum/controller/subsystem/ai_agent/test_reset
+	ss_flags = SS_NO_INIT | SS_NO_FIRE
 	var/failures = 0
 
 /datum/controller/subsystem/ai_agent/test_reset/New()
