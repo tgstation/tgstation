@@ -1,19 +1,40 @@
-# AI agent smoke fault proxy
+# AI agent game smoke test
 
-This test-only proxy is a building block for flashdim/tgstation-agent#86. It does **not** drive
-the game or establish end-to-end coverage. Run it only on an isolated test network, with synthetic
-data and a test-only bearer token; never point a production game or credentials at it.
+This opt-in test runs a unit-test build of TG against the real agent and its deterministic mock
+provider. Use only a disposable game deployment, synthetic data and the fixture's test-only token;
+never connect a production game or credentials. The normal game build does not include the driver.
 
-Create a shared mode file containing `forward`, then run:
+The driver waits for the real subsystem's initial tick, sends a crew radio message through a
+headset and telecomms, and verifies the response reaches that headset. It then tests connection
+failure, recovery, malformed tick responses, event restoration and a second radio response. The
+runner checks that the provider observed both radio events and their successful action results on
+later ticks of the same round. It also requires a passing smoke test and the game's runtime-free
+`clean_run.lk` sentinel. Phase and overall deadlines fail closed.
+
+The CI job `.github/workflows/ai_agent_smoke.yml` uses the compiled CI artifact, Delta Station and
+the agent fixture pinned in that workflow. It starts the fixture's Compose services with loopback
+ports, creates a disposable game deployment, runs the test, preserves game diagnostics and tears
+down the containers. See that workflow for the BYOND, rust-g, Dreamluau, database and deployment
+setup needed to run it locally.
+
+Once those prerequisites are prepared and the agent and mock provider are listening on loopback,
+invoke the runner against the disposable deployment:
 
 ```sh
-python3 tools/ai_agent_smoke/fault_proxy.py \
-  --listen 0.0.0.0 --port 8081 \
-  --upstream http://tgstation-agent:8000 --mode-file /smoke/mode
+python3 tools/ai_agent_smoke/run_smoke.py \
+  --game-dir ai_smoke_test \
+  --agent-url http://127.0.0.1:8000 \
+  --provider-url http://127.0.0.1:8080
 ```
 
-Configure the test game's `AI_AGENT_URL` to point to this proxy. Replace the mode file atomically
-between phases:
+The runner supplies `AI_AGENT_SMOKE=1`, the test token and the integration configuration only to
+that game, and restores the deployment's original config on exit. The deployment's
+`data/ai_agent_smoke` directory must not already exist. The runner does not start or clean up
+external services; the CI workflow owns their lifecycle.
+
+## Fault proxy
+
+The runner starts `fault_proxy.py` on loopback and atomically changes its mode between phases:
 
 - `forward` forwards `/reset` and `/tick` to the real test agent.
 - `unavailable` closes connections without an HTTP response.
@@ -21,16 +42,13 @@ between phases:
 
 Missing or invalid mode files return HTTP 503; upstream connection failures return HTTP 502.
 Only the content type and bearer authorization headers are forwarded. The proxy does not log
-request bodies or headers. The upstream timeout defaults to 15 seconds; align it with the test
-agent's generation deadline and the game's HTTP timeout. The external runner must coordinate
-phase changes with the game's in-flight request and enforce its own deadlines; a phase change
-cannot alter an existing request.
+request bodies or headers. `GET /status` returns per-mode, per-path in-flight and completed request
+counts, without request data. These are transport observations, not proof that the game processed a
+response; the driver also checks subsystem retry, lock release and recovery. A mode change cannot
+alter a request already assigned to an earlier mode.
 
-Run the proxy tests with:
+Run the tooling tests with:
 
 ```sh
 python3 -m unittest discover -s tools/ai_agent_smoke -p 'test_*.py'
 ```
-
-The opt-in game driver, observation of actual radio execution and subsequent action results,
-runtime detection, orchestration, and CI integration remain outstanding.

@@ -1,0 +1,103 @@
+name: AI Agent Game Smoke
+
+on:
+  workflow_call:
+    inputs:
+      map_config:
+        required: true
+        type: string
+
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    permissions:
+      contents: read
+    env:
+      COMPOSE_PROJECT_NAME: ai-agent-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Checkout the agent smoke fixture
+        uses: actions/checkout@v7
+        with:
+          repository: flashdim/tgstation-agent
+          ref: 0fa76ae3728e5149a541fa32bea3db38cb7d3743
+          path: agent-service
+          persist-credentials: false
+
+      - name: Configure BYOND version
+        uses: ./.github/actions/configure_byond_version
+
+      - name: Restore or install BYOND
+        uses: ./.github/actions/restore_or_install_byond
+
+      - name: Install rust-g
+        run: bash tools/ci/install_rust_g.sh
+
+      - name: Install dreamluau
+        run: bash tools/ci/install_dreamluau.sh
+
+      - name: Download compiled game
+        uses: actions/download-artifact@v8
+        with:
+          name: build-artifact-${{ env.BYOND_MAJOR }}-${{ env.BYOND_MINOR }}
+          path: ./
+
+      - name: Set up database
+        run: |
+          set -e
+          sudo systemctl start mysql
+          mysql --defaults-extra-file=tools/ci/mysql_config.cnf -e 'CREATE DATABASE tg_ci;'
+          mysql --defaults-extra-file=tools/ci/mysql_config.cnf tg_ci < SQL/tgstation_schema.sql
+          mysql --defaults-extra-file=tools/ci/mysql_config.cnf -e 'CREATE DATABASE tg_ci_prefixed;'
+          mysql --defaults-extra-file=tools/ci/mysql_config.cnf tg_ci_prefixed < SQL/tgstation_schema_prefixed.sql
+
+      - name: Run smoke tooling tests
+        run: python3 -m unittest discover -s tools/ai_agent_smoke -p 'test_*.py'
+
+      - name: Start isolated agent and mock provider
+        run: |
+          set -e
+          docker compose -f agent-service/compose.smoke.yaml -f tools/ai_agent_smoke/compose.ci.yaml \
+            up -d --wait --wait-timeout 120 --build tgstation-agent mock-provider
+          agent=$(docker compose -f agent-service/compose.smoke.yaml -f tools/ai_agent_smoke/compose.ci.yaml port tgstation-agent 8000)
+          provider=$(docker compose -f agent-service/compose.smoke.yaml -f tools/ai_agent_smoke/compose.ci.yaml port mock-provider 8080)
+          echo "SMOKE_AGENT_URL=http://$agent" >> "$GITHUB_ENV"
+          echo "SMOKE_PROVIDER_URL=http://$provider" >> "$GITHUB_ENV"
+
+      - name: Prepare disposable game
+        env:
+          MAP_CONFIG: ${{ inputs.map_config }}
+        run: |
+          set -e
+          tools/deploy.sh ai_smoke_test
+          mkdir -p ai_smoke_test/config ai_smoke_test/data
+          cp tools/ci/ci_config.txt ai_smoke_test/config/config.txt
+          printf '%s\n' "$MAP_CONFIG" > ai_smoke_test/config/maps.txt
+          cp _maps/map_jsons/deltastation.json ai_smoke_test/data/next_map.json
+
+      - name: Run game smoke
+        run: |
+          set -e
+          source "$HOME/BYOND/byond/bin/byondsetup"
+          python3 tools/ai_agent_smoke/run_smoke.py --game-dir ai_smoke_test \
+            --agent-url "$SMOKE_AGENT_URL" --provider-url "$SMOKE_PROVIDER_URL"
+
+      - name: Preserve game diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: ai-agent-smoke-diagnostics
+          path: |
+            ai_smoke_test/data/logs/ci/
+            ai_smoke_test/data/unit_tests.json
+          retention-days: 1
+          if-no-files-found: ignore
+
+      - name: Stop isolated services
+        if: always()
+        run: |
+          if [ -f agent-service/compose.smoke.yaml ]; then
+            docker compose -f agent-service/compose.smoke.yaml -f tools/ai_agent_smoke/compose.ci.yaml down --volumes
+          fi

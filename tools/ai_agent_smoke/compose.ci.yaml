@@ -1,0 +1,9 @@
+# Bind the isolated fixtures to loopback only; Docker assigns unused host ports.
+services:
+  tgstation-agent:
+    ports:
+      - "127.0.0.1::8000"
+
+  mock-provider:
+    ports:
+      - "127.0.0.1::8080"

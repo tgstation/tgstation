@@ -107,6 +107,7 @@
 #include "achievements.dm"
 #include "ai_agent_config.dm"
 #include "ai_agent_lifecycle.dm"
+#include "ai_agent_smoke.dm"
 #include "ai_clientless.dm"
 #include "alerts.dm"
 #include "anchored_mobs.dm"

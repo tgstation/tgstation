@@ -3,13 +3,16 @@
 
 import argparse
 import http.client
+import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from threading import Lock
 from urllib.parse import urlsplit
 
 MAX_BODY = 65536
 MODES = frozenset(("forward", "unavailable", "malformed"))
+PATHS = ("/reset", "/tick")
 
 
 class SmokeProxy(ThreadingHTTPServer):
@@ -29,6 +32,9 @@ class SmokeProxy(ThreadingHTTPServer):
         self.upstream_port = parsed.port or 80
         self.mode_file = Path(mode_file)
         self.upstream_timeout = timeout
+        self.lock = Lock()
+        self.in_flight = {mode: dict.fromkeys(PATHS, 0) for mode in MODES}
+        self.completed = {mode: dict.fromkeys(PATHS, 0) for mode in MODES}
         super().__init__(address, SmokeHandler)
 
 
@@ -46,8 +52,19 @@ class SmokeHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def do_GET(self):
+        if self.path != "/status":
+            self.respond(404, b'{"error":"unknown path"}')
+            return
+        with self.server.lock:
+            status = {
+                "in_flight": {mode: counts.copy() for mode, counts in self.server.in_flight.items()},
+                "completed": {mode: counts.copy() for mode, counts in self.server.completed.items()},
+            }
+        self.respond(200, json.dumps(status, separators=(",", ":")).encode())
+
     def do_POST(self):
-        if self.path not in ("/reset", "/tick"):
+        if self.path not in PATHS:
             self.respond(404, b'{"error":"unknown path"}')
             return
         try:
@@ -71,31 +88,38 @@ class SmokeHandler(BaseHTTPRequestHandler):
             self.respond(400, b'{"error":"incomplete body"}')
             return
 
-        if mode == "unavailable":
-            self.close_connection = True
-            return
-        if mode == "malformed" and self.path == "/tick":
-            self.respond(200, b'{"version":1,"tick_id":')
-            return
-
-        headers = {"Content-Type": self.headers.get("Content-Type", "application/json")}
-        if self.headers.get("Authorization"):
-            headers["Authorization"] = self.headers["Authorization"]
-        connection = http.client.HTTPConnection(
-            self.server.upstream_host, self.server.upstream_port, timeout=self.server.upstream_timeout
-        )
+        with self.server.lock:
+            self.server.in_flight[mode][self.path] += 1
         try:
-            connection.request("POST", self.path, body, headers)
-            response = connection.getresponse()
-            response_body = response.read(MAX_BODY + 1)
-            if len(response_body) > MAX_BODY:
-                self.respond(502, b'{"error":"upstream response too large"}')
+            if mode == "unavailable":
+                self.close_connection = True
                 return
-            self.respond(response.status, response_body, response.getheader("Content-Type", "application/json"))
-        except (OSError, http.client.HTTPException):
-            self.respond(502, b'{"error":"upstream unavailable"}')
+            if mode == "malformed" and self.path == "/tick":
+                self.respond(200, b'{"version":1,"tick_id":')
+                return
+
+            headers = {"Content-Type": self.headers.get("Content-Type", "application/json")}
+            if self.headers.get("Authorization"):
+                headers["Authorization"] = self.headers["Authorization"]
+            connection = http.client.HTTPConnection(
+                self.server.upstream_host, self.server.upstream_port, timeout=self.server.upstream_timeout
+            )
+            try:
+                connection.request("POST", self.path, body, headers)
+                response = connection.getresponse()
+                response_body = response.read(MAX_BODY + 1)
+                if len(response_body) > MAX_BODY:
+                    self.respond(502, b'{"error":"upstream response too large"}')
+                    return
+                self.respond(response.status, response_body, response.getheader("Content-Type", "application/json"))
+            except (OSError, http.client.HTTPException):
+                self.respond(502, b'{"error":"upstream unavailable"}')
+            finally:
+                connection.close()
         finally:
-            connection.close()
+            with self.server.lock:
+                self.server.in_flight[mode][self.path] -= 1
+                self.server.completed[mode][self.path] += 1
 
 
 def main():
