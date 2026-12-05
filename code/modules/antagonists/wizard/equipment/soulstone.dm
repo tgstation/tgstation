@@ -288,6 +288,8 @@
 	. = ..()
 	if(IS_CULTIST(user) || HAS_MIND_TRAIT(user, TRAIT_MAGICALLY_GIFTED) || user.stat == DEAD)
 		. += extra_desc
+	if(user.has_status_effect(/datum/status_effect/ghoul/cult))
+		. += span_cult_italic("You can transfer your consciousness into [src] by clicking on it.")
 
 /obj/structure/constructshell/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
 	if(!istype(tool, /obj/item/soulstone))
