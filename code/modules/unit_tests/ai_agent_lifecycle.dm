@@ -1966,7 +1966,7 @@
 	TEST_ASSERT_EQUAL(sent["dropped_events"], 1, "Overflow must be reported to the agent")
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "The in-flight batch must be separate from new arrivals")
 	for(var/text in list("D", "E", "F"))
-		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = text))
+		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = text, "event_id" = "e[text]"))
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	recovered.copy_recovery_state(controller)
 	recovered.test_payload = controller.test_payload
@@ -1984,7 +1984,7 @@
 	request = controller.in_flight_request
 	sent = json_decode(request.body)
 	TEST_ASSERT_EQUAL(sent["dropped_events"], 4, "Retries must carry unacknowledged drop counts")
-	TEST_ASSERT_EQUAL(sent["events"][1]["event_id"], "eE", "Restored events must retain their original event IDs")
+	TEST_ASSERT_EQUAL(sent["events"][1]["event_id"], "eE", "Queued events must retain their original event IDs")
 	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "G"))
 	var/obj/item/aicard/card = allocate(/obj/item/aicard)
 	ai.forceMove(card)
@@ -2017,7 +2017,7 @@
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
 	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
-	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "Keep until acknowledged"))
+	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "Keep until acknowledged", "event_id" = "retry1"))
 	ai.dropped_events = 2
 	controller.refuse_start = TRUE
 	controller.fire()
@@ -2034,10 +2034,13 @@
 		controller.fire()
 		var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
 		TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Retry must move its batch out of the pending queue")
+		var/list/request_payload = json_decode(request.body)
+		TEST_ASSERT_EQUAL(request_payload["events"][1]["event_id"], "retry1", "Retried events must retain their original ID")
 		request.complete = TRUE
 		request._raw_response = response
 		controller.fire()
 		TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Timeout, malformed and uncorrelated responses must restore events")
+		TEST_ASSERT_EQUAL(ai.pending_events[1]["event_id"], "retry1", "Restoration must retain the event ID")
 		TEST_ASSERT_EQUAL(ai.dropped_events, 2, "Failed delivery must not lose or duplicate drop accounting")
 		TEST_ASSERT(controller.next_request_time > world.time, "Failed event delivery must respect backoff")
 
