@@ -9,6 +9,19 @@
 /datum/unit_test/ai_agent_smoke/Destroy()
 	if(original_telecomms)
 		GLOB.telecomm_machines = original_telecomms
+	if(world.GetConfig("env", "AI_AGENT_SMOKE") == "1")
+		CONFIG_SET(flag/ai_agent_enabled, FALSE)
+		SSai_agent.can_fire = FALSE
+		QDEL_NULL(SSai_agent.in_flight_request)
+		SSai_agent.in_flight_ai = null
+		var/mob/living/silicon/ai/agent_controlled/ai = SSai_agent.agent_ai
+		SSai_agent.agent_ai = null
+		if(!QDELETED(ai))
+			UnregisterSignal(ai, COMSIG_MOB_SAY)
+			if(ai.mind)
+				ai.mind.set_assigned_role(SSjob.get_job_type(/datum/job/unassigned))
+				QDEL_NULL(ai.mind)
+			qdel(ai)
 	return ..()
 
 /datum/unit_test/ai_agent_smoke/Run()
