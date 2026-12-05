@@ -17,8 +17,10 @@
 	var/multi_tile = FALSE
 	/// The type path of the airlock once completed (solid version)
 	var/airlock_type = /obj/machinery/door/airlock
+	var/airlock_type_circuit = /obj/machinery/door/airlock/shell
 	/// The type path of the airlock once completed (glass version)
 	var/glass_type = /obj/machinery/door/airlock/glass
+	var/glass_type_circuit = /obj/machinery/door/airlock/shell/glass
 	/// FALSE = glass can be installed. TRUE = glass is already installed.
 	var/glass = FALSE
 	/// Whether to heat-proof the finished airlock
@@ -343,22 +345,30 @@
 
 /obj/structure/door_assembly/proc/finish_door()
 	var/obj/machinery/door/airlock/door
-	if(glass)
-		door = new glass_type( loc )
+	if(!electronics.shell)
+		if(glass)
+			door = new glass_type( loc )
+		else
+			door = new airlock_type( loc )
 	else
-		door = new airlock_type( loc )
-	door.setDir(dir)
-	door.unres_sides = electronics.unres_sides
-	door.electronics = electronics
-	door.heat_proof = heat_proof_finished
-	door.security_level = 0
-	if(electronics.shell)
+		// Handle the creation of a circuit door instead
+		if(glass)
+			door = new glass_type_circuit( loc )
+		else
+			door = new airlock_type_circuit( loc )
+		// Copy the icon or variant assemblies or RCD wont work.
+		door.icon = icon
 		door.AddComponent( \
 			/datum/component/shell, \
 			unremovable_circuit_components = list(new /obj/item/circuit_component/airlock, new /obj/item/circuit_component/airlock_access_event, new /obj/item/circuit_component/remotecam/airlock), \
 			capacity = SHELL_CAPACITY_LARGE, \
 			shell_flags = SHELL_FLAG_ALLOW_FAILURE_ACTION|SHELL_FLAG_REQUIRE_ANCHOR \
 		)
+	door.setDir(dir)
+	door.unres_sides = electronics.unres_sides
+	door.electronics = electronics
+	door.heat_proof = heat_proof_finished
+	door.security_level = 0
 	if(electronics.one_access)
 		door.req_one_access = electronics.accesses
 	else
