@@ -1,0 +1,20 @@
+# Bind the isolated fixtures to loopback only; Docker assigns unused host ports.
+# The base smoke network is internal, and Docker does not publish ports for
+# internal-only networks, so attach the services to a second network for publishing.
+services:
+  tgstation-agent:
+    ports:
+      - "127.0.0.1::8000"
+    networks:
+      - smoke
+      - published
+
+  mock-provider:
+    ports:
+      - "127.0.0.1::8080"
+    networks:
+      - smoke
+      - published
+
+networks:
+  published: {}

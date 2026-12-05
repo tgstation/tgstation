@@ -68,6 +68,13 @@ jobs:
       map_config: ${{ needs.collect_data.outputs.map_config }}
       max_required_byond_client: ${{ needs.collect_data.outputs.max_required_byond_client }}
 
+  ai_agent_smoke:
+    name: AI Agent Game Smoke
+    needs: [collect_data, setup_build_artifacts]
+    uses: ./.github/workflows/ai_agent_smoke.yml
+    with:
+      map_config: ${{ needs.collect_data.outputs.map_config }}
+
   run_alternate_tests:
     name: Alternate Tests
     if: needs.collect_data.outputs.alternate_tests != '[]'
@@ -92,6 +99,7 @@ jobs:
         compile_all_maps,
         run_all_tests,
         run_alternate_tests,
+        ai_agent_smoke,
         run_linters,
         check_navmap_bakes,
       ]

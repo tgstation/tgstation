@@ -1,0 +1,214 @@
+#!/usr/bin/env python3
+"""Run the opt-in game smoke test against isolated local agent services."""
+
+import argparse
+import json
+import os
+import subprocess
+import threading
+import time
+import urllib.request
+from pathlib import Path
+from urllib.parse import urlsplit
+
+from fault_proxy import SmokeProxy
+
+TOKEN = "smoke-test-token"
+MARKER = "[smoke] respond"
+TEST_NAME = "/datum/unit_test/ai_agent_smoke"
+
+
+def local_origin(value):
+    parsed = urlsplit(value)
+    if (
+        parsed.scheme != "http"
+        or parsed.hostname not in ("127.0.0.1", "localhost")
+        or parsed.username is not None
+        or parsed.password is not None
+        or parsed.path not in ("", "/")
+        or parsed.query
+        or parsed.fragment
+    ):
+        raise ValueError("service URLs must be local HTTP origins without credentials or paths")
+    parsed.port  # Validate the port before starting the game.
+    return value.rstrip("/")
+
+
+def read_json(url):
+    with urllib.request.urlopen(url, timeout=3) as response:
+        body = response.read(1024 * 1024 + 1)
+    if len(body) > 1024 * 1024:
+        raise ValueError("smoke service response is too large")
+    return json.loads(body)
+
+
+def verify_observations(observations, expected_round):
+    if not isinstance(observations, list):
+        raise ValueError("provider observations are not a list")
+    counts = {}
+    for observation in observations:
+        if not isinstance(observation, dict):
+            raise ValueError("provider observation is not an object")
+        round_id = observation.get("round_id")
+        if not isinstance(round_id, str) or not round_id:
+            raise ValueError("provider observation has no round ID")
+        if round_id != expected_round:
+            continue
+        tick_id = observation.get("tick_id")
+        if not isinstance(tick_id, int) or isinstance(tick_id, bool) or tick_id <= 0:
+            raise ValueError("provider observation has no valid tick ID")
+        counts.setdefault(round_id, [set(), set()])
+        for event in observation.get("events", []):
+            if (
+                isinstance(event, dict)
+                and event.get("type") == "radio"
+                and isinstance(event.get("text"), str)
+                and event["text"].endswith(f">{MARKER}</crew_radio>")
+            ):
+                counts[round_id][0].add(tick_id)
+        for result in observation.get("action_results", []):
+            if isinstance(result, dict) and result.get("type") == "say_radio" and result.get("ok") is True:
+                counts[round_id][1].add(tick_id)
+    for event_ticks, result_ticks in counts.values():
+        stage = 0
+        for tick in sorted(event_ticks | result_ticks):
+            if stage in (0, 2) and tick in event_ticks:
+                stage += 1
+            elif stage in (1, 3) and tick in result_ticks:
+                stage += 1
+            if stage == 4:
+                return True
+    return False
+
+
+def write_mode(path, mode):
+    temporary = path.with_name("mode.next")
+    temporary.write_text(mode, encoding="ascii")
+    temporary.replace(path)
+
+
+def wait_until(predicate, game, deadline, description):
+    while time.monotonic() < deadline:
+        if predicate():
+            return
+        if game.poll() is not None:
+            raise RuntimeError(f"game exited before {description} (exit {game.returncode})")
+        time.sleep(0.1)
+    raise TimeoutError(f"timed out waiting for {description}")
+
+
+def run(game_dir, agent_url, provider_url, dreamdaemon, timeout):
+    agent_url = local_origin(agent_url)
+    provider_url = local_origin(provider_url)
+    if read_json(agent_url + "/health").get("status") != "ok":
+        raise RuntimeError("agent health check failed")
+    if read_json(provider_url + "/health").get("ok") is not True:
+        raise RuntimeError("mock provider health check failed")
+
+    game_dir = Path(game_dir).resolve()
+    config = game_dir / "config" / "config.txt"
+    original_config = config.read_bytes()
+    if (game_dir / "data" / "logs" / "ci" / "clean_run.lk").exists() or (
+        game_dir / "data" / "unit_tests.json"
+    ).exists():
+        raise ValueError("game deployment contains stale test evidence")
+    smoke_dir = game_dir / "data" / "ai_agent_smoke"
+    smoke_dir.mkdir()
+    mode_file = smoke_dir / "mode"
+    write_mode(mode_file, "forward")
+    proxy = SmokeProxy(("127.0.0.1", 0), agent_url, mode_file, 15)
+    thread = threading.Thread(target=proxy.serve_forever)
+    thread.start()
+    game = None
+    try:
+        with config.open("ab") as config_file:
+            config_file.write(
+                (
+                    "\nAI_AGENT_ENABLED\nALLOW_AI\n"
+                    f"AI_AGENT_URL http://127.0.0.1:{proxy.server_port}\n"
+                    "AI_AGENT_TICK_INTERVAL_DS 30\nAI_AGENT_TIMEOUT_SECONDS 15\n"
+                ).encode("ascii")
+            )
+        env = os.environ.copy()
+        env.update({"AI_AGENT_SMOKE": "1", "AGENT_TOKEN": TOKEN})
+        game = subprocess.Popen(
+            [dreamdaemon, "tgstation.dmb", "-close", "-trusted", "-verbose", "-params", "log-directory=ci"],
+            cwd=game_dir,
+            env=env,
+        )
+        overall_deadline = time.monotonic() + timeout
+
+        def wait(predicate, description, phase_timeout=90):
+            wait_until(predicate, game, min(overall_deadline, time.monotonic() + phase_timeout), description)
+
+        def phase(name, mode, phase_timeout=90):
+            wait(lambda: (smoke_dir / name).is_file(), f"game phase {name}", phase_timeout)
+            write_mode(mode_file, mode)
+            (smoke_dir / f"{name}.ack").write_text("ready", encoding="ascii")
+
+        phase("unavailable", "unavailable", phase_timeout=600)
+        phase("forward", "forward")
+        with proxy.lock:
+            unavailable = proxy.completed["unavailable"]["/tick"]
+        if not unavailable:
+            raise RuntimeError("the proxy did not receive an unavailable tick")
+        phase("malformed", "malformed")
+        phase("recovery", "forward", phase_timeout=180)
+        with proxy.lock:
+            malformed = proxy.completed["malformed"]["/tick"]
+        if malformed < 2:
+            raise RuntimeError("the proxy did not deliver both malformed tick responses")
+        wait(lambda: (smoke_dir / "results").is_file(), "game radio recovery")
+        round_id = (smoke_dir / "results.round").read_text(encoding="utf-8").strip()
+        if not round_id or len(round_id) > 128:
+            raise RuntimeError("game did not report a valid smoke round ID")
+        wait(
+            lambda: verify_observations(read_json(provider_url + "/observations"), round_id),
+            "provider action results",
+        )
+        (smoke_dir / "results.ack").write_text("ready", encoding="ascii")
+        wait(lambda: (smoke_dir / "complete").is_file(), "game smoke completion")
+
+        remaining = overall_deadline - time.monotonic()
+        if remaining <= 0:
+            raise TimeoutError("timed out waiting for the game to shut down")
+        try:
+            exit_code = game.wait(timeout=remaining)
+        except subprocess.TimeoutExpired as exc:
+            raise TimeoutError("timed out waiting for the game to shut down") from exc
+        if exit_code:
+            raise RuntimeError(f"game exited with status {exit_code}")
+        if not (game_dir / "data" / "logs" / "ci" / "clean_run.lk").is_file():
+            raise RuntimeError("game did not produce the runtime-free clean-run sentinel")
+        results = json.loads((game_dir / "data" / "unit_tests.json").read_text(encoding="utf-8"))
+        if results.get(TEST_NAME, {}).get("status") != 0:
+            raise RuntimeError("the game smoke unit test did not pass")
+    finally:
+        if game is not None and game.poll() is None:
+            game.terminate()
+            try:
+                game.wait(timeout=10)
+            except subprocess.TimeoutExpired:
+                game.kill()
+                game.wait()
+        proxy.shutdown()
+        thread.join()
+        proxy.server_close()
+        config.write_bytes(original_config)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--game-dir", required=True, help="Prepared, disposable TG deployment directory")
+    parser.add_argument("--agent-url", required=True, help="Loopback URL of the isolated smoke agent")
+    parser.add_argument("--provider-url", required=True, help="Loopback URL of the isolated mock provider")
+    parser.add_argument("--dreamdaemon", default="DreamDaemon")
+    parser.add_argument("--timeout", type=int, default=3000, help="Overall deadline in seconds")
+    args = parser.parse_args()
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
+    run(args.game_dir, args.agent_url, args.provider_url, args.dreamdaemon, args.timeout)
+
+
+if __name__ == "__main__":
+    main()
