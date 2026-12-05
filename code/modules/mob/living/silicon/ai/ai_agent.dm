@@ -173,6 +173,9 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	var/atom/movable/original_speaker = speaker.GetSource() || speaker
 	if(original_speaker == src)
 		return
+	// Poly's headset can make its repeated squawks look like crew radio; filter the actual mob, not its display name or text.
+	if(istype(original_speaker, /mob/living/basic/parrot/poly))
+		return
 	var/obj/effect/overlay/holo_pad_hologram/hologram = original_speaker
 	if(istype(hologram))
 		var/obj/machinery/holopad/active_pad = current
