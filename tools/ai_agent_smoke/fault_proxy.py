@@ -1,0 +1,121 @@
+#!/usr/bin/env python3
+"""Test-only HTTP proxy for injecting failures between TG and the agent."""
+
+import argparse
+import http.client
+import os
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import urlsplit
+
+MAX_BODY = 65536
+MODES = frozenset(("forward", "unavailable", "malformed"))
+
+
+class SmokeProxy(ThreadingHTTPServer):
+    def __init__(self, address, upstream, mode_file, timeout):
+        parsed = urlsplit(upstream)
+        if (
+            parsed.scheme != "http"
+            or not parsed.hostname
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in ("", "/")
+            or parsed.query
+            or parsed.fragment
+        ):
+            raise ValueError("upstream must be an HTTP origin without credentials or a path")
+        self.upstream_host = parsed.hostname
+        self.upstream_port = parsed.port or 80
+        self.mode_file = Path(mode_file)
+        self.upstream_timeout = timeout
+        super().__init__(address, SmokeHandler)
+
+
+class SmokeHandler(BaseHTTPRequestHandler):
+    server: SmokeProxy
+
+    def log_message(self, format, *args):
+        # Request headers and bodies can contain credentials or game data.
+        return
+
+    def respond(self, status, body, content_type="application/json"):
+        self.send_response(status)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def do_POST(self):
+        if self.path not in ("/reset", "/tick"):
+            self.respond(404, b'{"error":"unknown path"}')
+            return
+        try:
+            length = int(self.headers["Content-Length"])
+            if not 0 <= length <= MAX_BODY:
+                raise ValueError("invalid length")
+        except (KeyError, ValueError):
+            self.respond(400, b'{"error":"invalid content length"}')
+            return
+
+        try:
+            mode = self.server.mode_file.read_text(encoding="ascii").strip()
+        except (OSError, UnicodeError):
+            self.respond(503, b'{"error":"cannot read smoke mode"}')
+            return
+        if mode not in MODES:
+            self.respond(503, b'{"error":"invalid smoke mode"}')
+            return
+        body = self.rfile.read(length)
+        if len(body) != length:
+            self.respond(400, b'{"error":"incomplete body"}')
+            return
+
+        if mode == "unavailable":
+            self.close_connection = True
+            return
+        if mode == "malformed" and self.path == "/tick":
+            self.respond(200, b'{"version":1,"tick_id":')
+            return
+
+        headers = {"Content-Type": self.headers.get("Content-Type", "application/json")}
+        if self.headers.get("Authorization"):
+            headers["Authorization"] = self.headers["Authorization"]
+        connection = http.client.HTTPConnection(
+            self.server.upstream_host, self.server.upstream_port, timeout=self.server.upstream_timeout
+        )
+        try:
+            connection.request("POST", self.path, body, headers)
+            response = connection.getresponse()
+            response_body = response.read(MAX_BODY + 1)
+            if len(response_body) > MAX_BODY:
+                self.respond(502, b'{"error":"upstream response too large"}')
+                return
+            self.respond(response.status, response_body, response.getheader("Content-Type", "application/json"))
+        except (OSError, http.client.HTTPException):
+            self.respond(502, b'{"error":"upstream unavailable"}')
+        finally:
+            connection.close()
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--listen", default="127.0.0.1")
+    parser.add_argument("--port", type=int, default=8081)
+    parser.add_argument("--upstream", required=True, help="Test agent HTTP origin")
+    parser.add_argument("--mode-file", required=True, help="File containing forward, unavailable, or malformed")
+    parser.add_argument("--timeout", type=float, default=15)
+    args = parser.parse_args()
+    if args.timeout <= 0:
+        parser.error("--timeout must be positive")
+    if not os.path.isfile(args.mode_file):
+        parser.error("--mode-file must exist before startup")
+    server = SmokeProxy((args.listen, args.port), args.upstream, args.mode_file, args.timeout)
+    try:
+        server.serve_forever()
+    finally:
+        server.server_close()
+
+
+if __name__ == "__main__":
+    main()
