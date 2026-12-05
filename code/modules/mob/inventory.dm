@@ -375,7 +375,7 @@
 /mob/proc/drop_all_held_items(willing = FALSE)
 	. = list()
 	for(var/obj/item/I in held_items)
-		. |= dropItemToGround(I, willing)
+		. |= dropItemToGround(I, willing = willing)
 	. -= null
 
 //Here lie drop_from_inventory and before_item_take, already forgotten and not missed.

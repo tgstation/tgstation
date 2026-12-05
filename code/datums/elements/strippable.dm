@@ -122,11 +122,13 @@
 		return FALSE
 
 	if (ismob(source))
+		var/mob/mob_source = source
+		if(HAS_TRAIT(source, TRAIT_NO_FORCED_DROP) && (item in mob_source.held_items))
+			return FALSE
 		if(SEND_SIGNAL(user, COMSIG_TRY_STRIP, source, item) & COMPONENT_CANT_STRIP)
 			return FALSE
 		if(SEND_SIGNAL(source, COMSIG_BEING_STRIPPED, user, item) & COMPONENT_CANT_STRIP)
 			return FALSE
-		var/mob/mob_source = source
 		if (!item.canStrip(user, mob_source))
 			return FALSE
 
