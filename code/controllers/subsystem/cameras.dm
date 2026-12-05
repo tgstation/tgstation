@@ -264,15 +264,21 @@ SUBSYSTEM_DEF(cameras)
 
 /// Returns list of available cameras, ready to use for UIs displaying list of them
 /// The format is: list("name" = "camera.c_tag", ref = REF(camera))
-/datum/controller/subsystem/cameras/proc/get_available_cameras_data(list/networks_available, list/z_levels_available)
+/datum/controller/subsystem/cameras/proc/get_available_cameras_data(list/networks_available, list/z_levels_available, include_position = FALSE)
 	var/list/available_cameras_data = list()
 	for(var/obj/machinery/camera/camera as anything in get_filtered_and_sorted_cameras(networks_available, z_levels_available))
-		available_cameras_data += list(list(
-			name = camera.c_tag,
-			ref = REF(camera),
-		))
+		available_cameras_data += list(get_camera_ui_data(camera))
 
 	return available_cameras_data
+
+/datum/controller/subsystem/cameras/proc/get_camera_ui_data(obj/machinery/camera/camera)
+	var/list/camera_ui_data = list()
+	var/turf/camera_turf = get_turf(camera)
+	camera_ui_data["name"] = camera.c_tag
+	camera_ui_data["ref"] = REF(camera)
+	camera_ui_data["mobile"] = camera.mobile
+	camera_ui_data["position"] = list("x" = camera_turf?.x, "y" = camera_turf?.y, "z" = camera_turf?.z)
+	return camera_ui_data
 
 /**
  * get_available_camera_by_tag_list
@@ -306,8 +312,6 @@ SUBSYSTEM_DEF(cameras)
 
 /// Checks if the `camera_to_check` meets the requirements of availability.
 /datum/controller/subsystem/cameras/proc/is_camera_available(obj/machinery/camera/camera_to_check, list/networks_available, list/z_levels_available)
-	PRIVATE_PROC(TRUE)
-
 	if(!camera_to_check.c_tag)
 		return FALSE
 
