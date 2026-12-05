@@ -2,6 +2,13 @@
 ## When enabled, fill an unclaimed AI job at round start and reset the agent service.
 ## Human job assignments take priority. AI job limits and ALLOW_AI still apply.
 ## Tick requests include current laws/status, camera perception and buffered speech/law-change events.
+## Public first-time crew arrivals are queued for agent greetings; existing automatic arrival
+## announcements and ghost notifications are unchanged.
+## Late arrivals wait for character setup and, when in transit, the arrivals shuttle's move to
+## its destination. Disconnects, deaths or a shuttle that never arrives can prevent the event.
+## Greetings are best effort and depend on the agent service's greeting support.
+## The agent must accept human_arrival events before this integration is enabled. Disable the
+## integration before rolling back to a receiver that does not support them.
 ## The optional top-level station_name is omitted until GLOB.station_name is initialized, then
 ## reflects the current sanitized name (up to 80 Unicode characters) on each tick.
 ## Deploy service support for this protocol field before enabling the integration; older service
