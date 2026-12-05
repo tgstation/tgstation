@@ -1419,6 +1419,19 @@
 	previous = null
 	return ..()
 
+/// Clears a test mind's allocated job so the mind cannot keep it from being garbage collected.
+/datum/ai_agent_test_role_guard
+	var/datum/mind/mind
+
+/datum/ai_agent_test_role_guard/New(datum/mind/mind)
+	. = ..()
+	src.mind = mind
+
+/datum/ai_agent_test_role_guard/Destroy()
+	mind.assigned_role = null
+	mind = null
+	return ..()
+
 /datum/unit_test/ai_agent_latejoin_signals
 
 /datum/unit_test/ai_agent_latejoin_signals/Run()
@@ -1435,6 +1448,7 @@
 	crew.mind.late_joiner = TRUE
 	var/datum/job/assistant/job = allocate(/datum/job/assistant)
 	crew.mind.assigned_role = job
+	allocate(/datum/ai_agent_test_role_guard, crew.mind)
 	controller.test_participant_keys[REF(crew)] = "arrival-signal-test-one"
 	fixture.shuttle.mode = SHUTTLE_CALL
 
@@ -1513,6 +1527,7 @@
 	crew.mind = allocate(/datum/mind)
 	var/datum/job/assistant/job = allocate(/datum/job/assistant)
 	crew.mind.assigned_role = job
+	allocate(/datum/ai_agent_test_role_guard, crew.mind)
 	crew.real_name = "<b>Arrival Tester</b>"
 	controller.test_participant_keys[REF(crew)] = "participant-one"
 
@@ -1616,6 +1631,7 @@
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	crew.mind = allocate(/datum/mind)
 	crew.mind.assigned_role = allocate(/datum/job/assistant)
+	allocate(/datum/ai_agent_test_role_guard, crew.mind)
 
 	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
 	TEST_ASSERT_EQUAL(announcement_count, 1, "An active agent must not suppress the automatic arrival broadcast")
