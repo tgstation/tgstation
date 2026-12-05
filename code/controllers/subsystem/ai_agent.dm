@@ -21,6 +21,8 @@ SUBSYSTEM_DEF(ai_agent)
 	var/in_flight_control_generation = 0
 	var/list/in_flight_events = list()
 	var/in_flight_dropped_events = 0
+	var/list/arrival_participants = list()
+	var/next_arrival_id = 1
 	var/round_generation = 0
 	var/round_id
 	var/in_flight_generation = 0
@@ -56,6 +58,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	in_flight_control_generation = previous.in_flight_control_generation
 	in_flight_events = previous.in_flight_events
 	in_flight_dropped_events = previous.in_flight_dropped_events
+	arrival_participants = previous.arrival_participants
+	next_arrival_id = previous.next_arrival_id
 	can_fire = previous.can_fire
 	round_generation = previous.round_generation
 	round_id = previous.round_id
@@ -87,6 +91,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	can_fire = TRUE
 	round_generation++
 	round_id = "ai-agent-[world.realtime]-[round_generation]"
+	arrival_participants = list()
+	next_arrival_id = 1
 	last_tick_response_at = null
 	last_tick_response_id = null
 	agent_ai?.clear_agent_events()
@@ -119,7 +125,58 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		report_failure("No AI spawn point; leaving the AI job unfilled.")
 		return
 	var/atom/destination = ai_job.get_roundstart_spawn_point()
-	fill_job(ai_job, destination)
+	if(fill_job(ai_job, destination))
+		capture_roundstart_arrivals()
+
+/datum/controller/subsystem/ai_agent/proc/has_active_agent()
+	return CONFIG_GET(flag/ai_agent_enabled) && !QDELETED(agent_ai) && agent_ai.is_agent_controlled && \
+		!agent_ai.client && !agent_ai.key && agent_ai.stat != DEAD
+
+/datum/controller/subsystem/ai_agent/proc/arrival_participant_key(mob/living/carbon/human/participant)
+	if(!participant.client || participant.client.mob != participant)
+		return null
+	return participant.ckey
+
+/datum/controller/subsystem/ai_agent/proc/capture_roundstart_arrivals()
+	for(var/mob/possible_participant as anything in GLOB.player_list)
+		if(!ishuman(possible_participant))
+			continue
+		var/mob/living/carbon/human/participant = possible_participant
+		if(!participant.ckey || !(participant.ckey in GLOB.joined_player_list) || !is_station_level(participant.z))
+			continue
+		capture_human_arrival(participant, "round_start")
+
+/// Only public crew admissions reach this proc; account keys remain local and are never serialized.
+/datum/controller/subsystem/ai_agent/proc/capture_human_arrival(mob/living/carbon/human/participant, arrival_kind)
+	if(!has_active_agent() || !istext(round_id) || !length(round_id) || QDELETED(participant) || \
+		!(arrival_kind in list("round_start", "late_join")))
+		return FALSE
+	var/datum/job/job = participant.mind?.assigned_role
+	if(!job || !(job.job_flags & JOB_CREW_MEMBER) || !(job.job_flags & JOB_ANNOUNCE_ARRIVAL) || \
+		(arrival_kind == "round_start" && !(job.job_flags & JOB_CREW_MANIFEST)) || \
+		participant.stat == DEAD || participant.invisibility > INVISIBILITY_NONE || \
+		HAS_TRAIT(participant, TRAIT_UNKNOWN_APPEARANCE) || HAS_TRAIT(participant, TRAIT_INVISIBLE_MAN))
+		return FALSE
+	var/participant_key = arrival_participant_key(participant)
+	if(!participant_key || (participant_key in arrival_participants))
+		return FALSE
+
+	arrival_participants += participant_key
+	var/list/event = list(
+		"type" = "human_arrival",
+		"time" = world.time / 10,
+		"arrival_id" = "arrival_[next_arrival_id++]",
+		"arrival_kind" = arrival_kind,
+	)
+	if(!participant.is_face_obscured() && participant.get_visible_name(FALSE) == participant.real_name)
+		var/arrival_name = trim(agent_ai.sanitize_agent_text(participant.real_name, 80))
+		var/arrival_job = trim(agent_ai.sanitize_agent_text(job.title, 80))
+		if(length(arrival_name))
+			event["arrival_name"] = arrival_name
+		if(length(arrival_job))
+			event["arrival_job"] = arrival_job
+	agent_ai.enqueue_agent_event(event)
+	return TRUE
 
 /datum/controller/subsystem/ai_agent/proc/fill_job(datum/job/ai/ai_job, atom/destination)
 	if(!can_fill_job(ai_job))

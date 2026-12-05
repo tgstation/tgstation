@@ -293,10 +293,11 @@
 		humanc = character //Let's retypecast the var to be human,
 
 	if(humanc) //These procs all expect humans
+		var/first_admission_key = character.ckey && !(character.ckey in GLOB.joined_player_list) ? character.ckey : null
 		if(SSshuttle.arrivals)
-			SSshuttle.arrivals.QueueAnnounce(humanc, rank)
+			SSshuttle.arrivals.QueueAnnounce(humanc, rank, first_admission_key)
 		else
-			announce_arrival(humanc, rank)
+			announce_arrival(humanc, rank, first_latejoin_key = first_admission_key)
 		AddEmploymentContract(humanc)
 
 		humanc.increment_scar_slot()

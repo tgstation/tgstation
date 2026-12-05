@@ -1370,6 +1370,147 @@
 	max_events = null
 	return ..()
 
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival
+	var/list/test_participant_keys = list()
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/arrival_participant_key(mob/living/carbon/human/participant)
+	return test_participant_keys[REF(participant)]
+
+/datum/unit_test/ai_agent_human_arrivals
+
+/datum/unit_test/ai_agent_human_arrivals/Run()
+	var/datum/ai_agent_test_config_guard/guard = allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/ai_agent_test_registration/registration = allocate(/datum/ai_agent_test_registration, ai)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival)
+	controller.agent_ai = ai
+	controller.round_id = "arrival-test-round"
+	controller.reset_complete = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	crew.mind = allocate(/datum/mind)
+	var/datum/job/assistant/job = allocate(/datum/job/assistant)
+	crew.mind.assigned_role = job
+	crew.real_name = "<b>Arrival Tester</b>"
+	controller.test_participant_keys[REF(crew)] = "participant-one"
+
+	TEST_ASSERT(controller.capture_human_arrival(crew, "round_start"), "An authorized first admission must be queued")
+	var/list/first = ai.pending_events[1]
+	TEST_ASSERT_EQUAL(first["type"], "human_arrival", "Arrival events must use the contract variant")
+	TEST_ASSERT_EQUAL(first["arrival_id"], "arrival_1", "Arrival IDs must be round-local and monotonic")
+	TEST_ASSERT_EQUAL(first["arrival_kind"], "round_start", "The initial roster must be labeled round_start")
+	TEST_ASSERT_EQUAL(first["arrival_name"], "Arrival Tester", "Arrival labels must be sanitized")
+	TEST_ASSERT_EQUAL(first["arrival_job"], job.title, "Public job labels must be retained")
+	TEST_ASSERT_NULL(first["source"], "Arrival events must not include generic or persistent identities")
+	TEST_ASSERT_NULL(first["ref"], "Arrival events must not expose references")
+	TEST_ASSERT_NULL(first["text"], "Arrival events must not include generic text")
+	TEST_ASSERT(!findtext(json_encode(first), "participant-one"), "Account keys must never be serialized")
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "A duplicate admission must not be queued")
+
+	controller.test_participant_keys[REF(crew)] = "participant-two"
+	ADD_TRAIT(crew, TRAIT_UNKNOWN_APPEARANCE, TRAIT_GENERIC)
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Concealed arrivals must not be disclosed")
+	REMOVE_TRAIT(crew, TRAIT_UNKNOWN_APPEARANCE, TRAIT_GENERIC)
+	job.job_flags &= ~JOB_ANNOUNCE_ARRIVAL
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Non-public jobs must not generate arrivals")
+	job.job_flags |= JOB_ANNOUNCE_ARRIVAL
+	job.job_flags &= ~JOB_CREW_MANIFEST
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "round_start"), "Round-start identities must be on the public manifest")
+	job.job_flags |= JOB_CREW_MANIFEST
+	crew.invisibility = INVISIBILITY_OBSERVER
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Invisible participants must not generate arrivals")
+	crew.invisibility = INVISIBILITY_NONE
+	controller.test_participant_keys[REF(crew)] = null
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Participants without an active client must not be reported")
+	controller.test_participant_keys[REF(crew)] = "participant-two"
+	guard.enabled.config_entry_value = FALSE
+	TEST_ASSERT(!controller.has_active_agent(), "Disabled integrations must not suppress ordinary announcements")
+	TEST_ASSERT(!controller.capture_human_arrival(crew, "late_join"), "Disabled integrations must not capture arrivals")
+	guard.enabled.config_entry_value = TRUE
+	crew.obscured_slots |= HIDEFACE
+	TEST_ASSERT(controller.capture_human_arrival(crew, "late_join"), "A distinct public late joiner must be queued")
+	TEST_ASSERT_EQUAL(ai.pending_events[2]["arrival_id"], "arrival_2", "Only accepted arrivals consume IDs")
+	TEST_ASSERT_EQUAL(ai.pending_events[2]["arrival_kind"], "late_join", "Late joins must retain their kind")
+	TEST_ASSERT_NULL(ai.pending_events[2]["arrival_name"], "Concealed display names must be omitted")
+	TEST_ASSERT_NULL(ai.pending_events[2]["arrival_job"], "Concealed job labels must be omitted")
+	crew.obscured_slots &= ~HIDEFACE
+
+	controller.begin_tick()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	var/list/sent = json_decode(request.body)
+	TEST_ASSERT_EQUAL(sent["round_id"], "arrival-test-round", "Arrival ticks must include the round ID")
+	TEST_ASSERT_EQUAL(sent["events"][1]["arrival_id"], "arrival_1", "Tick serialization must preserve the first event")
+	TEST_ASSERT_EQUAL(sent["events"][2]["arrival_id"], "arrival_2", "Tick serialization must preserve event order")
+	request.complete = TRUE
+	request._raw_response = "network timeout"
+	controller.fire()
+	controller.next_request_time = 0
+	controller.begin_tick()
+	request = controller.in_flight_request
+	var/list/retry = json_decode(request.body)
+	TEST_ASSERT_EQUAL(json_encode(retry["events"]), json_encode(sent["events"]), "Failed ticks must replay identical arrival payloads")
+	QDEL_NULL(controller.in_flight_request)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/arrival)
+	recovered.copy_recovery_state(controller)
+	TEST_ASSERT_EQUAL(recovered.next_arrival_id, 3, "Subsystem recovery must retain the next arrival ID")
+	TEST_ASSERT("participant-one" in recovered.arrival_participants, "Subsystem recovery must retain admission deduplication")
+
+	registration.max_events.config_entry_value = 1
+	ai.enqueue_agent_event(first)
+	ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "text" = "newer"))
+	TEST_ASSERT_EQUAL(ai.dropped_events, 1, "Arrival events must count toward the bounded FIFO")
+	TEST_ASSERT_EQUAL(ai.pending_events[1]["text"], "newer", "FIFO overflow must discard the oldest arrival")
+	controller.on_round_start()
+	TEST_ASSERT_EQUAL(controller.next_arrival_id, 1, "A new round must reset arrival IDs")
+	TEST_ASSERT_EQUAL(length(controller.arrival_participants), 0, "A new round must clear admission deduplication")
+
+/datum/ai_agent_test_announcement_guard
+	var/list/previous_systems
+	var/previous_state
+
+/datum/ai_agent_test_announcement_guard/New()
+	. = ..()
+	previous_systems = GLOB.announcement_systems
+	GLOB.announcement_systems = list()
+	previous_state = SSticker.current_state
+	SSticker.current_state = GAME_STATE_PLAYING
+
+/datum/ai_agent_test_announcement_guard/Destroy()
+	GLOB.announcement_systems = previous_systems
+	SSticker.current_state = previous_state
+	return ..()
+
+/datum/unit_test/ai_agent_arrival_announcement
+	var/announcement_count = 0
+
+/datum/unit_test/ai_agent_arrival_announcement/Run()
+	var/datum/ai_agent_test_config_guard/guard = allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	allocate(/datum/ai_agent_test_announcement_guard)
+	var/obj/machinery/announcement_system/announcer = allocate(/obj/machinery/announcement_system, run_loc_floor_bottom_left)
+	announcer.is_operational = TRUE
+	RegisterSignal(announcer.radio, COMSIG_RADIO_NEW_MESSAGE, PROC_REF(block_test_announcement))
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	crew.mind = allocate(/datum/mind)
+	crew.mind.assigned_role = allocate(/datum/job/assistant)
+
+	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
+	TEST_ASSERT_EQUAL(announcement_count, 0, "An active agent must suppress the automatic arrival broadcast")
+	guard.enabled.config_entry_value = FALSE
+	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
+	TEST_ASSERT_EQUAL(announcement_count, 1, "Disabling the integration must restore the automatic announcement")
+	guard.enabled.config_entry_value = TRUE
+	ai.stat = DEAD
+	announce_arrival(crew, JOB_ASSISTANT, announce_to_ghosts = FALSE)
+	TEST_ASSERT_EQUAL(announcement_count, 2, "A dead agent must not suppress the automatic announcement")
+	ai.stat = 0
+
+/datum/unit_test/ai_agent_arrival_announcement/proc/block_test_announcement(datum/source)
+	SIGNAL_HANDLER
+	announcement_count++
+	return COMPONENT_CANNOT_USE_RADIO
+
 /datum/unit_test/ai_agent_speech_events
 
 /datum/unit_test/ai_agent_speech_events/Run()
