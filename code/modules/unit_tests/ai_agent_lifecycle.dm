@@ -1744,6 +1744,25 @@
 	event = ai.pending_events[8]
 	TEST_ASSERT_EQUAL(event["channel"], "Custom Common", "Explicit channel labels must take precedence over standard names")
 
+	var/mob/living/basic/parrot/poly/poly = allocate(/mob/living/basic/parrot/poly, run_loc_floor_bottom_left)
+	var/atom/movable/virtualspeaker/poly_radio_speaker = allocate(/atom/movable/virtualspeaker, null, poly, poly.ears)
+	ai.Hear(poly_radio_speaker, /datum/language/common, "Poly wanna cracker!", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 8, "Radio speech from the actual Poly mob must not enter agent perception")
+	ai.relay_speech(poly, /datum/language/common, "Poly wanna cracker!", null, list())
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 8, "Local relays from the actual Poly mob must not enter agent perception")
+	ADD_TRAIT(poly, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
+	ai.Hear(poly_radio_speaker, /datum/language/common, "Concealed Poly", FREQ_COMMON, null, null, list(), list(), INFINITY)
+	REMOVE_TRAIT(poly, TRAIT_UNKNOWN_VOICE, TRAIT_GENERIC)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 8, "Concealed Poly radio speech must still be filtered by source identity")
+
+	var/mob/living/carbon/human/consistent/poly_named_crew = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	poly_named_crew.name = "Poly"
+	poly_named_crew.real_name = "Poly"
+	ai.relay_speech(poly_named_crew, /datum/language/common, "I found a cracker.", null, list())
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 9, "Ordinary crew must not be filtered by a matching display name")
+	ai.relay_speech(speaker, /datum/language/common, "Poly wants a cracker.", null, list())
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 10, "Ordinary crew speech mentioning Poly must remain in agent perception")
+
 /datum/unit_test/ai_agent_speech_gates
 
 /datum/unit_test/ai_agent_speech_gates/Run()
