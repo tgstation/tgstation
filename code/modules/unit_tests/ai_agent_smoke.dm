@@ -93,7 +93,12 @@
 	TEST_ASSERT_EQUAL(radio_replies, replies_before_failure, "Malformed responses must not produce radio actions")
 	TEST_ASSERT_EQUAL(agent_speech, 1, "Malformed responses must not make the agent speak")
 
-	crew.say("\[smoke] respond", language = /datum/language/common, ignore_spam = TRUE, message_mods = list(MODE_HEADSET = TRUE))
+	var/mob/living/carbon/human/consistent/recovery_crew = allocate(/mob/living/carbon/human/consistent, core_turf)
+	ADD_TRAIT(recovery_crew, TRAIT_SPEAKS_CLEARLY, TRAIT_SOURCE_UNIT_TESTS)
+	var/obj/item/radio/headset/recovery_headset = allocate(/obj/item/radio/headset, recovery_crew)
+	recovery_crew.equip_to_slot_or_del(recovery_headset, ITEM_SLOT_EARS)
+	TEST_ASSERT_EQUAL(recovery_crew.ears, recovery_headset, "The recovery crew member must have a radio headset")
+	recovery_crew.say("\[smoke] respond", language = /datum/language/common, ignore_spam = TRUE, message_mods = list(MODE_HEADSET = TRUE))
 	var/previous_retry = SSai_agent.retry_delay
 	deadline = world.time + 60 SECONDS
 	while((SSai_agent.retry_delay <= previous_retry || SSai_agent.in_flight_request) && world.time < deadline)
