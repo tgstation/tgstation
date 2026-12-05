@@ -4,6 +4,7 @@
 import argparse
 import json
 import os
+import re
 import subprocess
 import threading
 import time
@@ -45,7 +46,8 @@ def read_json(url):
 def verify_observations(observations, expected_round):
     if not isinstance(observations, list):
         raise ValueError("provider observations are not a list")
-    counts = {}
+    events = {}
+    results = {}
     for observation in observations:
         if not isinstance(observation, dict):
             raise ValueError("provider observation is not an object")
@@ -57,27 +59,42 @@ def verify_observations(observations, expected_round):
         tick_id = observation.get("tick_id")
         if not isinstance(tick_id, int) or isinstance(tick_id, bool) or tick_id <= 0:
             raise ValueError("provider observation has no valid tick ID")
-        counts.setdefault(round_id, [set(), set()])
         for event in observation.get("events", []):
             if (
                 isinstance(event, dict)
                 and event.get("type") == "radio"
                 and isinstance(event.get("text"), str)
                 and event["text"].endswith(f">{MARKER}</crew_radio>")
+                and isinstance(event.get("event_id"), str)
+                and re.fullmatch(r"[A-Za-z0-9_-]{1,64}", event["event_id"])
             ):
-                counts[round_id][0].add(tick_id)
+                events.setdefault(tick_id, set()).add(event["event_id"])
         for result in observation.get("action_results", []):
-            if isinstance(result, dict) and result.get("type") == "say_radio" and result.get("ok") is True:
-                counts[round_id][1].add(tick_id)
-    for event_ticks, result_ticks in counts.values():
-        stage = 0
-        for tick in sorted(event_ticks | result_ticks):
-            if stage in (0, 2) and tick in event_ticks:
-                stage += 1
-            elif stage in (1, 3) and tick in result_ticks:
-                stage += 1
-            if stage == 4:
+            if (
+                isinstance(result, dict)
+                and result.get("type") == "say_radio"
+                and result.get("ok") is True
+                and type(result.get("action_index")) is int
+                and result["action_index"] == 0
+                and type(result.get("response_tick_id")) is int
+                and 0 < result["response_tick_id"] < tick_id
+            ):
+                results.setdefault(tick_id, set()).add(result["response_tick_id"])
+    first_event = None
+    first_result_tick = None
+    for event_tick in sorted(events):
+        acknowledged = min(
+            (tick for tick, response_ticks in results.items() if event_tick in response_ticks),
+            default=None,
+        )
+        if acknowledged is None:
+            continue
+        if first_result_tick is not None and event_tick > first_result_tick:
+            if any(event_id != first_event for event_id in events[event_tick]):
                 return True
+        if first_event is None:
+            first_event = next(iter(events[event_tick]))
+            first_result_tick = acknowledged
     return False
 
 
@@ -183,6 +200,21 @@ def run(game_dir, agent_url, provider_url, dreamdaemon, timeout):
         results = json.loads((game_dir / "data" / "unit_tests.json").read_text(encoding="utf-8"))
         if results.get(TEST_NAME, {}).get("status") != 0:
             raise RuntimeError("the game smoke unit test did not pass")
+    except Exception:
+        with proxy.lock:
+            print(
+                "Smoke proxy diagnostics: "
+                + json.dumps(
+                    {
+                        "completed": proxy.completed,
+                        "in_flight": proxy.in_flight,
+                        "upstream_statuses": proxy.upstream_statuses,
+                    },
+                    sort_keys=True,
+                ),
+                flush=True,
+            )
+        raise
     finally:
         if game is not None and game.poll() is None:
             game.terminate()

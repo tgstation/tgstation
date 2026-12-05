@@ -20,7 +20,7 @@ class UpstreamHandler(BaseHTTPRequestHandler):
         self.server.arrived.set()
         if not self.server.release.wait(timeout=2):
             raise TimeoutError("test upstream was not released")
-        self.send_response(200)
+        self.send_response(self.server.response_status)
         self.send_header("Content-Length", "11")
         self.end_headers()
         self.wfile.write(b'{"ok":true}')
@@ -34,6 +34,7 @@ class FaultProxyTest(unittest.TestCase):
         self.mode_file.write_text("forward", encoding="ascii")
         self.upstream = ThreadingHTTPServer(("127.0.0.1", 0), UpstreamHandler)
         self.upstream.requests = []
+        self.upstream.response_status = 200
         self.upstream.arrived = threading.Event()
         self.upstream.release = threading.Event()
         self.upstream.release.set()
@@ -104,6 +105,14 @@ class FaultProxyTest(unittest.TestCase):
         self.upstream.shutdown()
         self.upstream.server_close()
         self.assertEqual(self.post()[0], 502)
+
+    def test_upstream_error_status_is_counted_without_request_data(self):
+        self.upstream.response_status = 422
+        self.assertEqual(self.post()[0], 422)
+        status = self.status()
+        self.assertEqual(status["upstream_statuses"]["/tick"]["422"], 1)
+        self.assertNotIn("test-only", json.dumps(status))
+        self.assertNotIn("tick_id", json.dumps(status))
 
     def test_rejects_upstream_with_credentials_or_path(self):
         for origin in ("http://user:password@localhost", "http://localhost/tick", "https://localhost"):

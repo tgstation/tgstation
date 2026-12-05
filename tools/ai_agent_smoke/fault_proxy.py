@@ -35,6 +35,7 @@ class SmokeProxy(ThreadingHTTPServer):
         self.lock = Lock()
         self.in_flight = {mode: dict.fromkeys(PATHS, 0) for mode in MODES}
         self.completed = {mode: dict.fromkeys(PATHS, 0) for mode in MODES}
+        self.upstream_statuses = {path: {} for path in PATHS}
         super().__init__(address, SmokeHandler)
 
 
@@ -60,6 +61,9 @@ class SmokeHandler(BaseHTTPRequestHandler):
             status = {
                 "in_flight": {mode: counts.copy() for mode, counts in self.server.in_flight.items()},
                 "completed": {mode: counts.copy() for mode, counts in self.server.completed.items()},
+                "upstream_statuses": {
+                    path: counts.copy() for path, counts in self.server.upstream_statuses.items()
+                },
             }
         self.respond(200, json.dumps(status, separators=(",", ":")).encode())
 
@@ -107,6 +111,9 @@ class SmokeHandler(BaseHTTPRequestHandler):
             try:
                 connection.request("POST", self.path, body, headers)
                 response = connection.getresponse()
+                with self.server.lock:
+                    counts = self.server.upstream_statuses[self.path]
+                    counts[response.status] = counts.get(response.status, 0) + 1
                 response_body = response.read(MAX_BODY + 1)
                 if len(response_body) > MAX_BODY:
                     self.respond(502, b'{"error":"upstream response too large"}')

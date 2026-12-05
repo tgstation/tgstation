@@ -15,8 +15,14 @@ def observation(round_id, tick_id, *, event=False, result=False):
     return {
         "round_id": round_id,
         "tick_id": tick_id,
-        "events": [{"type": "radio", "text": "<crew_radio>[smoke] respond</crew_radio>"}] if event else [],
-        "action_results": [{"type": "say_radio", "ok": True}] if result else [],
+        "events": [{
+            "type": "radio",
+            "text": "<crew_radio>[smoke] respond</crew_radio>",
+            "event_id": f"e{tick_id}",
+        }] if event else [],
+        "action_results": [{
+            "type": "say_radio", "ok": True, "action_index": 0, "response_tick_id": tick_id - 1
+        }] if result else [],
     }
 
 
@@ -63,6 +69,30 @@ class SmokeRunnerTest(unittest.TestCase):
             first_result,
             observation("round", 4, event=True),
         ], "round"))
+
+    def test_requires_matching_correlation_and_distinct_utterances(self):
+        complete = [
+            observation("round", 1, event=True),
+            observation("round", 2, result=True),
+            observation("round", 3, event=True),
+            observation("round", 4, result=True),
+        ]
+        for field in ("event_id",):
+            with self.subTest(field=field):
+                broken = json.loads(json.dumps(complete))
+                del broken[0]["events"][0][field]
+                self.assertFalse(verify_observations(broken, "round"))
+        for field in ("response_tick_id", "action_index"):
+            with self.subTest(field=field):
+                broken = json.loads(json.dumps(complete))
+                del broken[1]["action_results"][0][field]
+                self.assertFalse(verify_observations(broken, "round"))
+        broken = json.loads(json.dumps(complete))
+        broken[3]["action_results"][0]["response_tick_id"] = 1
+        self.assertFalse(verify_observations(broken, "round"))
+        broken = json.loads(json.dumps(complete))
+        broken[2]["events"][0]["event_id"] = "e1"
+        self.assertFalse(verify_observations(broken, "round"))
 
     def test_service_origins_must_be_loopback_without_credentials(self):
         self.assertEqual(local_origin("http://127.0.0.1:8000/"), "http://127.0.0.1:8000")

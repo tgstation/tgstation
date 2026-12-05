@@ -22,7 +22,7 @@ jobs:
         uses: actions/checkout@v7
         with:
           repository: flashdim/tgstation-agent
-          ref: 0fa76ae3728e5149a541fa32bea3db38cb7d3743
+          ref: b882e16c7a2dabb9a67c49704c510f58c96f9c7e
           path: agent-service
           persist-credentials: false
 
