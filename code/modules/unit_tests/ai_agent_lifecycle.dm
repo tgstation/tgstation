@@ -820,15 +820,26 @@
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "An unavailable configured radio must block state laws")
 	ai.radio_enabled = TRUE
+	ai.radiomod = ":?"
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "An unsupported configured channel must be rejected")
+	ai.radiomod = ";"
+	var/obj/item/jammer/jammer = allocate(/obj/item/jammer, run_loc_floor_bottom_left)
+	GLOB.active_jammers |= jammer
+	results = controller.handle_tick_actions(list(action))
+	GLOB.active_jammers -= jammer
+	TEST_ASSERT_EQUAL(results[1]["reason"], "network_unavailable", "A jammed configured radio must block state laws")
 	TEST_ASSERT_EQUAL(length(spoken), 0, "Rejected actions must not start a law statement")
 
 	ai.radiomod = ""
+	ai.radio_enabled = FALSE
 	var/first_law = ai.laws.inherent[1]
 	while(length(ai.laws.inherent) > 1)
 		ai.laws.remove_inherent_law(ai.laws.inherent[2])
 	ai.laws.add_hacked_law("Unselected test law")
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT(results[1]["ok"], "A clientless eligible AI should start stating laws")
+	ai.radio_enabled = TRUE
 	TEST_ASSERT_EQUAL(results[1]["type"], "state_laws", "The result must identify the action")
 	TEST_ASSERT_EQUAL(results[1]["action_index"], 0, "The result index must be zero-based")
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The game-owned path must announce the laws")
