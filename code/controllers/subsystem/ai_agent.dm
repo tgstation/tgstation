@@ -858,7 +858,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return resolution
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	var/obj/machinery/door/airlock/airlock = resolution["target"]
-	if(ai.incapacitated || ai.control_disabled || !airlock.canAIControl(ai) || (airlock.obj_flags & EMAGGED))
+	if(ai.incapacitated || ai.control_disabled || !ai.can_interact_with(airlock) || \
+		!airlock.canAIControl(ai) || (airlock.obj_flags & EMAGGED))
 		return list("reason" = "failed")
 	return list("target" = airlock)
 
