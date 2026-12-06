@@ -99,6 +99,14 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	control_generation++
 	return ..()
 
+/// A keyless agent only follows a tracked mob while it could still act; otherwise tracking is torn down.
+/mob/living/silicon/ai/agent_controlled/on_track_target(datum/trackable/source, mob/living/target)
+	SIGNAL_HANDLER
+	if(client || stat == DEAD || incapacitated || control_disabled || SSai_agent?.agent_ai != src)
+		ai_tracking_tool.reset_tracking()
+		return
+	return ..()
+
 /mob/living/silicon/ai/agent_controlled/proc/can_capture_agent_events()
 	return CONFIG_GET(flag/ai_agent_enabled) && is_agent_controlled && !client && stat != DEAD && SSai_agent?.agent_ai == src
 
