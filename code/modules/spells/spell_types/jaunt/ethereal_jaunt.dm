@@ -225,6 +225,16 @@
 		to_chat(user, span_warning("Holy energies block your path!"))
 		return null
 
+	if(!(direction == UP || direction == DOWN))
+		return
+	var/turf/start_turf = get_turf(src)
+	if(!(start_turf))
+		return null
+	var/turf/destination = .
+	if(!(start_turf.zPassOut(direction) && destination.zPassIn(direction)))
+		to_chat(jaunter || src, span_warning("You can't move there!"))
+		return null
+
 /// Red coloured variant
 /obj/effect/dummy/phased_mob/spell_jaunt/red
 	phased_mob_icon_state = "red_1"
