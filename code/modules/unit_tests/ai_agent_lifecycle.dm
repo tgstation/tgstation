@@ -828,10 +828,20 @@
 
 	controller.action_cooldowns = list()
 	first_door.wires.cut(WIRE_SHOCK)
-	var/list/cut_wire_result = controller.handle_tick_actions(list(
+	TEST_ASSERT(first_door.wires.is_cut(WIRE_SHOCK) && first_door.isElectrified(), "Cutting the shock wire must electrify the airlock")
+	var/list/already_electrified_result = controller.handle_tick_actions(list(
 		list("type" = "set_door_electrified", "door_ref" = REF(first_door), "state" = TRUE),
 	))
-	TEST_ASSERT_EQUAL(cut_wire_result[1]["reason"], "failed", "A cut shock wire must prevent AI electrification")
+	TEST_ASSERT(already_electrified_result[1]["ok"], "Requesting the current electrified state must succeed")
+	controller.action_cooldowns = list()
+	var/list/cut_wire_result = controller.handle_tick_actions(list(
+		list("type" = "set_door_electrified", "door_ref" = REF(first_door), "state" = FALSE),
+	))
+	TEST_ASSERT_EQUAL(cut_wire_result[1]["reason"], "failed", "A cut shock wire must prevent AI restoration")
+	TEST_ASSERT(first_door.isElectrified(), "A failed restoration must leave the airlock electrified")
+	TEST_ASSERT(!controller.action_on_cooldown("door_control", REF(first_door)), "A failed restoration must not start a door cooldown")
+	first_door.wires.cut(WIRE_SHOCK)
+	TEST_ASSERT(!first_door.wires.is_cut(WIRE_SHOCK) && !first_door.isElectrified(), "Mending the shock wire must restore the airlock")
 
 	controller.action_cooldowns = list()
 	first_door.aiControlDisabled = AI_WIRE_DISABLED
