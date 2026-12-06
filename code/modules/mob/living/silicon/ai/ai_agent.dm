@@ -97,6 +97,22 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 
 /mob/living/silicon/ai/agent_controlled/Login()
 	control_generation++
+	ai_tracking_tool?.reset_tracking()
+	return ..()
+
+/// Keyless perspective resets must clear tracking because the parent skips its reset signal without a client.
+/mob/living/silicon/ai/agent_controlled/reset_perspective(atom/new_eye)
+	if(!client)
+		ai_tracking_tool?.reset_tracking()
+	return ..()
+
+/// A keyless agent only follows a tracked mob while it could still act; otherwise tracking is torn down.
+/mob/living/silicon/ai/agent_controlled/on_track_target(datum/trackable/source, mob/living/target)
+	if(client)
+		return ..()
+	if(!SSai_agent?.has_active_agent() || !SSai_agent.actions_enabled || SSai_agent.agent_ai != src || incapacitated || control_disabled)
+		ai_tracking_tool.reset_tracking()
+		return
 	return ..()
 
 /mob/living/silicon/ai/agent_controlled/proc/can_capture_agent_events()
