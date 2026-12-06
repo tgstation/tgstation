@@ -15,6 +15,19 @@
 		level.traits[ZTRAIT_AWAY] = had_trait
 	return ..()
 
+/// Tracking follow-up checks that the AI is the real subsystem's agent, so point it at the test AI.
+/datum/ai_agent_test_agent_guard
+	var/mob/living/silicon/ai/agent_controlled/previous
+
+/datum/ai_agent_test_agent_guard/New(mob/living/silicon/ai/agent_controlled/ai)
+	. = ..()
+	previous = SSai_agent.agent_ai
+	SSai_agent.agent_ai = ai
+
+/datum/ai_agent_test_agent_guard/Destroy()
+	SSai_agent.agent_ai = previous
+	return ..()
+
 /datum/unit_test/ai_agent_track_mob
 
 /datum/unit_test/ai_agent_track_mob/proc/track(datum/controller/subsystem/ai_agent/controller, mob_ref)
@@ -32,6 +45,7 @@
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
 	controller.round_id = "track-mob"
+	allocate(/datum/ai_agent_test_agent_guard, ai)
 	var/datum/trackable/tracking = ai.ai_tracking_tool
 	var/turf/origin = get_turf(ai.eyeobj)
 
