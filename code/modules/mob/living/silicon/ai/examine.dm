@@ -25,6 +25,10 @@
 		if(deployed_shell)
 			. += "The wireless networking light is blinking."
 		else if (!shunted && !client)
-			. += "[src]Core.exe has stopped responding! NTOS is searching for a solution to the problem..."
+			if(is_agent_controlled)
+				// Ownership does not establish service or model readiness.
+				. += "This AI is controlled by an external AI agent."
+			else
+				. += "[src]Core.exe has stopped responding! NTOS is searching for a solution to the problem..."
 
 	. += ..()
