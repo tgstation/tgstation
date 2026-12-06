@@ -945,23 +945,32 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	if(QDELETED(ai) || ai.stat == DEAD)
 		return agent_action_result("state_laws", action_index, FALSE, "dead")
-	if(ai.incapacitated || ai.control_disabled || IS_UNCONSCIOUS(ai) || QDELETED(ai.laws) || !ai.can_speak())
-		return agent_action_result("state_laws", action_index, FALSE, "failed")
+	var/reason = agent_state_laws_unavailable_reason(ai)
+	if(reason)
+		return agent_action_result("state_laws", action_index, FALSE, reason)
 	if(ai.agent_laws_locked())
 		return agent_action_result("state_laws", action_index, FALSE, "cooldown")
+	ai.statelaws(FALSE, CALLBACK(src, PROC_REF(can_continue_agent_state_laws), ai, round_generation, ai.control_generation, action_generation))
+	return agent_action_result("state_laws", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/can_continue_agent_state_laws(mob/living/silicon/ai/agent_controlled/ai, batch_generation, batch_control_generation, batch_action_generation)
+	return can_execute_action_batch(ai, batch_generation, batch_control_generation) && actions_enabled && \
+		batch_action_generation == action_generation && !agent_state_laws_unavailable_reason(ai)
+
+/datum/controller/subsystem/ai_agent/proc/agent_state_laws_unavailable_reason(mob/living/silicon/ai/agent_controlled/ai)
+	if(ai.incapacitated || ai.control_disabled || IS_UNCONSCIOUS(ai) || QDELETED(ai.laws) || !ai.can_speak())
+		return "failed"
 	if(length(ai.radiomod))
 		var/obj/item/radio/headset/silicon/ai/ai_radio = ai.radio
 		if(QDELETED(ai_radio) || !ai.radio_enabled || !ai_radio.is_on() || !ai_radio.get_broadcasting() || ai_radio.wires.is_cut(WIRE_TX))
-			return agent_action_result("state_laws", action_index, FALSE, "failed")
+			return "failed"
 		var/list/message_mods = list()
 		ai.get_message_mods("[ai.radiomod] Current Active Laws:", message_mods)
 		var/channel = message_mods[RADIO_EXTENSION]
 		if(!message_mods[MODE_HEADSET] && (!channel || !(channel in ai_radio.channels) || !ai_radio.channels[channel]))
-			return agent_action_result("state_laws", action_index, FALSE, "invalid_channel")
+			return "invalid_channel"
 		if(is_within_radio_jammer_range(ai_radio) && !(ai_radio.special_channels & RADIO_SPECIAL_SYNDIE))
-			return agent_action_result("state_laws", action_index, FALSE, "network_unavailable")
-	ai.statelaws()
-	return agent_action_result("state_laws", action_index, TRUE)
+			return "network_unavailable"
 
 /datum/controller/subsystem/ai_agent/proc/handle_agent_announcement(list/action, action_index)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai

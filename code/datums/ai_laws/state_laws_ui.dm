@@ -85,7 +85,7 @@
 			SStgui.close_uis(src)
 			return TRUE
 
-/datum/state_laws_ui/proc/state_laws(force_all_laws = FALSE)
+/datum/state_laws_ui/proc/state_laws(force_all_laws = FALSE, datum/callback/should_continue)
 	set waitfor = FALSE
 
 	if(locked)
@@ -105,17 +105,23 @@
 	owner.say("[owner.radiomod] Current Active Laws:", forced = forced_log_message)
 	sleep(1 SECONDS)
 
+	if(abort_state_laws(should_continue))
+		return
 	if (lawcache_zeroth && (force_all_laws || (lawcache_zeroth in to_state_cached)))
 		owner.say("[owner.radiomod] 0. [lawcache_zeroth]", forced = forced_log_message, message_mods = list(MODE_SEQUENTIAL = TRUE, SAY_MOD_VERB = "states"))
 		sleep(1 SECONDS)
 
 	for (var/law in lawcache_hacked)
+		if(abort_state_laws(should_continue))
+			return
 		if (force_all_laws || (law in to_state_cached))
 			owner.say("[owner.radiomod] [ion_num()]. [law]", forced = forced_log_message, message_mods = list(MODE_SEQUENTIAL = TRUE, SAY_MOD_VERB = "states"))
 			sleep(1 SECONDS)
 
 	var/number = 1
 	for (var/law_text, is_ioned in lawcache_inherent)
+		if(abort_state_laws(should_continue))
+			return
 		if (force_all_laws || (law_text in to_state_cached))
 			owner.say("[owner.radiomod] [is_ioned ? ion_num() : number]. [law_text]", forced = forced_log_message, message_mods = list(MODE_SEQUENTIAL = TRUE, SAY_MOD_VERB = "states"))
 			if(!is_ioned)
@@ -123,6 +129,8 @@
 			sleep(1 SECONDS)
 
 	for (var/law_text, is_ioned in lawcache_supplied)
+		if(abort_state_laws(should_continue))
+			return
 		if (force_all_laws || (law_text in to_state_cached))
 			owner.say("[owner.radiomod] [is_ioned ? ion_num() : number]. [law_text]", forced = forced_log_message, message_mods = list(MODE_SEQUENTIAL = TRUE, SAY_MOD_VERB = "states"))
 			if(!is_ioned)
@@ -130,3 +138,9 @@
 			sleep(1 SECONDS)
 
 	addtimer(VARSET_CALLBACK(src, locked, FALSE), 3 SECONDS)
+
+/datum/state_laws_ui/proc/abort_state_laws(datum/callback/should_continue)
+	if(!should_continue || should_continue.Invoke())
+		return FALSE
+	addtimer(VARSET_CALLBACK(src, locked, FALSE), 3 SECONDS)
+	return TRUE
