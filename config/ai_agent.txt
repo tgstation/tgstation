@@ -27,6 +27,12 @@
 ## Action handoff also requires current registration, a live keyless agent, and perception eligibility.
 #AI_AGENT_ENABLED
 
+## Controller-generated speech is omitted from agent perception by default to reduce noise.
+## This can hide meaningful NPC dialogue; enable this option to hear it again.
+## Only speech marked as forced by "AI Controller" is filtered, case-insensitively;
+## NPC speech without this provenance can still be heard. Poly remains filtered separately.
+#AI_AGENT_HEAR_CONTROLLER_SPEECH
+
 ## The agent must accept the protocol v1 communication action-result reasons
 ## invalid_channel and network_unavailable; older versions reject these tick requests.
 

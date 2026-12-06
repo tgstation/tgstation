@@ -114,6 +114,8 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 	if(!message || message == "")
 		return
 
+	SSai_agent?.mark_agent_speech_origin(message_mods, forced)
+	SSai_agent?.ensure_agent_speech_event_id(message_mods, force_new = TRUE)
 	var/original_message = message
 	message = get_message_mods(message, message_mods)
 	saymode = SSradio.get_available_say_mode(src, message_mods[RADIO_KEY])

@@ -60,10 +60,24 @@ GLOBAL_LIST_INIT(freqtospan, list(
 		message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
 	if(!message || message == "")
 		return
+	if(CONFIG_GET(flag/ai_agent_enabled))
+		message_mods = message_mods.Copy()
+		var/speech_relay = message_mods["ai_agent_speech_relay"]
+		message_mods -= "ai_agent_speech_relay"
+		if(!speech_relay)
+			SSai_agent?.mark_agent_speech_origin(message_mods, forced)
+		SSai_agent?.ensure_agent_speech_event_id(message_mods, force_new = !speech_relay)
 	spans |= speech_span
 	language ||= get_selected_language()
 	message_mods[SAY_MOD_VERB] ||= say_mod(message, message_mods)
 	send_speech(message, message_range, src, bubble_type, spans, language, message_mods, forced = forced)
+
+/// Forward an existing utterance without resetting its agent speech metadata.
+/atom/movable/proc/say_relay(message, list/spans, datum/language/language, message_range = 7, list/message_mods = list())
+	if(CONFIG_GET(flag/ai_agent_enabled))
+		message_mods = message_mods.Copy()
+		message_mods["ai_agent_speech_relay"] = TRUE
+	say(message, spans = spans, sanitize = FALSE, language = language, message_range = message_range, message_mods = message_mods)
 
 /// Called when this movable hears a message from a source.
 /// Returns TRUE if the message was received and understood.
