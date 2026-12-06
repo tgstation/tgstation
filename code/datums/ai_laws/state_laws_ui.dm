@@ -17,6 +17,9 @@
 /datum/state_laws_ui/proc/update_inherent_stated_laws(datum/ai_laws/laws)
 	to_state = assoc_to_values(laws.inherent)
 
+/datum/state_laws_ui/proc/is_stating_laws()
+	return locked
+
 /datum/state_laws_ui/Destroy()
 	owner = null
 	return ..()

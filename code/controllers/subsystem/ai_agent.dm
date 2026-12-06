@@ -787,6 +787,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/static/list/action_handlers = list(
 		"say_radio" = "handle_agent_say_radio",
 		"ai_announcement" = "handle_agent_announcement",
+		"state_laws" = "handle_agent_state_laws",
 		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
@@ -940,6 +941,28 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return agent_action_result("say_radio", action_index, FALSE, "network_unavailable")
 	return agent_action_result("say_radio", action_index, TRUE)
 
+/datum/controller/subsystem/ai_agent/proc/handle_agent_state_laws(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("state_laws", action_index, FALSE, "dead")
+	if(ai.incapacitated || ai.control_disabled || IS_UNCONSCIOUS(ai) || QDELETED(ai.laws) || !ai.can_speak())
+		return agent_action_result("state_laws", action_index, FALSE, "failed")
+	if(ai.agent_laws_locked())
+		return agent_action_result("state_laws", action_index, FALSE, "cooldown")
+	if(length(ai.radiomod))
+		var/obj/item/radio/headset/silicon/ai/ai_radio = ai.radio
+		if(QDELETED(ai_radio) || !ai.radio_enabled || !ai_radio.is_on() || !ai_radio.get_broadcasting() || ai_radio.wires.is_cut(WIRE_TX))
+			return agent_action_result("state_laws", action_index, FALSE, "failed")
+		var/list/message_mods = list()
+		ai.get_message_mods("[ai.radiomod] Current Active Laws:", message_mods)
+		var/channel = message_mods[RADIO_EXTENSION]
+		if(!message_mods[MODE_HEADSET] && (!channel || !(channel in ai_radio.channels) || !ai_radio.channels[channel]))
+			return agent_action_result("state_laws", action_index, FALSE, "invalid_channel")
+		if(is_within_radio_jammer_range(ai_radio) && !(ai_radio.special_channels & RADIO_SPECIAL_SYNDIE))
+			return agent_action_result("state_laws", action_index, FALSE, "network_unavailable")
+	ai.statelaws()
+	return agent_action_result("state_laws", action_index, TRUE)
+
 /datum/controller/subsystem/ai_agent/proc/handle_agent_announcement(list/action, action_index)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	if(QDELETED(ai) || ai.stat == DEAD)
@@ -1055,6 +1078,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/static/list/required_fields = list(
 		"say_radio" = list("channel", "message"),
 		"ai_announcement" = list("message"),
+		"state_laws" = list(),
 		"pda_message" = list("target_ref", "message"),
 		"jump_to_camera" = list("target_ref"),
 		"track_mob" = list("mob_ref"),
