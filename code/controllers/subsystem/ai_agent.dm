@@ -786,7 +786,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"say_radio" = "handle_agent_say_radio",
 		"ai_announcement" = "handle_agent_announcement",
 		"pda_message" = "handle_agent_pda_message",
-		"jump_to_camera" = "handle_agent_action_disabled",
+		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
 		"toggle_door_open" = "handle_agent_action_disabled",
 		"toggle_door_bolt" = "handle_agent_action_disabled",
