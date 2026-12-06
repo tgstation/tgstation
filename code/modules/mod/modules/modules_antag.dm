@@ -106,10 +106,12 @@
 /obj/item/mod/module/energy_shield/wizard/on_part_activation()
 	. = ..()
 	RegisterSignal(mod.wearer, COMSIG_MOVABLE_TELEPORTING, PROC_REF(teleported))
+	RegisterSignal(mod.wearer, COMSIG_MOB_ENTER_JAUNT, PROC_REF(jaunted))
 
 /obj/item/mod/module/energy_shield/wizard/on_part_deactivation(deleting = FALSE)
 	. = ..()
 	UnregisterSignal(mod.wearer, COMSIG_MOVABLE_TELEPORTING)
+	UnregisterSignal(mod.wearer, COMSIG_MOB_ENTER_JAUNT)
 
 /obj/item/mod/module/energy_shield/wizard/proc/teleported(datum/source, atom/destination, channel)
 	SIGNAL_HANDLER
@@ -119,6 +121,13 @@
 
 	if(disable_shielding())
 		to_chat(mod.wearer, span_grey("As you teleport, you realize you're no longer shielded!"))
+	addtimer(CALLBACK(src, PROC_REF(delayed_reenabled)), 60 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_DELETE_ME)
+
+/obj/item/mod/module/energy_shield/wizard/proc/jaunted(datum/source, ...)
+	SIGNAL_HANDLER
+
+	if(disable_shielding())
+		to_chat(mod.wearer, span_grey("As you jaunt, you realize you're no longer shielded!"))
 	addtimer(CALLBACK(src, PROC_REF(delayed_reenabled)), 60 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_DELETE_ME)
 
 /obj/item/mod/module/energy_shield/wizard/proc/delayed_reenabled()
