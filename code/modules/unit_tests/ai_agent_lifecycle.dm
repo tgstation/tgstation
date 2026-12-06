@@ -714,20 +714,9 @@
 	TEST_ASSERT(radio_result[1]["ok"], "A valid, supported radio action should be sent")
 	TEST_ASSERT_EQUAL(sent_message, "Hello", "Radio actions must strip untrusted BYOND markup")
 	TEST_ASSERT_EQUAL(sent_channel, RADIO_CHANNEL_COMMAND, "Radio actions must use the requested supported channel")
-	TEST_ASSERT(
-		conversational_law_response[1]["ok"],
-		"Law-related conversational responses must remain available"
-	)
-	TEST_ASSERT_EQUAL(
-		conversational_law_response[1]["type"],
-		"say_radio",
-		"Conversational law responses must not be forced into the state_laws action"
-	)
-	TEST_ASSERT_EQUAL(
-		conversational_message,
-		"My laws say I may eat sandwiches.",
-		"Conversational law text must not be rewritten or checked against the actual laws"
-	)
+	TEST_ASSERT(conversational_law_response[1]["ok"], "Law-related conversational responses must remain available")
+	TEST_ASSERT_EQUAL(conversational_law_response[1]["type"], "say_radio", "Conversational law responses must not be forced into the state_laws action")
+	TEST_ASSERT_EQUAL(conversational_message, "My laws say I may eat sandwiches.", "Conversational law text must not be rewritten or checked against the actual laws")
 	TEST_ASSERT_EQUAL(radio_cooldowns[2]["reason"], "cooldown", "Targetless actions should share a per-type cooldown")
 	controller.action_cooldowns = list()
 
