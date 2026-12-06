@@ -9,8 +9,8 @@
 /// Deterministic area resolution: the first selectable camera by tag, matching the human camera list order.
 /datum/controller/subsystem/ai_agent/proc/pick_area_camera(area/target_area, mob/living/silicon/ai/ai)
 	var/list/candidates = list()
-	for(var/obj/machinery/camera/camera as anything in target_area.cameras)
-		if(is_selectable_camera(camera, ai))
+	for(var/obj/machinery/camera/camera as anything in SScameras.cameras)
+		if(is_selectable_camera(camera, ai) && camera.get_room_area() == target_area)
 			candidates += camera
 	if(!length(candidates))
 		return null
