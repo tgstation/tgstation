@@ -144,7 +144,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(!CONFIG_GET(flag/ai_agent_enabled) || !islist(message_mods))
 		return
 	message_mods -= "ai_agent_controller_speech"
-	if(istext(forced) && lowertext(forced) == "ai controller")
+	if(istext(forced) && LOWER_TEXT(forced) == "ai controller")
 		message_mods["ai_agent_controller_speech"] = TRUE
 
 /datum/controller/subsystem/ai_agent/proc/ensure_agent_speech_event_id(list/message_mods, force_new = FALSE)
