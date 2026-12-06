@@ -1,0 +1,5 @@
+ADMIN_VERB(toggle_ai_agent_actions, R_ADMIN, "Toggle AI Agent Actions", "Disable or enable agent AI actions without stopping perception.", ADMIN_CATEGORY_GAME)
+	var/enabled = SSai_agent.toggle_agent_actions()
+	log_admin("[key_name(user)] [enabled ? "enabled" : "disabled"] AI agent actions.")
+	message_admins("[key_name_admin(user)] [enabled ? "enabled" : "disabled"] AI agent actions. Perception and transport remain active.")
+	SSblackbox.record_feedback("nested tally", "admin_toggle", 1, list("Toggle AI Agent Actions", enabled ? "Enabled" : "Disabled"))
