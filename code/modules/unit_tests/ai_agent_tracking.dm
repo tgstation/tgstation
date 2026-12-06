@@ -1,3 +1,20 @@
+/datum/ai_agent_test_away_level_guard
+	var/z_level
+	var/had_trait
+
+/datum/ai_agent_test_away_level_guard/New(z)
+	. = ..()
+	z_level = z
+	var/datum/space_level/level = SSmapping.z_list[z_level]
+	had_trait = level.traits[ZTRAIT_AWAY]
+	level.traits -= ZTRAIT_AWAY
+
+/datum/ai_agent_test_away_level_guard/Destroy()
+	var/datum/space_level/level = SSmapping.z_list[z_level]
+	if(had_trait)
+		level.traits[ZTRAIT_AWAY] = had_trait
+	return ..()
+
 /datum/unit_test/ai_agent_track_mob
 
 /datum/unit_test/ai_agent_track_mob/proc/track(datum/controller/subsystem/ai_agent/controller, mob_ref)
@@ -26,7 +43,11 @@
 		chunk.update()
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, near_turf)
 	var/mob/living/carbon/human/consistent/other_crew = allocate(/mob/living/carbon/human/consistent, near_turf)
-	TEST_ASSERT(crew.can_track(ai), "DEBUG inv=[crew.invisibility] alpha=[crew.alpha] loc=[crew.loc] centcom=[is_centcom_level(crew.z)] away=[is_away_level(crew.z)] syn=[crew.onSyndieBase()] vis=[SScameras.is_visible_by_cameras(crew)] camuse=[camera.can_use()] camturf=[get_turf(camera)] chunkcams=[length(SScameras.generate_chunk(near_turf.x, near_turf.y, near_turf.z).cameras["[near_turf.z]"])] cansee=[length(camera.can_see() & list(near_turf))] lum=[near_turf.luminosity] disabled=[SScameras.disable_camera_updates]")
+	TEST_ASSERT(!crew.can_track(ai), "Away levels must stay untrackable under the real game rules")
+	TEST_ASSERT_EQUAL(track(controller, REF(crew))["reason"], "not_visible", "The agent must not track mobs on away levels")
+	// The unit test room is an away level; clear the trait so the real camera rules apply to it.
+	allocate(/datum/ai_agent_test_away_level_guard, core_turf.z)
+	TEST_ASSERT(crew.can_track(ai), "The test room must give the camera real coverage of the target")
 
 	// Rejections start no tracking and leave the eye alone.
 	var/obj/structure/closet/hidden_holder = allocate(/obj/structure/closet, core_turf)
