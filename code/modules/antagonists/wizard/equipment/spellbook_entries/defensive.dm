@@ -152,7 +152,8 @@
 	name = "Mastercrafted Armor Set"
 	desc = "An artefact suit of armor that allows you to cast spells \
 		while providing more protection against attacks and the void of space. \
-		Also grants a battlemage shield."
+		Also grants a powerful battlemage shield, which entirely blocks up to six attacks - \
+		though teleportation will temporarily disable it."
 	item_path = /obj/item/mod/control/pre_equipped/enchanted
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
 
