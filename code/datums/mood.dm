@@ -145,7 +145,7 @@
 		clear_mood_event(MOOD_CATEGORY_NUTRITION)
 		return FALSE
 
-	var/nutrition_event
+	var/datum/mood_event/nutrition_event
 	if(HAS_TRAIT(mob_parent, TRAIT_GLUTTON))
 		nutrition_event = /datum/mood_event/hungry //you'll never get enough
 	else if(HAS_TRAIT(mob_parent, TRAIT_FAT) && !HAS_TRAIT(mob_parent, TRAIT_VORACIOUS))
