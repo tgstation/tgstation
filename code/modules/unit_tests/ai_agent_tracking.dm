@@ -18,14 +18,18 @@
 /// Tracking follow-up checks that the AI is the real subsystem's agent, so point it at the test AI.
 /datum/ai_agent_test_agent_guard
 	var/mob/living/silicon/ai/agent_controlled/previous
+	var/previous_actions_enabled
 
 /datum/ai_agent_test_agent_guard/New(mob/living/silicon/ai/agent_controlled/ai)
 	. = ..()
 	previous = SSai_agent.agent_ai
+	previous_actions_enabled = SSai_agent.actions_enabled
 	SSai_agent.agent_ai = ai
+	SSai_agent.actions_enabled = TRUE
 
 /datum/ai_agent_test_agent_guard/Destroy()
 	SSai_agent.agent_ai = previous
+	SSai_agent.actions_enabled = previous_actions_enabled
 	return ..()
 
 /datum/unit_test/ai_agent_track_mob
@@ -36,7 +40,7 @@
 	return results[1]
 
 /datum/unit_test/ai_agent_track_mob/Run()
-	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/ai_agent_test_config_guard/config_guard = allocate(/datum/ai_agent_test_config_guard)
 	var/turf/core_turf = run_loc_floor_bottom_left
 	var/turf/near_turf = get_step(core_turf, EAST)
 	var/turf/far_turf = get_step(near_turf, EAST)
@@ -116,6 +120,27 @@
 	crew.forceMove(far_turf)
 	TEST_ASSERT_NULL(tracking.tracked_mob, "An AI without control must end tracking")
 	ai.control_disabled = FALSE
+
+	TEST_ASSERT(track(controller, REF(crew))["ok"], "Tracking should resume before the action kill switch is disabled")
+	SSai_agent.actions_enabled = FALSE
+	crew.forceMove(near_turf)
+	TEST_ASSERT_NULL(tracking.tracked_mob, "Disabling actions must end active tracking")
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), far_turf, "Disabling actions must prevent the eye following")
+	SSai_agent.actions_enabled = TRUE
+
+	TEST_ASSERT(track(controller, REF(crew))["ok"], "Tracking should resume before the integration is disabled")
+	config_guard.enabled.config_entry_value = FALSE
+	crew.forceMove(far_turf)
+	TEST_ASSERT_NULL(tracking.tracked_mob, "Disabling the integration must end active tracking")
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), near_turf, "Disabling the integration must prevent the eye following")
+	config_guard.enabled.config_entry_value = TRUE
+
+	TEST_ASSERT(track(controller, REF(crew))["ok"], "Tracking should resume before agent control is removed")
+	ai.is_agent_controlled = FALSE
+	crew.forceMove(near_turf)
+	TEST_ASSERT_NULL(tracking.tracked_mob, "Removing agent control must end active tracking")
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), far_turf, "Removing agent control must prevent the eye following")
+	ai.is_agent_controlled = TRUE
 
 	// Agent state gates.
 	TEST_ASSERT(track(controller, REF(crew))["ok"], "Tracking should resume for a live AI")
