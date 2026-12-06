@@ -168,7 +168,6 @@
 			if(0 to NUTRITION_LEVEL_STARVING)
 				nutrition_event = /datum/mood_event/starving
 
-	// otherwise we will make a new event just to qdel it and this adds up to a million fucking useless qdels across an entire highpop round, and im not even exaggerating that number
 	var/datum/mood_event/current_event = mood_events[MOOD_CATEGORY_NUTRITION]
 	if(current_event?.type != nutrition_event)
 		add_mood_event(MOOD_CATEGORY_NUTRITION, nutrition_event)
