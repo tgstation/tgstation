@@ -86,5 +86,5 @@
 	controller.actions_enabled = TRUE
 	ai.stat = DEAD
 	TEST_ASSERT_EQUAL(controller.handle_agent_track_mob(list("mob_ref" = REF(crew)), 0)["reason"], "dead", "A dead AI must not track")
-	ai.stat = CONSCIOUS
+	ai.stat = 0
 	TEST_ASSERT_NULL(tracking.tracked_mob, "Gated actions must leave no tracking")
