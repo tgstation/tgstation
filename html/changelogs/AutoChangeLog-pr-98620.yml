@@ -1,0 +1,5 @@
+author: "Absolucy"
+delete-after: True
+changes:
+  - bugfix: "Fixed several SQL bugs, including the achievements leaderboards ignoring the table prefix."
+  - qol: "Optimized a lot of database-related stuff."
