@@ -67,7 +67,7 @@
 		"[REF(cloaked)]" = "not_visible",
 	)
 	for(var/bad_ref in rejections)
-		TEST_ASSERT_EQUAL(track(controller, bad_ref)["reason"], rejections[bad_ref], "Unauthorized or invalid track target [bad_ref] must be rejected (DEBUG ai=[REF(ai)] hidden=[REF(hidden)] cloaked=[REF(cloaked)] deleted=[deleted_ref] got=[json_encode(track(controller, bad_ref))] can=[locate(bad_ref) ? locate(bad_ref):"null"])")
+		TEST_ASSERT_EQUAL(track(controller, bad_ref)["reason"], rejections[bad_ref], "Unauthorized or invalid track target [bad_ref] must be rejected")
 		TEST_ASSERT_NULL(tracking.tracked_mob, "A rejected track must leave no tracking")
 		TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), origin, "A rejected track must not move the eye")
 
