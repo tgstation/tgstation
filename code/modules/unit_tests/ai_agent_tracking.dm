@@ -22,7 +22,8 @@
 	camera.c_tag = "Tracking"
 	// The AI eye already watches this chunk, so camera updates are delayed; refresh coverage now.
 	for(var/turf/covered as anything in list(core_turf, near_turf, far_turf))
-		SScameras.generate_chunk(covered.x, covered.y, covered.z).update()
+		var/datum/camerachunk/chunk = SScameras.generate_chunk(covered.x, covered.y, covered.z)
+		chunk.update()
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, near_turf)
 	var/mob/living/carbon/human/consistent/other_crew = allocate(/mob/living/carbon/human/consistent, near_turf)
 	TEST_ASSERT(crew.can_track(ai), "The test room must give the camera real coverage of the target")
