@@ -55,6 +55,59 @@
 	TEST_ASSERT(disabled_deleted, "Disabled integration must not permit keyless agent initialization")
 	TEST_ASSERT(ordinary_deleted, "Ordinary AI initialization must still require a target mob")
 
+/datum/unit_test/ai_agent_examine
+
+/datum/unit_test/ai_agent_examine/Run()
+	var/datum/config_entry/flag/enabled = config.entries_by_type[/datum/config_entry/flag/ai_agent_enabled]
+	var/old_enabled = enabled.config_entry_value
+	enabled.config_entry_value = TRUE
+	var/mob/living/silicon/ai/agent_controlled/test_power/agent = allocate(/mob/living/silicon/ai/agent_controlled/test_power, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	enabled.config_entry_value = old_enabled
+	var/mob/living/carbon/human/consistent/user = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/silicon/ai/ordinary = allocate(/mob/living/silicon/ai, run_loc_floor_bottom_left, user, /datum/ai_laws/default/asimov)
+	var/ownership_text = "This AI is controlled by an external AI agent."
+	var/disconnected_text = "Core.exe has stopped responding!"
+
+	TEST_ASSERT_NULL(agent.client, "Agent examination must not require a client")
+	TEST_ASSERT_NULL(ordinary.client, "Ordinary AI fixture should be disconnected")
+	var/agent_text = jointext(agent.examine(user), "\n")
+	var/ordinary_text = jointext(ordinary.examine(user), "\n")
+	TEST_ASSERT(findtext(agent_text, ownership_text), "Agent examination should describe ownership")
+	TEST_ASSERT(!findtext(agent_text, disconnected_text), "Clientless ownership must not imply disconnection")
+	TEST_ASSERT(findtext(ordinary_text, disconnected_text), "Ordinary disconnected AI should retain its warning")
+	TEST_ASSERT(!findtext(ordinary_text, ownership_text), "A missing client alone must not imply agent ownership")
+	TEST_ASSERT(findtext(agent_text, "floor <b>bolts</b> are tightened"), "Agent floor bolts should still be described")
+	TEST_ASSERT(findtext(agent_text, "access panel is closed and locked"), "Agent access panel should still be described")
+
+	agent.is_agent_controlled = FALSE
+	agent_text = jointext(agent.examine(user), "\n")
+	TEST_ASSERT(findtext(agent_text, disconnected_text), "The ownership marker, not the subtype, controls the warning")
+	agent.is_agent_controlled = TRUE
+	agent.is_anchored = FALSE
+	agent_text = jointext(agent.examine(user), "\n")
+	TEST_ASSERT(findtext(agent_text, "floor <b>bolts</b> are loose"), "Loose floor bolts should still be described")
+	TEST_ASSERT(!findtext(agent_text, "access panel"), "Unanchored cores should not describe the access panel")
+	agent.is_anchored = TRUE
+	agent.opened = TRUE
+	agent_text = jointext(agent.examine(user), "\n")
+	TEST_ASSERT(findtext(agent_text, "neural network connection could be <b>cut</b>"), "Open access panels should still be described")
+	agent.opened = FALSE
+
+	agent.set_test_shunted(TRUE)
+	agent_text = jointext(agent.examine(user), "\n")
+	TEST_ASSERT(!findtext(agent_text, ownership_text) && !findtext(agent_text, disconnected_text), "Shunting should suppress both control messages")
+	var/mob/living/silicon/robot/shell = allocate(/mob/living/silicon/robot)
+	agent.set_test_deployed_shell(shell)
+	agent_text = jointext(agent.examine(user), "\n")
+	agent.set_test_deployed_shell(null)
+	TEST_ASSERT(findtext(agent_text, "The wireless networking light is blinking."), "A deployed shell should retain its message")
+	TEST_ASSERT(!findtext(agent_text, ownership_text) && !findtext(agent_text, disconnected_text), "A deployed shell should take precedence over control messages")
+	agent.set_test_shunted(FALSE)
+	agent.stat = DEAD
+	agent_text = jointext(agent.examine(user), "\n")
+	TEST_ASSERT(findtext(agent_text, "non functional"), "Dead AI should retain its nonfunctional description")
+	TEST_ASSERT(!findtext(agent_text, ownership_text) && !findtext(agent_text, disconnected_text), "Dead AI should not show control messages")
+
 /datum/unit_test/ai_agent_job_priority
 
 /datum/unit_test/ai_agent_job_priority/Run()
@@ -1189,6 +1242,9 @@
 
 /mob/living/silicon/ai/agent_controlled/test_power/proc/set_test_shunted(value)
 	shunted = value
+
+/mob/living/silicon/ai/agent_controlled/test_power/proc/set_test_deployed_shell(mob/living/silicon/robot/shell)
+	deployed_shell = shell
 
 /datum/unit_test/ai_agent_serialize_laws
 
