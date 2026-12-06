@@ -776,6 +776,83 @@
 	var/list/message_mods = say_args[11]
 	agent_said_channel = message_mods[MODE_HEADSET] ? RADIO_CHANNEL_COMMON : message_mods[RADIO_EXTENSION]
 
+/datum/unit_test/ai_agent_door_control
+
+/datum/unit_test/ai_agent_door_control/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/turf/core_turf = run_loc_floor_bottom_left
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, core_turf, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "door-control"
+
+	var/obj/machinery/camera/camera = allocate(/obj/machinery/camera, core_turf)
+	camera.c_tag = "Door Control Test"
+	var/datum/camerachunk/chunk = SScameras.generate_chunk(core_turf.x, core_turf.y, core_turf.z)
+	chunk.update()
+	var/obj/machinery/door/airlock/instant/first_door = allocate(/obj/machinery/door/airlock/instant, core_turf)
+	var/obj/machinery/door/airlock/instant/second_door = allocate(/obj/machinery/door/airlock/instant, core_turf)
+	first_door.interaction_flags_machine |= INTERACT_MACHINE_OFFLINE
+	second_door.interaction_flags_machine |= INTERACT_MACHINE_OFFLINE
+	TEST_ASSERT(ai.can_see(first_door), "The test AI must have camera coverage of the target doors")
+
+	var/list/cooldown_results = controller.handle_tick_actions(list(
+		list("type" = "toggle_door_bolt", "door_ref" = REF(first_door)),
+		list("type" = "toggle_door_bolt", "door_ref" = REF(second_door)),
+		list("type" = "set_door_electrified", "door_ref" = REF(first_door), "state" = TRUE),
+	))
+	TEST_ASSERT(cooldown_results[1]["ok"], "A valid bolt action must change the door")
+	TEST_ASSERT_EQUAL(cooldown_results[2]["reason"], "cooldown", "Door actions must share a global cooldown")
+	TEST_ASSERT_EQUAL(cooldown_results[3]["reason"], "cooldown", "A door must share its cooldown across action types")
+	TEST_ASSERT(first_door.locked && !second_door.locked, "Rejected cooldown actions must not change door state")
+
+	controller.action_cooldowns = list()
+	first_door.locked = FALSE
+	var/list/open_result = controller.handle_tick_actions(list(
+		list("type" = "toggle_door_open", "door_ref" = REF(first_door)),
+	))
+	TEST_ASSERT(open_result[1]["ok"] && !first_door.density, "The AI open action must use the airlock's normal AI click path")
+
+	controller.action_cooldowns = list()
+	var/list/electrify_result = controller.handle_tick_actions(list(
+		list("type" = "set_door_electrified", "door_ref" = REF(first_door), "state" = TRUE),
+	))
+	TEST_ASSERT(electrify_result[1]["ok"] && first_door.isElectrified(), "The AI must be able to electrify an airlock")
+
+	controller.action_cooldowns = list()
+	var/list/restore_result = controller.handle_tick_actions(list(
+		list("type" = "set_door_electrified", "door_ref" = REF(first_door), "state" = FALSE),
+	))
+	TEST_ASSERT(restore_result[1]["ok"] && !first_door.isElectrified(), "The AI must be able to restore an electrified airlock")
+
+	controller.action_cooldowns = list()
+	first_door.wires.cut(WIRE_SHOCK)
+	var/list/cut_wire_result = controller.handle_tick_actions(list(
+		list("type" = "set_door_electrified", "door_ref" = REF(first_door), "state" = TRUE),
+	))
+	TEST_ASSERT_EQUAL(cut_wire_result[1]["reason"], "failed", "A cut shock wire must prevent AI electrification")
+
+	controller.action_cooldowns = list()
+	first_door.aiControlDisabled = AI_WIRE_DISABLED
+	var/list/disabled_control_result = controller.handle_tick_actions(list(
+		list("type" = "toggle_door_bolt", "door_ref" = REF(first_door)),
+	))
+	TEST_ASSERT_EQUAL(disabled_control_result[1]["reason"], "failed", "A disabled AI control wire must prevent door actions")
+
+	controller.action_cooldowns = list()
+	first_door.aiControlDisabled = AI_WIRE_NORMAL
+	first_door.obj_flags |= EMAGGED
+	var/list/emag_result = controller.handle_tick_actions(list(
+		list("type" = "toggle_door_bolt", "door_ref" = REF(first_door)),
+	))
+	TEST_ASSERT_EQUAL(emag_result[1]["reason"], "failed", "An emagged airlock must reject AI control actions")
+	TEST_ASSERT(first_door.locked == FALSE, "An emagged airlock must not have its bolts changed")
+	var/list/invalid_target = controller.handle_tick_actions(list(
+		list("type" = "toggle_door_open", "door_ref" = REF(camera)),
+	))
+	TEST_ASSERT_EQUAL(invalid_target[1]["reason"], "invalid_ref", "Door actions must reject non-airlock targets")
+
 /datum/unit_test/ai_agent_communication_reason_serialization
 
 /datum/unit_test/ai_agent_communication_reason_serialization/Run()
