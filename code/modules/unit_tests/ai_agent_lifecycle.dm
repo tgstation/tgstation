@@ -802,12 +802,13 @@
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "Disabled AI control must block state laws")
 	ai.control_disabled = FALSE
-	ai.stat = UNCONSCIOUS
+	ADD_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "An unconscious AI must not state laws")
+	REMOVE_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
 	ai.stat = DEAD
 	TEST_ASSERT_EQUAL(controller.handle_agent_state_laws(action, 0)["reason"], "dead", "A dead AI must not state laws")
-	ai.stat = CONSCIOUS
+	ai.stat = STABLE
 	ai.is_agent_controlled = FALSE
 	TEST_ASSERT_NULL(controller.handle_tick_actions(list(action)), "Human-controlled AIs must not receive agent actions")
 	ai.is_agent_controlled = TRUE
@@ -849,7 +850,7 @@
 	human_ai.statelaws()
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The normal human AI state laws path must remain available")
 	UnregisterSignal(human_ai, COMSIG_MOB_SAY)
-	sleep(4 SECONDS)
+	sleep(4.5 SECONDS)
 
 /datum/unit_test/ai_agent_door_control
 
