@@ -37,7 +37,18 @@
 	charges = max_charges
 
 /obj/item/mod/module/energy_shield/on_part_activation()
-	mod.AddComponent(\
+	enable_shielding()
+	RegisterSignal(mod.wearer, COMSIG_LIVING_CHECK_BLOCK, PROC_REF(shield_reaction))
+
+/obj/item/mod/module/energy_shield/on_part_deactivation(deleting = FALSE)
+	disable_shielding()
+	UnregisterSignal(mod.wearer, COMSIG_LIVING_CHECK_BLOCK)
+
+/obj/item/mod/module/energy_shield/proc/enable_shielding()
+	if(mod.GetComponent(/datum/component/shielded))
+		return FALSE
+
+	mod.AddComponent( \
 		/datum/component/shielded, \
 		max_charges = max_charges, \
 		recharge_start_delay = recharge_start_delay, \
@@ -47,14 +58,18 @@
 		starting_charges = charges, \
 		can_block_overwhelming = block_overwhelming_attacks, \
 		shield_icon_file = shield_icon_file, \
-		shield_icon = shield_icon)
-	RegisterSignal(mod.wearer, COMSIG_LIVING_CHECK_BLOCK, PROC_REF(shield_reaction))
+		shield_icon = shield_icon, \
+	)
+	return TRUE
 
-/obj/item/mod/module/energy_shield/on_part_deactivation(deleting = FALSE)
+/obj/item/mod/module/energy_shield/proc/disable_shielding()
 	var/datum/component/shielded/shield = mod.GetComponent(/datum/component/shielded)
+	if(isnull(shield))
+		return FALSE
+
 	charges = shield.current_charges
 	qdel(shield)
-	UnregisterSignal(mod.wearer, COMSIG_LIVING_CHECK_BLOCK)
+	return TRUE
 
 /obj/item/mod/module/energy_shield/proc/shield_reaction(mob/living/carbon/human/owner,
 	atom/movable/hitby,
@@ -80,13 +95,47 @@
 	icon_state = "battlemage_shield"
 	idle_power_cost = 0 //magic
 	use_energy_cost = 0 //magic too
-	max_charges = 5
-	recharge_start_delay = 20 SECONDS
-	charge_increment_delay = 3 SECONDS
+	max_charges = 6
+	recharge_start_delay = 30 SECONDS
+	charge_increment_delay = 10 SECONDS
 	block_overwhelming_attacks = TRUE // It's magic, bitch
 	shield_icon_file = 'icons/effects/magic.dmi'
 	shield_icon = "mageshield"
 	required_slots = list()
+
+/obj/item/mod/module/energy_shield/wizard/on_part_activation()
+	. = ..()
+	RegisterSignal(mod.wearer, COMSIG_MOVABLE_POST_TELEPORT, PROC_REF(teleported))
+	RegisterSignal(mod.wearer, COMSIG_MOB_AFTER_EXIT_JAUNT, PROC_REF(jaunt_ended))
+
+/obj/item/mod/module/energy_shield/wizard/on_part_deactivation(deleting = FALSE)
+	. = ..()
+	UnregisterSignal(mod.wearer, COMSIG_MOVABLE_POST_TELEPORT)
+	UnregisterSignal(mod.wearer, COMSIG_MOB_AFTER_EXIT_JAUNT)
+
+/obj/item/mod/module/energy_shield/wizard/proc/teleported(datum/source, atom/destination, channel)
+	SIGNAL_HANDLER
+
+	if(channel != TELEPORT_CHANNEL_MAGIC)
+		return
+
+	if(disable_shielding())
+		to_chat(mod.wearer, span_grey("As you teleport, you realize you're no longer shielded!"))
+	addtimer(CALLBACK(src, PROC_REF(delayed_reenabled)), 60 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_DELETE_ME)
+
+/obj/item/mod/module/energy_shield/wizard/proc/jaunt_ended(datum/source, ...)
+	SIGNAL_HANDLER
+
+	if(disable_shielding())
+		to_chat(mod.wearer, span_grey("As you leave the jaunt, you realize you're no longer shielded!"))
+	addtimer(CALLBACK(src, PROC_REF(delayed_reenabled)), 60 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_DELETE_ME)
+
+/obj/item/mod/module/energy_shield/wizard/proc/delayed_reenabled()
+	if(QDELETED(src) || !part_activated)
+		return
+
+	charges = 1
+	enable_shielding()
 
 ///Magic Nullifier - Protects you from magic.
 /obj/item/mod/module/anti_magic

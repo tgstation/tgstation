@@ -38,7 +38,21 @@
 	/// A callback for the sparks/message that play when a charge is used, see [/datum/component/shielded/proc/default_run_hit_callback]
 	var/datum/callback/on_hit_effects
 
-/datum/component/shielded/Initialize(max_charges = 3, recharge_start_delay = 20 SECONDS, charge_increment_delay = 1 SECONDS, charge_recovery = 1, lose_multiple_charges = FALSE, show_charge_as_alpha = FALSE, recharge_path = null, can_block_overwhelming = FALSE, starting_charges = null, shield_icon_file = 'icons/effects/effects.dmi', shield_icon = "shield-old", shield_inhand = FALSE, run_hit_callback)
+/datum/component/shielded/Initialize(
+	max_charges = 3,
+	recharge_start_delay = 20 SECONDS,
+	charge_increment_delay = 1 SECONDS,
+	charge_recovery = 1,
+	lose_multiple_charges = FALSE,
+	show_charge_as_alpha = FALSE,
+	recharge_path = null,
+	can_block_overwhelming = FALSE,
+	starting_charges = null,
+	shield_icon_file = 'icons/effects/effects.dmi',
+	shield_icon = "shield-old",
+	shield_inhand = FALSE,
+	datum/callback/run_hit_callback,
+)
 	if(!isitem(parent) || max_charges <= 0)
 		return COMPONENT_INCOMPATIBLE
 
