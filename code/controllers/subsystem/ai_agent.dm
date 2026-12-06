@@ -19,6 +19,8 @@ SUBSYSTEM_DEF(ai_agent)
 	var/in_flight_tick_id
 	var/mob/living/silicon/ai/agent_controlled/in_flight_ai
 	var/in_flight_control_generation = 0
+	var/in_flight_actions_enabled = TRUE
+	var/in_flight_action_generation = 0
 	var/list/in_flight_events = list()
 	var/in_flight_dropped_events = 0
 	var/list/arrival_participants = list()
@@ -32,6 +34,9 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/pending_action_results = list()
 	var/list/in_flight_action_results = list()
 	var/list/action_cooldowns = list()
+	/// Independent of transport: changes invalidate all outstanding action batches.
+	var/actions_enabled = TRUE
+	var/action_generation = 0
 	var/reset_pending = FALSE
 	var/next_request_time = 0
 	var/retry_delay = 1 SECONDS
@@ -59,6 +64,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	in_flight_tick_id = previous.in_flight_tick_id
 	in_flight_ai = previous.in_flight_ai
 	in_flight_control_generation = previous.in_flight_control_generation
+	in_flight_actions_enabled = previous.in_flight_actions_enabled
+	in_flight_action_generation = previous.in_flight_action_generation
 	in_flight_events = previous.in_flight_events
 	in_flight_dropped_events = previous.in_flight_dropped_events
 	arrival_participants = previous.arrival_participants
@@ -76,6 +83,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	pending_action_results = previous.pending_action_results
 	in_flight_action_results = previous.in_flight_action_results
 	action_cooldowns = previous.action_cooldowns
+	actions_enabled = previous.actions_enabled
+	action_generation = previous.action_generation
 	reset_pending = previous.reset_pending
 	reset_complete = previous.reset_complete
 	next_request_time = previous.next_request_time
@@ -752,7 +761,11 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/batch_generation = in_flight_generation
 	var/batch_control_generation = in_flight_control_generation
 	if(can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
-		var/list/results = handle_tick_actions(actions)
+		var/list/results
+		if(!in_flight_actions_enabled || !actions_enabled || in_flight_action_generation != action_generation)
+			results = reject_disabled_actions(actions)
+		else
+			results = handle_tick_actions(actions)
 		for(var/list/action_result as anything in results)
 			action_result["response_tick_id"] = in_flight_tick_id
 		if(!can_execute_action_batch(batch_ai, batch_generation, batch_control_generation))
@@ -1017,6 +1030,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/mob/living/silicon/ai/agent_controlled/batch_ai = agent_ai
 	var/batch_generation = round_generation
 	var/batch_control_generation = batch_ai?.control_generation
+	var/batch_action_generation = action_generation
 	var/action_count = min(length(actions), AI_AGENT_MAX_ACTIONS)
 	if(length(actions) > AI_AGENT_MAX_ACTIONS)
 		log_game("AI agent actions capped at [AI_AGENT_MAX_ACTIONS] per tick; dropping [length(actions) - AI_AGENT_MAX_ACTIONS].")
@@ -1027,7 +1041,9 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		var/action_type = istext(action["type"]) ? copytext_char(action["type"], 1, 65) : ""
 		var/list/result
 		var/handler = get_action_handler(action_type)
-		if(!handler)
+		if(!actions_enabled || batch_action_generation != action_generation)
+			result = agent_action_result(action_type, action_index - 1, FALSE, "disabled")
+		else if(!handler)
 			log_game("AI agent action [action_index - 1] dropped: unknown type [json_encode(action_type)].")
 			result = list(
 				"action_index" = action_index - 1,
@@ -1057,6 +1073,22 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 				start_action_cooldown(action_type, action_cooldown_target(action, action_type), AI_AGENT_ACTION_COOLDOWN)
 		results += list(result)
 	return results
+
+/// A disabled or invalidated response is acknowledged, never queued for later execution.
+/datum/controller/subsystem/ai_agent/proc/reject_disabled_actions(list/actions)
+	var/list/results = list()
+	if(length(actions) > AI_AGENT_MAX_ACTIONS)
+		log_game("AI agent actions capped at [AI_AGENT_MAX_ACTIONS] per tick; dropping [length(actions) - AI_AGENT_MAX_ACTIONS].")
+	for(var/action_index in 1 to min(length(actions), AI_AGENT_MAX_ACTIONS))
+		var/list/action = actions[action_index]
+		var/action_type = istext(action["type"]) ? copytext_char(action["type"], 1, 65) : ""
+		results += list(agent_action_result(action_type, action_index - 1, FALSE, "disabled"))
+	return results
+
+/datum/controller/subsystem/ai_agent/proc/toggle_agent_actions()
+	actions_enabled = !actions_enabled
+	action_generation++
+	return actions_enabled
 
 /datum/controller/subsystem/ai_agent/proc/begin_reset()
 	// Clear all previous service sessions before starting this round's identified tick session.
@@ -1090,6 +1122,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	in_flight_tick_id = tick_id
 	in_flight_ai = kind == "tick" ? agent_ai : null
 	in_flight_control_generation = in_flight_ai?.control_generation
+	in_flight_actions_enabled = actions_enabled
+	in_flight_action_generation = action_generation
 	in_flight_generation = round_generation
 	in_flight_request.prepare(RUSTG_HTTP_METHOD_POST, "[url]/[kind]", body, list(
 		"Authorization" = "Bearer [token]",

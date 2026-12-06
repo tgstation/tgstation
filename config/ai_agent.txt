@@ -25,6 +25,9 @@
 ## Subsystem statistics show reset acknowledgement and the last valid tick ID only.
 ## Provider readiness remains unknown: a valid empty-action response can represent provider failure.
 ## Action handoff also requires current registration, a live keyless agent, and perception eligibility.
+## Admins with R_ADMIN can toggle AI Agent Actions without interrupting perception or transport.
+## Responses in flight across a toggle are rejected with disabled results, not replayed.
+## An action already executing cannot be undone. The switch is preserved on subsystem recovery.
 #AI_AGENT_ENABLED
 
 ## Controller-generated speech is omitted from agent perception by default to reduce noise.

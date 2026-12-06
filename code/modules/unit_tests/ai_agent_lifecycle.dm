@@ -249,6 +249,8 @@
 	in_flight_tick_id = tick_id
 	in_flight_ai = kind == "tick" ? agent_ai : null
 	in_flight_control_generation = in_flight_ai?.control_generation
+	in_flight_actions_enabled = actions_enabled
+	in_flight_action_generation = action_generation
 	in_flight_generation = round_generation
 	request_count++
 
@@ -395,6 +397,91 @@
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/handoff/handle_tick_actions(list/actions)
 	handoffs++
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch
+	var/action_calls = 0
+	var/toggle_during_action = FALSE
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch/handle_agent_say_radio(list/action, action_index)
+	action_calls++
+	if(toggle_during_action)
+		toggle_agent_actions()
+		toggle_agent_actions()
+	return agent_action_result("say_radio", action_index, TRUE)
+
+/datum/unit_test/ai_agent_action_kill_switch
+
+/datum/unit_test/ai_agent_action_kill_switch/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/admin_verb/toggle_ai_agent_actions/admin_verb = new
+	TEST_ASSERT_EQUAL(admin_verb.permissions, R_ADMIN, "The kill switch must require admin rights")
+	qdel(admin_verb)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "kill-switch-round"
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	var/list/action = list("type" = "say_radio", "channel" = "Common", "message" = "Test")
+	var/list/actions = list(action, action)
+	controller.toggle_during_action = TRUE
+	var/list/results = controller.handle_tick_actions(actions)
+	TEST_ASSERT_EQUAL(controller.action_calls, 1, "Toggling during a handler must prevent the rest of the batch from executing")
+	TEST_ASSERT(results[1]["ok"], "An action already completed before the switch retains its result")
+	TEST_ASSERT_EQUAL(results[2]["reason"], "disabled", "An invalidated batch must reject remaining actions even after re-enabling")
+	controller.toggle_during_action = FALSE
+	controller.action_cooldowns = list()
+	for(var/scenario in list("disabled_on_receipt", "reenabled_before_receipt", "started_disabled"))
+		controller.next_request_time = 0
+		if(scenario == "started_disabled")
+			controller.toggle_agent_actions()
+		ai.enqueue_agent_event(list("type" = "speech", "time" = world.time / 10, "source" = "Crew", "text" = "Perception"))
+		controller.begin_tick()
+		var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+		var/list/payload = json_decode(request.body)
+		TEST_ASSERT_EQUAL(payload["events"][1]["text"], "Perception", "Perception must continue while actions are disabled")
+		controller.begin_tick()
+		TEST_ASSERT_EQUAL(controller.in_flight_request, request, "The kill switch must preserve the single in-flight lock")
+		if(scenario != "started_disabled")
+			controller.toggle_agent_actions()
+		if(scenario != "disabled_on_receipt")
+			controller.toggle_agent_actions()
+		request.complete = TRUE
+		request._raw_response = json_encode(list("status_code" = 200, "body" = json_encode(list(
+			"version" = 1, "tick_id" = controller.in_flight_tick_id, "actions" = actions,
+		)), "headers" = list()))
+		var/response_tick = controller.in_flight_tick_id
+		controller.fire()
+		TEST_ASSERT_EQUAL(controller.action_calls, 1, "Disabled or invalidated in-flight responses must never execute")
+		TEST_ASSERT_EQUAL(length(controller.pending_action_results), 2, "Each rejected action must have a result")
+		TEST_ASSERT_EQUAL(controller.pending_action_results[1]["reason"], "disabled", "Rejected actions must report the existing disabled reason")
+		TEST_ASSERT_EQUAL(controller.pending_action_results[1]["response_tick_id"], response_tick, "Rejections must identify the original response")
+		if(!controller.actions_enabled)
+			controller.toggle_agent_actions()
+		controller.next_request_time = 0
+		controller.begin_tick()
+		request = controller.in_flight_request
+		payload = json_decode(request.body)
+		TEST_ASSERT_EQUAL(payload["action_results"][1]["reason"], "disabled", "The next tick must report rejected actions")
+		TEST_ASSERT_EQUAL(controller.action_calls, 1, "Re-enabling must not replay rejected actions")
+		QDEL_NULL(controller.in_flight_request)
+	controller.action_cooldowns = list()
+	controller.next_request_time = 0
+	controller.begin_tick()
+	var/datum/http_request/ai_agent/test_reset/resumed_request = controller.in_flight_request
+	resumed_request.complete = TRUE
+	resumed_request._raw_response = json_encode(list("status_code" = 200, "body" = json_encode(list(
+		"version" = 1, "tick_id" = controller.in_flight_tick_id, "actions" = list(action),
+	)), "headers" = list()))
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.action_calls, 2, "New actions must resume after re-enabling")
+	TEST_ASSERT(controller.pending_action_results[1]["ok"], "Resumed actions must retain their normal results")
+	controller.toggle_agent_actions()
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch/recovered = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/kill_switch)
+	recovered.copy_recovery_state(controller)
+	TEST_ASSERT(!recovered.actions_enabled, "Subsystem recovery must preserve the kill switch")
+	TEST_ASSERT_EQUAL(recovered.action_generation, controller.action_generation, "Recovery must preserve batch invalidation")
 
 /datum/unit_test/ai_agent_tick_handoff
 
