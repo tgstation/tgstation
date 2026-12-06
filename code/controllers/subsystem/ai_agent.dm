@@ -1112,7 +1112,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 				"reason" = "invalid_args",
 			)
 		else if(action_on_cooldown(action_type, action_cooldown_target(action, action_type)) || \
-			(action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified") && \
+			((action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified")) && \
 			(action_on_cooldown("door_control", action["door_ref"]) || action_on_cooldown("door_control", null))))
 			result = list(
 				"action_index" = action_index - 1,
