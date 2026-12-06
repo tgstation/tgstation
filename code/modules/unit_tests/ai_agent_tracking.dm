@@ -26,7 +26,7 @@
 		chunk.update()
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, near_turf)
 	var/mob/living/carbon/human/consistent/other_crew = allocate(/mob/living/carbon/human/consistent, near_turf)
-	TEST_ASSERT(crew.can_track(ai), "The test room must give the camera real coverage of the target")
+	TEST_ASSERT(crew.can_track(ai), "DEBUG inv=[crew.invisibility] alpha=[crew.alpha] loc=[crew.loc] centcom=[is_centcom_level(crew.z)] away=[is_away_level(crew.z)] syn=[crew.onSyndieBase()] vis=[SScameras.is_visible_by_cameras(crew)] camuse=[camera.can_use()] camturf=[get_turf(camera)] chunkcams=[length(SScameras.generate_chunk(near_turf.x, near_turf.y, near_turf.z).cameras["[near_turf.z]"])] cansee=[length(camera.can_see() & list(near_turf))] lum=[near_turf.luminosity] disabled=[SScameras.disable_camera_updates]")
 
 	// Rejections start no tracking and leave the eye alone.
 	var/obj/structure/closet/hidden_holder = allocate(/obj/structure/closet, core_turf)
