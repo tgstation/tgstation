@@ -1850,6 +1850,15 @@
 /obj/ai_agent_controller_speech_test/send_speech(message, range, obj/source, bubble_type, list/spans, datum/language/message_language, list/message_mods, forced, tts_message, list/tts_filter)
 	captured_mods = message_mods.Copy()
 
+/obj/effect/overlay/holo_pad_hologram/ai_agent_controller_speech_test
+	var/list/captured_mods
+
+/obj/effect/overlay/holo_pad_hologram/ai_agent_controller_speech_test/send_speech(message, range, obj/source, bubble_type, list/spans, datum/language/message_language, list/message_mods, forced, tts_message, list/tts_filter)
+	captured_mods = message_mods.Copy()
+
+/datum/holocall/ai_agent_controller_speech_test/New()
+	dialed_holopads = list()
+
 /datum/unit_test/ai_agent_controller_speech
 	var/list/heard_mods
 	var/heard_count = 0
@@ -1889,8 +1898,42 @@
 	var/obj/ai_agent_controller_speech_test/object_speaker = allocate(/obj/ai_agent_controller_speech_test, run_loc_floor_bottom_left)
 	object_speaker.say("Object speech", forced = "AI Controller", message_mods = reused_mods)
 	TEST_ASSERT(object_speaker.captured_mods["ai_agent_controller_speech"], "Movable speech must carry its controller origin")
-	object_speaker.say("Object normal speech", message_mods = reused_mods)
+	object_speaker.say("Object normal speech", message_mods = controller_mods)
 	TEST_ASSERT_NULL(object_speaker.captured_mods["ai_agent_controller_speech"], "Movable speech must clear stale origin metadata")
+
+	var/obj/item/mod/control/mod = allocate(/obj/item/mod/control, run_loc_floor_bottom_left)
+	mod.wearer = speaker
+	mod.mod_link.visual = object_speaker
+	mod.Hear(speaker, /datum/language/common, "MODlink speech", null, null, null, list(), controller_mods, 0)
+	TEST_ASSERT(object_speaker.captured_mods["ai_agent_controller_speech"], "MODlink forwarding must preserve controller origin")
+	TEST_ASSERT_EQUAL(object_speaker.captured_mods["ai_agent_event_id"], controller_mods["ai_agent_event_id"], "MODlink forwarding must preserve the utterance ID")
+	TEST_ASSERT_NULL(object_speaker.captured_mods["ai_agent_speech_relay"], "Relay bookkeeping must not escape into forwarded metadata")
+	mod.mod_link.visual = null
+	mod.wearer = null
+
+	var/obj/item/clothing/neck/link_scryer/scryer = allocate(/obj/item/clothing/neck/link_scryer, speaker)
+	scryer.mod_link.visual = object_speaker
+	object_speaker.captured_mods = null
+	scryer.Hear(speaker, /datum/language/common, "Scryer speech", null, null, null, list(), controller_mods, 0)
+	TEST_ASSERT(object_speaker.captured_mods["ai_agent_controller_speech"], "Scryer forwarding must preserve controller origin")
+	TEST_ASSERT_EQUAL(object_speaker.captured_mods["ai_agent_event_id"], controller_mods["ai_agent_event_id"], "Scryer forwarding must preserve the utterance ID")
+	scryer.mod_link.visual = null
+
+	var/obj/machinery/holopad/pad = allocate(/obj/machinery/holopad, run_loc_floor_bottom_left)
+	var/datum/holocall/ai_agent_controller_speech_test/holo_call = allocate(/datum/holocall/ai_agent_controller_speech_test)
+	var/obj/effect/overlay/holo_pad_hologram/ai_agent_controller_speech_test/hologram = allocate(/obj/effect/overlay/holo_pad_hologram/ai_agent_controller_speech_test, run_loc_floor_bottom_left)
+	holo_call.user = speaker
+	holo_call.hologram = hologram
+	pad.outgoing_call = holo_call
+	pad.Hear(speaker, /datum/language/common, "Holocall speech", null, null, null, list(), controller_mods, 0)
+	TEST_ASSERT(hologram.captured_mods["ai_agent_controller_speech"], "Holocall forwarding must preserve controller origin")
+	TEST_ASSERT_EQUAL(hologram.captured_mods["ai_agent_event_id"], controller_mods["ai_agent_event_id"], "Holocall forwarding must preserve the utterance ID")
+	var/list/holocall_mods = hologram.captured_mods.Copy()
+	holocall_mods["ai_agent_event_id"] = "test-controller-holocall"
+	hologram.say_relay("Ordinary relay", language = /datum/language/common, message_mods = ordinary_mods)
+	TEST_ASSERT_NULL(hologram.captured_mods["ai_agent_controller_speech"], "Ordinary forwarded speech must remain unmarked")
+	pad.outgoing_call = null
+	holo_call.hologram = null
 
 	var/obj/item/radio/ai_agent_event_id_test/microphone = allocate(/obj/item/radio/ai_agent_event_id_test, run_loc_floor_bottom_left)
 	microphone.set_broadcasting(TRUE)
@@ -1902,7 +1945,8 @@
 	var/atom/movable/virtualspeaker/radio_speaker = allocate(/atom/movable/virtualspeaker, null, speaker, ai.radio)
 	ai.Hear(radio_speaker, /datum/language/common, "Controller radio", FREQ_COMMON, null, null, list(), microphone.captured_mods, INFINITY)
 	ai.relay_speech(speaker, /datum/language/common, "Controller relay", null, list(), relay_mods)
-	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Controller radio and local relay speech must be excluded")
+	ai.relay_speech(hologram, /datum/language/common, "Holocall speech", null, list(), holocall_mods)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Controller radio, local relay and holocall speech must be excluded")
 	ai.relay_speech(speaker, /datum/language/common, "FORCED by AI Controller", null, list(), ordinary_mods)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Ordinary speech must remain eligible even if its text resembles a log annotation")
 	ai.relay_speech(speaker, /datum/language/common, "Other forced relay", null, list(), other_forced_mods)
@@ -1912,7 +1956,9 @@
 	ai.relay_speech(speaker, /datum/language/common, "Allowed controller relay", null, list(), relay_mods)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 4, "The opt-out must restore controller speech on both paths")
 	var/mob/living/basic/parrot/poly/poly = allocate(/mob/living/basic/parrot/poly, run_loc_floor_bottom_left)
-	ai.relay_speech(poly, /datum/language/common, "Poly speech", null, list(), controller_mods)
+	var/list/poly_mods = controller_mods.Copy()
+	poly_mods["ai_agent_event_id"] = "test-controller-poly"
+	ai.relay_speech(poly, /datum/language/common, "Poly speech", null, list(), poly_mods)
 	TEST_ASSERT_EQUAL(length(ai.pending_events), 4, "Allowing controller speech must not disable the Poly filter")
 
 /datum/unit_test/ai_agent_event_id_propagation

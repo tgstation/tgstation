@@ -62,7 +62,7 @@
 	var/pad_loc = pad_turf ? AREACOORD(pad_turf) : "(UNKNOWN)"
 
 	log_sayverb_talk(message, message_mods, tag = "HOLOPAD in [pad_loc]")
-	ai_holo.say(message, spans = spans, sanitize = FALSE, language = language, message_mods = message_mods)
+	ai_holo.say_relay(message, spans = spans, language = language, message_mods = message_mods)
 
 
 // Make sure that the code compiles with AI_VOX undefined
