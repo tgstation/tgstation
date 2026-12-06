@@ -105,7 +105,7 @@
 
 	if(consumer.put_in_hands(new_hand))
 		return
-	consumer.drop_all_held_items()
+	consumer.drop_all_held_items(TRUE)
 	if(consumer.put_in_hands(new_hand))
 		return
 
@@ -126,7 +126,7 @@
 	if (isstack(consumed))
 		var/obj/item/stack/stack = consumed
 		if(stack.amount == 1)
-			consumer.dropItemToGround(stack)
+			consumer.dropItemToGround(stack, willing = TRUE)
 	if (consumer.put_in_hands(new_hand, del_on_fail = TRUE))
 		return
 	consumer.balloon_alert(consumer, "no free hands!")

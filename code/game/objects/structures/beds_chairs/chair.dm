@@ -436,7 +436,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	if(!istype(turf) || isgroundlessturf(turf))
 		to_chat(user, span_warning("You need ground to plant this on!"))
 		return
-	if(!user.dropItemToGround(src))
+	if(!user.dropItemToGround(src, willing = TRUE))
 		to_chat(user, span_warning("[src] is stuck to your hand!"))
 		return
 	if(flags_1 & HOLOGRAM_1)
