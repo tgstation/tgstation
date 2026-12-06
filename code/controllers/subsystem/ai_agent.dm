@@ -4,6 +4,8 @@
 #define AI_AGENT_MAX_ACTIONS 3
 #define AI_AGENT_MAX_ACTION_RESULTS 3
 #define AI_AGENT_ACTION_COOLDOWN (1 SECONDS)
+#define AI_AGENT_DOOR_ACTION_COOLDOWN (5 SECONDS)
+#define AI_AGENT_GLOBAL_DOOR_ACTION_COOLDOWN (1 SECONDS)
 #define AI_AGENT_STATION_NAME_LIMIT 80
 #define AI_AGENT_ANNOUNCEMENT_COOLDOWN (1 MINUTES)
 
@@ -788,9 +790,9 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
-		"toggle_door_open" = "handle_agent_action_disabled",
-		"toggle_door_bolt" = "handle_agent_action_disabled",
-		"set_door_electrified" = "handle_agent_action_disabled",
+		"toggle_door_open" = "handle_agent_toggle_door_open",
+		"toggle_door_bolt" = "handle_agent_toggle_door_bolt",
+		"set_door_electrified" = "handle_agent_set_door_electrified",
 	)
 	return action_handlers[action_type]
 
@@ -849,6 +851,58 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(!success)
 		result["reason"] = reason
 	return result
+
+/datum/controller/subsystem/ai_agent/proc/resolve_agent_airlock(door_ref)
+	var/list/resolution = resolve_action_target(door_ref, /obj/machinery/door/airlock)
+	if(!resolution["target"])
+		return resolution
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	var/obj/machinery/door/airlock/airlock = resolution["target"]
+	if(ai.incapacitated || ai.control_disabled || !ai.can_interact_with(airlock) || \
+		!airlock.canAIControl(ai) || (airlock.obj_flags & EMAGGED))
+		return list("reason" = "failed")
+	return list("target" = airlock)
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_toggle_door_open(list/action, action_index)
+	var/list/resolution = resolve_agent_airlock(action["door_ref"])
+	if(!resolution["target"])
+		return agent_action_result("toggle_door_open", action_index, FALSE, resolution["reason"])
+	var/obj/machinery/door/airlock/airlock = resolution["target"]
+	var/was_dense = airlock.density
+	airlock.AIShiftClick(agent_ai)
+	if(airlock.density == was_dense)
+		return agent_action_result("toggle_door_open", action_index, FALSE, "failed")
+	return agent_action_result("toggle_door_open", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_toggle_door_bolt(list/action, action_index)
+	var/list/resolution = resolve_agent_airlock(action["door_ref"])
+	if(!resolution["target"])
+		return agent_action_result("toggle_door_bolt", action_index, FALSE, resolution["reason"])
+	var/obj/machinery/door/airlock/airlock = resolution["target"]
+	var/was_locked = airlock.locked
+	airlock.AICtrlClick(agent_ai)
+	if(airlock.locked == was_locked)
+		return agent_action_result("toggle_door_bolt", action_index, FALSE, "failed")
+	var/message = "[key_name(agent_ai)] [airlock.locked ? "bolted" : "unbolted"] [airlock]."
+	log_game(message)
+	message_admins(message)
+	return agent_action_result("toggle_door_bolt", action_index, TRUE)
+
+/datum/controller/subsystem/ai_agent/proc/handle_agent_set_door_electrified(list/action, action_index)
+	var/list/resolution = resolve_agent_airlock(action["door_ref"])
+	if(!resolution["target"])
+		return agent_action_result("set_door_electrified", action_index, FALSE, resolution["reason"])
+	var/obj/machinery/door/airlock/airlock = resolution["target"]
+	var/should_electrify = action["state"]
+	if(airlock.isElectrified() == should_electrify)
+		return agent_action_result("set_door_electrified", action_index, TRUE)
+	airlock.ai_click_alt(agent_ai)
+	if(airlock.isElectrified() != should_electrify)
+		return agent_action_result("set_door_electrified", action_index, FALSE, "failed")
+	var/message = "[key_name(agent_ai)] [should_electrify ? "electrified" : "unelectrified"] [airlock]."
+	log_game(message)
+	message_admins(message)
+	return agent_action_result("set_door_electrified", action_index, TRUE)
 
 /datum/controller/subsystem/ai_agent/proc/handle_agent_say_radio(list/action, action_index)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
@@ -1058,7 +1112,9 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 				"ok" = FALSE,
 				"reason" = "invalid_args",
 			)
-		else if(action_on_cooldown(action_type, action_cooldown_target(action, action_type)))
+		else if(action_on_cooldown(action_type, action_cooldown_target(action, action_type)) || \
+			((action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified")) && \
+			(action_on_cooldown("door_control", action["door_ref"]) || action_on_cooldown("door_control", null))))
 			result = list(
 				"action_index" = action_index - 1,
 				"type" = action_type,
@@ -1071,6 +1127,9 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 				return null
 			if(islist(result) && result["ok"])
 				start_action_cooldown(action_type, action_cooldown_target(action, action_type), AI_AGENT_ACTION_COOLDOWN)
+				if(action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified"))
+					start_action_cooldown("door_control", action["door_ref"], AI_AGENT_DOOR_ACTION_COOLDOWN)
+					start_action_cooldown("door_control", null, AI_AGENT_GLOBAL_DOOR_ACTION_COOLDOWN)
 		results += list(result)
 	return results
 
@@ -1156,4 +1215,6 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 #undef AI_AGENT_MAX_ACTIONS
 #undef AI_AGENT_MAX_ACTION_RESULTS
 #undef AI_AGENT_ACTION_COOLDOWN
+#undef AI_AGENT_DOOR_ACTION_COOLDOWN
+#undef AI_AGENT_GLOBAL_DOOR_ACTION_COOLDOWN
 #undef AI_AGENT_ANNOUNCEMENT_COOLDOWN
