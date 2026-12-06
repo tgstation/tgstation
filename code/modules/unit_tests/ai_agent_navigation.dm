@@ -85,5 +85,5 @@
 	controller.actions_enabled = TRUE
 	ai.stat = DEAD
 	TEST_ASSERT_EQUAL(controller.handle_agent_jump_to_camera(list("target_ref" = REF(beta)), 0)["reason"], "dead", "A dead AI must not jump")
-	ai.stat = CONSCIOUS
+	ai.stat = 0
 	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), origin, "Gated jumps must not move the eye")
