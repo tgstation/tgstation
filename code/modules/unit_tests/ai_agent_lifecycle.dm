@@ -934,7 +934,9 @@
 	TEST_ASSERT_EQUAL(length(spoken), 1 + length(asimov.inherent), "Only the default-selected inherent laws should be stated")
 	for(var/index in 1 to length(asimov.inherent))
 		TEST_ASSERT(findtext(spoken[index + 1], asimov.inherent[index]), "The rack's current inherent laws must be stated in order")
-	sleep(3 SECONDS)
+	var/unlock_deadline = world.time + 10 SECONDS
+	while(ai.agent_law_statement_locked() && world.time < unlock_deadline)
+		sleep(0.5 SECONDS)
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT(results[1]["ok"], "State laws must be available again after the UI lock expires")
 	TEST_ASSERT_EQUAL(length(spoken), 2 + length(asimov.inherent), "A new dispatch must start a new law statement")
