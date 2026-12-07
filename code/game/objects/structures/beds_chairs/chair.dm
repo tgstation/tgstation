@@ -143,6 +143,7 @@
 	if(!anchored || has_buckled_mobs() || !isturf(user.loc))
 		return ..()
 	make_item()
+	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /obj/structure/chair/proc/handle_rotation(direction)
 	handle_layer()
