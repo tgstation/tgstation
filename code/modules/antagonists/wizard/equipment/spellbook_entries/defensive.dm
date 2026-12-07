@@ -169,7 +169,7 @@
 	return amount_to_refund
 
 /datum/spellbook_entry/item/armor/try_upgrade_item(mob/living/carbon/human/user, obj/item/to_upgrade)
-	var/obj/item/mod/module/energy_shield/wizard/shield = locate() in astype(to_upgrade, /obj/item/mod/control/suit)?.modules
+	var/obj/item/mod/module/energy_shield/wizard/shield = locate() in astype(to_upgrade, /obj/item/mod/control)?.modules
 	// buys a new one, i guess?
 	if(isnull(shield))
 		return FALSE
