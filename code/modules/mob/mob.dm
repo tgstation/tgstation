@@ -802,7 +802,7 @@ GAME_VERB_CONTEXT(/mob, examinate, "Examine", "", null, /atom)
  *
  * Only works if flag/allow_respawn is allowed in config
  */
-GAME_VERB(/mob, abandon_mob, "Respawn", "OOC")
+GAME_VERB_PROC(/mob, abandon_mob, "Respawn", "OOC")
 
 	switch(CONFIG_GET(flag/allow_respawn))
 		if(RESPAWN_FLAG_NEW_CHARACTER)
@@ -864,6 +864,9 @@ GAME_VERB(/mob, abandon_mob, "Respawn", "OOC")
 		if(tgui_alert(usr, "You have been dead for [DisplayTimeText(death_time, 1)] out of required [DisplayTimeText(required_delay, 1)]. Do you want to use your permissions to circumvent it?", "Respawn", list("Yes", "No")) != "Yes")
 			return FALSE
 	return TRUE
+
+/mob/proc/get_respawn_wait()
+	return CONFIG_GET(number/respawn_delay) - (world.time - persistent_client.time_of_death)
 
 /**
  * Sometimes helps if the user is stuck in another perspective or camera
