@@ -797,6 +797,7 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
+	ai.power_requirement = NONE
 	RegisterSignal(ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	var/list/action = list("type" = "state_laws")
 
@@ -842,6 +843,12 @@
 	ai.radiomod = ""
 	ai.radio_enabled = FALSE
 	var/first_law = ai.laws.inherent[1]
+	ai.laws.inherent[first_law] = TRUE
+	var/datum/state_laws_ui/test_ui = allocate(/datum/state_laws_ui, ai)
+	var/list/selected_laws = test_ui.ui_data(ai)["stated_laws"]
+	TEST_ASSERT_EQUAL(length(selected_laws), length(ai.laws.inherent), "All inherent laws should be selected by default")
+	TEST_ASSERT(first_law in selected_laws, "Selected laws must contain law text, not ion flags")
+	ai.laws.inherent[first_law] = FALSE
 	while(length(ai.laws.inherent) > 1)
 		ai.laws.remove_inherent_law(ai.laws.inherent[2])
 	ai.laws.add_hacked_law("Unselected test law")
@@ -862,6 +869,7 @@
 	UnregisterSignal(ai, COMSIG_MOB_SAY)
 
 	var/mob/living/silicon/ai/agent_controlled/interrupted_ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	interrupted_ai.power_requirement = NONE
 	controller.agent_ai = interrupted_ai
 	RegisterSignal(interrupted_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	spoken = list()
@@ -875,6 +883,7 @@
 	UnregisterSignal(interrupted_ai, COMSIG_MOB_SAY)
 
 	var/mob/living/silicon/ai/agent_controlled/taken_over_ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	taken_over_ai.power_requirement = NONE
 	controller.agent_ai = taken_over_ai
 	RegisterSignal(taken_over_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	spoken = list()
@@ -888,13 +897,20 @@
 
 	var/mob/living/carbon/human/consistent/player = allocate(/mob/living/carbon/human/consistent)
 	var/mob/living/silicon/ai/human_ai = allocate(/mob/living/silicon/ai, run_loc_floor_bottom_left, player, /datum/ai_laws/default/asimov)
+	human_ai.power_requirement = NONE
+	var/human_first_law = human_ai.laws.inherent[1]
+	while(length(human_ai.laws.inherent) > 1)
+		human_ai.laws.remove_inherent_law(human_ai.laws.inherent[2])
 	RegisterSignal(human_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	human_ai.radiomod = ""
 	spoken = list()
 	human_ai.statelaws()
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The normal human AI state laws path must remain available")
+	sleep(2.5 SECONDS)
+	TEST_ASSERT_EQUAL(length(spoken), 2, "The human AI must state its selected inherent law")
+	TEST_ASSERT(findtext(spoken[2], human_first_law), "The human AI must state its current law")
 	UnregisterSignal(human_ai, COMSIG_MOB_SAY)
-	sleep(4.5 SECONDS)
+	sleep(2 SECONDS)
 
 /datum/unit_test/ai_agent_door_control
 

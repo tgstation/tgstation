@@ -15,7 +15,9 @@
 /// Used to update the to_state list to the passed ai law's inherent laws
 /// Call this when changing the AI's lawset entirely
 /datum/state_laws_ui/proc/update_inherent_stated_laws(datum/ai_laws/laws)
-	to_state = assoc_to_values(laws.inherent)
+	to_state = list()
+	for(var/law in laws.inherent)
+		to_state += law
 
 /datum/state_laws_ui/proc/is_stating_laws()
 	return locked
