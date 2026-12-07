@@ -19,9 +19,6 @@
 	for(var/law in laws.inherent)
 		to_state += law
 
-/datum/state_laws_ui/proc/is_stating_laws()
-	return locked
-
 /datum/state_laws_ui/Destroy()
 	owner = null
 	return ..()
