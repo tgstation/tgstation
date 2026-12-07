@@ -844,10 +844,9 @@
 	ai.radio_enabled = FALSE
 	var/first_law = ai.laws.inherent[1]
 	ai.laws.inherent[first_law] = TRUE
-	var/datum/state_laws_ui/test_ui = allocate(/datum/state_laws_ui, ai)
-	var/list/selected_laws = test_ui.ui_data(ai)["stated_laws"]
-	TEST_ASSERT_EQUAL(length(selected_laws), length(ai.laws.inherent), "All inherent laws should be selected by default")
-	TEST_ASSERT(first_law in selected_laws, "Selected laws must contain law text, not ion flags")
+	ai.law_ui.ui_act("toggle_stated", list("law" = first_law), null, null)
+	var/list/selected_laws = ai.law_ui.ui_data(ai)["stated_laws"]
+	TEST_ASSERT(first_law in selected_laws, "Selected law text should be included in the stated-law list")
 	ai.laws.inherent[first_law] = FALSE
 	while(length(ai.laws.inherent) > 1)
 		ai.laws.remove_inherent_law(ai.laws.inherent[2])
@@ -871,6 +870,7 @@
 	var/human_first_law = human_ai.laws.inherent[1]
 	while(length(human_ai.laws.inherent) > 1)
 		human_ai.laws.remove_inherent_law(human_ai.laws.inherent[2])
+	human_ai.law_ui.ui_act("toggle_stated", list("law" = human_first_law), null, null)
 	RegisterSignal(human_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	human_ai.radiomod = ""
 	spoken = list()
