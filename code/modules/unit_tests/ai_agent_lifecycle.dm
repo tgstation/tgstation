@@ -1615,15 +1615,29 @@
 	var/list/snapshot = payload["snapshot"]
 	snapshot["truncated"] = TRUE
 	var/wire_body = controller.encode_tick_payload(payload)
+	TEST_ASSERT(!findtext(wire_body, "\"destinations_truncated\":"), "An absent camera truncation flag must remain absent")
+	camera["destinations_truncated"] = FALSE
+	wire_body = controller.encode_tick_payload(payload)
 	TEST_ASSERT(findtext(wire_body, "\"carded\":true"), "Card status must use a JSON boolean")
 	TEST_ASSERT(findtext(wire_body, "\"shunted\":false"), "Shunt status must use a JSON boolean")
 	TEST_ASSERT(findtext(wire_body, "\"truncated\":true"), "Snapshot truncation must use a JSON boolean")
+	TEST_ASSERT(findtext(wire_body, "\"destinations_truncated\":false"), "Camera truncation must use a JSON boolean when false")
 	var/list/decoded = json_decode(wire_body)
 	var/list/decoded_status = decoded["status"]
 	var/list/decoded_snapshot = decoded["snapshot"]
+	var/list/decoded_camera = decoded["camera"]
 	TEST_ASSERT(decoded_status["carded"] && !decoded_status["shunted"], "Encoded status must remain parseable")
 	TEST_ASSERT(decoded_snapshot["truncated"], "Snapshot truncation must remain parseable")
+	TEST_ASSERT_EQUAL(decoded_camera["area"], camera["area"], "Encoding must preserve camera fields")
+	TEST_ASSERT(!decoded_camera["destinations_truncated"], "Camera truncation must remain parseable when false")
 	TEST_ASSERT_EQUAL(decoded_status["name"], status["name"], "Encoding must preserve strings containing JSON-like text")
+	camera["destinations_truncated"] = TRUE
+	wire_body = controller.encode_tick_payload(payload)
+	TEST_ASSERT(findtext(wire_body, "\"destinations_truncated\":true"), "Camera truncation must use a JSON boolean when true")
+	decoded = json_decode(wire_body)
+	decoded_camera = decoded["camera"]
+	TEST_ASSERT(decoded_camera["destinations_truncated"], "Camera truncation must remain parseable when true")
+	TEST_ASSERT(camera["destinations_truncated"], "Encoding must not mutate the camera payload")
 
 	var/list/original_snapshot = controller.test_snapshot
 	controller.test_snapshot = null

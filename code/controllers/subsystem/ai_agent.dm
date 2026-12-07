@@ -720,6 +720,14 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	other_fields -= "snapshot"
 	var/list/action_results = islist(payload["action_results"]) ? payload["action_results"] : list()
 	other_fields -= "action_results"
+	var/list/camera = payload["camera"]
+	var/camera_json = ""
+	if(islist(camera) && ("destinations_truncated" in camera))
+		other_fields -= "camera"
+		var/list/camera_fields = camera.Copy()
+		camera_fields -= "destinations_truncated"
+		var/camera_prefix = length(camera_fields) ? "[copytext(json_encode(camera_fields), 1, -1)]," : "{"
+		camera_json = ",\"camera\":[camera_prefix]\"destinations_truncated\":[camera["destinations_truncated"] ? "true" : "false"]}"
 	var/list/status_fields = status.Copy()
 	status_fields -= "carded"
 	status_fields -= "shunted"
@@ -732,7 +740,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/status_json = "[status_prefix]\"carded\":[status["carded"] ? "true" : "false"], \
 		\"shunted\":[status["shunted"] ? "true" : "false"]}"
 	var/snapshot_json = "[snapshot_prefix]\"truncated\":[snapshot["truncated"] ? "true" : "false"]}"
-	return "[copytext(other_json, 1, -1)],\"action_results\":[action_results_json],\"status\":[status_json],\"snapshot\":[snapshot_json]}"
+	return "[copytext(other_json, 1, -1)][camera_json],\"action_results\":[action_results_json],\"status\":[status_json],\"snapshot\":[snapshot_json]}"
 
 /datum/controller/subsystem/ai_agent/proc/encode_action_results(list/action_results)
 	var/list/encoded_results = list()
