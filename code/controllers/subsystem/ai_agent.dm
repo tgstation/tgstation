@@ -1,5 +1,6 @@
 /// Keep in sync with MAX_ENTITIES in the agent protocol.
 #define AI_AGENT_MAX_SNAPSHOT_ENTITIES 60
+#define AI_AGENT_MAX_CAMERA_DESTINATIONS 20
 #define AI_AGENT_SNAPSHOT_TEXT_LIMIT 128
 #define AI_AGENT_MAX_ACTIONS 3
 #define AI_AGENT_MAX_ACTION_RESULTS 3
@@ -404,12 +405,75 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/camera_area = sanitize_snapshot_text(get_area_name(camera_turf, TRUE))
 	if(!length(camera_area))
 		return null
+	var/list/destination_data = build_tick_camera_destinations()
 	return list(
 		"area" = camera_area,
-		"camera_ref" = null,
+		"camera_ref" = get_current_camera_ref(camera_turf),
 		"x" = camera_turf.x,
 		"y" = camera_turf.y,
 		"z" = camera_turf.z,
+		"destinations" = destination_data["destinations"],
+		"destinations_truncated" = destination_data["truncated"],
+	)
+
+/datum/controller/subsystem/ai_agent/proc/get_current_camera_ref(turf/camera_turf)
+	var/obj/machinery/camera/current_camera
+	for(var/obj/machinery/camera/camera as anything in SScameras.cameras)
+		if(get_turf(camera) != camera_turf || !is_selectable_camera(camera, agent_ai))
+			continue
+		if(current_camera)
+			return null
+		current_camera = camera
+	return current_camera ? REF(current_camera) : null
+
+/datum/controller/subsystem/ai_agent/proc/build_tick_camera_destinations()
+	var/list/available_cameras = list()
+	for(var/obj/machinery/camera/camera as anything in SScameras.cameras)
+		if(is_selectable_camera(camera, agent_ai))
+			available_cameras += camera
+	sortTim(available_cameras, GLOBAL_PROC_REF(cmp_camera_ctag_asc))
+
+	var/list/destinations = list()
+	var/list/seen_areas = list()
+	var/truncated = FALSE
+	for(var/obj/machinery/camera/camera as anything in available_cameras)
+		var/camera_ref = REF(camera)
+		if(!istext(camera_ref) || length(camera_ref) > 64)
+			continue
+		var/area/camera_area = camera.get_room_area()
+		var/area_ref = camera_area ? REF(camera_area) : null
+		var/area_name = sanitize_snapshot_text(camera_area?.name)
+		if(!length(area_name))
+			area_name = "Unknown"
+		var/camera_name = sanitize_snapshot_text(camera.c_tag)
+		if(!length(camera_name))
+			camera_name = "Camera"
+
+		if(length(destinations) >= AI_AGENT_MAX_CAMERA_DESTINATIONS)
+			truncated = TRUE
+			break
+		destinations += list(list(
+			"ref" = camera_ref,
+			"kind" = "camera",
+			"name" = camera_name,
+			"area" = area_name,
+		))
+
+		if(!istext(area_ref) || length(area_ref) > 64 || area_ref in seen_areas)
+			continue
+		seen_areas += area_ref
+		if(length(destinations) >= AI_AGENT_MAX_CAMERA_DESTINATIONS)
+			truncated = TRUE
+			break
+		destinations += list(list(
+			"ref" = area_ref,
+			"kind" = "area",
+			"name" = area_name,
+			"area" = area_name,
+		))
+	return list(
+		"destinations" = destinations,
+		"truncated" = truncated,
 	)
 
 /datum/controller/subsystem/ai_agent/proc/is_camera_visible_turf(turf/target)
@@ -626,6 +690,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	return TRUE
 
 #undef AI_AGENT_MAX_SNAPSHOT_ENTITIES
+#undef AI_AGENT_MAX_CAMERA_DESTINATIONS
 #undef AI_AGENT_SNAPSHOT_TEXT_LIMIT
 #undef AI_AGENT_STATION_NAME_LIMIT
 
