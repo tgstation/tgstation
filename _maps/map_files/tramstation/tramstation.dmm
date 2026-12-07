@@ -25909,10 +25909,6 @@
 	},
 /turf/open/floor/iron/smooth,
 /area/station/engineering/atmos)
-"hSa" = (
-/obj/effect/turf_decal/sand/plating,
-/turf/closed/mineral/random/stationside/asteroid/porus,
-/area/station/asteroid)
 "hSm" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -107130,8 +107126,8 @@ aaa
 aaa
 aaa
 aaa
-hSa
-hSa
+aaa
+aaa
 nUP
 nUP
 nUP
