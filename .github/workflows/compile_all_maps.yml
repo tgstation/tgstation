@@ -16,12 +16,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - parallel:
-        - name: Setup Bun
-          uses: ./.github/actions/setup_bun
+      - name: Setup Bun
+        uses: ./.github/actions/setup_bun
 
-        - name: Restore or install BYOND
-          uses: ./.github/actions/restore_or_install_byond
+      - name: Restore or install BYOND
+        uses: ./.github/actions/restore_or_install_byond
 
       - name: Compile all maps
         run: |
@@ -42,12 +41,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
-      - parallel:
-        - name: Setup Bun
-          uses: ./.github/actions/setup_bun
+      - name: Setup Bun
+        uses: ./.github/actions/setup_bun
 
-        - name: Restore or install BYOND
-          uses: ./.github/actions/restore_or_install_byond
+      - name: Restore or install BYOND
+        uses: ./.github/actions/restore_or_install_byond
 
       - name: Compile all templates
         run: |

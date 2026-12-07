@@ -752,6 +752,11 @@
 	var/sent_message = agent_said_message
 	var/sent_channel = agent_said_channel
 	controller.action_cooldowns = list()
+	var/list/conversational_law_response = controller.handle_tick_actions(list(
+		list("type" = "say_radio", "channel" = RADIO_CHANNEL_COMMAND, "message" = "My laws say I may eat sandwiches."),
+	))
+	var/conversational_message = agent_said_message
+	controller.action_cooldowns = list()
 	var/list/radio_cooldowns = controller.handle_tick_actions(list(
 		list("type" = "say_radio", "channel" = "Common", "message" = "First"),
 		list("type" = "say_radio", "channel" = "Command", "message" = "Second"),
@@ -762,6 +767,9 @@
 	TEST_ASSERT(radio_result[1]["ok"], "A valid, supported radio action should be sent")
 	TEST_ASSERT_EQUAL(sent_message, "Hello", "Radio actions must strip untrusted BYOND markup")
 	TEST_ASSERT_EQUAL(sent_channel, RADIO_CHANNEL_COMMAND, "Radio actions must use the requested supported channel")
+	TEST_ASSERT(conversational_law_response[1]["ok"], "Law-related conversational responses must remain available")
+	TEST_ASSERT_EQUAL(conversational_law_response[1]["type"], "say_radio", "Conversational law responses must not be forced into the state_laws action")
+	TEST_ASSERT_EQUAL(conversational_message, "My laws say I may eat sandwiches.", "Conversational law text must not be rewritten or checked against the actual laws")
 	TEST_ASSERT_EQUAL(radio_cooldowns[2]["reason"], "cooldown", "Targetless actions should share a per-type cooldown")
 	controller.action_cooldowns = list()
 
@@ -828,6 +836,113 @@
 	agent_said_message = say_args[1]
 	var/list/message_mods = say_args[11]
 	agent_said_channel = message_mods[MODE_HEADSET] ? RADIO_CHANNEL_COMMON : message_mods[RADIO_EXTENSION]
+
+/datum/unit_test/ai_agent_state_laws
+	var/list/spoken = list()
+
+/mob/living/silicon/ai/proc/unit_test_get_law_ui()
+	return law_ui
+
+/datum/unit_test/ai_agent_state_laws/proc/capture_laws(mob/living/source, list/say_args)
+	SIGNAL_HANDLER
+	spoken += say_args[SPEECH_MESSAGE]
+
+/datum/unit_test/ai_agent_state_laws/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	ai.power_requirement = NONE
+	RegisterSignal(ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
+	var/list/action = list("type" = "state_laws")
+
+	var/list/results = controller.handle_tick_actions(list(list("type" = "state_laws", "message" = "invented law")))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_args", "State laws must reject all model-supplied arguments")
+	controller.actions_enabled = FALSE
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "disabled", "The kill switch must block state laws")
+	controller.actions_enabled = TRUE
+	ai.control_disabled = TRUE
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "Disabled AI control must block state laws")
+	ai.control_disabled = FALSE
+	ADD_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "An unconscious AI must not state laws")
+	REMOVE_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
+	ai.stat = DEAD
+	TEST_ASSERT_EQUAL(controller.handle_agent_state_laws(action, 0)["reason"], "dead", "A dead AI must not state laws")
+	ai.stat = STABLE
+	ai.is_agent_controlled = FALSE
+	TEST_ASSERT_NULL(controller.handle_tick_actions(list(action)), "Human-controlled AIs must not receive agent actions")
+	ai.is_agent_controlled = TRUE
+	ai.aiRestorePowerRoutine = TRUE
+	TEST_ASSERT_NULL(controller.handle_tick_actions(list(action)), "An unpowered AI must not receive agent actions")
+	ai.aiRestorePowerRoutine = FALSE
+	ai.radiomod = ";"
+	ai.radio_enabled = FALSE
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "An unavailable configured radio must block state laws")
+	ai.radio_enabled = TRUE
+	ai.radiomod = ":?"
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "An unsupported configured channel must be rejected")
+	ai.radiomod = ";"
+	var/obj/item/jammer/jammer = allocate(/obj/item/jammer, run_loc_floor_bottom_left)
+	GLOB.active_jammers |= jammer
+	results = controller.handle_tick_actions(list(action))
+	GLOB.active_jammers -= jammer
+	TEST_ASSERT_EQUAL(results[1]["reason"], "network_unavailable", "A jammed configured radio must block state laws")
+	TEST_ASSERT_EQUAL(length(spoken), 0, "Rejected actions must not start a law statement")
+
+	ai.radiomod = ""
+	ai.radio_enabled = FALSE
+	var/first_law = ai.laws.inherent[1]
+	ai.laws.inherent[first_law] = TRUE
+	var/datum/state_laws_ui/agent_law_ui = ai.unit_test_get_law_ui()
+	var/datum/tgui/agent_ui = allocate(/datum/tgui, ai, agent_law_ui, "StateLawUi")
+	agent_law_ui.ui_act("toggle_stated", list("law" = first_law), agent_ui, null)
+	var/list/selected_laws = agent_law_ui.ui_data(ai)["stated_laws"]
+	TEST_ASSERT(first_law in selected_laws, "Selected law text should be included in the stated-law list")
+	ai.laws.inherent[first_law] = FALSE
+	while(length(ai.laws.inherent) > 1)
+		ai.laws.remove_inherent_law(ai.laws.inherent[2])
+	ai.laws.add_hacked_law("Unselected test law")
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT(results[1]["ok"], "A clientless eligible AI should start stating laws")
+	ai.radio_enabled = TRUE
+	TEST_ASSERT_EQUAL(results[1]["type"], "state_laws", "The result must identify the action")
+	TEST_ASSERT_EQUAL(results[1]["action_index"], 0, "The result index must be zero-based")
+	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The game-owned path must announce the laws")
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "Repeated state laws actions must cool down")
+	sleep(2.5 SECONDS)
+	TEST_ASSERT_EQUAL(length(spoken), 2, "Only the selected current law should be stated")
+	TEST_ASSERT(findtext(spoken[2], first_law), "The stated law must come from the current game-owned lawset")
+	UnregisterSignal(ai, COMSIG_MOB_SAY)
+
+	var/mob/living/carbon/human/consistent/player = allocate(/mob/living/carbon/human/consistent)
+	var/mob/living/silicon/ai/human_ai = allocate(/mob/living/silicon/ai, run_loc_floor_bottom_left, player, /datum/ai_laws/default/asimov)
+	human_ai.power_requirement = NONE
+	var/human_first_law = human_ai.laws.inherent[1]
+	while(length(human_ai.laws.inherent) > 1)
+		human_ai.laws.remove_inherent_law(human_ai.laws.inherent[2])
+	var/datum/state_laws_ui/human_law_ui = human_ai.unit_test_get_law_ui()
+	var/datum/tgui/human_ui = allocate(/datum/tgui, human_ai, human_law_ui, "StateLawUi")
+	human_law_ui.ui_act("toggle_stated", list("law" = human_first_law), human_ui, null)
+	var/list/human_selected_laws = human_law_ui.ui_data(human_ai)["stated_laws"]
+	TEST_ASSERT(human_first_law in human_selected_laws, "The human AI's selected law should be included in the stated-law list")
+	RegisterSignal(human_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
+	human_ai.radiomod = ""
+	spoken = list()
+	human_ai.statelaws()
+	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The normal human AI state laws path must remain available")
+	sleep(2.5 SECONDS)
+	TEST_ASSERT_EQUAL(length(spoken), 2, "The human AI must state its selected inherent law")
+	TEST_ASSERT(findtext(spoken[2], human_first_law), "The human AI must state its current law")
+	UnregisterSignal(human_ai, COMSIG_MOB_SAY)
+	sleep(2 SECONDS)
 
 /datum/unit_test/ai_agent_door_control
 
