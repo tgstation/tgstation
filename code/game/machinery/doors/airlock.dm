@@ -987,7 +987,7 @@
 	user.visible_message(span_notice("[user] removes [src]'s shielding."),
 							span_notice("You remove [src]'s [layer_flavor]."))
 	security_level = next_level
-	spawn_atom_to_turf(/obj/item/stack/sheet/plasteel, user.loc, 1)
+	spawn_atom_to_turf(/obj/item/stack/sheet/plasteel, get_step(src, user.dir), 1)
 	if(next_level == AIRLOCK_SECURITY_NONE)
 		modify_max_integrity(max_integrity / AIRLOCK_INTEGRITY_MULTIPLIER)
 		damage_deflection = AIRLOCK_DAMAGE_DEFLECTION_N
@@ -1060,7 +1060,7 @@
 	security_level = next_level
 
 	if(material_to_spawn)
-		spawn_atom_to_turf(material_to_spawn, user.loc, amount_to_spawn)
+		spawn_atom_to_turf(material_to_spawn, get_step(src, user.dir), amount_to_spawn)
 
 	if(security_level == AIRLOCK_SECURITY_NONE)
 		update_appearance()

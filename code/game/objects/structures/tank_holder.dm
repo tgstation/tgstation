@@ -95,6 +95,10 @@
 	tank.add_fingerprint(user)
 	user.put_in_hands(tank)
 
+/obj/structure/tank_holder/attack_self_tk(mob/user)
+	if(attack_hand(user))
+		return ITEM_INTERACT_BLOCKING
+
 /obj/structure/tank_holder/Exited(atom/movable/gone, direction)
 	. = ..()
 	if(gone == tank)
