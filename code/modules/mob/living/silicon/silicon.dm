@@ -229,8 +229,8 @@
 
 	return
 
-/mob/living/silicon/proc/statelaws(force = FALSE, datum/callback/should_continue)
-	law_ui.state_laws(force, should_continue)
+/mob/living/silicon/proc/statelaws(force = FALSE)
+	law_ui.state_laws(force)
 
 /mob/living/silicon/proc/checklaws()
 	law_ui.ui_interact(src)

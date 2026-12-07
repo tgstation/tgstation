@@ -860,40 +860,10 @@
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The game-owned path must announce the laws")
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "Repeated state laws actions must cool down")
-	controller.action_cooldowns = list()
-	results = controller.handle_tick_actions(list(action))
-	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "The game-owned lock must also reject overlapping statements")
 	sleep(2.5 SECONDS)
 	TEST_ASSERT_EQUAL(length(spoken), 2, "Only the selected current law should be stated")
 	TEST_ASSERT(findtext(spoken[2], first_law), "The stated law must come from the current game-owned lawset")
 	UnregisterSignal(ai, COMSIG_MOB_SAY)
-
-	var/mob/living/silicon/ai/agent_controlled/interrupted_ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
-	interrupted_ai.power_requirement = NONE
-	controller.agent_ai = interrupted_ai
-	RegisterSignal(interrupted_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
-	spoken = list()
-	controller.action_cooldowns = list()
-	results = controller.handle_tick_actions(list(action))
-	TEST_ASSERT(results[1]["ok"], "A new statement should start before control is revoked")
-	controller.toggle_agent_actions()
-	controller.toggle_agent_actions()
-	sleep(1.5 SECONDS)
-	TEST_ASSERT_EQUAL(length(spoken), 1, "Disabling actions must stop delayed laws even if actions are re-enabled")
-	UnregisterSignal(interrupted_ai, COMSIG_MOB_SAY)
-
-	var/mob/living/silicon/ai/agent_controlled/taken_over_ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
-	taken_over_ai.power_requirement = NONE
-	controller.agent_ai = taken_over_ai
-	RegisterSignal(taken_over_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
-	spoken = list()
-	controller.action_cooldowns = list()
-	results = controller.handle_tick_actions(list(action))
-	TEST_ASSERT(results[1]["ok"], "A statement should start before a player takes over")
-	taken_over_ai.control_generation++
-	sleep(1.5 SECONDS)
-	TEST_ASSERT_EQUAL(length(spoken), 1, "A control handoff must stop delayed agent law speech")
-	UnregisterSignal(taken_over_ai, COMSIG_MOB_SAY)
 
 	var/mob/living/carbon/human/consistent/player = allocate(/mob/living/carbon/human/consistent)
 	var/mob/living/silicon/ai/human_ai = allocate(/mob/living/silicon/ai, run_loc_floor_bottom_left, player, /datum/ai_laws/default/asimov)
