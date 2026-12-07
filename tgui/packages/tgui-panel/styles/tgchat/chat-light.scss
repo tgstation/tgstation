@@ -1069,7 +1069,7 @@ h2.alert {
 .separator::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid hsl(215.5, 39.3%, 11%);
+  border-bottom: 1px solid currentColor;
 }
 
 .separator:not(:empty)::before {
