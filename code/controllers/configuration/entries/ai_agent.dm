@@ -13,9 +13,9 @@
 	default = "AGENT_TOKEN"
 	protection = CONFIG_ENTRY_LOCKED
 
-/// Minimum time between agent ticks, in deciseconds.
+/// Minimum time after a completed agent tick before sending another, in deciseconds.
 /datum/config_entry/number/ai_agent_tick_interval_ds
-	default = 30
+	default = 10
 	min_val = 1
 
 /// Timeout for an agent HTTP request, in seconds.

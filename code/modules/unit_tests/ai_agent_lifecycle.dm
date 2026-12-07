@@ -362,7 +362,10 @@
 	request.complete = TRUE
 	controller.fire()
 	TEST_ASSERT_NULL(controller.in_flight_request, "A completed tick must release the request lock")
-	TEST_ASSERT(controller.next_request_time > world.time, "Successful ticks must respect the configured interval")
+	TEST_ASSERT_EQUAL(controller.next_request_time, world.time + CONFIG_GET(number/ai_agent_tick_interval_ds), "Successful ticks must schedule the interval after completion")
+	controller.fire()
+	TEST_ASSERT_NULL(controller.in_flight_request, "A shorter interval must not bypass the post-completion wait")
+	TEST_ASSERT_EQUAL(controller.request_count, 2, "Waiting for the next tick must not start another request")
 	controller.next_request_time = 0
 	controller.fire()
 	TEST_ASSERT_EQUAL(controller.in_flight_tick_id, 2, "Tick IDs must increase within the round")

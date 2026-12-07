@@ -47,11 +47,16 @@
 ## Never put the secret in a tracked config file or logs.
 #AI_AGENT_TOKEN_ENV AGENT_TOKEN
 
-## Minimum tick interval in deciseconds (default: 30, or 3 seconds).
-#AI_AGENT_TICK_INTERVAL_DS 30
+## Delay after processing a completed tick response, in deciseconds (default: 10, or 1 second).
+## Requests never overlap. Total request-to-request time also includes agent processing,
+## transport, and up to roughly one second of subsystem polling delay.
+## This increases request frequency compared with the previous 3-second delay; monitor provider
+## quotas and game load. Explicitly configured values are unchanged.
+#AI_AGENT_TICK_INTERVAL_DS 10
 
 ## HTTP request timeout in seconds (default: 10). Keep this above the agent's
-## generation deadline (9 seconds by default), with margin for transport and subsystem polling.
+## generation deadline (10 seconds by default), with margin for transport and subsystem polling.
+## Override the game timeout above 10 seconds when using the agent defaults.
 ## Keep provider request timeout < agent generation deadline < game HTTP timeout.
 #AI_AGENT_TIMEOUT_SECONDS 10
 
