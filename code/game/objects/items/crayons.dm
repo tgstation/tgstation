@@ -864,7 +864,7 @@
 		set_painting_tool_color(COLOR_SILVER)
 	update_appearance()
 	if(actually_paints)
-		user.AddComponent(/datum/component/face_decal, "spray", list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER), paint_color)
+		user.AddComponent(/datum/component/face_decal, "spray", list("" = BODY_ADJ_LAYER), paint_color)
 	reagents.trans_to(user, used, volume_multiplier, transferred_by = user, methods = VAPOR)
 	return OXYLOSS
 
@@ -922,7 +922,7 @@
 			flash_color(carbon_target, flash_color=paint_color, flash_time=40)
 		if(ishuman(carbon_target) && actually_paints)
 			var/mob/living/carbon/human/human_target = carbon_target
-			human_target.AddComponent(/datum/component/face_decal, "spray", list(EXTERNAL_ADJACENT = BODY_ADJ_LAYER), paint_color)
+			human_target.AddComponent(/datum/component/face_decal, "spray", list("" = BODY_ADJ_LAYER), paint_color)
 		use_charges(user, 10, FALSE)
 		var/fraction = min(1, . / reagents.maximum_volume)
 		reagents.expose(carbon_target, VAPOR, fraction * volume_multiplier)
@@ -1013,16 +1013,24 @@
 		"security" = 'icons/mob/augmentation/augments_security.dmi',
 		"mining" = 'icons/mob/augmentation/augments_mining.dmi',
 		)
+	var/static/list/advanced_style_list_icons = list(
+		"standard" = 'icons/mob/augmentation/advanced_augments.dmi',
+		"engineer" = 'icons/mob/augmentation/advanced_augments_engineer.dmi',
+		"security" = 'icons/mob/augmentation/advanced_augments_security.dmi',
+		"mining" = 'icons/mob/augmentation/advanced_augments_mining.dmi',
+		)
 
-	for(var/skin_option in style_list_icons)
-		var/image/part_image = image(icon = style_list_icons[skin_option], icon_state = "[limb.limb_id]_[limb.body_zone]")
+	var/list/active_style_icons = initial(limb.icon) == 'icons/mob/augmentation/advanced_augments.dmi' ? advanced_style_list_icons : style_list_icons
+
+	for(var/skin_option in active_style_icons)
+		var/image/part_image = image(icon = active_style_icons[skin_option], icon_state = "[limb.limb_id]_[limb.body_zone]")
 		if(limb.aux_zone) //Hands
-			part_image.overlays += image(icon = style_list_icons[skin_option], icon_state = "[limb.limb_id]_[limb.aux_zone]")
+			part_image.overlays += image(icon = active_style_icons[skin_option], icon_state = "[limb.limb_id]_[limb.aux_zone]")
 		skins += list("[skin_option]" = part_image)
 	var/choice = show_radial_menu(user, src, skins, require_near = TRUE)
 	if(choice && (use_charges(user, 5, requires_full = FALSE)))
 		playsound(user.loc, 'sound/effects/spray.ogg', 5, TRUE, 5)
-		limb.change_appearance(style_list_icons[choice], greyscale = FALSE)
+		limb.change_appearance(active_style_icons[choice], greyscale = FALSE)
 	return TRUE
 
 /obj/item/toy/crayon/spraycan/click_alt(mob/user)

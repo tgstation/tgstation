@@ -162,6 +162,13 @@
 	TEST_ASSERT(guy_a.faction_check_atom(guy_b, TRUE), "guy_a and guy_b should have an faction match due to being allies, ignoring exact faction requirements.")
 	TEST_ASSERT(guy_b.faction_check_atom(guy_a, TRUE), "guy_b and guy_a should have an faction match due to being allies, ignoring exact faction requirements.")
 
+	guy_a.add_faction(FACTION_C)
+
+	TEST_ASSERT(guy_a.faction_check_atom(guy_b), "guy_a and guy_b should still have a faction match due to being allies, even though guy_b lacks FACTION_C.")
+	TEST_ASSERT(guy_b.faction_check_atom(guy_a), "guy_b and guy_a should still have a faction match due to being allies, even though guy_b lacks FACTION_C.")
+	TEST_ASSERT(guy_a.faction_check_atom(guy_b, TRUE), "guy_a and guy_b should still have a faction match due to being allies, ignoring exact faction requirements.")
+	TEST_ASSERT(guy_b.faction_check_atom(guy_a, TRUE), "guy_b and guy_a should still have a faction match due to being allies, ignoring exact faction requirements.")
+
 #undef FACTION_A
 #undef FACTION_B
 #undef FACTION_C
