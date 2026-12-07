@@ -1,0 +1,5 @@
+author: "tontyGH"
+delete-after: True
+changes:
+  - bugfix: "When crafting, stacks now merge more coherently if you have more than 2 hands"
+  - qol: "If you have multiple valid stack targets in your hand, it will try to stack the smallest one or pick randomly"
