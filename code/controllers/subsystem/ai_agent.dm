@@ -948,6 +948,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/reason = agent_state_laws_unavailable_reason(ai)
 	if(reason)
 		return agent_action_result("state_laws", action_index, FALSE, reason)
+	if(ai.agent_law_statement_locked())
+		return agent_action_result("state_laws", action_index, FALSE, "cooldown")
 	ai.statelaws()
 	return agent_action_result("state_laws", action_index, TRUE)
 

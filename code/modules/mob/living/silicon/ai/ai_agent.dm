@@ -115,6 +115,9 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		return
 	return ..()
 
+/mob/living/silicon/ai/agent_controlled/proc/agent_law_statement_locked()
+	return law_ui.ui_data(src)["locked"]
+
 /mob/living/silicon/ai/agent_controlled/proc/can_capture_agent_events()
 	return CONFIG_GET(flag/ai_agent_enabled) && is_agent_controlled && !client && stat != DEAD && SSai_agent?.agent_ai == src
 

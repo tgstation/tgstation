@@ -877,6 +877,10 @@
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "An unconscious AI must not state laws")
 	REMOVE_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
+	ADD_TRAIT(ai, TRAIT_MUTE, TRAIT_SOURCE_UNIT_TESTS)
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "A muted AI must not state laws")
+	REMOVE_TRAIT(ai, TRAIT_MUTE, TRAIT_SOURCE_UNIT_TESTS)
 	ai.stat = DEAD
 	TEST_ASSERT_EQUAL(controller.handle_agent_state_laws(action, 0)["reason"], "dead", "A dead AI must not state laws")
 	ai.stat = STABLE
@@ -891,6 +895,10 @@
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "An unavailable configured radio must block state laws")
 	ai.radio_enabled = TRUE
+	ai.radio.wires.cut(WIRE_TX)
+	results = controller.handle_tick_actions(list(action))
+	ai.radio.wires.cut(WIRE_TX)
+	TEST_ASSERT_EQUAL(results[1]["reason"], "failed", "A cut transmit wire must block state laws")
 	ai.radiomod = ":?"
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "An unsupported configured channel must be rejected")
@@ -919,7 +927,10 @@
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The game-owned path must announce the laws")
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "Repeated state laws actions must cool down")
-	sleep((length(asimov.inherent) + 1.5) SECONDS)
+	sleep(1.1 SECONDS)
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "The UI lock must reject dispatch after the action cooldown expires")
+	sleep((length(asimov.inherent) + 0.4) SECONDS)
 	TEST_ASSERT_EQUAL(length(spoken), 1 + length(asimov.inherent), "Only the default-selected inherent laws should be stated")
 	for(var/index in 1 to length(asimov.inherent))
 		TEST_ASSERT(findtext(spoken[index + 1], asimov.inherent[index]), "The rack's current inherent laws must be stated in order")
@@ -950,6 +961,63 @@
 	TEST_ASSERT(findtext(spoken[2], human_first_law), "The human AI must state its current law")
 	TEST_ASSERT(findtext(spoken[3], sanitize(human_supplied_law)), "The human AI must state the selected supplied law")
 	UnregisterSignal(human_ai, COMSIG_MOB_SAY)
+
+/datum/unit_test/ai_agent_state_laws_tick
+	var/list/spoken = list()
+
+/datum/unit_test/ai_agent_state_laws_tick/proc/capture_laws(mob/living/source, list/say_args)
+	SIGNAL_HANDLER
+	spoken += say_args[SPEECH_MESSAGE]
+
+/datum/unit_test/ai_agent_state_laws_tick/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_payload = list("laws" = list(), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	ai.power_requirement = NONE
+	ai.radiomod = ""
+	ai.clear_agent_events()
+	RegisterSignal(ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
+
+	controller.begin_tick()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"unknown\"},{\"type\":\"state_laws\"}]}", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+	TEST_ASSERT_EQUAL(controller.pending_action_results[2]["type"], "state_laws", "The successful result must identify the action")
+	TEST_ASSERT(controller.pending_action_results[2]["ok"], "The explicit State Laws action must dispatch")
+	TEST_ASSERT_EQUAL(controller.pending_action_results[2]["action_index"], 1, "The result must identify the zero-based action index")
+	TEST_ASSERT_EQUAL(controller.pending_action_results[2]["response_tick_id"], 1, "The result must identify the response tick")
+	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The explicit action must start the law statement")
+
+	controller.next_request_time = 0
+	controller.begin_tick()
+	request = controller.in_flight_request
+	var/list/payload = json_decode(request.body)
+	TEST_ASSERT_EQUAL(length(payload["events"]), 0, "A quiet tick must not invent a State Laws request")
+	TEST_ASSERT_EQUAL(payload["action_results"][2]["response_tick_id"], 1, "The successful result must be sent on the next tick")
+	TEST_ASSERT_EQUAL(payload["action_results"][2]["action_index"], 1, "The serialized result must preserve the action index")
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":2,\"actions\":\[]}", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+
+	ai.enqueue_agent_event(list("type" = "radio", "time" = world.time / 10, "source" = "The Automated Announcement System", "channel" = "Supply", "text" = "Weather front imminent, find shelter immediately."))
+	controller.next_request_time = 0
+	controller.begin_tick()
+	request = controller.in_flight_request
+	payload = json_decode(request.body)
+	TEST_ASSERT_EQUAL(length(payload["events"]), 1, "The unrelated announcement must remain a single radio event")
+	TEST_ASSERT_EQUAL(payload["events"][1]["text"], "Weather front imminent, find shelter immediately.", "Announcement text must not be rewritten into a law request")
+	TEST_ASSERT_EQUAL(length(payload["action_results"]), 0, "Acknowledged results must not be replayed")
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":3,\"actions\":\[]}", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+	sleep((length(ai.laws.inherent) + 1.5) SECONDS)
+	TEST_ASSERT_EQUAL(length(spoken), 1 + length(ai.laws.inherent), "Empty responses to quiet and unrelated ticks must not restate laws")
+	TEST_ASSERT_EQUAL(length(controller.pending_action_results), 0, "Empty responses must not create implicit action results")
+	UnregisterSignal(ai, COMSIG_MOB_SAY)
 
 /datum/unit_test/ai_agent_door_control
 
