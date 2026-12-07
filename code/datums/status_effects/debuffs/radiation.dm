@@ -72,7 +72,7 @@
 		return
 
 	if(can_propogate && COOLDOWN_FINISHED(src, propogation_cooldown) && isturf(owner.loc))
-		radiation_pulse(owner, 2, radlevel >= 50 ? RAD_MEDIUM_INSULATION : RAD_LIGHT_INSULATION)
+		radiation_pulse(owner, 2, radlevel >= 50 ? RAD_MEDIUM_INSULATION : RAD_LIGHT_INSULATION, minimum_exposure_time = 4 SECONDS)
 		COOLDOWN_START(src, propogation_cooldown, 10 SECONDS)
 
 	if(HAS_TRAIT(owner, TRAIT_STASIS) || HAS_TRAIT(owner, TRAIT_NO_RADIATION_EFFECTS))
