@@ -948,7 +948,7 @@
 	sleep(3.5 SECONDS)
 	TEST_ASSERT_EQUAL(length(spoken), 3, "The human AI must state only its selected inherent and supplied laws")
 	TEST_ASSERT(findtext(spoken[2], human_first_law), "The human AI must state its current law")
-	TEST_ASSERT(findtext(spoken[3], human_supplied_law), "The human AI must state the selected supplied law")
+	TEST_ASSERT(findtext(spoken[3], sanitize(human_supplied_law)), "The human AI must state the selected supplied law")
 	UnregisterSignal(human_ai, COMSIG_MOB_SAY)
 
 /datum/unit_test/ai_agent_door_control
