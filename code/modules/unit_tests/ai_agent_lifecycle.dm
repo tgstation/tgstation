@@ -1002,6 +1002,10 @@
 	TEST_ASSERT_EQUAL(controller.pending_action_results[2]["response_tick_id"], 1, "The result must identify the response tick")
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The explicit action must start the law statement")
 
+	var/unlock_deadline = world.time + 10 SECONDS
+	while(ai.agent_law_statement_locked() && world.time < unlock_deadline)
+		sleep(0.5 SECONDS)
+	TEST_ASSERT(!ai.agent_law_statement_locked(), "The first law statement must unlock before testing empty responses")
 	controller.next_request_time = 0
 	controller.begin_tick()
 	request = controller.in_flight_request
