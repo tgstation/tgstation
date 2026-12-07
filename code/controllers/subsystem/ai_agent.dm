@@ -459,7 +459,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			"area" = area_name,
 		))
 
-		if(!istext(area_ref) || length(area_ref) > 64 || area_ref in seen_areas)
+		if(!istext(area_ref) || length(area_ref) > 64 || (area_ref in seen_areas))
 			continue
 		seen_areas += area_ref
 		if(length(destinations) >= AI_AGENT_MAX_CAMERA_DESTINATIONS)
