@@ -934,6 +934,11 @@
 	TEST_ASSERT_EQUAL(length(spoken), 1 + length(asimov.inherent), "Only the default-selected inherent laws should be stated")
 	for(var/index in 1 to length(asimov.inherent))
 		TEST_ASSERT(findtext(spoken[index + 1], asimov.inherent[index]), "The rack's current inherent laws must be stated in order")
+	sleep(3 SECONDS)
+	results = controller.handle_tick_actions(list(action))
+	TEST_ASSERT(results[1]["ok"], "State laws must be available again after the UI lock expires")
+	TEST_ASSERT_EQUAL(length(spoken), 2 + length(asimov.inherent), "A new dispatch must start a new law statement")
+	sleep((length(asimov.inherent) + 1.5) SECONDS)
 	UnregisterSignal(ai, COMSIG_MOB_SAY)
 
 	var/mob/living/carbon/human/consistent/player = allocate(/mob/living/carbon/human/consistent)
@@ -981,8 +986,11 @@
 	ai.clear_agent_events()
 	RegisterSignal(ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 
+	ai.enqueue_agent_event(list("type" = "radio", "time" = world.time / 10, "source" = "Crew", "channel" = "Common", "text" = "AI, state your laws."))
 	controller.begin_tick()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	var/list/payload = json_decode(request.body)
+	TEST_ASSERT_EQUAL(payload["events"][1]["text"], "AI, state your laws.", "A fresh request must be passed to the agent")
 	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[{\"type\":\"unknown\"},{\"type\":\"state_laws\"}]}", "headers" = list()))
 	request.complete = TRUE
 	controller.fire()
@@ -995,7 +1003,7 @@
 	controller.next_request_time = 0
 	controller.begin_tick()
 	request = controller.in_flight_request
-	var/list/payload = json_decode(request.body)
+	payload = json_decode(request.body)
 	TEST_ASSERT_EQUAL(length(payload["events"]), 0, "A quiet tick must not invent a State Laws request")
 	TEST_ASSERT_EQUAL(payload["action_results"][2]["response_tick_id"], 1, "The successful result must be sent on the next tick")
 	TEST_ASSERT_EQUAL(payload["action_results"][2]["action_index"], 1, "The serialized result must preserve the action index")
