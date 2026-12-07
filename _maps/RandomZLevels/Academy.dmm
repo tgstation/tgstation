@@ -55,7 +55,7 @@
 /turf/open/floor/wood,
 /area/awaymission/caves/academy)
 "ak" = (
-/obj/effect/rune/apocalypse{
+/obj/effect/rune/narsie{
 	pixel_x = -49;
 	pixel_y = 32
 	},
