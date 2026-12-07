@@ -34,3 +34,10 @@
 2026-12-06:
   Aliceee2ch:
   - rscdel: Reverted removal of HIDEJUMPSUIT from monk eastern robes.
+2026-12-07:
+  Absolucy:
+  - bugfix: Spawning a dog in a large area no longer freezes the server for several
+      seconds.
+  - bugfix: Fixed several SQL bugs, including the achievements leaderboards ignoring
+      the table prefix.
+  - qol: Optimized a lot of database-related stuff.
