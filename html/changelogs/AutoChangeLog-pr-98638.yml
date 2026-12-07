@@ -1,0 +1,4 @@
+author: "Rhys Mori / Twox"
+delete-after: True
+changes:
+  - bugfix: "Walking aids now actually aid movement for those with crippled/missing legs."
