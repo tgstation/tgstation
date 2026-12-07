@@ -15,7 +15,7 @@
 /// Used to update the to_state list to the passed ai law's inherent laws
 /// Call this when changing the AI's lawset entirely
 /datum/state_laws_ui/proc/update_inherent_stated_laws(datum/ai_laws/laws)
-	to_state = assoc_to_values(laws.inherent)
+	to_state = assoc_to_keys(laws.inherent)
 
 /datum/state_laws_ui/Destroy()
 	owner = null

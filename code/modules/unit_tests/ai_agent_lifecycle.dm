@@ -849,7 +849,13 @@
 
 /datum/unit_test/ai_agent_state_laws/Run()
 	allocate(/datum/ai_agent_test_config_guard)
-	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/ai_laws/default/asimov/asimov = allocate(/datum/ai_laws/default/asimov)
+	var/obj/machinery/ai_law_rack/base/core/rack = allocate(/obj/machinery/ai_law_rack/base/core, run_loc_floor_bottom_left)
+	rack.combined_lawset.inherent = asimov.inherent.Copy()
+	var/agent_supplied_law = "Keep the station clean."
+	rack.combined_lawset.add_supplied_law(agent_supplied_law)
+	rack.combined_lawset.add_hacked_law("Unselected test law.")
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, null, rack)
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
@@ -898,17 +904,13 @@
 
 	ai.radiomod = ""
 	ai.radio_enabled = FALSE
-	var/first_law = ai.laws.inherent[1]
-	ai.laws.inherent[first_law] = TRUE
 	var/datum/state_laws_ui/agent_law_ui = ai.unit_test_get_law_ui()
-	var/datum/tgui/agent_ui = allocate(/datum/tgui, ai, agent_law_ui, "StateLawUi")
-	agent_law_ui.ui_act("toggle_stated", list("law" = first_law), agent_ui, null)
 	var/list/selected_laws = agent_law_ui.ui_data(ai)["stated_laws"]
-	TEST_ASSERT(first_law in selected_laws, "Selected law text should be included in the stated-law list")
-	ai.laws.inherent[first_law] = FALSE
-	while(length(ai.laws.inherent) > 1)
-		ai.laws.remove_inherent_law(ai.laws.inherent[2])
-	ai.laws.add_hacked_law("Unselected test law")
+	TEST_ASSERT_EQUAL(ai.get_law_rack(), rack, "The clientless AI must get its laws from a rack")
+	TEST_ASSERT(agent_supplied_law in ai.laws.supplied, "The supplied law must be present in the actual lawset")
+	TEST_ASSERT_EQUAL(length(selected_laws), length(asimov.inherent), "Only inherent laws should be selected by default")
+	for(var/law in asimov.inherent)
+		TEST_ASSERT(law in selected_laws, "The default selection must contain inherent text, not ion flags")
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT(results[1]["ok"], "A clientless eligible AI should start stating laws")
 	ai.radio_enabled = TRUE
@@ -917,32 +919,37 @@
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The game-owned path must announce the laws")
 	results = controller.handle_tick_actions(list(action))
 	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "Repeated state laws actions must cool down")
-	sleep(2.5 SECONDS)
-	TEST_ASSERT_EQUAL(length(spoken), 2, "Only the selected current law should be stated")
-	TEST_ASSERT(findtext(spoken[2], first_law), "The stated law must come from the current game-owned lawset")
+	sleep((length(asimov.inherent) + 1.5) SECONDS)
+	TEST_ASSERT_EQUAL(length(spoken), 1 + length(asimov.inherent), "Only the default-selected inherent laws should be stated")
+	for(var/index in 1 to length(asimov.inherent))
+		TEST_ASSERT(findtext(spoken[index + 1], asimov.inherent[index]), "The rack's current inherent laws must be stated in order")
 	UnregisterSignal(ai, COMSIG_MOB_SAY)
 
 	var/mob/living/carbon/human/consistent/player = allocate(/mob/living/carbon/human/consistent)
-	var/mob/living/silicon/ai/human_ai = allocate(/mob/living/silicon/ai, run_loc_floor_bottom_left, player, /datum/ai_laws/default/asimov)
+	var/mob/living/silicon/ai/human_ai = allocate(/mob/living/silicon/ai, run_loc_floor_bottom_left, player, /datum/ai_laws/default/corporate)
 	human_ai.power_requirement = NONE
 	var/human_first_law = human_ai.laws.inherent[1]
-	while(length(human_ai.laws.inherent) > 1)
-		human_ai.laws.remove_inherent_law(human_ai.laws.inherent[2])
+	var/human_supplied_law = "Inventory the station's spare parts."
+	human_ai.laws.add_supplied_law(human_supplied_law)
 	var/datum/state_laws_ui/human_law_ui = human_ai.unit_test_get_law_ui()
 	var/datum/tgui/human_ui = allocate(/datum/tgui, human_ai, human_law_ui, "StateLawUi")
-	human_law_ui.ui_act("toggle_stated", list("law" = human_first_law), human_ui, null)
+	for(var/index in 2 to length(human_ai.laws.inherent))
+		human_law_ui.ui_act("toggle_stated", list("law" = human_ai.laws.inherent[index]), human_ui, null)
+	human_law_ui.ui_act("toggle_stated", list("law" = human_supplied_law), human_ui, null)
 	var/list/human_selected_laws = human_law_ui.ui_data(human_ai)["stated_laws"]
-	TEST_ASSERT(human_first_law in human_selected_laws, "The human AI's selected law should be included in the stated-law list")
+	TEST_ASSERT_EQUAL(length(human_selected_laws), 2, "Human AI selections must respect both checked and unchecked laws")
+	TEST_ASSERT(human_first_law in human_selected_laws, "The first inherent law should remain selected")
+	TEST_ASSERT(human_supplied_law in human_selected_laws, "The supplied law should be selectable")
 	RegisterSignal(human_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	human_ai.radiomod = ""
 	spoken = list()
 	human_ai.statelaws()
 	TEST_ASSERT_EQUAL(spoken[1], "Current Active Laws:", "The normal human AI state laws path must remain available")
-	sleep(2.5 SECONDS)
-	TEST_ASSERT_EQUAL(length(spoken), 2, "The human AI must state its selected inherent law")
+	sleep(3.5 SECONDS)
+	TEST_ASSERT_EQUAL(length(spoken), 3, "The human AI must state only its selected inherent and supplied laws")
 	TEST_ASSERT(findtext(spoken[2], human_first_law), "The human AI must state its current law")
+	TEST_ASSERT(findtext(spoken[3], human_supplied_law), "The human AI must state the selected supplied law")
 	UnregisterSignal(human_ai, COMSIG_MOB_SAY)
-	sleep(2 SECONDS)
 
 /datum/unit_test/ai_agent_door_control
 
