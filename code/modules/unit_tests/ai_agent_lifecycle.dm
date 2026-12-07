@@ -848,7 +848,8 @@
 	var/first_law = ai.laws.inherent[1]
 	ai.laws.inherent[first_law] = TRUE
 	var/datum/state_laws_ui/agent_law_ui = ai.unit_test_get_law_ui()
-	agent_law_ui.ui_act("toggle_stated", list("law" = first_law), null, null)
+	var/datum/tgui/agent_ui = allocate(/datum/tgui, ai, agent_law_ui, "StateLawUi")
+	agent_law_ui.ui_act("toggle_stated", list("law" = first_law), agent_ui, null)
 	var/list/selected_laws = agent_law_ui.ui_data(ai)["stated_laws"]
 	TEST_ASSERT(first_law in selected_laws, "Selected law text should be included in the stated-law list")
 	ai.laws.inherent[first_law] = FALSE
@@ -875,7 +876,10 @@
 	while(length(human_ai.laws.inherent) > 1)
 		human_ai.laws.remove_inherent_law(human_ai.laws.inherent[2])
 	var/datum/state_laws_ui/human_law_ui = human_ai.unit_test_get_law_ui()
-	human_law_ui.ui_act("toggle_stated", list("law" = human_first_law), null, null)
+	var/datum/tgui/human_ui = allocate(/datum/tgui, human_ai, human_law_ui, "StateLawUi")
+	human_law_ui.ui_act("toggle_stated", list("law" = human_first_law), human_ui, null)
+	var/list/human_selected_laws = human_law_ui.ui_data(human_ai)["stated_laws"]
+	TEST_ASSERT(human_first_law in human_selected_laws, "The human AI's selected law should be included in the stated-law list")
 	RegisterSignal(human_ai, COMSIG_MOB_SAY, PROC_REF(capture_laws))
 	human_ai.radiomod = ""
 	spoken = list()
