@@ -177,13 +177,14 @@
 	shield.upgrades_received += cost
 	// you spent ALL your points on this thing!?
 	if(shield.upgrades_received == /obj/item/spellbook::uses)
+		shield.max_charges = 20
 		shield.recharge_start_delay = 10 SECONDS
-		shield.charge_increment_delay = 2 SECONDS
+		shield.charge_increment_delay = 1 SECONDS
 
 	else
-		var/multiplier = shield.upgrades_received * 0.5
+		// 25% of charge time is shaved off per additional upgrade
+		var/multiplier = clamp(shield.upgrades_received * 0.5, 1, 3)
 
-		// up to 75% of the charge time is shaved off
 		var/base_recharge = initial(shield.recharge_start_delay)
 		shield.recharge_start_delay = base_recharge - (base_recharge * 0.25 * multiplier)
 
