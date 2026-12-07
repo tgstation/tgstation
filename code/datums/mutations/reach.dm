@@ -16,12 +16,13 @@
 	if(!.)
 		return
 	RegisterSignal(homan, COMSIG_MOB_ATTACK_RANGED, PROC_REF(on_ranged_attack))
+	RegisterSignal(homan, COMSIG_MOB_ATTACK_RANGED_SECONDARY, PROC_REF(on_ranged_attack_secondary))
 
 /datum/mutation/telekinesis/on_losing(mob/living/carbon/human/homan)
 	. = ..()
 	if(.)
 		return
-	UnregisterSignal(homan, COMSIG_MOB_ATTACK_RANGED)
+	UnregisterSignal(homan, list(COMSIG_MOB_ATTACK_RANGED, COMSIG_MOB_ATTACK_RANGED_SECONDARY))
 
 ///Triggers on COMSIG_MOB_ATTACK_RANGED. Usually handles stuff like picking up items at range.
 /datum/mutation/telekinesis/proc/on_ranged_attack(mob/source, atom/target)
@@ -31,6 +32,14 @@
 	if(!tkMaxRangeCheck(source, target) || source.z != target.z)
 		return
 	return target.attack_tk(source)
+
+/datum/mutation/telekinesis/proc/on_ranged_attack_secondary(mob/source, atom/target)
+	SIGNAL_HANDLER
+	if(is_type_in_typecache(target, blacklisted_atoms))
+		return
+	if(!tkMaxRangeCheck(source, target) || source.z != target.z)
+		return
+	return target.attack_tk_secondary(source)
 
 /datum/mutation/elastic_arms
 	name = "Elastic Arms"
