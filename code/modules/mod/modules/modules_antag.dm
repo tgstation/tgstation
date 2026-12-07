@@ -99,11 +99,10 @@
 	recharge_start_delay = 20 MINUTES
 	charge_increment_delay = 2 MINUTES
 	block_overwhelming_attacks = TRUE // It's magic, bitch
+	removable = FALSE
 	shield_icon_file = 'icons/effects/magic.dmi'
 	shield_icon = "mageshield"
 	required_slots = list()
-	/// Tracks upgrades the wizard bought for the module
-	VAR_FINAL/upgrades_received = 0
 
 ///Magic Nullifier - Protects you from magic.
 /obj/item/mod/module/anti_magic
