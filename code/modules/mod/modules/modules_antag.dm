@@ -95,47 +95,15 @@
 	icon_state = "battlemage_shield"
 	idle_power_cost = 0 //magic
 	use_energy_cost = 0 //magic too
-	max_charges = 6
-	recharge_start_delay = 30 SECONDS
-	charge_increment_delay = 10 SECONDS
+	max_charges = 15
+	recharge_start_delay = 20 MINUTES
+	charge_increment_delay = 2 MINUTES
 	block_overwhelming_attacks = TRUE // It's magic, bitch
 	shield_icon_file = 'icons/effects/magic.dmi'
 	shield_icon = "mageshield"
 	required_slots = list()
-
-/obj/item/mod/module/energy_shield/wizard/on_part_activation()
-	. = ..()
-	RegisterSignal(mod.wearer, COMSIG_MOVABLE_POST_TELEPORT, PROC_REF(teleported))
-	RegisterSignal(mod.wearer, COMSIG_MOB_AFTER_EXIT_JAUNT, PROC_REF(jaunt_ended))
-
-/obj/item/mod/module/energy_shield/wizard/on_part_deactivation(deleting = FALSE)
-	. = ..()
-	UnregisterSignal(mod.wearer, COMSIG_MOVABLE_POST_TELEPORT)
-	UnregisterSignal(mod.wearer, COMSIG_MOB_AFTER_EXIT_JAUNT)
-
-/obj/item/mod/module/energy_shield/wizard/proc/teleported(datum/source, atom/destination, channel)
-	SIGNAL_HANDLER
-
-	if(channel != TELEPORT_CHANNEL_MAGIC)
-		return
-
-	if(disable_shielding())
-		to_chat(mod.wearer, span_grey("As you teleport, you realize you're no longer shielded!"))
-	addtimer(CALLBACK(src, PROC_REF(delayed_reenabled)), 60 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_DELETE_ME)
-
-/obj/item/mod/module/energy_shield/wizard/proc/jaunt_ended(datum/source, ...)
-	SIGNAL_HANDLER
-
-	if(disable_shielding())
-		to_chat(mod.wearer, span_grey("As you leave the jaunt, you realize you're no longer shielded!"))
-	addtimer(CALLBACK(src, PROC_REF(delayed_reenabled)), 60 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_DELETE_ME)
-
-/obj/item/mod/module/energy_shield/wizard/proc/delayed_reenabled()
-	if(QDELETED(src) || !part_activated)
-		return
-
-	charges = 1
-	enable_shielding()
+	/// Tracks upgrades the wizard bought for the module
+	VAR_FINAL/upgrades_received = 0
 
 ///Magic Nullifier - Protects you from magic.
 /obj/item/mod/module/anti_magic

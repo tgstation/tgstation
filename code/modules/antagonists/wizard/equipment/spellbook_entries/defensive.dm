@@ -151,11 +151,51 @@
 /datum/spellbook_entry/item/armor
 	name = "Mastercrafted Armor Set"
 	desc = "An artefact suit of armor that allows you to cast spells \
-		while providing more protection against attacks and the void of space. \
-		Also grants a powerful battlemage shield, which entirely blocks up to six attacks - \
-		though teleportation will temporarily disable it."
+		while providing protection from space and (incoming) magic. \
+		Also grants you a powerful battlemage shield, which entirely blocks up to fifteen attacks - \
+		though takes a significant amount of time to recharge after being depleted. \
+		You can spend more spell points to upgrade the suit, reducing the recharge time."
 	item_path = /obj/item/mod/control/pre_equipped/enchanted
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
+	upgradeable = TRUE
+
+// you actually can't currently refund items... but i'm writing this for futureproofing :tm:
+/datum/spellbook_entry/item/armor/refund_spell(mob/living/carbon/human/user, obj/item/spellbook/book)
+	var/obj/item/mod/control/pre_equipped/enchanted/suit = locate() in user.get_all_contents()
+	var/obj/item/mod/module/energy_shield/wizard/shield = locate() in suit?.modules
+	var/amount_to_refund = cost + shield?.upgrades_received
+	qdel(suit)
+	log_spellbook("[key_name(user)] refunded [src] for [amount_to_refund] points")
+	return amount_to_refund
+
+/datum/spellbook_entry/item/armor/try_upgrade_item(mob/living/carbon/human/user, obj/item/to_upgrade)
+	var/obj/item/mod/module/energy_shield/wizard/shield = locate() in astype(to_upgrade, /obj/item/mod/control/suit)?.modules
+	// buys a new one, i guess?
+	if(isnull(shield))
+		return FALSE
+
+	shield.upgrades_received += cost
+	// you spent ALL your points on this thing!?
+	if(shield.upgrades_received == /obj/item/spellbook::uses)
+		shield.recharge_start_delay = 10 SECONDS
+		shield.charge_increment_delay = 2 SECONDS
+
+	else
+		var/multiplier = shield.upgrades_received * 0.5
+
+		// up to 75% of the charge time is shaved off
+		var/base_recharge = initial(shield.recharge_start_delay)
+		shield.recharge_start_delay = base_recharge - (base_recharge * 0.25 * multiplier)
+
+		var/base_charge = initial(shield.charge_increment_delay)
+		shield.charge_increment_delay = base_charge - (base_charge * 0.25 * multiplier)
+
+	// refresh the shield comp
+	if(shield.part_activated)
+		shield.disable_shielding()
+		shield.enable_shielding()
+
+	return TRUE
 
 /datum/spellbook_entry/item/armor/try_equip_item(mob/living/carbon/human/user, obj/item/to_equip)
 	var/obj/item/mod/control/mod = to_equip
