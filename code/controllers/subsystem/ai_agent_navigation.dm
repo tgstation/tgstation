@@ -18,8 +18,7 @@
 	return candidates[1]
 
 /// Move the keyless agent's eye through the same switchCamera path a human AI uses.
-/// Discovery limitation: perception currently sends `camera_ref` as null and snapshot entities carry no camera or
-/// area refs, so the model can only name a camera/area ref it was given elsewhere.
+/// Perception supplies current camera/area refs, but availability is revalidated here at dispatch.
 /datum/controller/subsystem/ai_agent/proc/handle_agent_jump_to_camera(list/action, action_index)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
 	if(QDELETED(ai) || ai.stat == DEAD)
