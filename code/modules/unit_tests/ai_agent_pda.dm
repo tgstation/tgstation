@@ -11,12 +11,16 @@
 /datum/unit_test/ai_agent_pda_roundtrip
 	var/datum/controller/subsystem/ai_agent/original_controller
 	var/list/original_telecomms
+	var/mob/living/carbon/human/consistent/crew
 	var/received_messages = 0
 	var/holder_notifications = 0
 
 /datum/unit_test/ai_agent_pda_roundtrip/Destroy()
 	if(original_controller)
 		SSai_agent = original_controller
+	if(crew)
+		crew.mind = null
+		crew = null
 	. = ..()
 	if(original_telecomms)
 		GLOB.telecomm_machines = original_telecomms
@@ -35,7 +39,7 @@
 	original_controller = SSai_agent
 	SSai_agent = controller
 
-	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, remote_turf)
+	crew = allocate(/mob/living/carbon/human/consistent, remote_turf)
 	crew.mind = allocate(/datum/mind)
 	crew.real_name = "Kaiden Warren"
 	crew.name = crew.real_name
