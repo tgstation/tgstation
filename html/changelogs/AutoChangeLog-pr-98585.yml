@@ -1,0 +1,11 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - balance: "Drowsiness no longer has a flat chance to cause sleep. Instead, it now causes stamina damage - And after accruing enough stamina damage, you fall asleep."
+  - balance: "While drowsy, you do actions slightly slower."
+  - balance: "If you fall asleep while drowsy, the remaining duration of the drowsiness is reduced significantly."
+  - balance: "Lying down is now slightly more generous when reducing the effect of drowsiness."
+  - balance: "Leaning against a wall also helps against the effect of drowsiness."
+  - balance: "Adrenaline rapidly reduces drowsiness."
+  - balance: "Drowsiness values of some chems tweaked (Diphenhydramine, Morphine, Ondasteron, Haloperidol)."
+  - balance: "Liver failure causes more drowsiness."
