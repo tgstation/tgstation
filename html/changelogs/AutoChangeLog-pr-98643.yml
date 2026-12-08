@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - balance: "Radiation propogation now requires four seconds of exposure time before propagating, giving you time to get away from the dude"
