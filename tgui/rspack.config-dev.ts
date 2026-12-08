@@ -6,6 +6,13 @@ import oldConfig, { createStats } from './rspack.config';
 
 export const config = {
   ...oldConfig,
+  cache: {
+    type: 'persistent',
+    buildDependencies: [
+      import.meta.filename,
+      path.resolve(import.meta.dirname, 'rspack.config.ts'),
+    ],
+  },
   devtool: 'cheap-module-source-map',
   devServer: {
     hot: true,

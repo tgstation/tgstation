@@ -81,16 +81,23 @@
 	html = replacetextEx(html, "\[tgui:strictMode]", strict_mode)
 	// Inject assets
 	var/inline_assets_str = ""
+	var/list/all_mappings = list()
 	for(var/datum/asset/asset in assets)
 		var/mappings = asset.get_url_mappings()
-		for(var/name in mappings)
-			var/url = mappings[name]
-			// Not encoding since asset strings are considered safe
-			if(copytext(name, -4) == ".css")
-				inline_assets_str += "Byond.loadCss('[url]', true);\n"
-			else if(copytext(name, -3) == ".js")
-				inline_assets_str += "Byond.loadJs('[url]', true);\n"
+		for(var/name, url in mappings)
+			all_mappings[name] = url
 		asset.send(client)
+	for(var/name, url in all_mappings)
+		// Not encoding since asset strings are considered safe
+		if(copytext(name, -4) == ".css")
+			inline_assets_str += "Byond.loadCss('[url]', true);\n"
+		else if(copytext(name, -3) == ".js")
+			inline_assets_str += "Byond.loadJs('[url]', true);\n"
+		// keyed by the bundle's url, since that's what shows up in stack traces
+		else if(copytext(name, -4) == ".map")
+			var/bundle_url = all_mappings[copytext(name, 1, -4)]
+			if(bundle_url)
+				inline_assets_str += "(Byond.sourceMaps ||= {})\['[bundle_url]'] = '[url]';\n"
 	if(length(inline_assets_str))
 		inline_assets_str = "<script>\n" + inline_assets_str + "</script>\n"
 	html = replacetextEx(html, "<!-- tgui:assets -->\n", inline_assets_str)
