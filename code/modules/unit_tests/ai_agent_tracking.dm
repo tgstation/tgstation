@@ -61,11 +61,14 @@
 		chunk.update()
 	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, near_turf)
 	var/mob/living/carbon/human/consistent/other_crew = allocate(/mob/living/carbon/human/consistent, near_turf)
+	var/mob/living/silicon/ai/agent_controlled/other_ai = allocate( \
+		/mob/living/silicon/ai/agent_controlled, near_turf, null, /datum/ai_laws/default/asimov)
 	TEST_ASSERT(!crew.can_track(ai), "Away levels must stay untrackable under the real game rules")
 	TEST_ASSERT_EQUAL(track(controller, REF(crew))["reason"], "not_visible", "The agent must not track mobs on away levels")
 	// The unit test room is an away level; clear the trait so the real camera rules apply to it.
 	allocate(/datum/ai_agent_test_away_level_guard, core_turf.z)
 	TEST_ASSERT(crew.can_track(ai), "The test room must give the camera real coverage of the target")
+	TEST_ASSERT(other_ai.can_track(ai), "The test AI target must otherwise satisfy silicon tracking rules")
 
 	// Rejections start no tracking and leave the eye alone.
 	var/obj/structure/closet/hidden_holder = allocate(/obj/structure/closet, core_turf)
@@ -81,6 +84,7 @@
 		"[REF(camera)]" = "invalid_ref",
 		"[deleted_ref]" = "invalid_ref",
 		"[REF(ai)]" = "not_visible",
+		"[REF(other_ai)]" = "not_visible",
 		"[REF(hidden)]" = "not_visible",
 		"[REF(cloaked)]" = "not_visible",
 	)
