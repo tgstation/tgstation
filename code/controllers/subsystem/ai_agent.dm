@@ -374,7 +374,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	personality_preset_error = "expected 1 to 16 presets"
 	if(!islist(presets) || !length(presets) || length(presets) > 16)
 		return null
-	var/static/regex/id_format = regex(@"^[A-Za-z0-9][A-Za-z0-9_-]*\z")
+	var/static/regex/id_format = regex(@"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 	var/static/list/vocabularies = list(
 		"tone" = list("calm", "warm", "measured", "curious", "upbeat", "steady", "thoughtful", "wry"),
 		"formality" = list("formal", "casual", "neutral"),
@@ -393,7 +393,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			return null
 		var/id = preset["id"]
 		personality_preset_error = "preset [index] has an invalid id"
-		if(!istext(id) || !length(id) || length(id) > 32 || !id_format.Find(id))
+		if(!istext(id) || !length(id) || length(id) > 32 || !id_format.Find(id) || length(id_format.match) != length(id))
 			return null
 		for(var/previous_id in ids)
 			if(cmptextEx(previous_id, id))

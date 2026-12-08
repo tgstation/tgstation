@@ -351,7 +351,7 @@
 
 /datum/unit_test/ai_agent_personality_validation/Run()
 	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
-	TEST_ASSERT(controller.load_personality_presets(), "The shipped presets must be valid")
+	TEST_ASSERT(controller.load_personality_presets(), "The shipped presets must be valid: [controller.personality_preset_error]")
 	var/list/presets = controller.personality_presets
 	TEST_ASSERT_EQUAL(length(presets), 8, "The default pool must contain the eight service profiles")
 	TEST_ASSERT_EQUAL(presets[1]["id"], "calm-advisor", "Default profile order must be preserved")
@@ -367,6 +367,10 @@
 	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Oversize IDs must be rejected")
 	preset["id"] = "bad\nid"
 	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Control characters must be rejected")
+	preset["id"] = "custom\n"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Trailing newlines must be rejected")
+	preset["id"] = "customz"
+	TEST_ASSERT_NOTNULL(controller.parse_personality_presets(json_encode(list(preset))), "IDs ending in z must be accepted")
 	preset["id"] = "<markup>"
 	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Markup must be rejected")
 	preset["id"] = "custom"
@@ -399,7 +403,7 @@
 	allocate(/datum/ai_agent_test_personality_guard)
 	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
 	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
-	TEST_ASSERT(controller.load_personality_presets(), "Default presets must load")
+	TEST_ASSERT(controller.load_personality_presets(), "Default presets must load: [controller.personality_preset_error]")
 	controller.agent_ai = ai
 	controller.reset_complete = TRUE
 	controller.round_id = "personality-round"
