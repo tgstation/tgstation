@@ -357,9 +357,9 @@
 	TEST_ASSERT_EQUAL(presets[1]["id"], "calm-advisor", "Default profile order must be preserved")
 	TEST_ASSERT_EQUAL(presets[8]["id"], "wry-companion", "Default profile order must be preserved")
 	TEST_ASSERT_NULL(controller.parse_personality_presets(""), "Empty file must be rejected")
-	TEST_ASSERT_NULL(controller.parse_personality_presets("\[]"), "Empty list must be rejected")
-	TEST_ASSERT_NULL(controller.parse_personality_presets("{\"x\":1}"), "An object is not a preset array")
-	TEST_ASSERT_NULL(controller.parse_personality_presets("\[{"), "Malformed JSON must be rejected")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list())), "Empty list must be rejected")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list("x" = 1))), "An object is not a preset array")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(copytext(json_encode(list(list("a" = 1))), 1, -1)), "Malformed JSON must be rejected")
 	var/list/first_preset = presets[1]
 	var/list/preset = first_preset.Copy()
 	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset, preset))), "Duplicate IDs must be rejected")
