@@ -1,0 +1,4 @@
+author: "Absolucy"
+delete-after: True
+changes:
+  - bugfix: "Using the shapeshift spell during a round no longer prevents persistent scars from saving."
