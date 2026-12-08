@@ -2,8 +2,13 @@
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation
 	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation
 	var/turf/hidden_camera_turf
+	var/camera_visibility_checks = 0
 
 /datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation/is_camera_visible_turf(turf/target)
+	camera_visibility_checks++
+	return target && target != hidden_camera_turf
+
+/datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation/is_cached_camera_visible_turf(turf/target)
 	return target && target != hidden_camera_turf
 
 /datum/unit_test/ai_agent_jump_to_camera
@@ -42,15 +47,23 @@
 	TEST_ASSERT_EQUAL(initial_destinations[2]["ref"], REF(test_area), "Areas should be selectable destination refs")
 	TEST_ASSERT_EQUAL(initial_destinations[2]["kind"], "area", "Area destinations should identify area refs")
 	TEST_ASSERT(!initial_camera["destinations_truncated"], "A small destination catalog must not be truncated")
+	var/visibility_checks_before_catalog = controller.camera_visibility_checks
+	controller.build_tick_camera_destinations()
+	TEST_ASSERT_EQUAL(controller.camera_visibility_checks, visibility_checks_before_catalog, \
+		"Catalog discovery must not run immediate camera visibility checks")
 
 	// Rejections leave the eye where it was.
 	var/obj/machinery/camera/deleted = allocate(/obj/machinery/camera, core_turf)
 	deleted.c_tag = "Deleted"
 	var/deleted_ref = REF(deleted)
 	qdel(deleted)
+	var/list/non_atom_target = list()
 	for(var/bad_ref in list("not-a-ref", REF(ai), REF(core_turf), deleted_ref))
 		TEST_ASSERT_EQUAL(jump(controller, bad_ref)["reason"], "invalid_ref", "Refs that are not live cameras or areas must be rejected: [bad_ref]")
 		TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), origin, "A rejected jump must not move the eye")
+	TEST_ASSERT_EQUAL(jump(controller, REF(non_atom_target))["reason"], "invalid_ref", \
+		"Non-atom references must be rejected without a runtime")
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), origin, "A non-atom ref must not move the eye")
 	alpha.network = list("not_the_ai_network")
 	var/list/wrong_network = jump(controller, REF(alpha))
 	TEST_ASSERT_EQUAL(wrong_network["reason"], "not_visible", "Cameras outside the AI's network must stay unreachable even if their ref is known")

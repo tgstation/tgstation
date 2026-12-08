@@ -1,11 +1,31 @@
-/// Whether the agent's AI could pick this camera from its own camera list.
-/datum/controller/subsystem/ai_agent/proc/is_selectable_camera(obj/machinery/camera/camera, mob/living/silicon/ai/ai)
+/// Whether this camera is available to the AI, without checking its current visibility.
+/datum/controller/subsystem/ai_agent/proc/is_camera_available_to_ai(obj/machinery/camera/camera, mob/living/silicon/ai/ai)
 	if(QDELETED(ai) || QDELETED(camera) || !camera.c_tag || !(camera in SScameras.cameras))
 		return FALSE
 	if(!length(camera.network & list(ai.network)) || !camera.can_use())
 		return FALSE
+	return TRUE
+
+/// Whether the agent's AI could pick this camera from its own camera list.
+/datum/controller/subsystem/ai_agent/proc/is_selectable_camera(obj/machinery/camera/camera, mob/living/silicon/ai/ai)
+	if(!is_camera_available_to_ai(camera, ai))
+		return FALSE
 	var/turf/camera_turf = get_turf(camera)
 	return camera_turf && is_camera_visible_turf(camera_turf)
+
+/// Visibility for catalog discovery must use existing chunk state, not generate or update chunks.
+/datum/controller/subsystem/ai_agent/proc/is_catalog_selectable_camera(obj/machinery/camera/camera, mob/living/silicon/ai/ai)
+	if(!is_camera_available_to_ai(camera, ai))
+		return FALSE
+	var/turf/camera_turf = get_turf(camera)
+	return camera_turf && is_cached_camera_visible_turf(camera_turf)
+
+/// Check only already-computed visibility; catalog discovery must not force camera chunk updates.
+/datum/controller/subsystem/ai_agent/proc/is_cached_camera_visible_turf(turf/target)
+	if(!target)
+		return FALSE
+	var/datum/camerachunk/chunk = SScameras.get_camera_chunk(target.x, target.y, target.z)
+	return chunk && chunk.visibleTurfs[target]
 
 /// Match the camera list's tag order, with a stable tie-breaker for duplicate tags.
 /proc/cmp_ai_agent_camera_asc(obj/machinery/camera/first, obj/machinery/camera/second)
@@ -35,7 +55,7 @@
 	var/target_ref = action["target_ref"]
 	var/atom/target = istext(target_ref) ? locate(target_ref) : null
 	var/obj/machinery/camera/destination
-	if(QDELETED(target))
+	if(!istype(target, /atom) || QDELETED(target))
 		return agent_action_result("jump_to_camera", action_index, FALSE, "invalid_ref")
 	if(istype(target, /obj/machinery/camera))
 		destination = target

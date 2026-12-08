@@ -429,7 +429,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 /datum/controller/subsystem/ai_agent/proc/build_tick_camera_destinations()
 	var/list/available_cameras = list()
 	for(var/obj/machinery/camera/camera as anything in SScameras.cameras)
-		if(is_selectable_camera(camera, agent_ai))
+		if(is_catalog_selectable_camera(camera, agent_ai))
 			available_cameras |= camera
 	sortTim(available_cameras, GLOBAL_PROC_REF(cmp_ai_agent_camera_asc))
 
