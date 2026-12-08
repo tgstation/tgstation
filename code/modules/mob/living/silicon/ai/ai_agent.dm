@@ -100,6 +100,38 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	ai_tracking_tool?.reset_tracking()
 	return ..()
 
+/mob/living/silicon/ai/agent_controlled/create_modularInterface()
+	. = ..()
+	UnregisterSignal(modularInterface, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED)
+	RegisterSignal(modularInterface, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED, PROC_REF(on_agent_pda_message))
+
+/mob/living/silicon/ai/agent_controlled/proc/on_agent_pda_message(obj/item/modular_computer/source, datum/signal/subspace/messaging/tablet_message/signal, sender_job, sender_name)
+	SIGNAL_HANDLER
+	if(!can_capture_agent_events() || QDELETED(source) || QDELETED(signal) || source != modularInterface || \
+		source.loc != src || IS_UNCONSCIOUS(src) || !is_literate())
+		return
+	var/datum/computer_file/program/messenger/inbox = locate() in source.stored_files
+	if(QDELETED(inbox) || !inbox.sending_and_receiving)
+		return
+	var/message = sanitize_agent_text(signal.data["message"], 487)
+	if(!length(message))
+		return
+	var/list/event = list(
+		"type" = "system",
+		"time" = world.time / 10,
+		"source" = sanitize_agent_text(sender_name, 128),
+		"text" = "PDA message: [message]",
+	)
+	if(istext(sender_job))
+		event["job"] = sanitize_agent_text(sender_job, 128)
+	// A delivered sender ref is a reply address, not proof of the displayed sender's identity.
+	var/sender_ref = signal.data["ref"]
+	if(!signal.data["rigged"] && !signal.data["automated"] && istext(sender_ref) && length(sender_ref) <= 64)
+		var/datum/computer_file/program/messenger/sender = GLOB.pda_messengers[sender_ref]
+		if(!QDELETED(sender) && !QDELETED(sender.computer) && !sender.invisible && sender != inbox)
+			event["ref"] = sender_ref
+	enqueue_agent_event(event)
+
 /// Keyless perspective resets must clear tracking because the parent skips its reset signal without a client.
 /mob/living/silicon/ai/agent_controlled/reset_perspective(atom/new_eye)
 	if(!client)
