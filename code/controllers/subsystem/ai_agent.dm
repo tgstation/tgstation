@@ -524,6 +524,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"entities" = list(),
 		"truncated" = FALSE,
 	)
+	snapshot_entity_refs = list()
 
 	// Report visible emergencies first, then crew and doors, in the eye's turf order.
 	for(var/turf/seen_turf as anything in visible_turfs)
@@ -637,6 +638,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(istext(job))
 		entity["job"] = job
 	entities += list(entity)
+	snapshot_entity_refs[ref] = TRUE
 	return TRUE
 
 /datum/controller/subsystem/ai_agent/proc/build_tick_payload()
@@ -749,6 +751,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			continue
 		var/list/action_result = action_result_entry
 		var/list/other_fields = action_result.Copy()
+		if(!CONFIG_GET(flag/ai_agent_examine_enabled))
+			other_fields -= "examine_text"
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
@@ -864,6 +868,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
+		"examine" = "handle_agent_examine",
 		"toggle_door_open" = "handle_agent_toggle_door_open",
 		"toggle_door_bolt" = "handle_agent_toggle_door_bolt",
 		"set_door_electrified" = "handle_agent_set_door_electrified",
@@ -902,7 +907,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	// Targeted world actions cool independently; communications share a per-action cooldown.
 	if(action_type == "track_mob")
 		return action["mob_ref"]
-	if(action_type == "jump_to_camera")
+	if(action_type == "jump_to_camera" || action_type == "examine")
 		return action["target_ref"]
 	if(action_type in list("toggle_door_open", "toggle_door_bolt", "set_door_electrified"))
 		return action["door_ref"]
@@ -1160,6 +1165,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"pda_message" = list("target_ref", "message"),
 		"jump_to_camera" = list("target_ref"),
 		"track_mob" = list("mob_ref"),
+		"examine" = list("target_ref"),
 		"toggle_door_open" = list("door_ref"),
 		"toggle_door_bolt" = list("door_ref"),
 		"set_door_electrified" = list("door_ref", "state"),

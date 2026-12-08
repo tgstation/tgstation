@@ -4,6 +4,9 @@
 /// Allow controller-generated speech into agent perception.
 /datum/config_entry/flag/ai_agent_hear_controller_speech
 
+/// Allow the examine action, which returns examine text to the agent. Requires a service that accepts it.
+/datum/config_entry/flag/ai_agent_examine_enabled
+
 /// Base URL of the AI agent service.
 /datum/config_entry/string/ai_agent_url
 	default = "http://tgstation-agent:8000"

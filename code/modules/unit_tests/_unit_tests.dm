@@ -106,6 +106,7 @@
 #include "ablative_hud.dm"
 #include "achievements.dm"
 #include "ai_agent_config.dm"
+#include "ai_agent_examine.dm"
 #include "ai_agent_lifecycle.dm"
 #include "ai_agent_navigation.dm"
 #include "ai_agent_pda.dm"
