@@ -598,9 +598,15 @@
 	controller.on_round_start()
 	var/first_round = controller.round_id
 	TEST_ASSERT(istext(first_round) && length(first_round), "Round start must assign a service session without a database")
+	var/static/regex/round_id_format = regex(@"^ai-agent-[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$")
+	TEST_ASSERT(round_id_format.Find(first_round), "Round IDs must contain a valid random UUID")
 	TEST_ASSERT_NULL(controller.last_tick_response_id, "New rounds must clear prior response evidence")
 	controller.on_round_start()
 	TEST_ASSERT(controller.round_id != first_round, "Repeated round lifecycle must not reuse a session")
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/other_controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	other_controller.agent_ai = ai
+	other_controller.on_round_start()
+	TEST_ASSERT(other_controller.round_id != first_round, "Independent game processes must not reuse time-based session IDs")
 	for(var/attempt in 1 to 12)
 		var/expected_delay = min((2 ** (attempt - 1)) SECONDS, 5 MINUTES)
 		controller.schedule_retry()

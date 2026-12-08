@@ -111,7 +111,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return
 	can_fire = TRUE
 	round_generation++
-	round_id = "ai-agent-[world.realtime]-[round_generation]"
+	round_id = "ai-agent-[rustg_generate_uuid_v4()]"
 	next_speech_event_id = 1
 	clear_pending_arrivals()
 	arrival_participants = list()
