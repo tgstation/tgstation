@@ -249,6 +249,13 @@
 			return
 		A.admin_remove(usr)
 
+	if(href_list["reassign_antag"])
+		var/datum/antagonist/to_reassign = locate(href_list["reassign_antag"]) in antag_datums
+		if(!istype(to_reassign))
+			to_chat(usr, span_warning("Invalid antagonist ref to be reassigned."))
+			return
+		to_reassign.admin_reassign(usr)
+
 	if(href_list["open_antag_vv"])
 		var/datum/antagonist/to_vv = locate(href_list["open_antag_vv"]) in antag_datums
 		if(!istype(to_vv))

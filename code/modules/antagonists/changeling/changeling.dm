@@ -8,6 +8,7 @@
 	roundend_category = "changelings"
 	antagpanel_category = "Changeling"
 	pref_flag = ROLE_CHANGELING
+	admin_reassignable = TRUE
 	antag_moodlet = /datum/mood_event/ling
 	antag_hud_name = "changeling"
 	ui_name = "AntagInfoChangeling"
@@ -1047,6 +1048,7 @@
 /datum/antagonist/changeling/headslug
 	name = "\improper Headslug Changeling"
 	show_in_antagpanel = FALSE
+	admin_reassignable = FALSE
 	give_objectives = FALSE
 	antag_flags = ANTAG_SKIP_GLOBAL_LIST
 
@@ -1063,6 +1065,7 @@
 
 /datum/antagonist/changeling/space
 	name = "\improper Space Changeling"
+	admin_reassignable = FALSE
 
 /datum/antagonist/changeling/space/get_preview_icon()
 	var/datum/universal_icon/final_icon = render_preview_outfit(/datum/outfit/changeling_space)

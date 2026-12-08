@@ -9,6 +9,7 @@
 	show_in_antagpanel = TRUE
 	antagpanel_category = ANTAG_GROUP_CREW
 	pref_flag = ROLE_OBSESSED
+	admin_reassignable = TRUE
 	show_to_ghosts = TRUE
 	antag_hud_name = "obsessed"
 	show_name_in_check_antagonists = TRUE
@@ -51,6 +52,20 @@
 	log_admin("[key_name(admin)] made [key_name(new_owner)] into [name].")
 	//PRESTO FUCKIN MAJESTO
 	C.gain_trauma(/datum/brain_trauma/special/obsessed)//ZAP
+
+/datum/antagonist/obsessed/reassign_remove()
+	if(isnull(trauma))
+		return ..()
+	var/datum/mind/old_owner = owner
+	qdel(trauma)
+	old_owner.remove_antag_datum(/datum/antagonist/former_obsessed)
+
+/datum/antagonist/obsessed/reassign_grant(datum/mind/new_owner)
+	var/mob/living/carbon/new_obsessed = new_owner.current
+	if(!istype(new_obsessed))
+		return FALSE
+	new_obsessed.gain_trauma(/datum/brain_trauma/special/obsessed)
+	return !!new_owner.has_antag_datum(/datum/antagonist/obsessed)
 
 /datum/antagonist/obsessed/greet()
 	play_stinger()
