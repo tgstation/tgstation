@@ -430,8 +430,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/list/available_cameras = list()
 	for(var/obj/machinery/camera/camera as anything in SScameras.cameras)
 		if(is_selectable_camera(camera, agent_ai))
-			available_cameras += camera
-	sortTim(available_cameras, GLOBAL_PROC_REF(cmp_camera_ctag_asc))
+			available_cameras |= camera
+	sortTim(available_cameras, GLOBAL_PROC_REF(cmp_ai_agent_camera_asc))
 
 	var/list/destinations = list()
 	var/list/seen_areas = list()
@@ -441,7 +441,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		if(!istext(camera_ref) || length(camera_ref) > 64)
 			continue
 		var/area/camera_area = camera.get_room_area()
-		var/area_ref = camera_area ? REF(camera_area) : null
+		var/area_ref = !QDELETED(camera_area) ? REF(camera_area) : null
 		var/area_name = sanitize_snapshot_text(camera_area?.name)
 		if(!length(area_name))
 			area_name = "Unknown"
