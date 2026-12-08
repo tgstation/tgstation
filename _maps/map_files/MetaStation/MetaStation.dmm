@@ -95,6 +95,14 @@
 	},
 /turf/open/floor/iron,
 /area/station/hallway/primary/port)
+"aam" = (
+/obj/machinery/door/poddoor{
+	id = "Secure Storage";
+	name = "Secure Storage"
+	},
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/plating,
+/area/station/engineering/main)
 "aan" = (
 /obj/machinery/door/airlock/maintenance{
 	name = "Gateway Maintenance"
@@ -105,12 +113,27 @@
 /turf/open/floor/plating,
 /area/station/maintenance/central)
 "aao" = (
-/obj/machinery/door/poddoor{
-	id = "Secure Storage";
-	name = "Secure Storage"
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Engineering Storage"
 	},
+/obj/effect/turf_decal/bot{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/mapping_helpers/airlock/access/all/engineering/engine_equipment,
+/obj/structure/cable,
+/turf/open/floor/iron,
+/area/station/engineering/storage)
+"aap" = (
+/obj/machinery/door/airlock/engineering{
+	name = "Laser Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineering/general,
+/obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/plating,
-/area/station/engineering/main)
+/area/station/engineering/supermatter/room)
 "aaq" = (
 /obj/machinery/light/small/directional/east,
 /obj/effect/spawner/random/engineering/atmospherics_portable,
@@ -314,13 +337,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
-"aaU" = (
-/obj/machinery/door/airlock/engineering{
-	name = "Laser Storage"
-	},
-/obj/effect/mapping_helpers/airlock/access/all/engineering/general,
-/turf/open/floor/plating,
-/area/station/engineering/supermatter/room)
 "aaX" = (
 /obj/item/clothing/head/cone{
 	pixel_x = -4;
@@ -462,21 +478,6 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/structure/cable,
-/turf/open/floor/iron,
-/area/station/engineering/storage)
-"abr" = (
-/obj/machinery/door/firedoor,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Engineering Storage"
-	},
-/obj/effect/turf_decal/bot{
-	dir = 1
-	},
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/effect/mapping_helpers/airlock/access/all/engineering/engine_equipment,
 /obj/structure/cable,
 /turf/open/floor/iron,
 /area/station/engineering/storage)
@@ -111434,7 +111435,7 @@ aaA
 aav
 uXd
 uXd
-aao
+aam
 uXd
 uXd
 sqE
@@ -111937,7 +111938,7 @@ tCS
 tCS
 aaB
 abS
-abr
+aao
 abS
 aaB
 aaB
@@ -117857,7 +117858,7 @@ acm
 abY
 abW
 kYG
-aaU
+aap
 kYG
 kYG
 kYG
