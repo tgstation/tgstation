@@ -50,7 +50,7 @@
 	// Reproduce the radio-only observation without exposing the virtualspeaker's real source ref.
 	var/atom/movable/virtualspeaker/speaker = allocate(/atom/movable/virtualspeaker, null, crew, ai.radio)
 	var/request_text = "Send me a test PDA message, please."
-	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON)
+	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON, null, null, list(), list(), INFINITY)
 	controller.begin_tick()
 	TEST_ASSERT_NOTNULL(controller.in_flight_request, "The radio request must produce a serialized tick")
 	var/list/tick = json_decode(controller.in_flight_request.body)
@@ -69,7 +69,7 @@
 	TEST_ASSERT_EQUAL(length(controller.pending_action_results), 0, "No action is not a dispatch or delivery failure")
 
 	crew.forceMove(visible_turf)
-	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON, message_mods = list("ai_agent_event_id" = "pda-visible"))
+	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON, null, null, list(), list("ai_agent_event_id" = "pda-visible"), INFINITY)
 	controller.begin_tick()
 	tick = json_decode(controller.in_flight_request.body)
 	var/observed_ref
@@ -118,7 +118,19 @@
 	complete_tick(controller, list())
 
 	controller.action_cooldowns = list()
-	for(var/negative_case in list("stale_crew", "hidden_crew", "hidden_pda", "receiving_disabled", "unregistered", "no_network"))
+	var/obj/item/modular_computer/pda/other_pda = allocate(/obj/item/modular_computer/pda, remote_turf)
+	other_pda.saved_identification = crew.name
+	other_pda.saved_job = "Assistant"
+	var/datum/computer_file/program/messenger/other_messenger = locate() in other_pda.stored_files
+	add_messenger(other_messenger)
+	var/datum/computer_file/program/messenger/ai_messenger = locate() in ai.modularInterface.stored_files
+	TEST_ASSERT_NOTNULL(ai_messenger, "A clientless AI must have its normal integrated messenger")
+	TEST_ASSERT(REF(other_messenger) in ai_messenger.get_messengers(), "The normal AI contact list can show a public PDA off camera")
+	other_messenger.invisible = TRUE
+	TEST_ASSERT(!(REF(other_messenger) in ai_messenger.get_messengers()), "The normal contact list must exclude hidden PDAs")
+	other_messenger.invisible = FALSE
+	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew.name), "Duplicate display names must not become target refs")
+	for(var/negative_case in list("stale_crew", "hidden_crew", "hidden_pda", "multiple_pdas", "dropped_pda", "receiving_disabled", "unregistered", "no_network"))
 		action["message"] = "Must not deliver: [negative_case]"
 		action["target_ref"] = observed_ref
 		var/expected_reason = "invalid_ref"
@@ -130,6 +142,10 @@
 			if("hidden_pda")
 				messenger.invisible = TRUE
 				action["target_ref"] = REF(messenger)
+			if("multiple_pdas")
+				other_pda.forceMove(crew)
+			if("dropped_pda")
+				pda.forceMove(visible_turf)
 			if("receiving_disabled")
 				messenger.sending_and_receiving = FALSE
 				expected_reason = "failed"
@@ -145,6 +161,8 @@
 		TEST_ASSERT_EQUAL(length(chat.messages), 1, "Rejected actions must not mutate recipient history")
 		TEST_ASSERT(!controller.action_on_cooldown("pda_message", null), "Failed sends must not start a cooldown")
 		crew.forceMove(visible_turf)
+		pda.forceMove(crew)
+		other_pda.forceMove(remote_turf)
 		crew.invisibility = initial(crew.invisibility)
 		messenger.invisible = FALSE
 		messenger.sending_and_receiving = TRUE
@@ -152,7 +170,7 @@
 		receiver.on = TRUE
 
 	ADD_TRAIT(crew, TRAIT_UNKNOWN_VOICE, TRAIT_SOURCE_UNIT_TESTS)
-	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON, message_mods = list("ai_agent_event_id" = "pda-concealed"))
+	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON, null, null, list(), list("ai_agent_event_id" = "pda-concealed"), INFINITY)
 	controller.begin_tick()
 	tick = json_decode(controller.in_flight_request.body)
 	event = tick["events"][1]
@@ -160,6 +178,26 @@
 	TEST_ASSERT_NULL(event["job"], "Concealed speech must not leak the job")
 	TEST_ASSERT_NULL(event["source_ref"], "Concealed speech must not acquire an identity ref")
 	complete_tick(controller, list())
+
+	crew.forceMove(remote_turf)
+	TEST_ASSERT(messenger.send_message_signal(pda, html_encode(request_text), list(ai_messenger)), "A crew PDA must send through the real network to the AI")
+	controller.begin_tick()
+	tick = json_decode(controller.in_flight_request.body)
+	TEST_ASSERT_EQUAL(length(tick["events"]), 1, "A delivered PDA DM must reach the next agent tick")
+	event = tick["events"][1]
+	TEST_ASSERT_EQUAL(event["type"], "system", "PDA receipt must use an existing v1 untrusted notification")
+	TEST_ASSERT_EQUAL(event["text"], "PDA message: [request_text]", "The tick must identify the incoming communication as a PDA message")
+	TEST_ASSERT_EQUAL(event["source"], pda.saved_identification, "PDA identity must use the displayed imprint, not a radio voice")
+	TEST_ASSERT_EQUAL(event["ref"], REF(messenger), "Receipt must expose the current public messenger reply address")
+	TEST_ASSERT_EQUAL(length(tick["snapshot"]["entities"]), 0, "PDA replies must not require the sender to be on camera")
+	action["target_ref"] = event["ref"]
+	action["message"] = "Reply to your PDA DM"
+	complete_tick(controller, list(action))
+	TEST_ASSERT(controller.pending_action_results[1]["ok"], "The observed PDA reply address must dispatch off camera")
+	TEST_ASSERT_EQUAL(received_messages, 2, "The reply must reach the sender's actual PDA")
+	TEST_ASSERT_EQUAL(length(chat.messages), 2, "The original sender must store the reply")
+	TEST_ASSERT_EQUAL(chat.unread_messages, 2, "Notification is still not proof of reading")
+	TEST_ASSERT_NULL(other_messenger.find_chat_by_recipient(ai.name, TRUE), "A duplicate PDA imprint must not receive the reply")
 
 /// The representative service response is synthetic; model selection and HTTP are not under test here.
 /datum/unit_test/ai_agent_pda_roundtrip/proc/complete_tick(datum/controller/subsystem/ai_agent/controller, list/actions)
@@ -176,3 +214,80 @@
 /datum/unit_test/ai_agent_pda_roundtrip/proc/on_holder_notification(datum/source)
 	SIGNAL_HANDLER
 	holder_notifications++
+
+/datum/unit_test/ai_agent_pda_events
+
+/datum/unit_test/ai_agent_pda_events/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	allocate(/datum/ai_agent_test_registration, ai)
+	ai.create_modularInterface()
+	var/datum/computer_file/program/messenger/inbox = locate() in ai.modularInterface.stored_files
+	var/obj/item/modular_computer/pda/pda = allocate(/obj/item/modular_computer/pda)
+	pda.saved_identification = "Displayed Sender"
+	pda.saved_job = "Assistant"
+	var/datum/computer_file/program/messenger/sender = locate() in pda.stored_files
+	add_messenger(sender)
+	var/datum/signal/subspace/messaging/tablet_message/signal = allocate(/datum/signal/subspace/messaging/tablet_message, pda, list(
+		"ref" = REF(sender),
+		"message" = "<b>Test</b>[ascii2text(10)] DM",
+		"targets" = list(inbox),
+		"automated" = FALSE,
+		"rigged" = FALSE,
+	))
+	inbox.receive_message(signal)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Recreating the interface must not register duplicate PDA handlers")
+	var/list/event = ai.pending_events[1]
+	TEST_ASSERT_EQUAL(event["text"], "PDA message: Test DM", "Inbound PDA text must strip markup and control characters")
+	TEST_ASSERT_EQUAL(event["ref"], REF(sender), "Normal receipt must preserve a valid reply address")
+	ai.pending_events = list()
+
+	for(var/unreplyable_case in list("hidden", "unregistered", "automated", "rigged", "missing_ref", "invalid_ref"))
+		switch(unreplyable_case)
+			if("hidden")
+				sender.invisible = TRUE
+			if("unregistered")
+				remove_messenger(sender)
+			if("automated")
+				signal.data["automated"] = TRUE
+				signal.data["fakename"] = "Displayed Sender"
+				signal.data["fakejob"] = "Assistant"
+			if("rigged")
+				signal.data["rigged"] = TRUE
+			if("missing_ref")
+				signal.data["ref"] = null
+			if("invalid_ref")
+				signal.data["ref"] = "not-an-observed-messenger"
+		// Test the receipt hook directly: an unregistered sender cannot format a normal chat.
+		SEND_SIGNAL(ai.modularInterface, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED, signal, "Assistant", "Displayed Sender")
+		TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "An already displayed notification remains observable")
+		event = ai.pending_events[1]
+		TEST_ASSERT_NULL(event["ref"], "Do not authorize a reply to hidden, stale or spoofed sender: [unreplyable_case]")
+		ai.pending_events = list()
+		sender.invisible = FALSE
+		add_messenger(sender)
+		signal.data["automated"] = FALSE
+		signal.data["rigged"] = FALSE
+		signal.data["ref"] = REF(sender)
+
+	for(var/unavailable_case in list("disabled", "unconscious", "human_control", "integration_disabled"))
+		switch(unavailable_case)
+			if("disabled")
+				inbox.sending_and_receiving = FALSE
+			if("unconscious")
+				ai.stat = UNCONSCIOUS
+			if("human_control")
+				ai.is_agent_controlled = FALSE
+			if("integration_disabled")
+				CONFIG_SET(flag/ai_agent_enabled, FALSE)
+		SEND_SIGNAL(ai.modularInterface, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED, signal, "Assistant", "Displayed Sender")
+		TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Unavailable agents must not capture PDA notifications: [unavailable_case]")
+		inbox.sending_and_receiving = TRUE
+		ai.stat = CONSCIOUS
+		ai.is_agent_controlled = TRUE
+		CONFIG_SET(flag/ai_agent_enabled, TRUE)
+
+	signal.data["message"] = repeat_string(600, "x")
+	SEND_SIGNAL(ai.modularInterface, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED, signal, "Assistant", "Displayed Sender")
+	event = ai.pending_events[1]
+	TEST_ASSERT_EQUAL(length_char(event["text"]), 500, "The notification prefix and PDA text must fit the v1 event limit")
