@@ -35,7 +35,7 @@
 	return ..()
 
 /datum/status_effect/shapechange_mob/on_apply()
-	caster_mob.mind?.transfer_to(owner)
+	caster_mob.mind?.transfer_to(owner, keep_original_character = TRUE)
 	caster_mob.forceMove(owner)
 	ADD_TRAIT(caster_mob, TRAIT_NO_TRANSFORM, TRAIT_STATUS_EFFECT(id))
 	caster_mob.apply_status_effect(/datum/status_effect/grouped/stasis, STASIS_SHAPECHANGE_EFFECT)
@@ -107,7 +107,7 @@
 	var/mob/living/former_body = owner
 
 	// Do this late as it will destroy the status effect we are in and null a bunch of values we are trying to use
-	owner.mind?.transfer_to(caster_mob)
+	owner.mind?.transfer_to(caster_mob, keep_original_character = TRUE)
 
 	// Destroy the owner after all's said and done, this will also destroy our status effect (src)
 	// retore_caster() should never reach this point while either the owner or the effect is being qdeleted
