@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - rscadd: "Combat text has been restyled. Combat encounters have fewer messages overall, cut down a bit to just more immediately relevant info."
