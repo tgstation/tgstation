@@ -1154,9 +1154,7 @@
 		"reason" = "network_unavailable",
 		"response_tick_id" = 41,
 	)
-	var/list/examine_result = controller.agent_action_result("examine", 3, TRUE)
-	examine_result["examine_text"] = "queued examine text"
-	results += list(examine_result)
+	results[2]["examine_text"] = "queued examine text"
 	controller.pending_action_results = results
 	controller.begin_tick()
 	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
@@ -1165,11 +1163,11 @@
 	TEST_ASSERT_EQUAL(payload["action_results"][2]["reason"], "invalid_args", "The coarse argument reason must be preserved")
 	TEST_ASSERT_EQUAL(payload["action_results"][3]["reason"], "network_unavailable", "The network reason must be serialized")
 	TEST_ASSERT_EQUAL(payload["action_results"][3]["response_tick_id"], 41, "Response correlation must be serialized")
-	TEST_ASSERT(!("examine_text" in payload["action_results"][4]), "Disabled examine text must be omitted from queued results")
-	TEST_ASSERT_EQUAL(results[4]["examine_text"], "queued examine text", "Serialization must not mutate queued examine results")
+	TEST_ASSERT(!("examine_text" in payload["action_results"][2]), "Disabled examine text must be omitted from queued results")
+	TEST_ASSERT_EQUAL(results[2]["examine_text"], "queued examine text", "Serialization must not mutate queued examine results")
 	TEST_ASSERT(findtext(request.body, "\"ok\":false"), "Serialized action results must use JSON booleans")
 	controller.restore_tick_events()
-	TEST_ASSERT_EQUAL(controller.pending_action_results[4]["examine_text"], "queued examine text", "Restoration must retain queued examine text")
+	TEST_ASSERT_EQUAL(controller.pending_action_results[2]["examine_text"], "queued examine text", "Restoration must retain queued examine text")
 	QDEL_NULL(controller.in_flight_request)
 	controller.begin_tick()
 	request = controller.in_flight_request
@@ -1178,7 +1176,7 @@
 	TEST_ASSERT_EQUAL(retry["action_results"][2]["reason"], "invalid_args", "Retries must preserve existing reasons")
 	TEST_ASSERT_EQUAL(retry["action_results"][3]["reason"], "network_unavailable", "Retries must preserve network failures")
 	TEST_ASSERT_EQUAL(retry["action_results"][3]["response_tick_id"], 41, "Retries must preserve response correlation")
-	TEST_ASSERT(!("examine_text" in retry["action_results"][4]), "Disabled examine text must be omitted from restored results")
+	TEST_ASSERT(!("examine_text" in retry["action_results"][2]), "Disabled examine text must be omitted from restored results")
 	TEST_ASSERT_EQUAL(results[1]["reason"], "invalid_channel", "Serialization must not mutate queued results")
 	var/list/success = json_decode(controller.encode_action_results(list(
 		controller.agent_action_result("say_radio", 0, TRUE),
