@@ -36,6 +36,12 @@
 ## NPC speech without this provenance can still be heard. Poly remains filtered separately.
 #AI_AGENT_HEAR_CONTROLLER_SPEECH
 
+## Allow the agent's examine action, returning sanitized examine text (up to 1000 characters) of
+## camera-visible entities from its latest snapshot. Disabled by default; the agent service must
+## support the examine action and examine_text result field first (receiver-first deployment).
+## Disable before rolling the service back. Rejected actions report "disabled".
+#AI_AGENT_EXAMINE_ENABLED
+
 ## The agent must accept the protocol v1 communication action-result reasons
 ## invalid_channel and network_unavailable; older versions reject these tick requests.
 
