@@ -7,6 +7,9 @@
 /// Allow the examine action, which returns examine text to the agent. Requires a service that accepts it.
 /datum/config_entry/flag/ai_agent_examine_enabled
 
+/// Send operator personality presets to a compatible agent service.
+/datum/config_entry/flag/ai_agent_personality_presets
+
 /// Base URL of the AI agent service.
 /datum/config_entry/string/ai_agent_url
 	default = "http://tgstation-agent:8000"

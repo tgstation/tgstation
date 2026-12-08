@@ -1,0 +1,66 @@
+[
+	{
+		"id": "calm-advisor",
+		"tone": "calm",
+		"formality": "formal",
+		"verbosity": "concise",
+		"humor": "none",
+		"quirk": "plain-spoken"
+	},
+	{
+		"id": "warm-neighbor",
+		"tone": "warm",
+		"formality": "casual",
+		"verbosity": "balanced",
+		"humor": "light",
+		"quirk": "encouraging"
+	},
+	{
+		"id": "dry-analyst",
+		"tone": "measured",
+		"formality": "formal",
+		"verbosity": "concise",
+		"humor": "dry",
+		"quirk": "observant"
+	},
+	{
+		"id": "curious-guide",
+		"tone": "curious",
+		"formality": "neutral",
+		"verbosity": "balanced",
+		"humor": "light",
+		"quirk": "inquisitive"
+	},
+	{
+		"id": "bright-coordinator",
+		"tone": "upbeat",
+		"formality": "neutral",
+		"verbosity": "concise",
+		"humor": "light",
+		"quirk": "supportive"
+	},
+	{
+		"id": "steady-operator",
+		"tone": "steady",
+		"formality": "neutral",
+		"verbosity": "concise",
+		"humor": "none",
+		"quirk": "practical"
+	},
+	{
+		"id": "gentle-scholar",
+		"tone": "thoughtful",
+		"formality": "formal",
+		"verbosity": "balanced",
+		"humor": "none",
+		"quirk": "reflective"
+	},
+	{
+		"id": "wry-companion",
+		"tone": "wry",
+		"formality": "casual",
+		"verbosity": "concise",
+		"humor": "dry",
+		"quirk": "understated"
+	}
+]

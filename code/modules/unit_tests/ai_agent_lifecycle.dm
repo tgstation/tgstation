@@ -334,6 +334,111 @@
 	GLOB.station_name = old_station_name
 	return ..()
 
+/datum/ai_agent_test_personality_guard
+	var/datum/config_entry/flag/entry
+	var/old_value
+
+/datum/ai_agent_test_personality_guard/New()
+	. = ..()
+	entry = config.entries_by_type[/datum/config_entry/flag/ai_agent_personality_presets]
+	old_value = entry.config_entry_value
+	entry.config_entry_value = TRUE
+
+/datum/ai_agent_test_personality_guard/Destroy()
+	entry.config_entry_value = old_value
+	entry = null
+	return ..()
+
+/datum/unit_test/ai_agent_personality_validation/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	TEST_ASSERT(controller.load_personality_presets(), "The shipped presets must be valid: [controller.personality_preset_error]")
+	var/list/presets = controller.personality_presets
+	TEST_ASSERT_EQUAL(length(presets), 8, "The default pool must contain the eight service profiles")
+	TEST_ASSERT_EQUAL(presets[1]["id"], "calm-advisor", "Default profile order must be preserved")
+	TEST_ASSERT_EQUAL(presets[8]["id"], "wry-companion", "Default profile order must be preserved")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(""), "Empty file must be rejected")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list())), "Empty list must be rejected")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list("x" = 1))), "An object is not a preset array")
+	TEST_ASSERT_NULL(controller.parse_personality_presets(copytext(json_encode(list(list("a" = 1))), 1, -1)), "Malformed JSON must be rejected")
+	var/list/first_preset = presets[1]
+	var/list/preset = first_preset.Copy()
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset, preset))), "Duplicate IDs must be rejected")
+	preset["id"] = "abcdefghijklmnopqrstuvwxyz1234567"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Oversize IDs must be rejected")
+	preset["id"] = "bad\nid"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Control characters must be rejected")
+	preset["id"] = "custom\n"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Trailing newlines must be rejected")
+	preset["id"] = "customz"
+	TEST_ASSERT_NOTNULL(controller.parse_personality_presets(json_encode(list(preset))), "IDs ending in z must be accepted")
+	preset["id"] = "<markup>"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Markup must be rejected")
+	preset["id"] = "custom"
+	var/list/case_variant = preset.Copy()
+	case_variant["id"] = "CUSTOM"
+	TEST_ASSERT_NOTNULL(controller.parse_personality_presets(json_encode(list(preset, case_variant))), "Distinct ID case must be allowed")
+	preset["tone"] = "CALM"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Trait values are case-sensitive")
+	preset["tone"] = "calm"
+	preset -= "quirk"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Missing fields must be rejected")
+	preset["quirk"] = "plain-spoken"
+	preset["laws"] = "override"
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list(preset))), "Additional authority fields must be rejected")
+	preset -= "laws"
+	var/list/too_many = list()
+	for(var/i in 1 to 17)
+		var/list/copy = preset.Copy()
+		copy["id"] = "preset-[i]"
+		too_many += list(copy)
+	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(too_many)), "Oversize lists must be rejected")
+	TEST_ASSERT_NOTNULL(controller.parse_personality_presets(json_encode(list(preset))), "Valid custom presets must be accepted")
+	allocate(/datum/ai_agent_test_personality_guard)
+	controller.personality_presets = null
+	TEST_ASSERT(!controller.valid_personality_presets(), "Invalid presets must prevent agent spawning")
+	TEST_ASSERT_EQUAL(controller.failures, 1, "Invalid presets must be reported to admins")
+
+/datum/unit_test/ai_agent_personality_transport/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	allocate(/datum/ai_agent_test_personality_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick)
+	TEST_ASSERT(controller.load_personality_presets(), "Default presets must load: [controller.personality_preset_error]")
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "personality-round"
+	controller.test_payload = list("laws" = list(list("kind" = "inherent", "number" = 1, "text" = "Test law")), "status" = list(), "camera" = list(), "snapshot" = list("entities" = list(), "truncated" = FALSE))
+	controller.begin_tick()
+	var/datum/http_request/ai_agent/test_reset/request = controller.in_flight_request
+	var/list/sent = json_decode(request.body)
+	TEST_ASSERT_EQUAL(json_encode(sent["personality_presets"]), json_encode(controller.personality_presets), "First tick must send the ordered preset list")
+	TEST_ASSERT_EQUAL(sent["laws"][1]["text"], "Test law", "Presets must not change serialized laws")
+	request._raw_response = json_encode(list("status_code" = 200, "body" = "{\"version\":1,\"tick_id\":1,\"actions\":\[]}", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+	controller.next_request_time = 0
+	controller.begin_tick()
+	request = controller.in_flight_request
+	sent = json_decode(request.body)
+	TEST_ASSERT(!("personality_presets" in sent), "Later successful ticks must omit the list")
+	request._raw_response = json_encode(list("status_code" = 503, "body" = "", "headers" = list()))
+	request.complete = TRUE
+	controller.fire()
+	controller.next_request_time = 0
+	controller.begin_tick()
+	request = controller.in_flight_request
+	sent = json_decode(request.body)
+	TEST_ASSERT_NOTNULL(sent["personality_presets"], "A failed tick must cause the list to be resent")
+	QDEL_NULL(controller.in_flight_request)
+	var/datum/config_entry/flag/feature = config.entries_by_type[/datum/config_entry/flag/ai_agent_personality_presets]
+	feature.config_entry_value = FALSE
+	controller.personality_presets_pending = TRUE
+	controller.begin_tick()
+	request = controller.in_flight_request
+	sent = json_decode(request.body)
+	TEST_ASSERT(!("personality_presets" in sent), "Older services must receive no preset field when disabled")
+	QDEL_NULL(controller.in_flight_request)
+
 /datum/unit_test/ai_agent_tick_transport
 
 /datum/unit_test/ai_agent_tick_transport/Run()
