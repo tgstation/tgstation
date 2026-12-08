@@ -15,6 +15,7 @@
 	return ..()
 
 /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/examine_test
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/camera_snapshot/examine_test
 
 /datum/unit_test/ai_agent_examine_action
 
