@@ -275,7 +275,7 @@
 			if("disabled")
 				inbox.sending_and_receiving = FALSE
 			if("unconscious")
-				ai.stat = UNCONSCIOUS
+				ADD_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
 			if("human_control")
 				ai.is_agent_controlled = FALSE
 			if("integration_disabled")
@@ -283,7 +283,7 @@
 		SEND_SIGNAL(ai.modularInterface, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED, signal, "Assistant", "Displayed Sender")
 		TEST_ASSERT_EQUAL(length(ai.pending_events), 0, "Unavailable agents must not capture PDA notifications: [unavailable_case]")
 		inbox.sending_and_receiving = TRUE
-		ai.stat = CONSCIOUS
+		REMOVE_TRAIT(ai, TRAIT_KNOCKEDOUT, TRAIT_SOURCE_UNIT_TESTS)
 		ai.is_agent_controlled = TRUE
 		CONFIG_SET(flag/ai_agent_enabled, TRUE)
 
