@@ -62,6 +62,13 @@
 	controller.action_cooldowns = list()
 	TEST_ASSERT(examine(controller, REF(crew))["ok"], "Visible crew must be examinable")
 
+	var/obj/structure/closet/locker = allocate(/obj/structure/closet, seen_turf)
+	TEST_ASSERT(locker.insert(crew), "The crew member must enter the closed locker")
+	TEST_ASSERT_EQUAL(crew.loc, locker, "The crew member must enter the closed locker")
+	controller.action_cooldowns = list()
+	TEST_ASSERT_EQUAL(examine(controller, REF(crew))["reason"], "not_visible", "A hidden locker occupant must not be examinable")
+	crew.forceMove(seen_turf)
+
 	// Truncation and markup stripping.
 	controller.action_cooldowns = list()
 	door.desc = "<b>[repeat_string(2000, "a")]</b>\n<i>tail</i>"

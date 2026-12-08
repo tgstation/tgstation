@@ -33,6 +33,8 @@
 
 /// Visibility is decided from the AI eye and cameras, never from a client or the AI mob's own view.
 /datum/controller/subsystem/ai_agent/proc/is_examine_target_visible(atom/target, mob/eye/camera/ai/eye)
+	if(!isturf(target.loc))
+		return FALSE
 	if(target.invisibility > eye.see_invisible)
 		return FALSE
 	if(ishuman(target) && HAS_TRAIT(target, TRAIT_INVISIBLE_MAN))

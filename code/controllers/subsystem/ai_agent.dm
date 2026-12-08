@@ -751,6 +751,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			continue
 		var/list/action_result = action_result_entry
 		var/list/other_fields = action_result.Copy()
+		if(!CONFIG_GET(flag/ai_agent_examine_enabled))
+			other_fields -= "examine_text"
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
