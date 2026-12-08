@@ -63,11 +63,6 @@
 	/// Has the jaunter recently received a warning about light?
 	var/light_alert_given = FALSE
 
-	/// Cache the last start_particles so we can figure out where is nightmare after masses of Z-level changes
-	var/particles/last_start_particles = null
-	/// Cache the last_reveal_particles
-	var/obj/last_reveal_particles = null
-
 /obj/effect/dummy/phased_mob/shadow/Initialize(mapload)
 	. = ..()
 	START_PROCESSING(SSobj, src)
@@ -104,35 +99,6 @@
 	if(check_light_level(.))
 		if(!light_step_warning())
 			return FALSE
-
-	if(!(direction == UP || direction == DOWN))
-		return
-	var/turf/start_turf = get_turf(src)
-	var/turf/destination = .
-	if(start_turf.z == destination.z)
-		return
-
-	var/particles/particles_chosen = null
-	if(direction == UP)
-		particles_chosen = /particles/nightmare_up
-	else
-		particles_chosen = /particles/nightmare_down
-
-	// If there is obstacles, reveal ourselves
-	if(!(start_turf.zPassIn(direction) || destination.zPassOut(direction)))
-		return
-	if(last_start_particles)
-		last_start_particles.fade = 1.4 SECONDS
-	var/obj/start_particles = new /obj/effect/abstract/particle_holder (start_turf, particles_chosen)
-	QDEL_IN(start_particles, 3 SECONDS)
-	last_start_particles = start_particles.particles
-
-	if(last_reveal_particles)
-		qdel(last_reveal_particles)
-	var/obj/reveal_particles = new /obj/effect/abstract/particle_holder/fadeout/spread_out (src, /particles/nightmare_reveal)
-	reveal_particles.RemoveInvisibility(type)
-	QDEL_IN(reveal_particles, 3 SECONDS)
-	last_reveal_particles = reveal_particles
 
 /obj/effect/dummy/phased_mob/shadow/eject_jaunter(forced_out = FALSE)
 	var/turf/reveal_turf = get_turf(src)
