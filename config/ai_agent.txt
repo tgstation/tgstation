@@ -43,6 +43,25 @@
 ## Disable before rolling the service back. Rejected actions report "disabled".
 #AI_AGENT_EXAMINE_ENABLED
 
+## Optional game-owned personality presets. Deploy a service supporting personality_presets first;
+## disable this option before rolling back to an older service. Disabled uses service built-ins.
+## Edit strings/ai_agent_personalities.json and restart the game server to apply changes.
+## The file is a JSON array of 1-16 objects, each with exactly these six string fields:
+## id: unique, case-sensitive, 1-32 ASCII letters/digits/_/-, starting with a letter or digit.
+## tone: calm, warm, measured, curious, upbeat, steady, thoughtful, wry
+## formality: formal, casual, neutral
+## verbosity: concise, balanced
+## humor: none, light, dry
+## quirk: plain-spoken, encouraging, observant, inquisitive, supportive, practical, reflective, understated
+## No extra fields, free text, markup or control characters are allowed. Invalid or missing files
+## are reported to admins and prevent the agent AI from filling the slot; there is no partial fallback.
+## Preset order affects deterministic selection by the service seed and round ID, not AI/station names.
+## The service caches the selection per round; laws and action permissions always take precedence.
+## The list is sent after reset and retried after failed ticks, not on every successful tick.
+## A service restart without a detected failure can select built-ins: restart the game round or
+## reset the service session and game together to send the list on the next first tick.
+#AI_AGENT_PERSONALITY_PRESETS
+
 ## The agent must accept the protocol v1 communication action-result reasons
 ## invalid_channel and network_unavailable; older versions reject these tick requests.
 

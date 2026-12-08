@@ -48,11 +48,16 @@ SUBSYSTEM_DEF(ai_agent)
 	/// Historical transport evidence only; neither value establishes provider readiness.
 	var/last_tick_response_at
 	var/last_tick_response_id
+	var/list/personality_presets
+	var/personality_presets_pending = TRUE
+	var/personality_preset_error
 
 GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 
 /datum/controller/subsystem/ai_agent/Initialize()
 	can_fire = CONFIG_GET(flag/ai_agent_enabled)
+	if(CONFIG_GET(flag/ai_agent_personality_presets))
+		load_personality_presets()
 	RegisterSignal(SSticker, COMSIG_TICKER_ROUND_STARTING, PROC_REF(on_round_start))
 	RegisterSignal(SSdcs, COMSIG_GLOB_JOB_AFTER_LATEJOIN_SPAWN, PROC_REF(on_latejoin_spawn))
 	return SS_INIT_SUCCESS
@@ -94,6 +99,9 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	retry_delay = previous.retry_delay
 	last_tick_response_at = previous.last_tick_response_at
 	last_tick_response_id = previous.last_tick_response_id
+	personality_presets = previous.personality_presets
+	personality_presets_pending = previous.personality_presets_pending
+	personality_preset_error = previous.personality_preset_error
 
 /datum/controller/subsystem/ai_agent/stat_entry(msg)
 	return ..("Reset:[reset_complete ? "acknowledged" : "pending"] Tick:[last_tick_response_id || "none"] Provider:unknown")
@@ -125,6 +133,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	action_cooldowns = list()
 	reset_pending = TRUE
 	reset_complete = FALSE
+	personality_presets_pending = TRUE
 	next_request_time = 0
 	retry_delay = 1 SECONDS
 	var/datum/job/ai/ai_job = SSjob.get_job_type(/datum/job/ai)
@@ -134,6 +143,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		report_failure("Missing AI agent credentials; leaving the AI job unfilled.")
 		return
 	if(!valid_agent_names())
+		return
+	if(!valid_personality_presets())
 		return
 	var/has_spawn_point = FALSE
 	for(var/obj/structure/ai_core/latejoin_inactive/core as anything in GLOB.latejoin_ai_cores)
@@ -305,6 +316,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 /datum/controller/subsystem/ai_agent/proc/fill_job(datum/job/ai/ai_job, atom/destination)
 	if(!can_fill_job(ai_job))
 		return FALSE
+	if(!valid_personality_presets())
+		return FALSE
 	if(!valid_agent_names())
 		return FALSE
 	var/turf/spawn_turf = get_turf(destination)
@@ -332,6 +345,74 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			report_failure("AI agent name list contains an invalid name; leaving the AI job unfilled.")
 			return FALSE
 	return TRUE
+
+/datum/controller/subsystem/ai_agent/proc/load_personality_presets()
+	var/path = "[STRING_DIRECTORY]/ai_agent_personalities.json"
+	var/content = fexists(path) ? file2text(path) : null
+	personality_presets = parse_personality_presets(content)
+	if(!personality_presets)
+		report_failure("Invalid or missing [path]: [personality_preset_error]. Fix the file and restart the game server.")
+	return !!personality_presets
+
+/datum/controller/subsystem/ai_agent/proc/valid_personality_presets()
+	if(CONFIG_GET(flag/ai_agent_personality_presets) && !length(personality_presets))
+		report_failure("AI agent personality presets are invalid; leaving the AI job unfilled.")
+		return FALSE
+	return TRUE
+
+/// Validate the whole operator file before using any of it.
+/datum/controller/subsystem/ai_agent/proc/parse_personality_presets(content)
+	personality_preset_error = "expected a JSON array"
+	if(!istext(content) || copytext(trim(content), 1, 2) != "\[")
+		return null
+	var/list/presets
+	try
+		presets = json_decode(content)
+	catch
+		personality_preset_error = "malformed JSON"
+		return null
+	personality_preset_error = "expected 1 to 16 presets"
+	if(!islist(presets) || !length(presets) || length(presets) > 16)
+		return null
+	var/static/regex/id_format = regex(@"^[A-Za-z0-9][A-Za-z0-9_-]*\z")
+	var/static/list/vocabularies = list(
+		"tone" = list("calm", "warm", "measured", "curious", "upbeat", "steady", "thoughtful", "wry"),
+		"formality" = list("formal", "casual", "neutral"),
+		"verbosity" = list("concise", "balanced"),
+		"humor" = list("none", "light", "dry"),
+		"quirk" = list("plain-spoken", "encouraging", "observant", "inquisitive", "supportive", "practical", "reflective", "understated"),
+	)
+	var/list/ids = list()
+	for(var/index in 1 to length(presets))
+		var/entry = presets[index]
+		personality_preset_error = "preset [index] must have exactly the six required fields"
+		if(!islist(entry))
+			return null
+		var/list/preset = entry
+		if(length(preset) != 6)
+			return null
+		var/id = preset["id"]
+		personality_preset_error = "preset [index] has an invalid id"
+		if(!istext(id) || !length(id) || length(id) > 32 || !id_format.Find(id))
+			return null
+		for(var/previous_id in ids)
+			if(cmptextEx(previous_id, id))
+				personality_preset_error = "preset [index] has a duplicate id"
+				return null
+		ids += id
+		for(var/field in vocabularies)
+			personality_preset_error = "preset [index] has an invalid or missing [field]"
+			var/value = preset[field]
+			var/matched = FALSE
+			if(istext(value))
+				for(var/allowed in vocabularies[field])
+					if(cmptextEx(value, allowed))
+						matched = TRUE
+						break
+			if(!matched)
+				return null
+	personality_preset_error = null
+	return presets
 
 /datum/controller/subsystem/ai_agent/proc/can_fill_job(datum/job/ai/ai_job)
 	if(!CONFIG_GET(flag/ai_agent_enabled) || !ai_job || !ai_job.config_check())
@@ -380,6 +461,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			reset_complete = FALSE
 	if(reset_complete)
 		reset_pending = FALSE
+		personality_presets_pending = TRUE
 		retry_delay = 1 SECONDS
 	else
 		report_failure("AI agent reset failed; retrying with backoff.")
@@ -780,6 +862,12 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	payload["version"] = 1
 	payload["tick_id"] = tick_id
 	payload["round_id"] = round_id
+	if(CONFIG_GET(flag/ai_agent_personality_presets) && personality_presets_pending)
+		if(!length(personality_presets))
+			report_failure("AI agent personality presets are invalid; tick not sent.")
+			schedule_retry()
+			return
+		payload["personality_presets"] = personality_presets
 	var/body = encode_tick_payload(payload)
 	while(length(body) > 65536 && length(events))
 		events.Cut(1, 2)
@@ -829,10 +917,12 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		catch
 			valid = FALSE
 	if(!valid)
+		personality_presets_pending = TRUE
 		restore_tick_events()
 		report_failure("AI agent tick failed or returned an invalid response; retrying with backoff.")
 		schedule_retry()
 		return
+	personality_presets_pending = FALSE
 	last_tick_response_at = world.time
 	last_tick_response_id = in_flight_tick_id
 	// Receipt acknowledges the event batch even if the AI became unable to act while waiting.
