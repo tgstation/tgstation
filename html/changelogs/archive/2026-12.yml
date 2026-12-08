@@ -53,3 +53,7 @@
       2 hands
   - qol: If you have multiple valid stack targets in your hand, it will try to stack
       the smallest one or pick randomly
+2026-12-08:
+  PapaMichael:
+  - bugfix: Mobs revived via a lazarus injector will no longer hate you personally
+      for doing so (and likely also fixed other mob ally problems)
