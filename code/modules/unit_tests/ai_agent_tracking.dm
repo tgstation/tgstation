@@ -152,3 +152,134 @@
 	TEST_ASSERT_EQUAL(controller.handle_agent_track_mob(list("mob_ref" = REF(crew)), 0)["reason"], "dead", "A dead AI must not track")
 	ai.stat = 0
 	TEST_ASSERT_NULL(tracking.tracked_mob, "Gated actions must leave no tracking")
+
+/*
+ * Runtime diagnosis for #134: run ai_agent_keyless_camera_reproduction with the normal DM unit tests
+ * (or temporarily use TEST_FOCUS). Unlike ai_agent_jump_to_camera, this uses real camera chunks.
+ * The assertions capture the eye, chunk visibility, catalog, snapshot and tracking across successive
+ * payloads. A missing item in the encoded snapshot is the known appearance/inventory symptom (#138).
+ * A failed jump despite a selectable ref points to navigation; a missing destination or truncation
+ * points to the catalog (#136); a lost follow or rejected live ref points to tracking (#137).
+ * Deleted refs and changed camera access are revalidated, not evidence of a keyless eye bug.
+ * switchCamera and trackable/can_track are the same paths used by human AIs; do not bypass them.
+ */
+/datum/unit_test/ai_agent_keyless_camera_reproduction
+
+/datum/unit_test/ai_agent_keyless_camera_reproduction/Run()
+	var/datum/ai_agent_test_config_guard/config_guard = allocate(/datum/ai_agent_test_config_guard)
+	var/turf/core_turf = run_loc_floor_bottom_left
+	var/turf/camera_turf = get_step(core_turf, EAST)
+	var/turf/follow_turf = get_step(camera_turf, EAST)
+	var/mob/living/silicon/ai/agent_controlled/test_power/ai = allocate(/mob/living/silicon/ai/agent_controlled/test_power, core_turf, null, /datum/ai_laws/default/asimov)
+	ai.network = "AI_AGENT_REPRO"
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.round_id = "keyless-camera-repro"
+	allocate(/datum/ai_agent_test_agent_guard, ai)
+	allocate(/datum/ai_agent_test_away_level_guard, core_turf.z)
+
+	var/obj/machinery/camera/core_camera = allocate(/obj/machinery/camera, core_turf)
+	core_camera.c_tag = "Repro Core"
+	core_camera.network = list(ai.network)
+	var/obj/machinery/camera/destination = allocate(/obj/machinery/camera, camera_turf)
+	destination.c_tag = "Repro Destination"
+	destination.network = list(ai.network)
+	for(var/turf/covered as anything in list(core_turf, camera_turf, follow_turf))
+		var/datum/camerachunk/chunk = SScameras.generate_chunk(covered.x, covered.y, covered.z)
+		TEST_ASSERT_NOTNULL(chunk, "The reproduction requires a real camera chunk at [covered]")
+		chunk.update()
+		TEST_ASSERT(SScameras.is_visible_by_cameras(covered), "The reproduction requires camera coverage at [covered]")
+
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, camera_turf)
+	crew.mind = allocate(/datum/mind)
+	var/obj/item/clothing/glasses/glasses = allocate(/obj/item/clothing/glasses, crew)
+	glasses.name = "repro visible glasses"
+	TEST_ASSERT(crew.equip_to_slot_if_possible(glasses, ITEM_SLOT_EYES), "The crew fixture must wear glasses")
+	var/obj/item/held = allocate(/obj/item, crew)
+	held.name = "repro held item"
+	TEST_ASSERT(crew.put_in_hands(held), "The crew fixture must hold an item")
+
+	TEST_ASSERT_NULL(ai.client, "The reproduction must use a keyless AI")
+	TEST_ASSERT_NULL(ai.key, "The reproduction must not have a key")
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), core_turf, "Initial eye must be at the core")
+	TEST_ASSERT_NULL(ai.ai_tracking_tool.tracked_mob, "Initial tracking must be inactive")
+	TEST_ASSERT(controller.can_send_tick(), "The keyless AI must be eligible for a tick")
+	var/list/initial_payload = controller.build_tick_payload()
+	TEST_ASSERT_NOTNULL(initial_payload, "The initial real camera view must serialize")
+	var/list/initial_camera = initial_payload["camera"]
+	TEST_ASSERT_EQUAL(initial_camera["camera_ref"], REF(core_camera), "Initial camera ref must match the eye")
+	var/list/destinations = initial_camera["destinations"]
+	var/found_destination = FALSE
+	for(var/list/entry as anything in destinations)
+		if(entry["ref"] == REF(destination) && entry["kind"] == "camera")
+			found_destination = TRUE
+	TEST_ASSERT(found_destination, "The real catalog must contain the selectable destination: [json_encode(destinations)]")
+	TEST_ASSERT(!initial_camera["destinations_truncated"], "The isolated catalog should not be truncated")
+
+	var/list/jump_action = list("type" = "jump_to_camera", "target_ref" = REF(destination))
+	var/list/results = controller.handle_tick_actions(list(jump_action))
+	TEST_ASSERT(results[1]["ok"], "The catalog ref must move the keyless eye: [json_encode(results)]")
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), camera_turf, "The real eye must move to the destination")
+	results = controller.handle_tick_actions(list(jump_action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "A repeated jump must respect its cooldown")
+
+	var/list/payload = controller.build_tick_payload()
+	TEST_ASSERT_NOTNULL(payload, "The post-jump view must serialize")
+	var/list/camera = payload["camera"]
+	TEST_ASSERT_EQUAL(camera["camera_ref"], REF(destination), "The next camera must identify the destination")
+	var/list/snapshot = payload["snapshot"]
+	var/list/crew_entity
+	for(var/list/entity as anything in snapshot["entities"])
+		if(entity["ref"] == REF(crew))
+			crew_entity = entity
+			break
+	TEST_ASSERT_NOTNULL(crew_entity, "The next snapshot must expose the actual crew ref: [json_encode(snapshot)]")
+	var/wire_body = controller.encode_tick_payload(payload)
+	TEST_ASSERT(!findtext(wire_body, glasses.name) && !findtext(wire_body, held.name), \
+		"Current snapshot omits visible worn and held items: [json_encode(crew_entity)]")
+
+	TEST_ASSERT(crew.can_track(ai), "The crew ref must satisfy the real tracking restrictions")
+	var/list/track_action = list("type" = "track_mob", "mob_ref" = crew_entity["ref"])
+	results = controller.handle_tick_actions(list(track_action))
+	TEST_ASSERT(results[1]["ok"], "The snapshot ref must start tracking: [json_encode(results)]")
+	TEST_ASSERT_EQUAL(ai.ai_tracking_tool.tracked_mob, crew, "Tracking must retain the real target")
+	crew.forceMove(follow_turf)
+	TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), follow_turf, "The eye must follow a covered target")
+	payload = controller.build_tick_payload()
+	TEST_ASSERT_NOTNULL(payload, "The tracked view must serialize on a later tick")
+	camera = payload["camera"]
+	TEST_ASSERT_EQUAL(camera["x"], follow_turf.x, "The later tick must reflect the tracked eye")
+	TEST_ASSERT_EQUAL(camera["y"], follow_turf.y, "The later tick must reflect the tracked eye")
+	snapshot = payload["snapshot"]
+	var/found_following_crew = FALSE
+	for(var/list/entity as anything in snapshot["entities"])
+		if(entity["ref"] == REF(crew) && entity["x"] == follow_turf.x && entity["y"] == follow_turf.y)
+			found_following_crew = TRUE
+	TEST_ASSERT(found_following_crew, "The later snapshot must include the moved target: [json_encode(snapshot)]")
+	TEST_NOTICE(src, "Keyless camera reproduction: initial=[json_encode(initial_camera)]; \
+		chunk=[core_turf.x],[core_turf.y],[core_turf.z]; tracked_camera=[json_encode(camera)]; \
+		tracked_ref=[REF(ai.ai_tracking_tool.tracked_mob)]; crew=[json_encode(crew_entity)]")
+	results = controller.handle_tick_actions(list(track_action))
+	TEST_ASSERT_EQUAL(results[1]["reason"], "cooldown", "Repeated tracking must respect its cooldown")
+
+	config_guard.enabled.config_entry_value = FALSE
+	TEST_ASSERT(!controller.can_send_tick(), "Disabling integration must stop ticks")
+	crew.forceMove(camera_turf)
+	TEST_ASSERT_NULL(ai.ai_tracking_tool.tracked_mob, "Disabling integration must stop following on movement")
+	config_guard.enabled.config_entry_value = TRUE
+	ai.is_agent_controlled = FALSE
+	TEST_ASSERT(!controller.can_send_tick(), "Removing agent control must stop ticks")
+	ai.is_agent_controlled = TRUE
+	ai.stat = DEAD
+	TEST_ASSERT(!controller.can_send_tick(), "A dead AI must not send ticks")
+	ai.stat = 0
+	ai.set_test_shunted(TRUE)
+	TEST_ASSERT_NULL(controller.build_tick_camera(), "A shunted AI must not serialize a stale camera")
+	TEST_ASSERT(!controller.can_send_tick(), "A shunted AI must not send ticks")
+	ai.set_test_shunted(FALSE)
+	var/obj/item/aicard/card = allocate(/obj/item/aicard)
+	ai.forceMove(card)
+	TEST_ASSERT_NULL(controller.build_tick_snapshot(), "A carded AI must not serialize a stale snapshot")
+	TEST_ASSERT(!controller.can_send_tick(), "A carded AI must not send ticks")
+	ai.forceMove(core_turf)
