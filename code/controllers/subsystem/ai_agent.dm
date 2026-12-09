@@ -1,6 +1,5 @@
 /// Keep in sync with MAX_ENTITIES in the agent protocol.
 #define AI_AGENT_MAX_SNAPSHOT_ENTITIES 60
-#define AI_AGENT_MAX_CAMERA_DESTINATIONS 20
 #define AI_AGENT_SNAPSHOT_TEXT_LIMIT 128
 #define AI_AGENT_MAX_ACTIONS 3
 #define AI_AGENT_MAX_ACTION_RESULTS 3
@@ -37,6 +36,12 @@ SUBSYSTEM_DEF(ai_agent)
 	var/list/pending_action_results = list()
 	var/list/in_flight_action_results = list()
 	var/list/action_cooldowns = list()
+	var/list/last_camera_destinations
+	var/last_camera_destinations_truncated = FALSE
+	var/camera_destinations_initialized = FALSE
+	var/list/in_flight_camera_destinations
+	var/in_flight_camera_destinations_truncated = FALSE
+	var/in_flight_camera_destinations_included = FALSE
 	/// Independent of transport: changes invalidate all outstanding action batches.
 	var/actions_enabled = TRUE
 	var/action_generation = 0
@@ -91,6 +96,12 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	pending_action_results = previous.pending_action_results
 	in_flight_action_results = previous.in_flight_action_results
 	action_cooldowns = previous.action_cooldowns
+	last_camera_destinations = previous.last_camera_destinations
+	last_camera_destinations_truncated = previous.last_camera_destinations_truncated
+	camera_destinations_initialized = previous.camera_destinations_initialized
+	in_flight_camera_destinations = previous.in_flight_camera_destinations
+	in_flight_camera_destinations_truncated = previous.in_flight_camera_destinations_truncated
+	in_flight_camera_destinations_included = previous.in_flight_camera_destinations_included
 	actions_enabled = previous.actions_enabled
 	action_generation = previous.action_generation
 	reset_pending = previous.reset_pending
@@ -131,6 +142,12 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	pending_action_results = list()
 	in_flight_action_results = list()
 	action_cooldowns = list()
+	last_camera_destinations = null
+	last_camera_destinations_truncated = FALSE
+	camera_destinations_initialized = FALSE
+	in_flight_camera_destinations = null
+	in_flight_camera_destinations_truncated = FALSE
+	in_flight_camera_destinations_included = FALSE
 	reset_pending = TRUE
 	reset_complete = FALSE
 	personality_presets_pending = TRUE
@@ -442,6 +459,9 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		in_flight_events = list()
 		in_flight_dropped_events = 0
 		in_flight_action_results = list()
+		in_flight_camera_destinations = null
+		in_flight_camera_destinations_truncated = FALSE
+		in_flight_camera_destinations_included = FALSE
 	if(!CONFIG_GET(flag/ai_agent_enabled) || world.time < next_request_time)
 		return
 	if(reset_pending)
@@ -517,7 +537,6 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 
 	var/list/destinations = list()
 	var/list/seen_areas = list()
-	var/truncated = FALSE
 	for(var/obj/machinery/camera/camera as anything in available_cameras)
 		var/camera_ref = REF(camera)
 		if(!istext(camera_ref) || length(camera_ref) > 64)
@@ -531,9 +550,6 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		if(!length(camera_name))
 			camera_name = "Camera"
 
-		if(length(destinations) >= AI_AGENT_MAX_CAMERA_DESTINATIONS)
-			truncated = TRUE
-			break
 		destinations += list(list(
 			"ref" = camera_ref,
 			"kind" = "camera",
@@ -544,9 +560,6 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		if(!istext(area_ref) || length(area_ref) > 64 || (area_ref in seen_areas))
 			continue
 		seen_areas += area_ref
-		if(length(destinations) >= AI_AGENT_MAX_CAMERA_DESTINATIONS)
-			truncated = TRUE
-			break
 		destinations += list(list(
 			"ref" = area_ref,
 			"kind" = "area",
@@ -555,8 +568,56 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		))
 	return list(
 		"destinations" = destinations,
-		"truncated" = truncated,
+		"truncated" = FALSE,
 	)
+
+/datum/controller/subsystem/ai_agent/proc/prepare_tick_camera_destinations(list/camera, list/destinations, truncated)
+	var/list/result = camera.Copy()
+	result -= "destinations"
+	result -= "destinations_delta"
+	result -= "destinations_truncated"
+
+	if(!camera_destinations_initialized || truncated != last_camera_destinations_truncated)
+		result["destinations"] = destinations
+		result["destinations_truncated"] = truncated
+		return result
+
+	if(json_encode(destinations) == json_encode(last_camera_destinations))
+		return result
+
+	if(length(destinations) == length(last_camera_destinations))
+		for(var/index in 1 to length(destinations))
+			if(destinations[index]["ref"] != last_camera_destinations[index]["ref"])
+				result["destinations"] = destinations
+				result["destinations_truncated"] = truncated
+				return result
+
+	var/list/previous_by_ref = list()
+	var/list/current_refs = list()
+	for(var/list/previous_destination as anything in last_camera_destinations)
+		previous_by_ref[previous_destination["ref"]] = previous_destination
+	for(var/list/destination as anything in destinations)
+		var/ref = destination["ref"]
+		current_refs += ref
+
+	var/list/upsert = list()
+	for(var/list/destination as anything in destinations)
+		var/ref = destination["ref"]
+		var/list/previous_destination = previous_by_ref[ref]
+		if(!previous_destination || json_encode(previous_destination) != json_encode(destination))
+			upsert += list(destination)
+
+	var/list/remove = list()
+	for(var/list/previous_destination as anything in last_camera_destinations)
+		var/ref = previous_destination["ref"]
+		if(!(ref in current_refs))
+			remove += ref
+
+	result["destinations_delta"] = list(
+		"upsert" = upsert,
+		"remove" = remove,
+	)
+	return result
 
 /datum/controller/subsystem/ai_agent/proc/is_camera_visible_turf(turf/target)
 	return target && SScameras.is_visible_by_cameras(target)
@@ -774,7 +835,6 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	return TRUE
 
 #undef AI_AGENT_MAX_SNAPSHOT_ENTITIES
-#undef AI_AGENT_MAX_CAMERA_DESTINATIONS
 #undef AI_AGENT_SNAPSHOT_TEXT_LIMIT
 #undef AI_AGENT_STATION_NAME_LIMIT
 
@@ -851,6 +911,14 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		report_failure("AI agent tick has no complete status or snapshot; retrying with backoff.")
 		schedule_retry()
 		return
+	var/list/camera = payload["camera"]
+	var/has_camera_destinations = islist(camera) && ("destinations" in camera)
+	var/list/camera_destinations
+	var/camera_destinations_truncated = FALSE
+	if(has_camera_destinations)
+		camera_destinations = camera["destinations"].Copy()
+		camera_destinations_truncated = camera["destinations_truncated"]
+		payload["camera"] = prepare_tick_camera_destinations(camera, camera_destinations, camera_destinations_truncated)
 	var/tick_id = next_tick_id++
 	agent_ai.observe_agent_laws()
 	agent_ai.trim_agent_events()
@@ -873,12 +941,48 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		events.Cut(1, 2)
 		payload["dropped_events"] = ++dropped_events
 		body = encode_tick_payload(payload)
+	if(length(body) > 65536 && has_camera_destinations)
+		var/low = 0
+		var/high = length(camera_destinations)
+		var/original_destination_count = length(camera_destinations)
+		var/best_count = -1
+		var/best_body
+		while(low <= high)
+			var/count = round((low + high) / 2)
+			var/list/candidate_destinations = list()
+			var/index = 1
+			while(index <= count)
+				candidate_destinations += list(camera_destinations[index])
+				index++
+			var/candidate_truncated = camera_destinations_truncated || count < original_destination_count
+			payload["camera"] = prepare_tick_camera_destinations(camera, candidate_destinations, candidate_truncated)
+			var/candidate_body = encode_tick_payload(payload)
+			if(length(candidate_body) <= 65536)
+				best_count = count
+				best_body = candidate_body
+				low = count + 1
+			else
+				high = count - 1
+		if(best_count >= 0)
+			var/list/bounded_destinations = list()
+			index = 1
+			while(index <= best_count)
+				bounded_destinations += list(camera_destinations[index])
+				index++
+			camera_destinations = bounded_destinations
+			camera_destinations_truncated = camera_destinations_truncated || best_count < original_destination_count
+			payload["camera"] = prepare_tick_camera_destinations(camera, camera_destinations, camera_destinations_truncated)
+			body = best_body
 	if(length(body) > 65536)
 		report_failure("AI agent tick exceeds the protocol body limit; retrying with backoff.")
 		schedule_retry()
 		return
 	start_request("tick", body, tick_id)
 	if(in_flight_request && in_flight_ai == agent_ai)
+		if(has_camera_destinations)
+			in_flight_camera_destinations = camera_destinations
+			in_flight_camera_destinations_truncated = camera_destinations_truncated
+			in_flight_camera_destinations_included = TRUE
 		in_flight_events = events
 		in_flight_dropped_events = dropped_events
 		in_flight_action_results = pending_action_results
@@ -917,11 +1021,16 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		catch
 			valid = FALSE
 	if(!valid)
+		camera_destinations_initialized = FALSE
 		personality_presets_pending = TRUE
 		restore_tick_events()
 		report_failure("AI agent tick failed or returned an invalid response; retrying with backoff.")
 		schedule_retry()
 		return
+	if(in_flight_camera_destinations_included)
+		last_camera_destinations = in_flight_camera_destinations
+		last_camera_destinations_truncated = in_flight_camera_destinations_truncated
+		camera_destinations_initialized = TRUE
 	personality_presets_pending = FALSE
 	last_tick_response_at = world.time
 	last_tick_response_id = in_flight_tick_id
