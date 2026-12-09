@@ -453,7 +453,7 @@
 	if(IS_CULTIST(user) && isnull(GET_CULTIST(user)))
 		effect_coef = 0.2
 	if(HAS_TRAIT(target, TRAIT_MINDSHIELD))
-		effect_coeff *= 0.25
+		effect_coef *= 0.25
 	user.visible_message(
 		span_warning("[user] holds up [user.p_their()] hand, which explodes in a flash of red light!"),
 		span_cult_italic("You attempt to stun [target] with the spell!"),
