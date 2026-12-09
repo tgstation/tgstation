@@ -124,3 +124,15 @@
 	SIGNAL_HANDLER
 	if(source == jaunter && IS_UNCONSCIOUS_OR_CRIT(source))
 		eject_jaunter()
+
+/obj/effect/dummy/phased_mob/proc/hide_position_indicator(fade_time)
+	if(fade_time)
+		animate(position_indicator, alpha = 0, time = fade_time, flags = ANIMATION_PARALLEL)
+		return
+	position_indicator.alpha = 0
+
+/obj/effect/dummy/phased_mob/proc/show_position_indicator(fade_time)
+	if(fade_time)
+		animate(position_indicator, alpha = 255, time = fade_time, flags = ANIMATION_PARALLEL)
+		return
+	position_indicator.alpha = 255
