@@ -56,13 +56,20 @@
 		"name" = "C",
 		"area" = "Test",
 	)
-	var/list/updated_destinations = list(second_destination, updated_destination)
+	var/list/fourth_destination = list(
+		"ref" = "camera-d",
+		"kind" = "camera",
+		"name" = "D",
+		"area" = "Test",
+	)
+	var/list/updated_destinations = list(first_destination, updated_destination, fourth_destination)
 	var/list/updated_camera = controller.prepare_tick_camera_destinations(camera, updated_destinations, FALSE)
 	var/list/delta = updated_camera["destinations_delta"]
-	TEST_ASSERT_EQUAL(length(delta["upsert"]), 1, "New destinations should be upserted")
+	TEST_ASSERT_EQUAL(length(delta["upsert"]), 2, "New destinations should be upserted")
 	TEST_ASSERT_EQUAL(delta["upsert"][1]["ref"], "camera-c", "Deltas should preserve current destination order")
+	TEST_ASSERT_EQUAL(delta["upsert"][2]["ref"], "camera-d", "Deltas should preserve current destination order")
 	TEST_ASSERT_EQUAL(length(delta["remove"]), 1, "Removed destinations should be removed")
-	TEST_ASSERT_EQUAL(delta["remove"][1], "camera-a", "Deltas should identify removed refs")
+	TEST_ASSERT_EQUAL(delta["remove"][1], "camera-b", "Deltas should identify removed refs")
 
 	controller.last_camera_destinations = updated_destinations
 	controller.last_camera_destinations_truncated = TRUE
