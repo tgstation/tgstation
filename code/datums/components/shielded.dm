@@ -30,6 +30,8 @@
 	var/recharge_path
 	/// The item can block OVERWHELMING_ATTACK, which is mostly used by mech melee attacks.
 	var/can_block_overwhelming = FALSE
+	/// If TRUE, we start recharge_start_delay when we hit zero charges, rather than when we are last hit.
+	var/delay_on_zero_charges = FALSE
 
 	/// The cooldown tracking when we were last hit
 	COOLDOWN_DECLARE(recently_hit_cd)
@@ -38,7 +40,25 @@
 	/// A callback for the sparks/message that play when a charge is used, see [/datum/component/shielded/proc/default_run_hit_callback]
 	var/datum/callback/on_hit_effects
 
-/datum/component/shielded/Initialize(max_charges = 3, recharge_start_delay = 20 SECONDS, charge_increment_delay = 1 SECONDS, charge_recovery = 1, lose_multiple_charges = FALSE, show_charge_as_alpha = FALSE, recharge_path = null, can_block_overwhelming = FALSE, starting_charges = null, shield_icon_file = 'icons/effects/effects.dmi', shield_icon = "shield-old", shield_inhand = FALSE, run_hit_callback)
+	/// Tracks how many charges we want to replenish for [delay_on_zero_charges]
+	VAR_FINAL/charges_to_replenish = 0
+
+/datum/component/shielded/Initialize(
+	max_charges = 3,
+	recharge_start_delay = 20 SECONDS,
+	charge_increment_delay = 1 SECONDS,
+	charge_recovery = 1,
+	lose_multiple_charges = FALSE,
+	show_charge_as_alpha = FALSE,
+	recharge_path = null,
+	can_block_overwhelming = FALSE,
+	starting_charges = null,
+	shield_icon_file = 'icons/effects/effects.dmi',
+	shield_icon = "shield-old",
+	shield_inhand = FALSE,
+	datum/callback/run_hit_callback,
+	delay_on_zero_charges = FALSE,
+)
 	if(!isitem(parent) || max_charges <= 0)
 		return COMPONENT_INCOMPATIBLE
 
@@ -54,6 +74,7 @@
 	src.shield_icon = shield_icon
 	src.shield_inhand = shield_inhand
 	src.on_hit_effects = run_hit_callback || CALLBACK(src, PROC_REF(default_run_hit_callback))
+	src.delay_on_zero_charges = delay_on_zero_charges
 	if(isnull(starting_charges))
 		current_charges = max_charges
 	else
@@ -93,22 +114,31 @@
 		STOP_PROCESSING(SSdcs, src)
 		return
 
+	if(delay_on_zero_charges && charges_to_replenish == 0)
+		return
 	if(!COOLDOWN_FINISHED(src, recently_hit_cd))
 		return
 	if(!COOLDOWN_FINISHED(src, charge_add_cd))
 		return
 
-	var/obj/item/item_parent = parent
 	COOLDOWN_START(src, charge_add_cd, charge_increment_delay)
-	adjust_charge(charge_recovery) // set the number of charges to current + recovery per increment, clamped from zero to max_charges
-	playsound(item_parent, 'sound/effects/magic/charge.ogg', 50, TRUE)
-	if(current_charges == max_charges)
-		playsound(item_parent, 'sound/machines/ding.ogg', 50, TRUE)
+	playsound(parent, 'sound/effects/magic/charge.ogg', 50, TRUE)
+	if(delay_on_zero_charges)
+		charges_to_replenish -= adjust_charge(min(charge_recovery, charges_to_replenish))
+	else
+		adjust_charge(charge_recovery)
+
+	if((delay_on_zero_charges && charges_to_replenish == 0) || current_charges == max_charges)
+		playsound(parent, 'sound/machines/ding.ogg', 50, TRUE)
 
 /datum/component/shielded/proc/adjust_charge(change)
+	var/pre_current_charges = current_charges
 	current_charges = clamp(current_charges + change, 0, max_charges)
-	if(wearer)
-		wearer.update_appearance(UPDATE_ICON)
+	wearer?.update_appearance(UPDATE_ICON)
+	if(delay_on_zero_charges && current_charges == 0 && charges_to_replenish == 0)
+		charges_to_replenish = max_charges
+		COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
+	return current_charges - pre_current_charges
 
 /// Check if we've been equipped to a valid slot to shield
 /datum/component/shielded/proc/on_equipped(datum/source, mob/user, slot)
@@ -156,7 +186,10 @@
 /datum/component/shielded/proc/on_hit_react(datum/source, mob/living/carbon/human/owner, atom/movable/hitby, attack_text, final_block_chance, damage, attack_type, damage_type)
 	SIGNAL_HANDLER
 
-	COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
+	if(delay_on_zero_charges)
+		COOLDOWN_START(src, charge_add_cd, charge_increment_delay * 2)
+	else
+		COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
 
 	//No wearer? No block.
 	if(isnull(wearer))
