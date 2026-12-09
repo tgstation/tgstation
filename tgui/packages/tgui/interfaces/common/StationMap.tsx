@@ -58,14 +58,16 @@ export const StationMap = (props: StationMapProps) => {
   );
 
   const possibleMaps = Object.keys(allMapData ?? {}).sort(
-    (a, b) => Number(b) - Number(a),
+    (a, b) => Number(a) - Number(b),
   );
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
-  const [shownMap, setShownMap] = useState(possibleMaps[0]);
+  const [shownMap, setShownMap] = useState(
+    possibleMaps[possibleMaps.length - 1],
+  );
   const viewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
 
