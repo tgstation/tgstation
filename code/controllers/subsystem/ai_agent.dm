@@ -916,7 +916,8 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	var/list/camera_destinations
 	var/camera_destinations_truncated = FALSE
 	if(has_camera_destinations)
-		camera_destinations = camera["destinations"].Copy()
+		camera_destinations = camera["destinations"]
+		camera_destinations = camera_destinations.Copy()
 		camera_destinations_truncated = camera["destinations_truncated"]
 		payload["camera"] = prepare_tick_camera_destinations(camera, camera_destinations, camera_destinations_truncated)
 	var/tick_id = next_tick_id++
@@ -941,6 +942,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		events.Cut(1, 2)
 		payload["dropped_events"] = ++dropped_events
 		body = encode_tick_payload(payload)
+	var/index = 1
 	if(length(body) > 65536 && has_camera_destinations)
 		var/low = 0
 		var/high = length(camera_destinations)
@@ -950,7 +952,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		while(low <= high)
 			var/count = round((low + high) / 2)
 			var/list/candidate_destinations = list()
-			var/index = 1
+			index = 1
 			while(index <= count)
 				candidate_destinations += list(camera_destinations[index])
 				index++
