@@ -19,7 +19,6 @@
 	var/datum/outfit/outfit = /datum/outfit/centcom/ert/security
 	var/datum/outfit/plasmaman_outfit = /datum/outfit/plasmaman/centcom_official
 	var/role = "Security Officer"
-	var/list/name_source
 	var/random_names = TRUE
 	var/rip_and_tear = FALSE
 	var/equip_ert = TRUE
@@ -40,12 +39,11 @@
 /datum/antagonist/ert/get_team()
 	return ert_team
 
-/datum/antagonist/ert/New()
-	. = ..()
-	name_source = GLOB.last_names
-
 /datum/antagonist/ert/proc/update_name()
-	owner.current.fully_replace_character_name(owner.current.real_name,"[role] [pick(name_source)]")
+	owner.current.fully_replace_character_name(owner.current.real_name, get_random_name())
+
+/datum/antagonist/ert/proc/get_random_name()
+	return owner.current.generate_random_mob_name()
 
 /datum/antagonist/ert/official
 	name = "CentCom Official"
@@ -123,9 +121,8 @@
 	rip_and_tear = TRUE
 	ert_job_path = /datum/job/ert/deatsquad
 
-/datum/antagonist/ert/deathsquad/New()
-	. = ..()
-	name_source = GLOB.commando_names
+/datum/antagonist/ert/deathsquad/get_random_name()
+	return pick(GLOB.commando_names)
 
 /datum/antagonist/ert/deathsquad/leader
 	name = "Deathsquad Officer"
@@ -194,9 +191,8 @@
 	plasmaman_outfit = /datum/outfit/plasmaman/party_comedian
 	ert_job_path = /datum/job/ert/clown
 
-/datum/antagonist/ert/clown/New()
-	. = ..()
-	name_source = GLOB.clown_names
+/datum/antagonist/ert/clown/get_random_name()
+	return pick(GLOB.clown_names)
 
 /datum/antagonist/ert/janitor/party
 	role = "Party Cleaning Service"
