@@ -52,14 +52,14 @@
 	screw_delay = 10 SECONDS
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 7.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 2.5, /datum/material/gold = SHEET_MATERIAL_AMOUNT * 0.75)
 
-/obj/item/shell/airlock
-	name = "circuit airlock assembly"
-	icon = 'icons/obj/doors/airlocks/station/public.dmi'
-	icon_state = "construction"
-	shell_to_spawn = /obj/machinery/door/airlock/shell
-	screw_delay = 10 SECONDS
-	w_class = WEIGHT_CLASS_BULKY
-	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 7.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 2.5)
+// /obj/item/shell/airlock
+// 	name = "circuit airlock assembly"
+// 	icon = 'icons/obj/doors/airlocks/station/public.dmi'
+// 	icon_state = "construction"
+// 	shell_to_spawn = /obj/machinery/door/airlock/shell
+// 	screw_delay = 10 SECONDS
+// 	w_class = WEIGHT_CLASS_BULKY
+// 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 7.5, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 2.5)
 
 /obj/item/shell/dispenser
 	name = "circuit dispenser assembly"
