@@ -82,7 +82,10 @@
 		return
 
 	if(check_light_level(T))
-		eject_jaunter(TRUE)
+		if(!COOLDOWN_FINISHED(src, zMove_cooldown))
+			addtimer(CALLBACK(src, PROC_REF(eject_jaunter), TRUE), COOLDOWN_TIMELEFT(src, zMove_cooldown))
+		else
+			eject_jaunter(TRUE)
 
 	if(!QDELETED(jaunter) && isliving(jaunter)) //heal in the dark
 		var/mob/living/living_jaunter = jaunter
