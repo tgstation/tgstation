@@ -30,6 +30,8 @@
 	var/recharge_path
 	/// The item can block OVERWHELMING_ATTACK, which is mostly used by mech melee attacks.
 	var/can_block_overwhelming = FALSE
+	/// If TRUE, we start recharge_start_delay when we hit zero charges, rather than when we are last hit.
+	var/delay_on_zero_charges = FALSE
 
 	/// The cooldown tracking when we were last hit
 	COOLDOWN_DECLARE(recently_hit_cd)
@@ -52,6 +54,7 @@
 	shield_icon = "shield-old",
 	shield_inhand = FALSE,
 	datum/callback/run_hit_callback,
+	delay_on_zero_charges = FALSE,
 )
 	if(!isitem(parent) || max_charges <= 0)
 		return COMPONENT_INCOMPATIBLE
@@ -107,6 +110,8 @@
 		STOP_PROCESSING(SSdcs, src)
 		return
 
+	if(delay_on_zero_charges && current_charges != 0)
+		return
 	if(!COOLDOWN_FINISHED(src, recently_hit_cd))
 		return
 	if(!COOLDOWN_FINISHED(src, charge_add_cd))
@@ -121,8 +126,9 @@
 
 /datum/component/shielded/proc/adjust_charge(change)
 	current_charges = clamp(current_charges + change, 0, max_charges)
-	if(wearer)
-		wearer.update_appearance(UPDATE_ICON)
+	wearer?.update_appearance(UPDATE_ICON)
+	if(current_charges == 0)
+		COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
 
 /// Check if we've been equipped to a valid slot to shield
 /datum/component/shielded/proc/on_equipped(datum/source, mob/user, slot)
@@ -170,7 +176,10 @@
 /datum/component/shielded/proc/on_hit_react(datum/source, mob/living/carbon/human/owner, atom/movable/hitby, attack_text, final_block_chance, damage, attack_type, damage_type)
 	SIGNAL_HANDLER
 
-	COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
+	if(delay_on_zero_charges)
+		COOLDOWN_START(src, charge_add_cd, charge_increment_delay)
+	else
+		COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
 
 	//No wearer? No block.
 	if(isnull(wearer))

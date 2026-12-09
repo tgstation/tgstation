@@ -169,12 +169,8 @@
 	if(!isnull(shield))
 		// if the cost of the suit or amount of points available changes, this will scale accordingly
 		var/multiplier = (cost / (/obj/item/spellbook::uses - cost))
-
 		var/base_recharge = initial(shield.recharge_start_delay)
 		shield.recharge_start_delay = max(10 SECONDS, base_recharge - (base_recharge * multiplier * (tier - 1)))
-
-		var/base_charge = initial(shield.charge_increment_delay)
-		shield.charge_increment_delay = max(1 SECONDS, base_charge - (base_charge * multiplier * (tier - 1)))
 
 		// refresh the shield comp
 		if(shield.part_activated)

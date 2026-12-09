@@ -31,6 +31,8 @@
 	var/charges
 	/// Whether or not we allow this shield to block overwhelming attacks, such as from mechs.
 	var/block_overwhelming_attacks = FALSE
+	/// If TRUE, the shield will only start its recharge delay when it hits zero charges, rather than when it is last hit.
+	var/delay_on_zero_charges = FALSE
 
 /obj/item/mod/module/energy_shield/Initialize(mapload)
 	. = ..()
@@ -59,6 +61,7 @@
 		can_block_overwhelming = block_overwhelming_attacks, \
 		shield_icon_file = shield_icon_file, \
 		shield_icon = shield_icon, \
+		delay_on_zero_charges = delay_on_zero_charges, \
 	)
 	return TRUE
 
@@ -97,7 +100,8 @@
 	use_energy_cost = 0 //magic too
 	max_charges = 15
 	recharge_start_delay = 20 MINUTES
-	charge_increment_delay = 2 MINUTES
+	charge_increment_delay = 4 SECONDS
+	delay_on_zero_charges = TRUE
 	block_overwhelming_attacks = TRUE // It's magic, bitch
 	removable = FALSE
 	shield_icon_file = 'icons/effects/magic.dmi'
