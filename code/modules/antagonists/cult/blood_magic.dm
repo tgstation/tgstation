@@ -487,7 +487,7 @@
 
 	to_chat(user, span_cult_italic("In a brilliant flash of red, [target] falls to the ground!"))
 	if((MAX_STUN_TIME * effect_coef) >= 1 SECONDS) //At 16 second stuns, this only doesn't apply if the user is mindshielded and the cult is ascendant.
-		target.Paralyze(16 SECONDS * effect_coef)
+		target.Paralyze(MAX_STUN_TIME * effect_coef)
 	target.flash_act(1, TRUE)
 	if(issilicon(target))
 		var/mob/living/silicon/silicon_target = target
