@@ -72,3 +72,10 @@
   PapaMichael:
   - bugfix: Mobs revived via a lazarus injector will no longer hate you personally
       for doing so (and likely also fixed other mob ally problems)
+2026-12-09:
+  Absolucy:
+  - bugfix: Using the shapeshift spell during a round no longer prevents persistent
+      scars from saving.
+  Melbert:
+  - balance: Radiation propogation now requires four seconds of exposure time before
+      propagating, giving you time to get away from the dude
