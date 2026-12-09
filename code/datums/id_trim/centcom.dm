@@ -36,7 +36,7 @@
 	access = list(ACCESS_CENT_GENERAL, ACCESS_CENT_LIVING, ACCESS_WEAPONS)
 	assignment = JOB_CENTCOM_OFFICIAL
 	honorifics = list("Inspector")
-	honorific_positions = HONORIFIC_POSITION_LAST | HONORIFIC_POSITION_NONE
+	honorific_positions = HONORIFIC_POSITION_LAST
 
 /// Trim for Centcom Interns.
 /datum/id_trim/centcom/intern
