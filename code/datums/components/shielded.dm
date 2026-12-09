@@ -40,6 +40,9 @@
 	/// A callback for the sparks/message that play when a charge is used, see [/datum/component/shielded/proc/default_run_hit_callback]
 	var/datum/callback/on_hit_effects
 
+	/// Tracks if we're actively recharging for [delay_on_zero_charges]
+	VAR_FINAL/recharging = FALSE
+
 /datum/component/shielded/Initialize(
 	max_charges = 3,
 	recharge_start_delay = 20 SECONDS,
@@ -110,24 +113,26 @@
 		STOP_PROCESSING(SSdcs, src)
 		return
 
-	if(delay_on_zero_charges && current_charges != 0)
+	if(delay_on_zero_charges && current_charges != 0 && !recharging)
 		return
 	if(!COOLDOWN_FINISHED(src, recently_hit_cd))
 		return
 	if(!COOLDOWN_FINISHED(src, charge_add_cd))
 		return
 
+	recharging = TRUE
 	var/obj/item/item_parent = parent
 	COOLDOWN_START(src, charge_add_cd, charge_increment_delay)
 	adjust_charge(charge_recovery) // set the number of charges to current + recovery per increment, clamped from zero to max_charges
 	playsound(item_parent, 'sound/effects/magic/charge.ogg', 50, TRUE)
 	if(current_charges == max_charges)
 		playsound(item_parent, 'sound/machines/ding.ogg', 50, TRUE)
+		recharging = FALSE
 
 /datum/component/shielded/proc/adjust_charge(change)
 	current_charges = clamp(current_charges + change, 0, max_charges)
 	wearer?.update_appearance(UPDATE_ICON)
-	if(current_charges == 0)
+	if(current_charges == 0  && !recharging)
 		COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
 
 /// Check if we've been equipped to a valid slot to shield
@@ -177,7 +182,7 @@
 	SIGNAL_HANDLER
 
 	if(delay_on_zero_charges)
-		COOLDOWN_START(src, charge_add_cd, charge_increment_delay)
+		COOLDOWN_START(src, charge_add_cd, charge_increment_delay * 2)
 	else
 		COOLDOWN_START(src, recently_hit_cd, recharge_start_delay)
 

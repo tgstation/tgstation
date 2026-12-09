@@ -100,7 +100,7 @@
 	use_energy_cost = 0 //magic too
 	max_charges = 15
 	recharge_start_delay = 20 MINUTES
-	charge_increment_delay = 4 SECONDS
+	charge_increment_delay = 2 SECONDS
 	delay_on_zero_charges = TRUE
 	block_overwhelming_attacks = TRUE // It's magic, bitch
 	removable = FALSE
