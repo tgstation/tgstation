@@ -1,4 +1,0 @@
-author: "PapaMichael"
-delete-after: True
-changes:
-  - bugfix: "Mobs revived via a lazarus injector will no longer hate you personally for doing so (and likely also fixed other mob ally problems)"

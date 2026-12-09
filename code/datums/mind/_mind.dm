@@ -170,8 +170,9 @@
 	SIGNAL_HANDLER
 	set_current(null)
 
-/datum/mind/proc/transfer_to(mob/new_character, force_key_move = 0)
-	set_original_character(null)
+/datum/mind/proc/transfer_to(mob/new_character, force_key_move = FALSE, keep_original_character = FALSE)
+	if(!keep_original_character)
+		set_original_character(null)
 	if(current) // remove ourself from our old body's mind variable
 		current.mind = null
 		UnregisterSignal(current, COMSIG_LIVING_DEATH)
