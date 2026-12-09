@@ -1,6 +1,0 @@
-author: "Melbert"
-delete-after: True
-changes:
-  - qol: "At 30 seconds before the round starts, a small sound effect is played to all players."
-  - qol: "At 30 seconds before the round starts, unreadied players are reminded in chat they are not readied, and have their window flash if they are alt-tabbed."
-  - qol: "Cleaned up ID card examine a bit"
