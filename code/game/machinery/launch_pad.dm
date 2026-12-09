@@ -309,8 +309,8 @@
 		return FALSE
 	return TRUE
 
-/obj/machinery/launchpad/briefcase/mouse_drop_dragged(mob/user, src_location, over_location, params)
-	if(isliving(user))
+/obj/machinery/launchpad/briefcase/mouse_drop_dragged(atom/over_object, mob/user, src_location, over_location, params)
+	if(over_object == user || isliving(user))
 		if(!briefcase)
 			return
 		user.visible_message(span_notice("[usr] starts closing [src]..."), span_notice("You start closing [src]..."))
