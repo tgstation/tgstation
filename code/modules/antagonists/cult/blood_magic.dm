@@ -4,6 +4,9 @@
 #define BLOOD_DRAIN_GAIN 50
 /// penalty for self healing, 1 point of damage * this # = charges required
 #define SELF_HEAL_PENALTY 1.65
+/// Maximum stun time of cultist stun spell
+#define MAX_STUN_TIME 16 SECONDS
+
 
 /datum/action/innate/cult/blood_magic //Blood magic handles the creation of blood spells (formerly talismans)
 	name = "Prepare Blood Magic"
@@ -449,6 +452,8 @@
 		effect_coef = 0.4
 	if(IS_CULTIST(user) && isnull(GET_CULTIST(user)))
 		effect_coef = 0.2
+	if(HAS_TRAIT(target, TRAIT_MINDSHIELD))
+		effect_coeff *= 0.25
 	user.visible_message(
 		span_warning("[user] holds up [user.p_their()] hand, which explodes in a flash of red light!"),
 		span_cult_italic("You attempt to stun [target] with the spell!"),
@@ -481,7 +486,8 @@
 		return ..()
 
 	to_chat(user, span_cult_italic("In a brilliant flash of red, [target] falls to the ground!"))
-	target.Paralyze(16 SECONDS * effect_coef)
+	if((MAX_STUN_TIME * effect_coef) >= 1 SECONDS) //At 16 second stuns, this only doesn't apply if the user is mindshielded and the cult is ascendant.
+		target.Paralyze(16 SECONDS * effect_coef)
 	target.flash_act(1, TRUE)
 	if(issilicon(target))
 		var/mob/living/silicon/silicon_target = target
