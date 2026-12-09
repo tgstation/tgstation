@@ -39,6 +39,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 	//Antag panel properties
 	///This will hide adding this antag type in antag panel, use only for internal subtypes that shouldn't be added directly but still show if possessed by mind
 	var/show_in_antagpanel = TRUE
+	///Shows a "Reassign" link in antag panel. Probably turn this on for crew antags, and off for ghost antags
+	var/admin_reassignable = FALSE
 	///Antagpanel will display these together, REQUIRED
 	var/antagpanel_category = "Uncategorized"
 	///Will append antagonist name in admin listings - use for categories that share more than one antag type
@@ -452,6 +454,70 @@ GLOBAL_LIST_EMPTY(antagonists)
 	message_admins("[key_name_admin(user)] has removed [name] antagonist status from [key_name_admin(owner)].")
 	log_admin("[key_name(user)] has removed [name] antagonist status from [key_name(owner)].")
 	on_removal()
+
+///Called when using admin tools to hand this antag off to a random eligible player
+/datum/antagonist/proc/admin_reassign(mob/admin)
+	if(!admin || !admin_reassignable)
+		return
+	var/list/datum/mind/candidates = get_reassign_candidates()
+	if(!length(candidates))
+		to_chat(admin, span_warning("No eligible players to reassign [name] to."))
+		return
+	if(tgui_alert(admin, "Remove [name] from [owner.name] and give it to a random eligible player? ([length(candidates)] eligible)", "Reassign Antagonist", list("Yes", "No")) != "Yes")
+		return
+	var/datum/mind/old_owner = owner
+	var/datum/mind/new_owner = pick(candidates)
+	var/antag_name = name
+	reassign_remove()
+	if(!reassign_grant(new_owner))
+		message_admins("[key_name_admin(admin)] has removed [antag_name] antagonist status from [key_name_admin(old_owner)], but reassigning it to [key_name_admin(new_owner)] failed.")
+		log_admin("[key_name(admin)] has removed [antag_name] antagonist status from [key_name(old_owner)], but reassigning it to [key_name(new_owner)] failed.")
+		return
+	message_admins("[key_name_admin(admin)] has reassigned [antag_name] antagonist status from [key_name_admin(old_owner)] to [key_name_admin(new_owner)].")
+	log_admin("[key_name(admin)] has reassigned [antag_name] antagonist status from [key_name(old_owner)] to [key_name(new_owner)].")
+
+///Takes this antag off its owner for admin_reassign
+/datum/antagonist/proc/reassign_remove()
+	on_removal()
+
+///Gives a fresh antag of our type to the new owner for admin_reassign. Returns TRUE on success
+/datum/antagonist/proc/reassign_grant(datum/mind/new_owner)
+	return !!new_owner.add_antag_datum(type)
+
+///Returns the minds of every player this antag could be reassigned to
+/datum/antagonist/proc/get_reassign_candidates()
+	var/list/datum/mind/candidates = list()
+	for(var/mob/living/carbon/human/player in GLOB.alive_player_list)
+		if(is_valid_reassign_target(player))
+			candidates += player.mind
+	return candidates
+
+///Checks if the passed player can be handed this antag by admin_reassign.
+/datum/antagonist/proc/is_valid_reassign_target(mob/living/player)
+// This is adapted from and similar to
+// /datum/dynamic_ruleset/midround/from_living/is_valid_candidate()
+	var/datum/mind/player_mind = player.mind
+	if(isnull(player_mind) || player_mind == owner || isnull(player.client))
+		return FALSE
+	if(player.stat == DEAD || player.client.is_afk())
+		return FALSE
+	if(!enabled_in_preferences(player_mind) || is_banned(player))
+		return FALSE
+	if(player.is_antag() || !can_be_owned(player_mind))
+		return FALSE
+	var/job_flags = player_mind.assigned_role.job_flags
+	if(!(job_flags & JOB_CREW_MEMBER) || (job_flags & JOB_ANTAG_BLACKLISTED))
+		return FALSE
+	if((job_flags & JOB_ANTAG_PROTECTED) && CONFIG_GET(flag/protect_roles_from_antagonist))
+		return FALSE
+	if(is_assistant_job(player_mind.assigned_role) && CONFIG_GET(flag/protect_assistant_from_antagonist))
+		return FALSE
+	// checks for stuff like bitrunner avatars and ghost mafia
+	if(HAS_TRAIT(player, TRAIT_MIND_TEMPORARILY_GONE) || HAS_TRAIT(player, TRAIT_TEMPORARY_BODY))
+		return FALSE
+	if(SEND_SIGNAL(player, COMSIG_MOB_MIND_BEFORE_MIDROUND_ROLL, src, pref_flag) & CANCEL_ROLL)
+		return FALSE
+	return TRUE
 
 //gamemode/proc/is_mode_antag(antagonist/A) => TRUE/FALSE
 

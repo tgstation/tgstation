@@ -4,6 +4,7 @@
 	antagpanel_category = "Spy"
 	antag_hud_name = "spy"
 	pref_flag = ROLE_SPY
+	admin_reassignable = TRUE
 	antag_moodlet = /datum/mood_event/focused
 	ui_name = "AntagInfoSpy"
 	preview_outfit = /datum/outfit/spy

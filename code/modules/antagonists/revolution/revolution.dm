@@ -125,6 +125,19 @@
 	log_admin("[key_name(admin)] has head-rev'ed [key_name(new_owner)].")
 	to_chat(new_owner.current, span_userdanger("You are a member of the revolutionaries' leadership now!"))
 
+/datum/antagonist/rev/head/reassign_remove()
+	silent = TRUE
+	if(owner.current)
+		to_chat(owner.current, span_userdanger("You are no longer \the [src]!"))
+	return ..()
+
+/datum/antagonist/rev/head/reassign_grant(datum/mind/new_owner)
+	var/datum/antagonist/rev/head/new_head = new()
+	new_head.give_flash = TRUE
+	new_head.give_hud = TRUE
+	new_head.remove_clumsy = TRUE
+	return !!new_owner.add_antag_datum(new_head)
+
 /datum/antagonist/rev/head/get_admin_commands()
 	. = ..()
 	. -= "Promote"
@@ -172,6 +185,7 @@
 	name = "\improper Head Revolutionary"
 	antag_hud_name = "rev_head"
 	pref_flag = ROLE_REV_HEAD
+	admin_reassignable = TRUE
 
 	preview_outfit = /datum/outfit/revolutionary
 	hardcore_random_bonus = TRUE
