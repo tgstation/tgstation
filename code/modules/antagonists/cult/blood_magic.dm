@@ -436,7 +436,7 @@
 //Stun
 /obj/item/melee/blood_magic/stun
 	name = "Stunning Aura"
-	desc = "Will stun and mute a weak-minded victim on contact."
+	desc = "Will stun and mute a weak-minded victim on contact. Mindshield implants cause this to be much less effective."
 	color = RUNE_COLOR_RED
 	invocation = "Fuu ma'jin!"
 
@@ -484,10 +484,14 @@
 	if(target.can_block_magic())
 		to_chat(user, span_warning("The spell had no effect!"))
 		return ..()
-
-	to_chat(user, span_cult_italic("In a brilliant flash of red, [target] falls to the ground!"))
 	if((MAX_STUN_TIME * effect_coef) >= 1 SECONDS) //At 16 second stuns, this only doesn't apply if the user is mindshielded and the cult is ascendant.
 		target.Paralyze(MAX_STUN_TIME * effect_coef)
+		if(HAS_TRAIT(target, TRAIT_MINDSHIELD))
+			to_chat(user, span_cult_italic("In a brilliant flash of red, [target] falls to the ground... but [target.p_they()] [target.p_are()] recovering quickly."))
+		else
+			to_chat(user, span_cult_italic("In a brilliant flash of red, [target] falls to the ground!"))
+	else
+		to_chat(user, span_cult_italic("[target] is too resolute to stun! [target.p_they()] manage to remain standing!"))
 	target.flash_act(1, TRUE)
 	if(issilicon(target))
 		var/mob/living/silicon/silicon_target = target
