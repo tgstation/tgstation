@@ -93,6 +93,7 @@
 	internal_camera.view_range = camera_range
 	internal_camera.network = camera_networks
 	internal_camera.c_tag = "LIVE: [broadcast_name]"
+	internal_camera.mobile = TRUE
 	start_broadcasting_network(camera_networks, "[broadcast_name] is now LIVE!")
 
 	// INTERNAL RADIO

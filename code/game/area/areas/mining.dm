@@ -141,6 +141,7 @@
 	allow_shuttle_docking = TRUE
 	map_generator = /datum/map_generator/cave_generator/lavaland
 	use_mapgen = FALSE
+	skip_minimap_rendering = TRUE
 
 /area/lavaland/surface
 	name = "Lavaland"

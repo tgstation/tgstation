@@ -1,22 +1,43 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Button, Flex, Section, Stack } from 'tgui-core/components';
+import { Button, Section, Stack } from 'tgui-core/components';
 
 export type StationMapProps = {
+  // Title to display: `false` to show to title, '&nbsp;' to hide it but keep space
   title?: React.ReactNode;
+  // Data for the map, keyed by Z-level (as strings, i.e. "2", "3")
   allMapData?: Record<string, MapData>;
+  // Target Z-level to focus on initially (as a number)
   targetZ?: number;
+  // Target X-coordinate to focus on initially (as a percentage)
   targetX?: number;
+  // Target Y-coordinate to focus on initially (as a percentage)
   targetY?: number;
-  children?: React.ReactNode | ((zoom: number) => React.ReactNode);
-  onChangeZ?: (z: number) => void;
+  // Children to render INSIDE the map, can optionally be a function
+  // that receives the current zoom level as an argument and returns React nodes to render.
+  children?:
+    | React.ReactNode
+    | ((zoom: number, activeZ: number) => React.ReactNode);
+  // Whether the map control buttons should be rendered within the stack
+  // or within the section next to the title
+  buttonsInStack?: boolean;
+  // Content to render before the map
+  preStackChildren?: React.ReactNode;
+  // Content to render after the map
+  postStackChildren?: React.ReactNode;
 };
 
-export type MapData = {
+type MapData = {
   map_image?: string;
+  min_x?: number;
+  min_y?: number;
+  map_w?: number;
+  map_h?: number;
   grid_w?: number;
   grid_h?: number;
   area_grid?: string[][];
 };
+
+export type MultizMapData = Record<string, MapData>;
 
 export const StationMap = (props: StationMapProps) => {
   const {
@@ -26,7 +47,9 @@ export const StationMap = (props: StationMapProps) => {
     targetX,
     targetY,
     children,
-    onChangeZ,
+    buttonsInStack,
+    preStackChildren,
+    postStackChildren,
   } = props;
 
   const [hoverArea, setHoverArea] = useState<string | null>(null);
@@ -35,19 +58,23 @@ export const StationMap = (props: StationMapProps) => {
   );
 
   const possibleMaps = Object.keys(allMapData ?? {}).sort(
-    (a, b) => Number(b) - Number(a),
+    (a, b) => Number(a) - Number(b),
   );
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const [isDragging, setIsDragging] = useState(false);
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
-  const [shownMap, setShownMap] = useState(possibleMaps[0]);
+  const [shownMap, setShownMap] = useState(
+    possibleMaps[possibleMaps.length - 1],
+  );
   const viewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);
 
   const {
     map_image: mapImage,
+    min_x: minX,
+    min_y: minY,
     grid_w: gridW,
     grid_h: gridH,
     area_grid: areaGrid,
@@ -82,10 +109,6 @@ export const StationMap = (props: StationMapProps) => {
       focusOnCoordinates(targetX, targetY, targetZ);
     }
   }, [targetX, targetY, targetZ, focusOnCoordinates]);
-
-  useEffect(() => {
-    onChangeZ?.(Number(shownMap));
-  }, [onChangeZ, shownMap]);
 
   const handleMouseDown = (e: React.MouseEvent<HTMLDivElement>) => {
     if (e.button !== 0) return;
@@ -122,15 +145,8 @@ export const StationMap = (props: StationMapProps) => {
       const yPct = 1 - py / mapRect.height;
 
       if (xPct >= 0 && xPct <= 1 && yPct >= 0 && yPct <= 1) {
-        const gridX = Math.min(
-          gridW - 1,
-          Math.max(0, Math.floor(xPct * gridW)),
-        );
-        const gridY = Math.min(
-          gridH - 1,
-          Math.max(0, Math.floor(yPct * gridH)),
-        );
-
+        const gridX = Math.floor(xPct * gridW) + (minX ?? 1) - 1;
+        const gridY = Math.floor(yPct * gridH) + (minY ?? 1) - 1;
         const areaName = areaGrid?.[gridX]?.[gridY];
 
         if (areaName) {
@@ -166,121 +182,200 @@ export const StationMap = (props: StationMapProps) => {
       fill
       title={title}
       buttons={
-        <Stack>
-          {Object.keys(allMapData ?? {}).length > 1 && (
-            <>
-              <Stack.Item>
-                <Button
-                  icon="plus"
-                  onClick={() =>
-                    setShownMap(
-                      possibleMaps[possibleMaps.indexOf(shownMap) + 1],
-                    )
-                  }
-                  disabled={shownMap === possibleMaps[possibleMaps.length - 1]}
-                />
-              </Stack.Item>
-              <Stack.Item>
-                <Button
-                  icon="minus"
-                  onClick={() =>
-                    setShownMap(
-                      possibleMaps[possibleMaps.indexOf(shownMap) - 1],
-                    )
-                  }
-                  disabled={shownMap === possibleMaps[0]}
-                />
-              </Stack.Item>
-            </>
-          )}
-          <Stack.Item>
-            <Button
-              icon="search-minus"
-              onClick={() => setZoom((z) => Math.max(z - 0.4, 1))}
-            />
-          </Stack.Item>
-          <Stack.Item>
-            <Button icon="undo" onClick={handleResetZoom}>
-              Reset
-            </Button>
-          </Stack.Item>
-        </Stack>
+        !buttonsInStack && (
+          <MapButtons
+            allMapData={allMapData}
+            possibleMaps={possibleMaps}
+            shownMap={shownMap}
+            setShownMap={setShownMap}
+            setZoom={setZoom}
+            handleResetZoom={handleResetZoom}
+          />
+        )
       }
     >
-      <Flex align="center" justify="center" height="100%">
-        <div
-          ref={viewportRef}
-          onWheel={handleWheel}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseUp={handleMouseUp}
-          onMouseLeave={() => {
-            setIsDragging(false);
-            setHoverArea(null);
-            setMousePos(null);
-          }}
-          style={{
-            position: 'relative',
-            width: '100%',
-            maxWidth: '100%',
-            maxHeight: '100%',
-            aspectRatio: '1 / 1',
-            backgroundColor: '#050505',
-            overflow: 'hidden',
-            borderRadius: '4px',
-            border: '1px solid #1f1f1f',
-            cursor: isDragging ? 'grabbing' : 'grab',
-          }}
-        >
+      <Stack align="center" justify="center" height="100%" vertical>
+        {(preStackChildren || buttonsInStack) && (
+          <Stack.Item width="100%">
+            <Stack fill>
+              {preStackChildren && (
+                <Stack.Item grow>{preStackChildren}</Stack.Item>
+              )}
+              {buttonsInStack && (
+                <Stack.Item>
+                  <MapButtons
+                    allMapData={allMapData}
+                    possibleMaps={possibleMaps}
+                    shownMap={shownMap}
+                    setShownMap={setShownMap}
+                    setZoom={setZoom}
+                    handleResetZoom={handleResetZoom}
+                  />
+                </Stack.Item>
+              )}
+            </Stack>
+          </Stack.Item>
+        )}
+        <Stack.Item grow width="100%">
           <div
-            ref={mapRef}
+            ref={viewportRef}
+            onWheel={handleWheel}
+            onMouseDown={handleMouseDown}
+            onMouseMove={handleMouseMove}
+            onMouseUp={handleMouseUp}
+            onMouseLeave={() => {
+              setIsDragging(false);
+              setHoverArea(null);
+              setMousePos(null);
+            }}
             style={{
-              position: 'absolute',
-              top: 0,
-              bottom: 0,
-              left: 0,
-              right: 0,
-              margin: 'auto',
+              position: 'relative',
               width: '100%',
+              maxWidth: '100%',
               maxHeight: '100%',
-              aspectRatio: gridW && gridH ? `${gridW} / ${gridH}` : '1 / 1',
-              backgroundImage: mapImage ? `url(${mapImage})` : 'none',
-              backgroundSize: '100% 100%',
-              border: '10px solid #050505',
-              backgroundRepeat: 'no-repeat',
-              imageRendering: 'pixelated',
-              transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
-              transformOrigin: 'center center',
-              transition: isDragging ? 'none' : 'transform 0.15s ease-out',
+              aspectRatio: '1 / 1',
+              backgroundColor: '#050505',
+              overflow: 'hidden',
+              borderRadius: '4px',
+              border: '1px solid #1f1f1f',
+              cursor: isDragging ? 'grabbing' : 'grab',
             }}
           >
-            {typeof children === 'function' ? children(zoom) : children}
-          </div>
-
-          {!!hoverArea && !!mousePos && !isDragging && (
             <div
+              ref={mapRef}
               style={{
                 position: 'absolute',
-                left: `${mousePos.x}px`,
-                top: `${mousePos.y}px`,
-                backgroundColor: 'rgba(0, 0, 0, 0.9)',
-                color: '#ffffff',
-                padding: '3px 8px',
-                borderRadius: '3px',
-                fontSize: '12px',
-                fontWeight: 'bold',
-                border: '1px solid rgba(255, 255, 255, 0.4)',
-                pointerEvents: 'none',
-                zIndex: 30,
-                boxShadow: '0 2px 8px rgba(0,0,0,0.8)',
-                whiteSpace: 'nowrap',
+                top: 0,
+                bottom: 0,
+                left: 0,
+                right: 0,
+                margin: 'auto',
+                width: '100%',
+                maxHeight: '100%',
+                aspectRatio: gridW && gridH ? `${gridW} / ${gridH}` : '1 / 1',
+                backgroundImage: mapImage ? `url(${mapImage})` : 'none',
+                backgroundSize: '100% 100%',
+                border: '10px solid #050505',
+                backgroundRepeat: 'no-repeat',
+                imageRendering: 'pixelated',
+                transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`,
+                transformOrigin: 'center center',
+                transition: isDragging ? 'none' : 'transform 0.15s ease-out',
               }}
             >
-              {hoverArea}
+              {typeof children === 'function'
+                ? children(zoom, Number(shownMap))
+                : children}
             </div>
-          )}
-        </div>
-      </Flex>
+
+            {!!hoverArea && !!mousePos && !isDragging && (
+              <div
+                style={{
+                  position: 'absolute',
+                  left: `${mousePos.x}px`,
+                  top: `${mousePos.y}px`,
+                  backgroundColor: 'rgba(0, 0, 0, 0.9)',
+                  color: '#ffffff',
+                  padding: '3px 8px',
+                  borderRadius: '3px',
+                  fontSize: '12px',
+                  fontWeight: 'bold',
+                  border: '1px solid rgba(255, 255, 255, 0.4)',
+                  pointerEvents: 'none',
+                  zIndex: 30,
+                  boxShadow: '0 2px 8px rgba(0,0,0,0.8)',
+                  whiteSpace: 'nowrap',
+                }}
+              >
+                {hoverArea}
+              </div>
+            )}
+          </div>
+        </Stack.Item>
+        {postStackChildren && <Stack.Item>{postStackChildren}</Stack.Item>}
+      </Stack>
     </Section>
   );
 };
+
+type MapButtonsProps = {
+  allMapData: Record<string, MapData> | undefined;
+  possibleMaps: string[];
+  shownMap: string;
+  setShownMap: (map: string) => void;
+  setZoom: (fn: (z: number) => number) => void;
+  handleResetZoom: () => void;
+};
+
+const MapButtons = (props: MapButtonsProps) => {
+  const {
+    allMapData,
+    possibleMaps,
+    shownMap,
+    setShownMap,
+    setZoom,
+    handleResetZoom,
+  } = props;
+  return (
+    <Stack>
+      {Object.keys(allMapData ?? {}).length > 1 && (
+        <>
+          <Stack.Item>
+            <Button
+              icon="plus"
+              onClick={() =>
+                setShownMap(possibleMaps[possibleMaps.indexOf(shownMap) + 1])
+              }
+              disabled={shownMap === possibleMaps[possibleMaps.length - 1]}
+            />
+          </Stack.Item>
+          <Stack.Item>
+            <Button
+              icon="minus"
+              onClick={() =>
+                setShownMap(possibleMaps[possibleMaps.indexOf(shownMap) - 1])
+              }
+              disabled={shownMap === possibleMaps[0]}
+            />
+          </Stack.Item>
+        </>
+      )}
+      <Stack.Item>
+        <Button icon="search-plus" onClick={() => setZoom((z) => z + 0.4)} />
+      </Stack.Item>
+      <Stack.Item>
+        <Button
+          icon="search-minus"
+          onClick={() => setZoom((z) => Math.max(z - 0.4, 1))}
+        />
+      </Stack.Item>
+      <Stack.Item>
+        <Button icon="undo" onClick={handleResetZoom}>
+          Reset
+        </Button>
+      </Stack.Item>
+    </Stack>
+  );
+};
+
+export function convertXCoordiate(
+  x: number | null | undefined,
+  map_data: MapData | undefined,
+) {
+  const rawX = x ?? 0;
+  const mapMinX = map_data?.min_x ?? 0;
+  const mapMaxX = map_data?.grid_w ?? 1;
+
+  return ((rawX - mapMinX) / mapMaxX) * 100;
+}
+
+export function convertYCoordiate(
+  y: number | null | undefined,
+  map_data: MapData | undefined,
+) {
+  const rawY = y ?? 0;
+  const mapMinY = map_data?.min_y ?? 0;
+  const mapMaxY = map_data?.grid_h ?? 1;
+
+  return ((rawY - mapMinY) / mapMaxY) * 100;
+}
