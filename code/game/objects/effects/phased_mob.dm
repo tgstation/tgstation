@@ -115,7 +115,7 @@
 		to_chat(user, span_danger("Some dull, universal force is blocking the way. Its overwhelmingly oppressive force feels dangerous."))
 		return
 	if (direction == UP || direction == DOWN)
-		newloc = can_z_move(direction, get_turf(src), newloc, ZMOVE_INCAPACITATED_CHECKS | ZMOVE_FEEDBACK | ZMOVE_ALLOW_ANCHORED, user)
+		newloc = can_z_move(direction, get_turf(src), newloc, ZMOVE_INCAPACITATED_CHECKS | ZMOVE_FEEDBACK | ZMOVE_IGNORE_OBSTACLES | ZMOVE_ALLOW_ANCHORED, user)
 
 	return newloc
 
@@ -124,3 +124,15 @@
 	SIGNAL_HANDLER
 	if(source == jaunter && IS_UNCONSCIOUS_OR_CRIT(source))
 		eject_jaunter()
+
+/obj/effect/dummy/phased_mob/proc/hide_position_indicator(fade_time)
+	if(fade_time)
+		animate(position_indicator, alpha = 0, time = fade_time, flags = ANIMATION_PARALLEL)
+		return
+	position_indicator.alpha = 0
+
+/obj/effect/dummy/phased_mob/proc/show_position_indicator(fade_time)
+	if(fade_time)
+		animate(position_indicator, alpha = 255, time = fade_time, flags = ANIMATION_PARALLEL)
+		return
+	position_indicator.alpha = 255

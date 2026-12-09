@@ -62,6 +62,10 @@
 	COOLDOWN_DECLARE(light_step_cooldown)
 	/// Has the jaunter recently received a warning about light?
 	var/light_alert_given = FALSE
+	/// After zMove done, start zMove_cooldown in this time, for VFX looks better
+	var/zMove_time = 2 SECONDS
+	/// When cooldown is active, you are prevented from ejecting and moving, for VFX looks better
+	COOLDOWN_DECLARE(zMove_cooldown)
 
 /obj/effect/dummy/phased_mob/shadow/Initialize(mapload)
 	. = ..()
@@ -78,7 +82,10 @@
 		return
 
 	if(check_light_level(T))
-		eject_jaunter(TRUE)
+		if(!COOLDOWN_FINISHED(src, zMove_cooldown))
+			addtimer(CALLBACK(src, PROC_REF(eject_jaunter), TRUE), COOLDOWN_TIMELEFT(src, zMove_cooldown))
+		else
+			eject_jaunter(TRUE)
 
 	if(!QDELETED(jaunter) && isliving(jaunter)) //heal in the dark
 		var/mob/living/living_jaunter = jaunter
@@ -87,12 +94,42 @@
 /obj/effect/dummy/phased_mob/shadow/relaymove(mob/living/user, direction)
 	var/turf/oldloc = loc
 	. = ..()
-	if(loc != oldloc)
-		if(check_light_level(loc))
-			eject_jaunter(TRUE)
+
+	if(loc == oldloc)
+		return
+
+	var/will_eject = FALSE
+	if(check_light_level(loc))
+		will_eject = TRUE
+
+	var/zMoved = FALSE
+	if(direction == UP)
+		new /obj/effect/temp_visual/dir_setting/shadow_shift_up(oldloc, direction)
+		new /obj/effect/temp_visual/dir_setting/shadow_shift_up/out(loc, direction)
+		zMoved = TRUE
+
+	if(direction == DOWN)
+		new /obj/effect/temp_visual/dir_setting/shadow_shift_down(oldloc, direction)
+		new /obj/effect/temp_visual/dir_setting/shadow_shift_down/out(loc, direction)
+		zMoved = TRUE
+
+	if(zMoved)
+		COOLDOWN_START(src, zMove_cooldown, zMove_time)
+		hide_position_indicator()
+		if(!will_eject)
+			addtimer(CALLBACK(src, PROC_REF(show_position_indicator), 0.5 SECONDS), zMove_time)
+
+	if(!will_eject)
+		return
+	if(!COOLDOWN_FINISHED(src, zMove_cooldown))
+		addtimer(CALLBACK(src, PROC_REF(eject_jaunter), TRUE), COOLDOWN_TIMELEFT(src, zMove_cooldown))
+		return
+	eject_jaunter(TRUE)
 
 /obj/effect/dummy/phased_mob/shadow/phased_check(mob/living/user, direction)
 	. = ..()
+	if(!COOLDOWN_FINISHED(src, zMove_cooldown))
+		return FALSE
 	if(. && isspaceturf(.))
 		to_chat(user, span_warning("It really would not be wise to go into space."))
 		return FALSE
@@ -102,7 +139,8 @@
 
 /obj/effect/dummy/phased_mob/shadow/eject_jaunter(forced_out = FALSE)
 	var/turf/reveal_turf = get_turf(src)
-
+	if(!COOLDOWN_FINISHED(src, zMove_cooldown))
+		return FALSE
 	if(istype(reveal_turf))
 		if(forced_out)
 			reveal_turf.visible_message(span_boldwarning("[jaunter] is revealed by the light!"))
@@ -155,3 +193,22 @@
 
 /obj/effect/dummy/phased_mob/shadow/proc/reactivate_light_alert()
 	light_alert_given = FALSE
+
+
+/obj/effect/temp_visual/dir_setting/shadow_shift_up
+	name = "shadow_shift_up"
+	icon = 'icons/mob/simple/mob.dmi'
+	icon_state = "shadow_shift_up"
+	duration = 2 SECONDS
+
+/obj/effect/temp_visual/dir_setting/shadow_shift_up/out
+	icon_state = "shadow_shift_up2"
+
+/obj/effect/temp_visual/dir_setting/shadow_shift_down
+	name = "shadow_shift_down"
+	icon = 'icons/mob/simple/mob.dmi'
+	icon_state = "shadow_shift_down"
+	duration = 2 SECONDS
+
+/obj/effect/temp_visual/dir_setting/shadow_shift_down/out
+	icon_state = "shadow_shift_down2"
