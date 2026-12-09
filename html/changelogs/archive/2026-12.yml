@@ -76,6 +76,9 @@
   Absolucy:
   - bugfix: Using the shapeshift spell during a round no longer prevents persistent
       scars from saving.
+  EnterTheJake:
+  - bugfix: Heretic-infused fishing rods no longer get harder to fish with every catch
+      after the infusion wears off.
   Melbert:
   - balance: Radiation propogation now requires four seconds of exposure time before
       propagating, giving you time to get away from the dude
