@@ -49,6 +49,7 @@
 
 	RegisterSignals(parent, list(COMSIG_ATOM_WAS_ATTACKED, COMSIG_MOB_ITEM_ATTACK, COMSIG_LIVING_UNARMED_ATTACK, COMSIG_ATOM_BULLET_ACT, COMSIG_ATOM_REVEAL), PROC_REF(force_exit_camo))
 	RegisterSignal(parent, COMSIG_MOB_LOGIN, PROC_REF(show_client_image))
+	RegisterSignal(parent, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(set_position_indicator_plane))
 	show_client_image(parent)
 
 /datum/component/space_camo/UnregisterFromParent()
@@ -112,6 +113,11 @@
 /datum/component/space_camo/proc/show_client_image(mob/show_to)
 	SIGNAL_HANDLER
 	show_to.client?.images |= position_indicator
+
+/datum/component/space_camo/proc/set_position_indicator_plane()
+	SIGNAL_HANDLER
+	var/mob/living/living_parent = parent
+	SET_PLANE_EXPLICIT(position_indicator, ABOVE_LIGHTING_PLANE, living_parent)
 
 /datum/component/space_camo/proc/remove_client_image(mob/remove_from)
 	SIGNAL_HANDLER
