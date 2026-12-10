@@ -55,7 +55,7 @@
 		TRAIT_UNKNOWN_VOICE,
 	), TRAIT_STATUS_EFFECT(id))
 	owner.mind?.remove_antag_datum(/datum/antagonist/cult)
-	owner.set_blood_volume(owner.default_blood_volume * 0.33)
+	owner.set_blood_volume(max(owner.get_blood_volume(), owner.default_blood_volume * 0.25))
 
 /datum/status_effect/ghoul/cult/proc/mind_initialized(...)
 	SIGNAL_HANDLER
