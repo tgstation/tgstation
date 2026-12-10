@@ -498,13 +498,15 @@
 
 
 /obj/structure/window/hit_by_damage(atom/movable/hitting_us, datum/thrownthing/throwingdatum)
-	if(reinf || !isliving(hitting_us))
+	if(!isliving(hitting_us))
 		return ..()
 	if(can_defenestrate(hitting_us, throwingdatum))
 		defenestrate(hitting_us)
 		return
-	// take a lot of damage from being hit with a mob - so we can defenestrate
-	take_damage(max_integrity, BRUTE, MELEE, TRUE, get_dir(src, hitting_us), 0)
+	var/mob/living/not_defenestrated = hitting_us
+	// take a lot of damage from being hit with a mob - so we can defenestrate.
+	// note, reinforced windows have something like 80 melee armor, making them quite resilient to this.
+	take_damage(min(75, 25 * not_defenestrated.mob_size), BRUTE, MELEE, TRUE, get_dir(src, hitting_us), 0)
 
 /// Check if the passed movable can be defenestrated through this window
 /obj/structure/window/proc/can_defenestrate(atom/movable/entering, datum/thrownthing/throwingdatum = entering?.throwing)
