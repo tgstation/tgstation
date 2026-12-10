@@ -233,7 +233,6 @@
 #include "knockoff_component.dm"
 #include "language_key_conflicts.dm"
 #include "language_transfer.dm"
-#include "leaky_ref_test.dm"
 #include "leash.dm"
 #include "lesserform.dm"
 #include "light_replacer.dm"
