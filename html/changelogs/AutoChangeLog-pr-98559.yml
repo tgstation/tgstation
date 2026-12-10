@@ -1,7 +1,0 @@
-author: "Archimus12"
-delete-after: True
-changes:
-  - rscadd: "Added more religious costumes to AutoDrobe"
-  - rscadd: "Added Mime jumpsuit to AutoDrobe"
-  - rscadd: "Added Clown suit to AutoDrobe"
-  - qol: "made AutoDrobe contents more consistent"

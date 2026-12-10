@@ -87,3 +87,9 @@
   - qol: At 30 seconds before the round starts, unreadied players are reminded in
       chat they are not readied, and have their window flash if they are alt-tabbed.
   - qol: Cleaned up ID card examine a bit
+2026-12-10:
+  Archimus12:
+  - rscadd: Added more religious costumes to AutoDrobe
+  - rscadd: Added Mime jumpsuit to AutoDrobe
+  - rscadd: Added Clown suit to AutoDrobe
+  - qol: made AutoDrobe contents more consistent
