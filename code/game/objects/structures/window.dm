@@ -577,7 +577,7 @@
 		hitting_projectile.impacted[WEAKREF(grille)] = TRUE
 
 	. = ..()
-	if(QDELETED(hitting_projectile) || . != BULLET_ACT_HIT)
+	if(QDELETED(hitting_projectile) || . != BULLET_ACT_HIT || hitting_projectile.damage_type != BRUTE)
 		return .
 	if(QDELETED(src) && prob(80))
 		// right through the window!
