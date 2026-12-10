@@ -6,6 +6,49 @@
 	. = ..()
 	flick(icon_state + "_anim", src)
 
+/atom/movable/screen/ghost/respawn
+	name = "Respawn"
+	icon_state = "respawn_disabled"
+	screen_loc = ui_ghost_respawn
+	var/mutable_appearance/timer_overlay
+
+/atom/movable/screen/ghost/respawn/Initialize(mapload, datum/hud/hud_owner)
+	. = ..()
+	update_respawn_status()
+	START_PROCESSING(SSobj, src)
+
+/atom/movable/screen/ghost/respawn/process(seconds_per_tick)
+	update_respawn_status()
+
+/atom/movable/screen/ghost/respawn/proc/update_respawn_status()
+	cut_overlay(timer_overlay)
+	if(CONFIG_GET(flag/allow_respawn))
+		var/mob/dead/observer/observer = hud.mymob
+		var/to_wait = observer.get_respawn_wait()
+		var/fraction_waited
+
+		if (CONFIG_GET(number/respawn_delay))
+			fraction_waited = clamp((1 - (to_wait / CONFIG_GET(number/respawn_delay))), 0, 1)
+		else
+			fraction_waited = 1
+
+		if(to_wait > 0)
+			icon_state = "respawn_notready"
+		else
+			icon_state = "respawn_ready"
+
+		timer_overlay = new
+		timer_overlay.icon = 'icons/effects/progressbar.dmi'
+		timer_overlay.icon_state = "prog_bar_[round((fraction_waited * 100), 5)]"
+		add_overlay(timer_overlay)
+
+	else
+		icon_state = "respawn_disabled"
+
+/atom/movable/screen/ghost/respawn/Click()
+	var/mob/dead/observer/observer = usr
+	observer.abandon_mob()
+
 /atom/movable/screen/ghost/spawners_menu
 	name = "Spawners menu"
 	icon_state = "spawners"
