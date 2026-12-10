@@ -16,13 +16,13 @@
 	TEST_ASSERT(length(initial_understood) == 1, \
 		"Dummy should only understand one language! Instead, it knew the following: [print_language_list(initial_understood)]")
 
-	dummy.set_species(/datum/species/lizard)
+	dummy.set_species(/datum/species/golem)
 
 	TEST_ASSERT(length(holder.spoken_languages) == 2, \
-		"Dummy should speak two languages - Common and Draconic! Instead, it knew the following: [print_language_list(holder.spoken_languages)]")
+		"Dummy should speak two languages - Common and Terrum! Instead, it knew the following: [print_language_list(holder.spoken_languages)]")
 
 	TEST_ASSERT(length(holder.understood_languages) == 2, \
-		"Dummy should understand two languages - Common and Draconic! Instead, it knew the following: [print_language_list(holder.understood_languages)]")
+		"Dummy should understand two languages - Common and Terrum! Instead, it knew the following: [print_language_list(holder.understood_languages)]")
 
 	dummy.set_species(/datum/species/human)
 
@@ -35,12 +35,15 @@
 /// Tests species changes which are more complex are functional (e.g. from a species which speaks common to one which does not)
 /datum/unit_test/language_species_swap_complex
 
+/datum/species/lizard/test_language
+	species_language_holder = /datum/language_holder/lizard/hear_common
+
 /datum/unit_test/language_species_swap_complex/Run()
 	var/mob/living/carbon/human/dummy = allocate(/mob/living/carbon/human/consistent)
 
 	var/datum/language_holder/holder = dummy.get_language_holder()
 
-	dummy.set_species(/datum/species/lizard/silverscale)
+	dummy.set_species(/datum/species/lizard/test_language)
 
 	TEST_ASSERT(!dummy.has_language(/datum/language/common, SPOKEN_LANGUAGE), \
 		"Changing a mob's species from one which speaks common to one which does not should remove the language!")
@@ -145,18 +148,18 @@
 	var/datum/language_holder/holder_A = dummy_A.get_language_holder()
 	var/datum/language_holder/holder_B = dummy_B.get_language_holder()
 
-	// Holder A is a lizard: starts with 2 languages (common, draconic)
+	// Holder A is a lizard: starts with 1 language (draconic)
 	// Holder B is a human with a mind language: starts with 2 language (common, pirate)
 	// Swap occurs
-	// Holder A is a lizard with 2 languages, but should now also have pirate: 3 languages (common, draconic, pirate)
+	// Holder A is a lizard with 1 language, but should now also have pirate: 2 languages (draconic, pirate)
 	// Holder B is a human with just 1 language left over (common)
 
-	TEST_ASSERT_EQUAL(length(holder_A.spoken_languages), 3, \
-		"Holder A / Dummy A / Dummy B mind should speak Common, Draconic, and Pirate! \
+	TEST_ASSERT_EQUAL(length(holder_A.spoken_languages), 2, \
+		"Holder A / Dummy A / Dummy B mind should speak Draconic, and Pirate! \
 		Instead, it knew the following: [print_language_list(holder_A.spoken_languages)]")
 
-	TEST_ASSERT_EQUAL(length(holder_A.understood_languages), 3, \
-		"Holder A / Dummy A / Dummy B mind should only understand Common, Draconic, and Pirate! \
+	TEST_ASSERT_EQUAL(length(holder_A.understood_languages), 2, \
+		"Holder A / Dummy A / Dummy B mind should only understand Draconic, and Pirate! \
 		Instead, it knew the following: [print_language_list(holder_A.understood_languages)]")
 
 	TEST_ASSERT_EQUAL(length(holder_B.spoken_languages), 1, \
