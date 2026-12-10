@@ -48,10 +48,7 @@
 	RegisterSignal(user, COMSIG_MOVABLE_PRE_HEAR, PROC_REF(on_mob_hear))
 	if(initial)
 		var/datum/language/user_language = user.get_selected_language()
-		if(has_language(user_language, UNDERSTOOD_LANGUAGE))
-			owner.set_broadcasting(FALSE)
-			owner.set_listening(FALSE)
-		else if(can_speak_language(user_language))
+		if(can_speak_language(user_language))
 			selected_incoming = user_language
 
 /obj/item/translator_module/proc/on_owner_dropped(datum/source, mob/living/user)
@@ -79,7 +76,6 @@
 		return
 	if(!owner.is_on() || !owner.get_broadcasting())
 		return
-	// say_args[SPEECH_MODS][HEADSET_TRANSLATED] ||= say_args[SPEECH_LANGUAGE]
 	if(can_speak_language(say_args[SPEECH_LANGUAGE]))
 		say_args[SPEECH_LANGUAGE] = selected_outgoing
 
@@ -91,12 +87,12 @@
 		return
 
 	if(hear_args[HEARING_LANGUAGE] == selected_outgoing)
-		// hear_args[HEARING_MESSAGE_MODE][HEADSET_TRANSLATED] ||= hear_args[HEARING_LANGUAGE]
 		hear_args[HEARING_LANGUAGE] = selected_incoming
 
 /datum/language_holder/translator_module
 	understood_languages = list(/datum/language/common = list(LANGUAGE_ATOM))
 	spoken_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 		/datum/language/moffic = list(LANGUAGE_ATOM),
 		/datum/language/calcic = list(LANGUAGE_ATOM),

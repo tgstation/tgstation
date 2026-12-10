@@ -71,8 +71,8 @@ const LanguageSelection = (props: {
           </>
         )
       }
-      noChevron={true}
-      width={'min-width'}
+      maxItems={6}
+      fluid={true}
       menuWidth={'10rem'}
     />
   );
@@ -104,7 +104,7 @@ export const Radio = (props) => {
     status: !!value,
   }));
   // Calculate window height
-  let height = 155;
+  let height = 200;
   if (channels.length > 0) {
     height += channels.length * 25 + 8;
   }
@@ -125,7 +125,7 @@ export const Radio = (props) => {
   return (
     <Window width={330} height={height}>
       <Window.Content>
-        <Section>
+        <Section height={'100%'}>
           <LabeledList>
             <LabeledList.Item label="Frequency">
               {(freqlock && (
