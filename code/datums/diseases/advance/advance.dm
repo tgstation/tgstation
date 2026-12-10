@@ -32,7 +32,10 @@
 	var/list/symptoms = list() // The symptoms of the disease.
 	var/id = ""
 	var/processing = FALSE
-	var/mutable = TRUE //set to FALSE to prevent most in-game methods of altering the disease via virology
+	/// Set to FALSE to prevent most in-game methods of altering the disease via virology
+	var/mutable = TRUE
+	/// Hidden from scans until we pass this many stages. If this is equal to max stages or higher the virus will never be revealed.
+	var/hidden_stages = 0
 
 /*
 
@@ -96,6 +99,8 @@
 // Tell symptoms stage changed
 /datum/disease/advance/update_stage(new_stage)
 	..()
+	if(new_stage > hidden_stages && (visibility_flags & HIDDEN_SCANNER))
+		make_visible()
 	for(var/datum/symptom/S in symptoms)
 		S.on_stage_change(src)
 
@@ -214,7 +219,8 @@
 /datum/disease/advance/proc/assign_properties()
 
 	if(properties?.len)
-		if(properties["stealth"] >= properties["severity"] && properties["severity"] > 0)
+		hidden_stages = (properties["stealth"] / properties["severity"]) * max_stages
+		if(hidden_stages >= 1 && properties["severity"] > 0) // If we reveal ourselves at stage 1 then the virus shouldn't be hidden unless it only has 1 stage
 			visibility_flags |= HIDDEN_SCANNER
 		else
 			visibility_flags &= ~HIDDEN_SCANNER

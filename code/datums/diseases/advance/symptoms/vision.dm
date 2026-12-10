@@ -11,7 +11,7 @@
 	desc = "Sufferers exhibit dangerously low levels of frames per second in the eyes, leading to damage and eventually blindness."
 	illness = "Diluted Pupils"
 	stealth = 0
-	resistance = -2
+	resistance = 0
 	stage_speed = -3
 	transmittable = -2
 	level = 8
@@ -19,8 +19,8 @@
 	base_message_chance = 50
 	symptom_delay = 52.5
 	required_organ = ORGAN_SLOT_EYES
-	symptom_cure = /datum/reagent/medicine/oculine
-	cure_color = "yellow"
+	symptom_cure = /datum/reagent/medicine/atropine
+	cure_color = "orange"
 	threshold_descs = list(
 		"Resistance 12" = "Weakens extraocular muscles, eventually leading to complete detachment of the eyes.",
 		"Stealth 4" = "The symptom remains hidden until active.",

@@ -88,7 +88,7 @@ DEFINE_BITFIELD(spread_flags, list(
 #define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 1.2
 /// Sleeping Recovery Multiplier - multiplies ALL recovery chance effects by this amount.
 //// Set to 1 for no effect on recovery chances from sleeping.
-#define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 3
+#define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 4
 /// Symptom Offset Duration - number of cycles over which sleeping/having spaceacillin or a slowdown effect can prevent symptoms appearing
 //// Set to maximum # of cycles you want to be able to offset symptoms. Scales down linearly over time.
 #define DISEASE_SYMPTOM_OFFSET_DURATION 200

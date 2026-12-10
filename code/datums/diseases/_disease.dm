@@ -110,9 +110,9 @@
 		return
 	UnregisterSignal(affected_mob, list(COMSIG_LIVING_LIFE, COMSIG_CARBON_PRE_BREATHE))
 
-// Proc to determine if the virus can resist natural recovery
+/// Proc to determine the chance for the virus to resist natural recovery. It CAN return negative numbers.
 /datum/disease/proc/get_recovery_failure_chance()
-	return 90 / cure_chance
+	return (90 / cure_chance) - (cure_chance / 3)
 
 /datum/disease/proc/on_life(datum/source, seconds_per_tick)
 	SIGNAL_HANDLER
@@ -206,9 +206,9 @@
 		if(affected_mob.mob_mood) // this and most other modifiers below a shameless rip from sleeping healing buffs, but feeling good helps make it go away quicker
 			switch(affected_mob.mob_mood.sanity_level)
 				if(SANITY_LEVEL_GREAT)
-					recovery_prob += 0.8
-				if(SANITY_LEVEL_NEUTRAL)
 					recovery_prob += 0.4
+				if(SANITY_LEVEL_NEUTRAL)
+					recovery_prob += 0.2
 				if(SANITY_LEVEL_DISTURBED)
 					recovery_prob += 0
 				if(SANITY_LEVEL_UNSTABLE)
