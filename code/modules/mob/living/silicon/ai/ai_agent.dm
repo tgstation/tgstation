@@ -117,7 +117,7 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	if(!length(message))
 		return
 	var/list/event = list(
-		"type" = "system",
+		"type" = "pda",
 		"time" = world.time / 10,
 		"source" = sanitize_agent_text(sender_name, 128),
 		"text" = "PDA message: [message]",
