@@ -19,7 +19,7 @@
 /datum/element/drag_to_activate/proc/activate(atom/movable/source, atom/over, mob/user)
 	SIGNAL_HANDLER
 
-	if(!user.can_perform_action(source, FORBID_TELEKINESIS_REACH))
+	if(!user.can_perform_action(source, source.interaction_flags_mouse_drop | FORBID_TELEKINESIS_REACH))
 		return NONE
 
 	var/obj/item/item_source = source
