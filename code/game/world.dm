@@ -338,6 +338,11 @@ GLOBAL_VAR_INIT(last_maptick_time, 0)
 	// byond-tracy can't clean up itself, and thus we should always hard reboot if its enabled, to avoid an infinitely growing trace.
 	if(Tracy?.enabled)
 		return TRUE
+#ifdef REFERENCE_TRACKING
+	// the native refscanner's hook can't be removed or reinstalled in a running process
+	if(GLOB.native_refscanner)
+		return TRUE
+#endif
 	var/ruhr = CONFIG_GET(number/rounds_until_hard_restart)
 	switch(ruhr)
 		if(-1)
