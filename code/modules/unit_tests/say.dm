@@ -42,6 +42,7 @@
 /datum/unit_test/speech_modifiers/Run()
 	talking_lizard = allocate(/mob/living/carbon/human/consistent)
 	talking_lizard.set_species(/datum/species/lizard)
+	talking_lizard.grant_language(/datum/language/common, ALL)
 	var/hissed_quote = "SSShe isss ssso sssasssy"
 	var/unhissed_quote = "She is so sassy"
 
