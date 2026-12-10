@@ -879,6 +879,16 @@
 
 	QDEL_IN(holder, breath_particle.lifespan)
 
+/// Checks if the lungs are breathing.
+/obj/item/organ/lungs/proc/is_breathing()
+	if(owner.stat == DEAD)
+		return FALSE
+	if(HAS_TRAIT(owner, TRAIT_FAKEDEATH) || HAS_TRAIT_NOT_FROM(owner, TRAIT_NOBREATH, BLOOD_WORM_HOST_TRAIT))
+		return FALSE
+	if(owner.failed_last_breath || owner.losebreath)
+		return FALSE
+	return TRUE
+
 /obj/item/organ/lungs/on_life(seconds_per_tick)
 	. = ..()
 	if(failed && !(organ_flags & ORGAN_FAILING))
