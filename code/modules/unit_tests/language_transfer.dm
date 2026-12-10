@@ -35,8 +35,21 @@
 /// Tests species changes which are more complex are functional (e.g. from a species which speaks common to one which does not)
 /datum/unit_test/language_species_swap_complex
 
+/datum/language_holder/lizard/debug
+	understood_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
+		/datum/language/uncommon = list(LANGUAGE_ATOM),
+		/datum/language/draconic = list(LANGUAGE_ATOM),
+	)
+	spoken_languages = list(
+		/datum/language/uncommon = list(LANGUAGE_ATOM),
+		/datum/language/draconic = list(LANGUAGE_ATOM),
+	)
+	selected_language = /datum/language/uncommon
+
 /datum/species/lizard/test_language
-	species_language_holder = /datum/language_holder/lizard/hear_common
+	id = "debug_lizard"
+	species_language_holder = /datum/language_holder/lizard/debug
 
 /datum/unit_test/language_species_swap_complex/Run()
 	var/mob/living/carbon/human/dummy = allocate(/mob/living/carbon/human/consistent)
@@ -49,7 +62,7 @@
 		"Changing a mob's species from one which speaks common to one which does not should remove the language!")
 
 	TEST_ASSERT(dummy.has_language(/datum/language/common, UNDERSTOOD_LANGUAGE), \
-		"Changing a mob's species from one which understands common another which does should not remove the language!")
+		"Changing a mob's species from one which understands common to another that does should not remove the language!")
 
 	TEST_ASSERT(length(holder.spoken_languages) == 2, \
 		"Dummy should speak two languages - Uncommon and Draconic! Instead, it knew the following: [print_language_list(holder.spoken_languages)]")
