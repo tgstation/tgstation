@@ -23,7 +23,13 @@
 	if(istype(target.loc, jaunt_type))
 		return target
 
-	return ..()
+	// leave our possible vehicle behind instead of sending it to the ethereal plane
+	if(istype(target.loc, /obj/vehicle/sealed) && !isbrain(target) && !isAI(target))
+		return target
+
+	. = ..()
+	if(!isliving(.))
+		return null
 
 /datum/action/cooldown/spell/jaunt/PreActivate(atom/target)
 	if(SEND_SIGNAL(target, COMSIG_MOB_PRE_JAUNT, target) & COMPONENT_BLOCK_JAUNT)
@@ -64,6 +70,10 @@
  */
 /datum/action/cooldown/spell/jaunt/proc/enter_jaunt(mob/living/jaunter, turf/loc_override)
 	SHOULD_CALL_PARENT(TRUE)
+
+	var/obj/vehicle/sealed/vehicle = jaunter.loc
+	if(istype(vehicle))
+		vehicle.mob_exit(jaunter, silent = TRUE)
 
 	var/obj/effect/dummy/phased_mob/jaunt = new jaunt_type(loc_override || get_turf(jaunter), jaunter)
 	RegisterSignal(jaunt, COMSIG_MOB_EJECTED_FROM_JAUNT, PROC_REF(on_jaunt_exited))
