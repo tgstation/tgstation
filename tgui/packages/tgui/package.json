@@ -5,7 +5,7 @@
 		"common": "workspace:*",
 		"color-blend": "4.0.0",
 		"dateformat": "^5.0.3",
-		"dompurify": "^3.2.5",
+		"dompurify": "^3.5.0",
 		"es-toolkit": "^1.43.0",
 		"highlight.js": "^11.11.1",
 		"jotai": "^2.16.0",

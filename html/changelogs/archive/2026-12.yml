@@ -9,3 +9,87 @@
 2026-12-02:
   lelandkemble:
   - balance: TCG's "Taunt" ability now actually does something
+2026-12-03:
+  Kocma-san:
+  - admin: fixed a bug where faxes printed from the request manager were not interactive
+  - admin: fax machine located at the centcom can now send exotic types
+  Melbert:
+  - qol: Flipping your winter coat's hood up or down no longer unzips or rezips it
+  - qol: Winter coats (and other hooded items) can be flipped over wigs
+  - qol: Wigs are affected by hats like normal hair (being pressed down when wearing
+      a beret, for example)
+2026-12-04:
+  DeliciousPlushie:
+  - bugfix: fixed lattices don't block z in up.
+  Melbert:
+  - qol: Right clicking when placing floor tiles reapplies the tile's original decals
+  - bugfix: Fix hooded items breaking if their hood breaks
+  TheRyeGuyWhoWillNowDie:
+  - bugfix: Book bags are no longer a direct upgrade to regular backpacks
+  - bugfix: Bibles are now small size, matching their internal inventory
+2026-12-05:
+  Melbert:
+  - balance: Humans experience more adrenaline from being wounded that other species,
+      representing the indomitable human spirit
+2026-12-06:
+  Aliceee2ch:
+  - rscdel: Reverted removal of HIDEJUMPSUIT from monk eastern robes.
+2026-12-07:
+  Absolucy:
+  - bugfix: Spawning a dog in a large area no longer freezes the server for several
+      seconds.
+  - bugfix: Fixed several SQL bugs, including the achievements leaderboards ignoring
+      the table prefix.
+  - qol: Optimized a lot of database-related stuff.
+  Melbert:
+  - qol: Bilingual can pick Spinwarder language
+  - rscdel: Blood cultists can no longer draw apocalypse runes, for Narsie is the
+      only apocalypse they should wrought.
+  Rhys Mori / Twox:
+  - bugfix: Walking aids now actually aid movement for those with crippled/missing
+      legs.
+  tontyGH:
+  - bugfix: When crafting, stacks now merge more coherently if you have more than
+      2 hands
+  - qol: If you have multiple valid stack targets in your hand, it will try to stack
+      the smallest one or pick randomly
+2026-12-08:
+  Melbert:
+  - balance: Drowsiness no longer has a flat chance to cause sleep. Instead, it now
+      causes stamina damage - And after accruing enough stamina damage, you fall asleep.
+  - balance: While drowsy, you do actions slightly slower.
+  - balance: If you fall asleep while drowsy, the remaining duration of the drowsiness
+      is reduced significantly.
+  - balance: Lying down is now slightly more generous when reducing the effect of
+      drowsiness.
+  - balance: Leaning against a wall also helps against the effect of drowsiness.
+  - balance: Adrenaline rapidly reduces drowsiness.
+  - balance: Drowsiness values of some chems tweaked (Diphenhydramine, Morphine, Ondasteron,
+      Haloperidol).
+  - balance: Liver failure causes more drowsiness.
+  - rscadd: Combat text has been restyled. Combat encounters have fewer messages overall,
+      cut down a bit to just more immediately relevant info.
+  PapaMichael:
+  - bugfix: Mobs revived via a lazarus injector will no longer hate you personally
+      for doing so (and likely also fixed other mob ally problems)
+2026-12-09:
+  Absolucy:
+  - bugfix: Using the shapeshift spell during a round no longer prevents persistent
+      scars from saving.
+  EnterTheJake:
+  - bugfix: Heretic-infused fishing rods no longer get harder to fish with every catch
+      after the infusion wears off.
+  Melbert:
+  - balance: Radiation propogation now requires four seconds of exposure time before
+      propagating, giving you time to get away from the dude
+  - qol: At 30 seconds before the round starts, a small sound effect is played to
+      all players.
+  - qol: At 30 seconds before the round starts, unreadied players are reminded in
+      chat they are not readied, and have their window flash if they are alt-tabbed.
+  - qol: Cleaned up ID card examine a bit
+2026-12-10:
+  Archimus12:
+  - rscadd: Added more religious costumes to AutoDrobe
+  - rscadd: Added Mime jumpsuit to AutoDrobe
+  - rscadd: Added Clown suit to AutoDrobe
+  - qol: made AutoDrobe contents more consistent

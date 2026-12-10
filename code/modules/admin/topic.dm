@@ -1424,10 +1424,17 @@
 		if(!check_rights(R_ADMIN))
 			return
 
-		for(var/obj/machinery/fax/admin/FAX as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/fax/admin))
-			if(FAX.fax_id != href_list["destination"])
+		var/destination = href_list["destination"]
+		for(var/obj/machinery/fax/admin/fax as anything in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/fax/admin))
+			if(fax.fax_id != destination)
 				continue
-			FAX.receive(locate(href_list["print_fax"]), href_list["sender_name"])
+			var/obj/item/paper/request_message = locate(href_list["print_fax"])
+			var/sender_name = href_list["sender_name"]
+
+			var/obj/item/paper/request_copy = request_message.copy(request_message.type)
+			request_message.transfer_fingerprints_to(request_copy)
+			request_message.transfer_fibers_to(request_copy)
+			fax.receive(request_copy, sender_name)
 			return
 
 	else if(href_list["play_internet"])

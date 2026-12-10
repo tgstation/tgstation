@@ -215,7 +215,7 @@
 	. = ..()
 	add_memory_in_range(src, 7, (gibbed ? /datum/memory/witness_gib : /datum/memory/witnessed_death), protagonist = src)
 
-/*
+/**
  * Called when the mob dies. Can also be called manually to kill a mob.
  *
  * Arguments:
