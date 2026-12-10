@@ -102,3 +102,17 @@
 
 /datum/preference/choiced/csl_strength/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
 	return
+
+/datum/preference/toggle/alt_foreigner_language
+	category = PREFERENCE_CATEGORY_MANUALLY_RENDERED
+	savefile_key = "alt_foreigner_language"
+	savefile_identifier = PREFERENCE_CHARACTER
+	default_value = FALSE
+	can_randomize = FALSE
+	should_update_preview = FALSE
+
+/datum/preference/toggle/alt_foreigner_language/is_accessible(datum/preferences/preferences)
+	return ..() && (/datum/quirk/foreigner::name in preferences.all_quirks)
+
+/datum/preference/toggle/alt_foreigner_language/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
+	return
