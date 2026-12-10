@@ -22,8 +22,17 @@ export function createStats(verbose: boolean): StatsOptions {
 
 const dirname = path.resolve();
 
+// rsdoctor drags in a pile of deps, so only load it when someone asked for it
+const analyzePlugins = process.env.RSDOCTOR
+  ? [new (await import('@rsdoctor/rspack-plugin')).RsdoctorRspackPlugin()]
+  : [];
+
 export default defineConfig({
   context: dirname,
+  cache: {
+    type: 'persistent',
+    buildDependencies: [import.meta.filename],
+  },
   devtool: false,
   entry: {
     tgui: './packages/tgui',
@@ -100,6 +109,24 @@ export default defineConfig({
   },
   optimization: {
     emitOnErrors: false,
+    // the minifier does one file per thread, so one giant tgui.bundle.js minifies on a single core.
+    // split it so the pieces minify in parallel, and an interface edit doesn't re-minify react
+    splitChunks: {
+      cacheGroups: {
+        vendor: {
+          test: /[\\/]node_modules[\\/]/,
+          chunks: (chunk) => chunk.name === 'tgui',
+          name: 'tgui-vendor',
+          enforce: true,
+        },
+        interfaces: {
+          test: /[\\/]packages[\\/]tgui[\\/]interfaces[\\/]/,
+          chunks: (chunk) => chunk.name === 'tgui',
+          name: 'tgui-interfaces',
+          enforce: true,
+        },
+      },
+    },
   },
   output: {
     path: path.resolve(dirname, 'public'),
@@ -128,6 +155,14 @@ export default defineConfig({
       resourceRegExp: /\.test\.tsx?$/,
       contextRegExp: /__mocks__/,
     }),
+    // no sourceMappingURL comment: the game hands out map urls itself, and only on CDN servers
+    new rspack.SourceMapDevToolPlugin({
+      test: /^tgui(-panel|-vendor|-interfaces)?\.bundle\.js$/,
+      filename: '[file].map',
+      append: false,
+      noSources: true,
+    }),
+    ...analyzePlugins,
   ],
   resolve: {
     extensions: ['.tsx', '.ts', '.js', '.jsx'],
