@@ -1,4 +1,4 @@
-/// Start the keyless agent's AI tracking a mob through the same trackable datum and can_track rules a human AI uses.
+/// Start the keyless agent's AI tracking a mob through the same trackable datum a human AI uses.
 /// Following, recheck timeouts and teardown (deletion, reset, loss of coverage) are handled by /datum/trackable.
 /datum/controller/subsystem/ai_agent/proc/handle_agent_track_mob(list/action, action_index)
 	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
@@ -11,11 +11,11 @@
 	var/mob/living/target = istext(mob_ref) ? locate(mob_ref) : null
 	if(!isliving(target) || QDELETED(target))
 		return agent_action_result("track_mob", action_index, FALSE, "invalid_ref")
-	if(isAI(target) || !target.can_track(ai))
-		return agent_action_result("track_mob", action_index, FALSE, "not_visible")
 
-	// Track the resolved mob directly: the name-based track_mob proc is ambiguous for duplicate names.
-	ai.ai_tracking_tool.set_tracked_mob(target, ai)
-	if(ai.ai_tracking_tool.tracked_mob != target)
+	// Use the same name-based target selection as the human AI UI. Clear the previous target first
+	// so a failed request leaves the eye where it is instead of silently continuing an old track.
+	ai.ai_tracking_tool.reset_tracking()
+	ai.ai_tracking_tool.track_mob(ai, target)
+	if(!ai.ai_tracking_tool.tracked_mob)
 		return agent_action_result("track_mob", action_index, FALSE, "failed")
 	return agent_action_result("track_mob", action_index, TRUE)
