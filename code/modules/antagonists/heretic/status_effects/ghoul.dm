@@ -47,7 +47,6 @@
 
 	on_made_callback?.Invoke(owner)
 	ADD_TRAIT(owner, TRAIT_FAKEDEATH, TRAIT_STATUS_EFFECT(id))
-	ADD_TRAIT(owner, TRAIT_HERETIC_SUMMON, TRAIT_STATUS_EFFECT(id))
 	owner.become_husk(TRAIT_STATUS_EFFECT(id))
 	owner.apply_status_effect(/datum/status_effect/desensitized, TRAIT_STATUS_EFFECT(id), DESENSITIZED_THRESHOLD * 0.2)
 
@@ -62,7 +61,6 @@
 
 	on_lost_callback?.Invoke(owner)
 	REMOVE_TRAIT(owner, TRAIT_FAKEDEATH, TRAIT_STATUS_EFFECT(id))
-	REMOVE_TRAIT(owner, TRAIT_HERETIC_SUMMON, TRAIT_STATUS_EFFECT(id))
 	owner.cure_husk(TRAIT_STATUS_EFFECT(id))
 	owner.remove_status_effect(/datum/status_effect/desensitized, TRAIT_STATUS_EFFECT(id))
 
@@ -110,6 +108,7 @@
 		return
 
 	owner.add_faction(FACTION_HERETIC)
+	ADD_TRAIT(owner, TRAIT_HERETIC_SUMMON, TRAIT_STATUS_EFFECT(id))
 
 	if(owner.mind)
 		var/datum/antagonist/heretic_monster/heretic_monster = owner.mind.add_antag_datum(/datum/antagonist/heretic_monster)
@@ -120,6 +119,7 @@
 	. = ..()
 	owner.remove_faction(FACTION_HERETIC)
 	owner.mind?.remove_antag_datum(/datum/antagonist/heretic_monster)
+	REMOVE_TRAIT(owner, TRAIT_HERETIC_SUMMON, TRAIT_STATUS_EFFECT(id))
 
 /atom/movable/screen/alert/status_effect/ghoul
 	name = "Flesh Servant"

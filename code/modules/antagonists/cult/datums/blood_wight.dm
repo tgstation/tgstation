@@ -20,9 +20,13 @@
 
 /datum/status_effect/ghoul/cult/on_apply()
 	. = ..()
-	ADD_TRAIT(owner, TRAIT_NOBLOOD, TRAIT_STATUS_EFFECT(id))
-	ADD_TRAIT(owner, TRAIT_BADDNA, TRAIT_STATUS_EFFECT(id))
-	ADD_TRAIT(owner, TRAIT_UNKNOWN_VOICE, TRAIT_STATUS_EFFECT(id))
+	owner.add_traits(list(
+		TRAIT_BADDNA,
+		TRAIT_CHUNKYFINGERS,
+		TRAIT_NOBLOOD,
+		TRAIT_NOGUNS,
+		TRAIT_UNKNOWN_VOICE,
+	), TRAIT_STATUS_EFFECT(id))
 	owner.set_blood_volume(0)
 	if(isnull(owner.mind))
 		RegisterSignal(owner, COMSIG_MOB_MIND_INITIALIZED, PROC_REF(mind_initialized))
@@ -35,9 +39,6 @@
 
 /datum/status_effect/ghoul/cult/on_remove()
 	. = ..()
-	REMOVE_TRAIT(owner, TRAIT_NOBLOOD, TRAIT_STATUS_EFFECT(id))
-	REMOVE_TRAIT(owner, TRAIT_BADDNA, TRAIT_STATUS_EFFECT(id))
-	REMOVE_TRAIT(owner, TRAIT_UNKNOWN_VOICE, TRAIT_STATUS_EFFECT(id))
 	UnregisterSignal(owner, list(
 		COMSIG_MOB_MIND_INITIALIZED,
 		COMSIG_LIVING_UNARMED_ATTACK,
@@ -46,7 +47,15 @@
 		COMSIG_PRE_MINDSHIELD_IMPLANT,
 		COMSIG_MOB_ANTAGONIST_REMOVED,
 	))
+	owner.remove_traits(list(
+		TRAIT_BADDNA,
+		TRAIT_CHUNKYFINGERS,
+		TRAIT_NOBLOOD,
+		TRAIT_NOGUNS,
+		TRAIT_UNKNOWN_VOICE,
+	), TRAIT_STATUS_EFFECT(id))
 	owner.mind?.remove_antag_datum(/datum/antagonist/cult)
+	owner.set_blood_volume(owner.default_blood_volume * 0.33)
 
 /datum/status_effect/ghoul/cult/proc/mind_initialized(...)
 	SIGNAL_HANDLER
