@@ -516,15 +516,34 @@
 		return FALSE
 	return TRUE
 
+/// Validates a defenestration "attempt" for CanPass
+#define VALID_DEFENESTRATION(window, defenestrating, border_dir) ((window.fulltile || border_dir == window.dir || border_dir == REVERSE_DIR(window.dir)) && window.can_defenestrate(defenestrating))
+
 /// Allows mobs being defenestrated to pass through the window (i.e. don't bump it)
 /obj/structure/window/proc/allow_throw(datum/source, atom/mover, border_dir)
 	SIGNAL_HANDLER
 
-	if((fulltile || border_dir == dir) && can_defenestrate(mover))
-		if(locate(/obj/structure/grille) in loc)
-			return NONE
+	if(VALID_DEFENESTRATION(src, mover, border_dir))
+		// if there is another obstacle (like a grille) under the window,
+		// we can't allow the mob to pass through. in this event
+		// defenestration is handled in hitby which requires bump
+		for(var/atom/movable/other_thing in loc)
+			if(other_thing == src)
+				continue
+			// let's not cause an infinite loop between two windows
+			if(istype(other_thing, /obj/structure/window))
+				var/obj/structure/window/other_window = other_thing
+				if(!VALID_DEFENESTRATION(other_window, mover, border_dir))
+					return NONE
+				continue
+			if(!other_thing.CanPass(mover, border_dir))
+				return NONE
+		// but if there's no other obstacles, i.e. we're a freestanding window,
+		// we can allow the mob to fly through instead of interrupting its trajectory
 		return COMSIG_COMPONENT_PERMIT_PASSAGE
 	return NONE
+
+#undef VALID_DEFENESTRATION
 
 /// If we are allowed to enter the turf while being defenestrated then blow up the window
 /obj/structure/window/proc/on_entered(datum/source, atom/arrived, atom/old_loc)
@@ -551,8 +570,8 @@
 		if(grille && prob(66))
 			continue
 
-		defenestrated.apply_damage(pick(4, 8), BRUTE, part, blocked = min(ARMOR_MAX_BLOCK, defenestrated.getarmor(part, MELEE)), sharpness = SHARP_POINTY, wound_bonus = 4, exposed_wound_bonus = 8, attacking_item = (length(shards) ? shards[1] : "glass"))
-		if(prob(25 * length(shards)) && shards[1].force_embed(defenestrated, part))
+		defenestrated.apply_damage(pick(4, 8), BRUTE, part, blocked = min(ARMOR_MAX_BLOCK, defenestrated.getarmor(part, MELEE)), sharpness = SHARP_POINTY, wound_bonus = 4, exposed_wound_bonus = 8, attacking_item = (shards.len ? shards[1] : "glass"))
+		if(prob(25 * shards.len) && shards[1].force_embed(defenestrated, part))
 			shards -= shards[1]
 
 	if(grille)
