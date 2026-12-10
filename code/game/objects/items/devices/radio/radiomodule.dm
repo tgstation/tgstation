@@ -21,7 +21,7 @@
 
 /obj/item/translator_module/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
-	if(loc != owner)
+	if(owner && loc != owner)
 		on_uninstalled()
 		owner = null
 	if(istype(loc, /obj/item/radio))
