@@ -189,7 +189,7 @@
 	tick = json_decode(controller.in_flight_request.body)
 	TEST_ASSERT_EQUAL(length(tick["events"]), 1, "A delivered PDA DM must reach the next agent tick")
 	event = tick["events"][1]
-	TEST_ASSERT_EQUAL(event["type"], "pda", "PDA receipt must use an existing v1 untrusted notification")
+	TEST_ASSERT_EQUAL(event["type"], "pda", "PDA receipt must use a private PDA event")
 	TEST_ASSERT_EQUAL(event["text"], "PDA message: [request_text]", "The tick must identify the incoming communication as a PDA message")
 	TEST_ASSERT_EQUAL(event["source"], pda.saved_identification, "PDA identity must use the displayed imprint, not a radio voice")
 	TEST_ASSERT_EQUAL(event["ref"], REF(messenger), "Receipt must expose the current public messenger reply address")
