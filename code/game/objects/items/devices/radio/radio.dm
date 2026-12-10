@@ -70,6 +70,9 @@
 	///makes anyone who is talking through this anonymous.
 	var/anonymize = FALSE
 
+	/// The translator module we have installed.
+	var/obj/item/translator_module/moduleslot = null
+
 	/// Encryption key handling
 	var/obj/item/encryptionkey/keyslot
 	/// Flags for which "special" radio networks should be accessible
@@ -106,6 +109,9 @@
 	if(ispath(keyslot))
 		keyslot = new keyslot(src)
 		recalculateChannels()
+	if(ispath(moduleslot))
+		moduleslot = new moduleslot(src)
+		moduleslot.forceMove(src) //lol
 
 	perform_update_icon = FALSE
 	set_listening(listening)
@@ -497,6 +503,27 @@
 	data["subspaceSwitchable"] = subspace_switchable
 	data["headset"] = FALSE
 
+	if(moduleslot)
+		var/list/speak_languages = list()
+		var/list/hear_languages = list()
+		var/datum/language_holder/module_languages = moduleslot.get_language_holder()
+		for(var/datum/language/language_type as anything in module_languages.spoken_languages | module_languages.understood_languages)
+			var/list/reference_list = list(
+				"name" = language_type::name,
+				"icon" = language_type::icon,
+				"icon_state" = language_type::icon_state,
+			)
+			if(language_type in module_languages.understood_languages) // speak languages
+				speak_languages += list(reference_list.Copy())
+			if(language_type in module_languages.spoken_languages) // hear languages
+				hear_languages += list(reference_list.Copy())
+
+		data["speakLanguages"] = speak_languages
+		data["hearLanguages"] = hear_languages
+
+		data["currentSpeakLanguage"] = moduleslot.selected_outgoing::name
+		data["currentHearLanguage"] = moduleslot.selected_incoming::name
+
 	return data
 
 /obj/item/radio/ui_act(action, params, datum/tgui/ui)
@@ -534,6 +561,20 @@
 		if("broadcast")
 			set_broadcasting(!broadcasting)
 			. = TRUE
+		if("translator_hear")
+			var/language_name = params["language"]
+			var/datum/language/found_language
+			var/datum/language_holder/holder = moduleslot?.get_language_holder()
+			for(var/datum/language/language_type as anything in holder?.spoken_languages)
+				if(language_type::name == language_name)
+					found_language = language_type
+					break
+			if(!found_language)
+				return
+			moduleslot.selected_incoming = found_language
+			. = TRUE
+		if("translator_speak")
+			;
 		if("channel")
 			var/channel = params["channel"]
 			if(!(channel in channels))
@@ -559,10 +600,14 @@
 	. = ..()
 	if (frequency && in_range(src, user))
 		. += span_notice("It is set to broadcast over the [span_radio("[frequency/10]")] frequency.")
+
 	if (unscrewed)
 		. += span_notice("It can be attached and modified.")
 	else
 		. += span_notice("It cannot be modified or attached.")
+
+	if(moduleslot)
+		. += span_notice("A translation module is installed.")
 
 /obj/item/radio/update_overlays()
 	. = ..()
@@ -578,6 +623,8 @@
 		return screwdriver_act(user, tool)
 	if(istype(tool, /obj/item/encryptionkey))
 		return install_key(user, tool)
+	if(istype(tool, /obj/item/translator_module))
+		return install_module(user, tool)
 	return NONE
 
 /obj/item/radio/screwdriver_act_secondary(mob/living/user, obj/item/tool)
@@ -616,15 +663,19 @@
 		if(!QDELING(src))
 			recalculateChannels()
 
+	if(gone == moduleslot)
+		moduleslot = null
+
 /// Attempts to put all keys in the radio into the user's hands
 /// Returns a list of the removed keys
 /obj/item/radio/proc/remove_keys(mob/living/user)
 	. = list()
-	if(!keyslot)
-		return
-
-	. += keyslot
-	user.put_in_hands(keyslot) // null via Exited
+	if(keyslot)
+		. += keyslot
+		user.put_in_hands(keyslot) // null via Exited
+	if(moduleslot)
+		. += moduleslot
+		user.put_in_hands(moduleslot) // null via Exited
 
 /// Attempts to install the given encryption key into the radio
 /obj/item/radio/proc/install_key(mob/living/user, obj/item/encryptionkey/key)
@@ -643,6 +694,20 @@
 	recalculateChannels()
 	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
 	loc.balloon_alert(user, "encryption key installed")
+	return ITEM_INTERACT_SUCCESS
+
+/obj/item/radio/proc/install_module(mob/living/user, obj/item/translator_module/module)
+	if(moduleslot)
+		balloon_alert(user, "cannot hold another module!")
+		return ITEM_INTERACT_BLOCKING
+
+	if(!user.transferItemToLoc(module, src))
+		balloon_alert(user, "cannot install!")
+		return ITEM_INTERACT_BLOCKING
+
+	moduleslot = module
+	playsound(src, 'sound/machines/click.ogg', 50, TRUE)
+	balloon_alert(user, "translation module installed")
 	return ITEM_INTERACT_SUCCESS
 
 /obj/item/radio/emp_act(severity)

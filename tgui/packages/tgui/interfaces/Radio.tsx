@@ -2,6 +2,9 @@ import { map } from 'es-toolkit/compat';
 import {
   Box,
   Button,
+  DmIcon,
+  Dropdown,
+  Icon,
   LabeledList,
   NumberInput,
   Section,
@@ -13,6 +16,12 @@ import type { BooleanLike } from 'tgui-core/react';
 import { useBackend } from '../backend';
 import { RADIO_CHANNELS } from '../constants';
 import { Window } from '../layouts';
+
+type LanguageData = {
+  name: string;
+  icon: string;
+  icon_state: string;
+};
 
 type RadioData = {
   freqlock: BooleanLike;
@@ -26,6 +35,47 @@ type RadioData = {
   subspace: BooleanLike;
   subspaceSwitchable: BooleanLike;
   channels: Record<string, BooleanLike>;
+  speakLanguages: LanguageData[];
+  hearLanguages: LanguageData[];
+  currentSpeakLanguage: string;
+  currentHearLanguage: string;
+};
+
+const LanguageSelection = (props: {
+  enabled: BooleanLike;
+  current: LanguageData | undefined;
+  languages: LanguageData[];
+  onSelected: (language: string) => void;
+}) => {
+  const { enabled, current, languages, onSelected } = props;
+  return (
+    <Dropdown
+      disabled={!enabled}
+      selected={current?.name}
+      options={languages?.map((language) => language.name)}
+      onSelected={onSelected}
+      displayText={
+        current ? (
+          <>
+            <DmIcon
+              icon={current?.icon ?? ''}
+              icon_state={current?.icon_state ?? ''}
+              mr={1}
+            />
+            <Box inline={true}>{current.name}</Box>
+          </>
+        ) : (
+          <>
+            <Icon mr={1} name="ban" inline={true} />
+            <Box inline={true}>Nothing</Box>
+          </>
+        )
+      }
+      noChevron={true}
+      width={'min-width'}
+      menuWidth={'10rem'}
+    />
+  );
 };
 
 export const Radio = (props) => {
@@ -41,6 +91,10 @@ export const Radio = (props) => {
     useCommand,
     subspace,
     subspaceSwitchable,
+    speakLanguages,
+    hearLanguages,
+    currentSpeakLanguage,
+    currentHearLanguage,
   } = data;
   const tunedChannel = RADIO_CHANNELS.find(
     (channel) => channel.freq === frequency,
@@ -50,12 +104,24 @@ export const Radio = (props) => {
     status: !!value,
   }));
   // Calculate window height
-  let height = 105;
+  let height = 155;
   if (channels.length > 0) {
     height += channels.length * 25 + 8;
-  } else if (subspace) {
+  }
+  if (subspace) {
     height += 24;
   }
+  if (command) {
+    height += 24;
+  }
+
+  const speakLanguage = speakLanguages?.find(
+    (data) => data.name === currentSpeakLanguage,
+  );
+  const hearLanguage = hearLanguages?.find(
+    (data) => data.name === currentHearLanguage,
+  );
+
   return (
     <Window width={330} height={height}>
       <Window.Content>
@@ -91,38 +157,72 @@ export const Radio = (props) => {
               )}
             </LabeledList.Item>
             <LabeledList.Item label="Audio">
-              <Button
-                textAlign="center"
-                width="37px"
-                icon={listening ? 'volume-up' : 'volume-mute'}
-                selected={listening}
-                onClick={() => act('listen')}
-              />
-              <Button
-                textAlign="center"
-                width="37px"
-                icon={broadcasting ? 'microphone' : 'microphone-slash'}
-                selected={broadcasting}
-                onClick={() => act('broadcast')}
-              />
-              {!!command && (
-                <Button
-                  ml={1}
-                  icon="bullhorn"
-                  selected={useCommand}
-                  content={`High volume ${useCommand ? 'ON' : 'OFF'}`}
-                  onClick={() => act('command')}
-                />
-              )}
-              {!!subspaceSwitchable && (
-                <Button
-                  ml={1}
-                  icon="bullhorn"
-                  selected={subspace}
-                  content={`Subspace Tx ${subspace ? 'ON' : 'OFF'}`}
-                  onClick={() => act('subspace')}
-                />
-              )}
+              <Stack my={1} direction="column">
+                <Stack.Item>
+                  <Stack>
+                    <Stack.Item>
+                      <Button
+                        textAlign="center"
+                        icon={listening ? 'volume-up' : 'volume-mute'}
+                        selected={listening}
+                        onClick={() => act('listen')}
+                      />
+                    </Stack.Item>
+                    <Stack.Item>
+                      <LanguageSelection
+                        enabled={listening && hearLanguages?.length > 1}
+                        current={hearLanguage}
+                        languages={hearLanguages}
+                        onSelected={(val) =>
+                          act('translator_hear', { language: val })
+                        }
+                      />
+                    </Stack.Item>
+                  </Stack>
+                </Stack.Item>
+                <Stack.Item>
+                  <Stack align="center">
+                    <Stack.Item>
+                      <Button
+                        textAlign="center"
+                        icon={broadcasting ? 'microphone' : 'microphone-slash'}
+                        selected={broadcasting}
+                        onClick={() => act('broadcast')}
+                      />
+                    </Stack.Item>
+                    <Stack.Item>
+                      <LanguageSelection
+                        enabled={speakLanguages?.length > 1}
+                        current={speakLanguage}
+                        languages={speakLanguages}
+                        onSelected={(val) =>
+                          act('translator_speak', { language: val })
+                        }
+                      />
+                    </Stack.Item>
+                  </Stack>
+                </Stack.Item>
+                <Stack.Item>
+                  {!!command && (
+                    <Button
+                      icon="bullhorn"
+                      selected={useCommand}
+                      content={`High volume ${useCommand ? 'ON' : 'OFF'}`}
+                      onClick={() => act('command')}
+                    />
+                  )}
+                </Stack.Item>
+                <Stack.Item>
+                  {!!subspaceSwitchable && (
+                    <Button
+                      icon="wifi"
+                      selected={subspace}
+                      content={`Subspace Tx ${subspace ? 'ON' : 'OFF'}`}
+                      onClick={() => act('subspace')}
+                    />
+                  )}
+                </Stack.Item>
+              </Stack>
             </LabeledList.Item>
             {(!!subspace || channels.length > 0) && (
               <LabeledList.Item label="Channels">

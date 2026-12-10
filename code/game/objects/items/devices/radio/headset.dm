@@ -34,6 +34,7 @@ GLOBAL_LIST_INIT(channel_tokens, list(
 	pickup_sound = /datum/sound_effect/headset_pickup
 	drop_sound = 'sound/items/handling/headset/headset_drop1.ogg'
 	sound_vary = TRUE
+	moduleslot = /obj/item/translator_module
 	var/obj/item/encryptionkey/keyslot2 = null
 
 	// headset is too small to display overlays

@@ -768,8 +768,8 @@ GAME_VERB_SRC(/obj/item, move_to_top, oview(1), "Move To Top", null)
 	SHOULD_CALL_PARENT(TRUE)
 	PROTECTED_PROC(TRUE)
 	visual_equipped(user, slot, initial)
-	SEND_SIGNAL(src, COMSIG_ITEM_EQUIPPED, user, slot)
-	SEND_SIGNAL(user, COMSIG_MOB_EQUIPPED_ITEM, src, slot)
+	SEND_SIGNAL(src, COMSIG_ITEM_EQUIPPED, user, slot, initial)
+	SEND_SIGNAL(user, COMSIG_MOB_EQUIPPED_ITEM, src, slot, initial)
 
 	// Give out actions our item has to people who equip it.
 	for(var/datum/action/action as anything in actions)
