@@ -484,7 +484,7 @@
 	if(HAS_TRAIT(item_dropping, TRAIT_NODROP) && !force)
 		return FALSE
 
-	if(HAS_TRAIT(src, TRAIT_NO_FORCED_DROP) && (item_dropping in held_items) && !force && !willing)
+	if(HAS_TRAIT(src, TRAIT_NO_INVOLUNTARY_DROP) && (item_dropping in held_items) && !force && !willing)
 		return FALSE
 
 	if((SEND_SIGNAL(item_dropping, COMSIG_ITEM_PRE_UNEQUIP, force, newloc, no_move, invdrop, silent) & COMPONENT_ITEM_BLOCK_UNEQUIP) && !force)

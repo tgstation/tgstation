@@ -173,8 +173,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_AIRLOCK_SHOCKIMMUNE "airlock_shock_immunity"
 /// Is this atom being actively shocked? Used to prevent repeated shocks.
 #define TRAIT_BEING_SHOCKED "shocked"
-/// Can't be forced to drop items, can still drop them willingly
-#define TRAIT_NO_FORCED_DROP "no_forced_drop"
+/// Can't be disarmed, can still drop items willingly. Still affected by forced drops.
+#define TRAIT_NO_INVOLUNTARY_DROP "no_involuntary_drop"
 #define TRAIT_STABLEHEART "stable_heart"
 /// Prevents you from leaving your corpse
 #define TRAIT_CORPSELOCKED "corpselocked"

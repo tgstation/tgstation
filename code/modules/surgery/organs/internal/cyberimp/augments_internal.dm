@@ -106,7 +106,7 @@
 	icon_state = "brain_implant_antidrop"
 	custom_materials = list(/datum/material/iron = SHEET_MATERIAL_AMOUNT * 0.6, /datum/material/glass = SHEET_MATERIAL_AMOUNT * 0.6, /datum/material/silver = SMALL_MATERIAL_AMOUNT * 4, /datum/material/gold = SMALL_MATERIAL_AMOUNT * 4)
 	slot = ORGAN_SLOT_BRAIN_CEREBELLUM
-	organ_traits = list(TRAIT_NO_FORCED_DROP)
+	organ_traits = list(TRAIT_NO_INVOLUNTARY_DROP)
 
 /obj/item/organ/cyberimp/brain/anti_drop/emp_act(severity)
 	. = ..()
