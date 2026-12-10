@@ -1508,7 +1508,7 @@ GAME_VERB_PROC(/mob/living, mob_sleep, "Sleep", null)
 		Robot.notify_ai(AI_NOTIFICATION_NEW_BORG)
 	else
 		for(var/obj/item/item in src)
-			if(!dropItemToGround(item))
+			if(!dropItemToGround(item, willing = TRUE))
 				if(!(item.item_flags & ABSTRACT))
 					qdel(item)
 				continue

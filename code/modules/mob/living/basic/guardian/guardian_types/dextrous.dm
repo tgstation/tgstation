@@ -54,7 +54,7 @@
 
 // Bullshit related to having a fake pocket begins here
 
-/mob/living/basic/guardian/dextrous/doUnEquip(obj/item/item_dropping, force, newloc, no_move, invdrop = TRUE, silent = FALSE)
+/mob/living/basic/guardian/dextrous/doUnEquip(obj/item/item_dropping, force, newloc, no_move, invdrop = TRUE, silent = FALSE, willing = FALSE)
 	. = ..()
 	if (!.)
 		return FALSE

@@ -139,7 +139,7 @@
 	var/desired_hand_index = bodypart_owner.held_index
 	var/obj/item/interfering_item = owner.get_item_for_held_index(desired_hand_index)
 	if(interfering_item)
-		if(!owner.dropItemToGround(interfering_item))
+		if(!owner.dropItemToGround(interfering_item, willing = TRUE))
 			to_chat(owner, span_warning("[interfering_item] prevents you from using [src]!"))
 			return
 		to_chat(owner, span_notice("You drop [interfering_item] to activate [src]."))

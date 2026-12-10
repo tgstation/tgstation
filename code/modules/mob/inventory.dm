@@ -372,10 +372,10 @@
  * Returns a list of all dropped held items.
  * If none were dropped, returns an empty list.
  */
-/mob/proc/drop_all_held_items()
+/mob/proc/drop_all_held_items(willing = FALSE)
 	. = list()
 	for(var/obj/item/I in held_items)
-		. |= dropItemToGround(I)
+		. |= dropItemToGround(I, willing = willing)
 	. -= null
 
 //Here lie drop_from_inventory and before_item_take, already forgotten and not missed.
@@ -406,7 +406,7 @@
  * * If it was, returns the item.
  * If the item can be dropped, it will be forceMove()'d to the ground and the turf's Entered() will be called.
 */
-/mob/proc/dropItemToGround(obj/item/to_drop, force = FALSE, silent = FALSE, invdrop = TRUE)
+/mob/proc/dropItemToGround(obj/item/to_drop, force = FALSE, silent = FALSE, invdrop = TRUE, willing = FALSE)
 	if(isnull(to_drop))
 		return
 
@@ -415,7 +415,7 @@
 	if(!(to_drop.item_flags & NO_PIXEL_RANDOM_DROP))
 		x_offset += rand(-6, 6)
 		y_offset += rand(-6, 6)
-	if(!transfer_item_to_turf(to_drop, drop_location(), x_offset, y_offset, force, silent, invdrop))
+	if(!transfer_item_to_turf(to_drop, drop_location(), x_offset, y_offset, force, silent, invdrop, willing))
 		return
 
 	return to_drop
@@ -429,9 +429,10 @@
 	force = FALSE,
 	silent = FALSE,
 	drop_item_inventory = TRUE,
+	willing = TRUE,
 )
 	SEND_SIGNAL(src, COMSIG_MOB_DROPPING_ITEM)
-	if(!doUnEquip(to_transfer, force, new_loc, no_move = FALSE, invdrop = drop_item_inventory, silent = silent))
+	if(!doUnEquip(to_transfer, force, new_loc, no_move = FALSE, invdrop = drop_item_inventory, silent = silent, willing = willing))
 		return FALSE
 	if(QDELETED(to_transfer)) // Some items may get deleted upon getting unequipped.
 		return FALSE
@@ -441,8 +442,8 @@
 	return TRUE
 
 //for when the item will be immediately placed in a loc other than the ground
-/mob/proc/transferItemToLoc(obj/item/I, newloc = null, force = FALSE, silent = TRUE, animated = null)
-	. = doUnEquip(I, force, newloc, FALSE, silent = silent)
+/mob/proc/transferItemToLoc(obj/item/I, newloc = null, force = FALSE, silent = TRUE, animated = null, willing = TRUE)
+	. = doUnEquip(I, force, newloc, FALSE, silent = silent, willing = willing)
 	if(!.)
 		return
 	// This proc wears a lot of hats for moving items around in different ways,
@@ -457,8 +458,8 @@
 //visibly unequips I but it is NOT MOVED AND REMAINS IN SRC, newloc is for signal handling checks only which hints where you want to move the object after removal
 //item MUST BE FORCEMOVE'D OR QDEL'D
 
-/mob/proc/temporarilyRemoveItemFromInventory(obj/item/item_dropping, force = FALSE, idrop = TRUE, atom/newloc = src)
-	return doUnEquip(item_dropping, force, newloc, TRUE, idrop, silent = TRUE)
+/mob/proc/temporarilyRemoveItemFromInventory(obj/item/item_dropping, force = FALSE, willing = FALSE, idrop = TRUE, atom/newloc = src)
+	return doUnEquip(item_dropping, force, newloc, TRUE, idrop, silent = TRUE, willing = TRUE)
 
 /**
  * ## doUnEquip
@@ -473,13 +474,17 @@
  * no_move - if the item is just gonna be immediately moved afterward
  * invdrop - Arg passed to signals, prevents stuff in pockets dropping. Only set to false if it's going to immediately be replaced
  * silent - Arg passed to dropped() and signals, muting things like drop sound.
+ * willing - If the drop was intentionally caused by the mob (for the purposes of feedback text and drop immunity) OR if the item would be otherwise destroyed.
  */
-/mob/proc/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop = TRUE, silent = FALSE)
+/mob/proc/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop = TRUE, silent = FALSE, willing = TRUE)
 	PROTECTED_PROC(TRUE)
 	if(!item_dropping) //If there's nothing to drop, the drop is automatically successful. If(unEquip) should generally be used to check for TRAIT_NODROP.
 		return TRUE
 
 	if(HAS_TRAIT(item_dropping, TRAIT_NODROP) && !force)
+		return FALSE
+
+	if(HAS_TRAIT(src, TRAIT_NO_INVOLUNTARY_DROP) && (item_dropping in held_items) && !force && !willing)
 		return FALSE
 
 	if((SEND_SIGNAL(item_dropping, COMSIG_ITEM_PRE_UNEQUIP, force, newloc, no_move, invdrop, silent) & COMPONENT_ITEM_BLOCK_UNEQUIP) && !force)
@@ -802,7 +807,7 @@ GAME_VERB_HIDDEN(/mob, quick_equip, "quick-equip")
 
 	var/list/all_gear = get_all_gear(INCLUDE_ACCESSORIES, recursive = FALSE)
 	for(var/obj/item/item in all_gear)
-		if(dropItemToGround(item, force))
+		if(dropItemToGround(item, force, willing = del_on_drop))
 			if(QDELETED(item)) //DROPDEL can cause this item to be deleted
 				continue
 			if(del_on_drop)

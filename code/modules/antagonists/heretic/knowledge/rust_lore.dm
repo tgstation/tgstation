@@ -224,6 +224,7 @@
 		TRAIT_SLEEPIMMUNE,
 		TRAIT_STUNIMMUNE,
 		TRAIT_UNBOTHERED_BY_RADIATION,
+		TRAIT_NO_INVOLUNTARY_DROP,
 	)
 
 /datum/heretic_knowledge/ultimate/rust_final/on_research(mob/user, datum/antagonist/heretic/our_heretic)
