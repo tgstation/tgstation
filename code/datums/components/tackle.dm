@@ -507,12 +507,6 @@
 		var/obj/machinery/vending/darth_vendor = hit
 		darth_vendor.tilt(user, 100)
 		return
-	else if(istype(hit, /obj/structure/window))
-		var/obj/structure/window/W = hit
-		splatWindow(user, W)
-		if(QDELETED(W))
-			return COMPONENT_MOVABLE_IMPACT_NEVERMIND
-		return
 
 	var/oopsie_mod = 0
 	var/danger_zone = (speed - 1) * 13 // for every extra speed we have over 1, take away 13 of the safest chance
@@ -607,34 +601,6 @@
 	tackling = FALSE
 	QDEL_NULL(tackle_ref)
 	UnregisterSignal(parent, COMSIG_MOVABLE_MOVED)
-
-///A special case for splatting for handling windows
-/datum/component/tackler/proc/splatWindow(mob/living/carbon/user, obj/structure/window/windscreen_casualty)
-	playsound(user, 'sound/effects/glass/Glasshit.ogg', 140, TRUE)
-
-	if(windscreen_casualty.type in list(/obj/structure/window, /obj/structure/window/fulltile, /obj/structure/window/unanchored, /obj/structure/window/fulltile/unanchored)) // boring unreinforced windows
-		for(var/i in 1 to speed)
-			var/obj/item/shard/shard = new /obj/item/shard(get_turf(user))
-			var/datum/embedding/embed = shard.get_embed()
-			embed.embed_chance = 100
-			embed.ignore_throwspeed_threshold = TRUE
-			embed.impact_pain_mult = 1
-			user.hitby(shard, skipcatch = TRUE, hitpush = FALSE)
-			embed.embed_chance = initial(embed.embed_chance)
-			embed.ignore_throwspeed_threshold = initial(embed.ignore_throwspeed_threshold)
-			embed.impact_pain_mult = initial(embed.impact_pain_mult)
-		windscreen_casualty.atom_destruction()
-		user.adjust_stamina_loss(10 * speed)
-		user.Paralyze(3 SECONDS)
-		user.visible_message(span_danger("[user] smacks into [windscreen_casualty] and shatters it, shredding [user.p_them()]self with glass!"), span_userdanger("You smacks into [windscreen_casualty] and shatter it, shredding yourself with glass!"))
-
-	else
-		user.visible_message(span_danger("[user] smacks into [windscreen_casualty] like a bug!"), span_userdanger("You smacks into [windscreen_casualty] like a bug!"))
-		user.Paralyze(1 SECONDS)
-		user.Knockdown(3 SECONDS)
-		windscreen_casualty.take_damage(30 * speed)
-		user.adjust_stamina_loss(10 * speed, updating_stamina=FALSE)
-		user.adjust_brute_loss(5 * speed)
 
 /datum/component/tackler/proc/delayedSmash(obj/structure/window/windscreen_casualty)
 	if(windscreen_casualty)
