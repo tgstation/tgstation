@@ -112,11 +112,11 @@
 	message_admins("[ADMIN_LOOKUPFLW(user)] created a ghoul, [ADMIN_LOOKUPFLW(victim)].")
 
 	victim.apply_status_effect(
-		/datum/status_effect/ghoul,
+		/datum/status_effect/ghoul/heretic,
 		GHOUL_MAX_HEALTH,
-		user.mind,
 		CALLBACK(src, PROC_REF(apply_to_ghoul)),
 		CALLBACK(src, PROC_REF(remove_from_ghoul)),
+		user.mind,
 	)
 
 /// Callback for the ghoul status effect - Tracking all of our ghouls
@@ -195,11 +195,11 @@
 	message_admins("[ADMIN_LOOKUPFLW(user)] created a voiceless dead, [ADMIN_LOOKUPFLW(victim)].")
 
 	victim.apply_status_effect(
-		/datum/status_effect/ghoul,
+		/datum/status_effect/ghoul/heretic,
 		MUTE_MAX_HEALTH,
-		user.mind,
 		CALLBACK(src, PROC_REF(apply_to_ghoul)),
 		CALLBACK(src, PROC_REF(remove_from_ghoul)),
+		user.mind,
 	)
 
 /// Callback for the ghoul status effect - Tracks all of our ghouls and applies effects

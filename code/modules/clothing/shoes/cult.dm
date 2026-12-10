@@ -12,10 +12,3 @@
 /obj/item/clothing/shoes/cult/alt
 	name = "\improper Nar'Sian invoker boots"
 	icon_state = "cultalt"
-
-/obj/item/clothing/shoes/cult/alt/ghost
-	item_flags = parent_type::item_flags | DROPDEL
-
-/obj/item/clothing/shoes/cult/alt/ghost/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, CULT_TRAIT)

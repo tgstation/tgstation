@@ -35,7 +35,7 @@
 
 	var/datum/action/innate/cult/comm/communion = new(owner)
 	communion.Grant(current)
-	if(ishuman(current))
+	if(ishuman(current) && !current.has_status_effect(/datum/status_effect/ghoul/cult))
 		var/datum/action/innate/cult/blood_magic/magic = new(owner)
 		magic.Grant(current)
 
