@@ -168,16 +168,6 @@
 		qdel(src)
 		return ITEM_INTERACT_SUCCESS
 
-/obj/structure/reflector/proc/rotate(mob/user)
-	if (!can_rotate || admin)
-		to_chat(user, span_warning("The rotation is locked!"))
-		return FALSE
-	var/new_angle = tgui_input_number(user, "New angle for primary reflection face", "Reflector Angle", rotation_angle, 360)
-	if(isnull(new_angle) || QDELETED(user) || QDELETED(src) || !usr.can_perform_action(src, FORBID_TELEKINESIS_REACH))
-		return FALSE
-	set_angle(SIMPLIFY_DEGREES(new_angle))
-	return TRUE
-
 //TYPES OF REFLECTORS, SINGLE, DOUBLE, BOX
 
 //SINGLE

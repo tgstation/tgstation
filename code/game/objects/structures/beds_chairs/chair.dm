@@ -139,6 +139,11 @@
 	setDir(turn(dir,-90))
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
+/obj/structure/chair/attack_tk_secondary(mob/user)
+	if(!anchored || has_buckled_mobs() || !isturf(user.loc))
+		return ..()
+	make_item()
+	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /obj/structure/chair/proc/handle_rotation(direction)
 	handle_layer()
@@ -355,15 +360,15 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool, 0)
 		return
 
 	user.visible_message(span_notice("[user] grabs \the [src.name]."), span_notice("You grab \the [src.name]."))
+	user.put_in_hands(make_item())
+
+/obj/structure/chair/proc/make_item()
 	var/obj/item/chair_item = new item_chair(loc)
 	chair_item.set_custom_materials(custom_materials)
 	TransferComponents(chair_item)
 	chair_item.update_integrity(get_integrity())
-	user.put_in_hands(chair_item)
 	qdel(src)
-
-/obj/structure/chair/user_buckle_mob(mob/living/M, mob/user, check_loc = TRUE)
-	return ..()
+	return chair_item
 
 /obj/structure/chair/stool/bar
 	name = "bar stool"
@@ -432,7 +437,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/chair/stool/bar, 0)
 	plant(user)
 
 /obj/item/chair/proc/plant(mob/user)
-	var/turf/turf = user.loc
+	var/turf/turf = user.is_holding(src) ? user.loc : loc
 	if(!istype(turf) || isgroundlessturf(turf))
 		to_chat(user, span_warning("You need ground to plant this on!"))
 		return

@@ -484,6 +484,9 @@ GLOBAL_VAR_INIT(disposals_animals_spawned, 0)
 	if(!mounted_tagger)
 		balloon_alert(user, "no destination tagger!")
 		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+	if(!IsReachableBy(user))
+		balloon_alert(user, "destination tagger out of reach!")
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
 	if(!user.put_in_hands(mounted_tagger))
 		balloon_alert(user, "destination tagger falls!")
 		mounted_tagger = null

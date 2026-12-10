@@ -400,7 +400,7 @@
 
 /obj/machinery/smartfridge/ui_act(action, params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(. || !ui.user.can_perform_action(src, FORBID_TELEKINESIS_REACH))
+	if(. || !ui.user.can_perform_action(src))
 		return
 
 	var/mob/living_mob = ui.user
@@ -416,6 +416,7 @@
 				to_chat(living_mob, span_warning("[src] does not respect your authority!"))
 				return TRUE
 
+			var/reachable = IsReachableBy(living_mob)
 			for(var/obj/item/dispensed_item in contents)
 				if(amount <= 0)
 					break
@@ -425,7 +426,7 @@
 				if(dispensed_item in component_parts)
 					CRASH("Attempted removal of [dispensed_item] component_part from smartfridge via smartfridge interface.")
 				//dispense the item
-				if(!living_mob.put_in_hands(dispensed_item))
+				if(!reachable || !living_mob.put_in_hands(dispensed_item))
 					dispensed_item.forceMove(drop_location())
 					adjust_item_drop_location(dispensed_item)
 				use_energy(active_power_usage)
