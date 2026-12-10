@@ -44,76 +44,94 @@ GLOBAL_PROTECT(native_refscanner)
 	var/hidden = text2num(call_ext(path, "refscanner_get_hidden_count")())
 	if(hidden)
 		log_reftracker("[hidden] row(s) hidden by the native refscanner ignore rules")
-	var/list/findings = json_decode(call_ext(path, "refscanner_get_findings_json")() || "\[\]")
-	if(!length(findings))
+	var/list/found_paths = _refscanner_paths(json_decode(call_ext(path, "refscanner_get_findings_json")() || "\[\]"))
+	if(!length(found_paths))
 		log_reftracker("Native refscanner found no references to a [type] [text_ref(src)].")
-	for(var/list/entry in findings)
-		log_reftracker("Found [type] [text_ref(src)] in [_refscanner_fmt_entry(entry)]")
+	for(var/found_path in found_paths)
+		log_reftracker("Found [type] [text_ref(src)] in [found_path]")
 	log_reftracker("Completed native search for references to a [type].")
 	return TRUE
 
-/proc/_refscanner_fmt_entry(list/entry)
-	var/kind = entry["holder_kind"]
-	switch(kind)
-		if("list")
-			return "list #[entry["list_id"]] \[index [entry["index"]]\] (len=[entry["length"]], refs=[entry["ref_count"]])"
-
-		if("list_assoc_value")
-			return "list #[entry["list_id"]] (assoc value) (len=[entry["length"]], refs=[entry["ref_count"]])"
-
-		if("list_key")
-			var/folded = entry["folded_vector_rows"]
-			var/extra = folded > 1 ? " in [folded] element slots" : ""
-			return "list #[entry["list_id"]] \[key[extra]\] (len=[entry["length"]], refs=[entry["ref_count"]])"
-
-		if("alist_value")
-			return "alist #[entry["alist_id"]] (value) (len=[entry["length"]], refs=[entry["ref_count"]])"
-
-		if("alist_key")
-			return "alist #[entry["alist_id"]] \[key\] (len=[entry["length"]], refs=[entry["ref_count"]])"
-
-		if("list_owner")
-			var/owner_desc
-			var/owner_kind = entry["owner_kind"]
-			if(owner_kind == "list" || owner_kind == "alist")
-				if(entry["slot"] == "assoc_value")
-					var/key_part = entry["key"] ? " key \"[entry["key"]]\"" : ""
-					owner_desc = "[owner_kind] #[entry["holder_id"]] \[assoc value[key_part]\]"
-				else if(entry["slot"] == "key")
-					owner_desc = "alist #[entry["holder_id"]] \[key\]"
-				else
-					owner_desc = "list #[entry["holder_id"]] \[index [entry["index"]]\]"
-			else
-				owner_desc = _refscanner_fmt_holder(owner_kind, entry["holder_id"], entry["typepath"], entry["var_name"])
-			return "[owner_desc] -> [_refscanner_fmt_held(entry)]"
-
-		if("suspended_proc", "suspended_proc_list_owner")
-			var/proc_name = entry["proc_name"] || "?proc"
-			var/loc = entry["filename"] ? "[entry["filename"]]:[entry["line"]]" : "?"
-			var/slot = isnull(entry["index"]) ? ".[entry["field"]]" : "[entry["field"]]#[entry["index"]]"
-			if(kind == "suspended_proc")
-				return "sleeping proc [proc_name] [slot] @ [loc]"
-			return "sleeping proc [proc_name] [slot] @ [loc] -> [_refscanner_fmt_held(entry)]"
-
+/// Turns the scanner's findings into one readable path per reference, like `GLOB.foo["key"][2]`.
+/// The scanner reports each list on the way as its own row ("list #5 holds it", "GLOB.foo holds list #5"),
+/// so this joins those rows back together.
+/proc/_refscanner_paths(list/findings)
+	var/list/owners = list()
+	var/list/direct = list()
+	for(var/list/entry in findings)
+		var/kind = entry["holder_kind"]
+		if(kind == "list_owner" || kind == "suspended_proc_list_owner")
+			var/container = _refscanner_container(entry)
+			if(!owners[container])
+				owners[container] = list()
+			owners[container] += list(entry)
 		else
-			return _refscanner_fmt_holder(kind, entry["holder_id"], entry["typepath"], entry["var_name"])
+			direct += list(entry)
+
+	. = list()
+	for(var/list/entry in direct)
+		switch(entry["holder_kind"])
+			if("list")
+				. += _refscanner_paths_to(_refscanner_container(entry), owners, list(), "\[[entry["index"] + 1]\]")
+			if("list_assoc_value", "alist_value")
+				. += _refscanner_paths_to(_refscanner_container(entry), owners, list(), "\[?\]")
+			if("list_key", "alist_key")
+				var/folded = entry["folded_vector_rows"]
+				. += _refscanner_paths_to(_refscanner_container(entry), owners, list(), folded > 1 ? "{key x[folded]}" : "{key}")
+			if("suspended_proc")
+				. += _refscanner_proc_slot(entry)
+			else
+				. += _refscanner_holder(entry)
+
+/// Every path that leads to `container`, each with `suffix` stuck on the end.
+/// `visited` holds the containers already on this path, so a list that holds itself doesn't loop forever.
+/proc/_refscanner_paths_to(container, list/owners, list/visited, suffix)
+	if(visited[container])
+		return list("([container] cycle)[suffix]")
+	var/list/container_owners = owners[container]
+	if(!length(container_owners))
+		return list("([container] unowned?)[suffix]")
+	visited[container] = TRUE
+	. = list()
+	for(var/list/owner in container_owners)
+		var/owner_kind = owner["owner_kind"]
+		if(owner["holder_kind"] == "suspended_proc_list_owner")
+			. += _refscanner_proc_slot(owner, suffix)
+		else if(owner_kind == "list" || owner_kind == "alist")
+			var/step
+			switch(owner["slot"])
+				if("assoc_value")
+					step = owner["key"] ? "\[\"[owner["key"]]\"\]" : "\[?\]"
+				if("key")
+					step = "{key}"
+				else
+					step = "\[[owner["index"] + 1]\]"
+			. += _refscanner_paths_to("[owner_kind] #[owner["holder_id"]]", owners, visited, "[step][suffix]")
+		else
+			. += "[_refscanner_holder(owner, owner_kind)][suffix]"
+	visited -= container
 
 // list and alist ids are numbered separately, so list #7 and alist #7 are different containers
-/proc/_refscanner_fmt_held(list/entry)
+/proc/_refscanner_container(list/entry)
 	if(!isnull(entry["alist_id"]))
 		return "alist #[entry["alist_id"]]"
 	return "list #[entry["list_id"]]"
 
-/proc/_refscanner_fmt_holder(kind, holder_id, typepath, var_name)
-	var/static/list/prefixes = list(
+/// A var on something, like `(/obj/item/foo #12).bar` or `GLOB.foo`.
+/proc/_refscanner_holder(list/entry, kind)
+	kind ||= entry["holder_kind"]
+	if(kind == "global_var")
+		return entry["var_name"]
+	var/static/list/kind_names = list(
 		"atom_a" = "obj",
 		"atom_b" = "mob",
-		"global_var" = "global",
 	)
-	var/label = "[prefixes[kind] || kind] #[holder_id]"
-	if(typepath)
-		label += " ([typepath])"
-	if(var_name)
-		label += ".[var_name]"
-	return label
+	var/what = entry["typepath"] || kind_names[kind] || kind
+	return "([what] #[entry["holder_id"]]).[entry["var_name"]]"
+
+/// A slot in a sleeping proc, like `sleeping /proc/foo arg#1[2] @ code/foo.dm:12`.
+/proc/_refscanner_proc_slot(list/entry, suffix = "")
+	var/slot = isnull(entry["index"]) ? entry["field"] : "[entry["field"]]#[entry["index"]]"
+	var/where = entry["filename"] ? " @ [entry["filename"]]:[entry["line"]]" : ""
+	return "sleeping [entry["proc_name"] || "?proc"] [slot][suffix][where]"
 #endif
