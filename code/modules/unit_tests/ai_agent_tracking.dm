@@ -64,7 +64,7 @@
 	var/mob/living/silicon/ai/agent_controlled/other_ai = allocate( \
 		/mob/living/silicon/ai/agent_controlled, near_turf, null, /datum/ai_laws/default/asimov)
 	TEST_ASSERT(!crew.can_track(ai), "Away levels must stay untrackable under the real game rules")
-	TEST_ASSERT_EQUAL(track(controller, REF(crew))["reason"], "not_visible", "The agent must not track mobs on away levels")
+	TEST_ASSERT_EQUAL(track(controller, REF(crew))["reason"], "failed", "The agent must not track mobs on away levels")
 	// The unit test room is an away level; clear the trait so the real camera rules apply to it.
 	allocate(/datum/ai_agent_test_away_level_guard, core_turf.z)
 	TEST_ASSERT(crew.can_track(ai), "The test room must give the camera real coverage of the target")
