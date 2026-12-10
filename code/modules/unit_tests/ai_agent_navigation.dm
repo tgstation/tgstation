@@ -8,9 +8,6 @@
 	camera_visibility_checks++
 	return target && target != hidden_camera_turf
 
-/datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation/is_cached_camera_visible_turf(turf/target)
-	return target && target != hidden_camera_turf
-
 /datum/unit_test/ai_agent_camera_destination_deltas
 
 /datum/unit_test/ai_agent_camera_destination_deltas/Run()
@@ -110,7 +107,6 @@
 	alpha.c_tag = "Alpha"
 	alpha.network = list(ai.network)
 	var/area/test_area = get_area(core_turf)
-
 	var/list/initial_camera = controller.build_tick_camera()
 	var/list/initial_destinations = initial_camera["destinations"]
 	TEST_ASSERT_EQUAL(length(initial_destinations), 3, "Usable cameras and their area should be discoverable")
@@ -119,10 +115,15 @@
 	TEST_ASSERT_EQUAL(initial_destinations[2]["ref"], REF(test_area), "Areas should be selectable destination refs")
 	TEST_ASSERT_EQUAL(initial_destinations[2]["kind"], "area", "Area destinations should identify area refs")
 	TEST_ASSERT(!initial_camera["destinations_truncated"], "A small destination catalog must not be truncated")
+	var/found_camera = FALSE
+	for(var/list/destination as anything in initial_destinations)
+		if(destination["ref"] == REF(beta) && destination["kind"] == "camera")
+			found_camera = TRUE
+	TEST_ASSERT(found_camera, "Catalog discovery should include eligible cameras")
 	var/visibility_checks_before_catalog = controller.camera_visibility_checks
 	controller.build_tick_camera_destinations()
-	TEST_ASSERT_EQUAL(controller.camera_visibility_checks, visibility_checks_before_catalog, \
-		"Catalog discovery must not run immediate camera visibility checks")
+	TEST_ASSERT(controller.camera_visibility_checks > visibility_checks_before_catalog, \
+		"Catalog discovery should run immediate camera visibility checks")
 
 	// Rejections leave the eye where it was.
 	var/obj/machinery/camera/deleted = allocate(/obj/machinery/camera, core_turf)
