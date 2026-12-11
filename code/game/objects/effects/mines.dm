@@ -8,6 +8,8 @@
 	throwforce = 5
 	throw_range = 2
 	throw_speed = 1
+	obj_flags = CAN_BE_HIT
+	max_integrity = 30
 	/// We manually check to see if we've been triggered in case multiple atoms cross us
 	/// in the time between the mine being triggered and it actually deleting, to avoid a race condition with multiple detonations
 	VAR_FINAL/triggered = FALSE
@@ -34,6 +36,7 @@
 		COMSIG_ATOM_EXITED = PROC_REF(on_exited),
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
+	ADD_TRAIT(src, TRAIT_NO_THROW_HITPUSH, INNATE_TRAIT)
 
 	if(armed)
 		update_appearance()
@@ -107,13 +110,25 @@
 
 /obj/item/mine/dropped(mob/user, silent)
 	. = ..()
-	if(user && armed)
+	if(user && armed && prob(80))
 		triggermine(user)
 
 /obj/item/mine/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
 	. = ..()
 	if(pulledby && armed)
 		triggermine(pulledby)
+
+/obj/item/mine/throw_at(atom/target, range, speed, mob/thrower, spin, diagonals_first, datum/callback/callback, force, gentle, quickstart, throw_type_path)
+	if(armed && isturf(loc) && prob(50))
+		triggermine((thrower in loc) ? thrower : null)
+		return
+
+	return ..()
+
+/obj/item/mine/throw_impact(atom/hit_atom, datum/thrownthing/throwingdatum)
+	. = ..()
+	if(armed && isturf(loc) && prob(80))
+		triggermine(hit_atom)
 
 /// Can this mine trigger on the passed movable?
 /obj/item/mine/proc/can_trigger(atom/movable/on_who)
@@ -134,7 +149,7 @@
 /obj/item/mine/proc/on_entered(datum/source, atom/movable/arrived, atom/old_loc)
 	SIGNAL_HANDLER
 
-	if(!can_trigger(arrived))
+	if(arrived == src || !can_trigger(arrived))
 		return
 	if(instant_detonate)
 		visible_message(span_danger("[icon2html(src, viewers(src))] *click*"))
@@ -165,7 +180,7 @@
 /obj/item/mine/proc/on_exited(datum/source, atom/movable/gone, direction)
 	SIGNAL_HANDLER
 
-	if(!can_trigger(gone))
+	if(gone == src || !can_trigger(gone))
 		return
 
 	if(!foot_on_mine && gone.flags_1 & ON_BORDER_1)
@@ -182,9 +197,15 @@
 	triggermine(gone)
 	foot_on_mine = null
 
-/obj/item/mine/take_damage(damage_amount, damage_type, damage_flag, sound_effect, attack_dir)
-	. = ..()
-	triggermine()
+/obj/item/mine/atom_break(damage_flag)
+	if(prob(50) && armed)
+		triggermine()
+	return ..()
+
+/obj/item/mine/atom_destruction(damage_flag)
+	if(armed)
+		triggermine()
+	return ..()
 
 /// When something sets off a mine
 /obj/item/mine/proc/triggermine(atom/movable/triggerer)
