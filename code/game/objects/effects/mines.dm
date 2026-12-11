@@ -12,8 +12,9 @@
 	VAR_FINAL/arming = FALSE
 	/// Whether the mine is fully armed and ready to detonate
 	VAR_FINAL/armed = FALSE
-	/// If TRUE we arm immediately in init without delay
-	var/arm_on_init = FALSE
+	/// If TRUE, on mapload the mine will automatically arm itself.
+	/// For mappers to add unarmed mines to their maps
+	var/arm_on_mapload = TRUE
 	/// Who's got their foot on the mine's pressure plate
 	/// Stepping on the mine will set this to the first mob who stepped over it
 	/// The mine will not detonate via movement unless the first mob steps off of it
@@ -31,7 +32,7 @@
 
 	if(armed)
 		update_appearance(UPDATE_ICON_STATE)
-	else if(mapload || spawn_armed || arm_on_init)
+	else if((mapload && arm_on_mapload) || spawn_armed)
 		set_armed(TRUE)
 
 /obj/item/mine/examine(mob/user)

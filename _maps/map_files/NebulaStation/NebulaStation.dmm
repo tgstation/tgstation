@@ -51713,7 +51713,7 @@
 	},
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/machinery/light/small/dim/directional/south,
-/obj/effect/mine/sound/bwoink,
+/obj/item/mine/sound/bwoink,
 /turf/open/floor/bamboo,
 /area/station/maintenance/starboard/central)
 "hFG" = (
