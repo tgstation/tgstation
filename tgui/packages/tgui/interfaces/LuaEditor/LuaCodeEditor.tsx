@@ -233,10 +233,11 @@ export const LuaCodeEditor = (props: LuaCodeEditorProps) => {
 
   return (
     <div
-      ref={containerRef}
       className="LuaCodeEditor"
       onDrop={onDrop}
       onMouseDown={(event) => event.stopPropagation()}
-    />
+    >
+      <div ref={containerRef} className="LuaCodeEditor__mount" />
+    </div>
   );
 };

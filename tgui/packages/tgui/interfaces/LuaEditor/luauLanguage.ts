@@ -146,16 +146,19 @@ function readInterpString(stream: StringStream, state: LuauState): string {
   while (!stream.eol()) {
     const ch = stream.next();
     if (ch === '\\') {
+      if (stream.eol()) {
+        return 'string';
+      }
       stream.next();
     } else if (ch === '`') {
       state.inInterpString = false;
       return 'string';
     } else if (ch === '{') {
-      state.interpBraceDepth = 1;
       stream.backUp(1);
       return 'string';
     }
   }
+  state.inInterpString = false;
   return 'string';
 }
 

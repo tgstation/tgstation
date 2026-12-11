@@ -19,66 +19,143 @@ type LuaDefinitionsPayload = {
 type LuaCompletions = {
   globals: Entry[];
   members: Record<string, Entry[]>;
+  types: Record<string, Entry[]>;
+  typeNames: Entry[];
   modules: Completion[];
 };
 
 function parseDoc(rawDocs: string): string {
   return rawDocs
     .split('\n')
-    .map((line) => line.replace(/^[ \t]*---\s?/, '').trim())
+    .map((line) => line.replace(/^[ \t]*--+\s?/, '').trim())
     .filter(Boolean)
     .join('\n');
 }
 
-function parseDluau(source: string, out: LuaCompletions) {
-  const declPattern =
-    /((?:^---[^\n]*\n)*)^declare\s+(?:(function)\s+)?([A-Za-z_]\w*)(?:\s*:\s*\{([\s\S]*?)^\}|([^\n]+))/gm;
+function stripLuauAttrs(text: string): string {
+  return text.replace(/^(?:@(?:\[[^\]]*\]|[A-Za-z_]\w*)\s+)+/, '').trim();
+}
 
-  for (const match of source.matchAll(declPattern)) {
-    const [, rawDocs, isFunc, name, body, rest] = match;
+function upsertGlobal(globals: Entry[], entry: Entry) {
+  const idx = globals.findIndex((item) => item.label === entry.label);
+  if (idx >= 0) {
+    globals[idx] = entry;
+  } else {
+    globals.push(entry);
+  }
+}
+
+function parseMembers(body: string, fullOnly: boolean): Entry[] {
+  const members: Entry[] = [];
+  const memberPattern =
+    /((?:^[ \t]*--+[^\n]*\n)*)^[ \t]*(?:read\s+)?([A-Za-z_]\w*)\s*:\s*([^\n]+)/gm;
+  for (const m of body.matchAll(memberPattern)) {
+    const [, mDocs, mName, rawType] = m;
+    const mType = stripLuauAttrs(rawType.replace(/,\s*$/, '').trim());
+    const mInfo = parseDoc(mDocs);
+    const type = mType.includes('->')
+      ? mType.startsWith('(self:')
+        ? 'method'
+        : 'function'
+      : mName === mName.toUpperCase()
+        ? 'constant'
+        : 'property';
+    members.push({
+      label: mName,
+      type,
+      detail: mType,
+      info: mInfo || undefined,
+      fullOnly,
+    });
+  }
+  return members;
+}
+
+function parseDluau(source: string, out: LuaCompletions) {
+  const normalized = source.replace(/\r\n/g, '\n');
+
+  const typePattern =
+    /((?:^--+[^\n]*\n)*)^(?:export\s+)?type\s+([A-Za-z_]\w*)\s*=\s*\{\n([\s\S]*?)^\}/gm;
+
+  for (const match of normalized.matchAll(typePattern)) {
+    const [, rawDocs, name, body] = match;
     const info = parseDoc(rawDocs);
     const fullOnly = /omitted in isolated states/i.test(info);
+    out.types[name] = parseMembers(body, fullOnly);
+    upsertGlobal(out.typeNames, {
+      label: name,
+      type: 'type',
+      info: info || undefined,
+      fullOnly,
+    });
+  }
+
+  const externTypePattern =
+    /((?:^--+[^\n]*\n)*)^declare\s+extern\s+type\s+([A-Za-z_]\w*)\s+with\n([\s\S]*?)^end\b/gm;
+
+  for (const match of normalized.matchAll(externTypePattern)) {
+    const [, rawDocs, name, body] = match;
+    const info = parseDoc(rawDocs);
+    const fullOnly = /omitted in isolated states/i.test(info);
+    out.types[name] = parseMembers(body, fullOnly);
+    upsertGlobal(out.typeNames, {
+      label: name,
+      type: 'type',
+      info: info || undefined,
+      fullOnly,
+    });
+  }
+
+  const declPattern =
+    /((?:^--+[^\n]*\n)*)^(?:@(?:\[[^\]]*\]|[A-Za-z_]\w*)\s+)*declare\s+(?:(function)\s+)?([A-Za-z_]\w*)(?:\s*:\s*\{\n([\s\S]*?)^\}|([^\n]+))/gm;
+
+  for (const match of normalized.matchAll(declPattern)) {
+    const [, rawDocs, isFunc, name, body, rest] = match;
+    if (!isFunc && name === 'extern') {
+      continue;
+    }
+    const info = parseDoc(rawDocs);
+    const fullOnly =
+      /omitted in isolated states/i.test(info) || name === 'require';
 
     if (body !== undefined) {
-      out.globals.push({
+      upsertGlobal(out.globals, {
         label: name,
         type: 'namespace',
         info: info || undefined,
         fullOnly,
       });
       out.members[name] ??= [];
-      const members = out.members[name];
-      const memberPattern =
-        /((?:^[ \t]*---[^\n]*\n)*)^[ \t]*([A-Za-z_]\w*)\s*:\s*([^,\n]+),?/gm;
-      for (const m of body.matchAll(memberPattern)) {
-        const [, mDocs, mName, mType] = m;
-        const mInfo = parseDoc(mDocs);
-        const type = mType.includes('->')
-          ? mType.startsWith('(self:')
-            ? 'method'
-            : 'function'
-          : mName === mName.toUpperCase()
-            ? 'constant'
-            : 'property';
-        members.push({
-          label: mName,
-          type,
-          detail: mType.trim(),
-          info: mInfo || undefined,
-          fullOnly,
-        });
-      }
+      out.members[name].push(...parseMembers(body, fullOnly));
       continue;
     }
 
-    out.globals.push({
+    upsertGlobal(out.globals, {
       label: name,
       type: isFunc ? 'function' : 'variable',
-      detail: rest.replace(/^:\s*/, '').trim(),
+      detail: stripLuauAttrs(rest.replace(/^:\s*/, '').trim()),
       info: info || undefined,
       fullOnly,
     });
   }
+}
+
+function resolveAnnotatedType(
+  docText: string,
+  owner: string,
+  types: Record<string, Entry[]>,
+): string | null {
+  const pattern = new RegExp(
+    `(?:^|[^.\\w])${owner}\\s*:\\s*([A-Za-z_]\\w*)(?!\\s*\\()`,
+    'gm',
+  );
+  let found: string | null = null;
+  for (const m of docText.matchAll(pattern)) {
+    if (types[m[1]]) {
+      found = m[1];
+    }
+  }
+  return found;
 }
 
 export function parseLuaDefinitions(
@@ -87,12 +164,19 @@ export function parseLuaDefinitions(
   const out: LuaCompletions = {
     globals: [],
     members: {},
+    types: {},
+    typeNames: [],
     modules: (payload.modules ?? []).map((label) => ({
       label,
       type: 'module',
     })),
   };
-  for (const source of payload.definitions ?? []) {
+  const ordered = [...(payload.definitions ?? [])].sort((a, b) => {
+    const aStd = a.startsWith("-- Luau's standard library") ? 0 : 1;
+    const bStd = b.startsWith("-- Luau's standard library") ? 0 : 1;
+    return aStd - bStd;
+  });
+  for (const source of ordered) {
     parseDluau(source, out);
   }
   return out;
@@ -101,6 +185,8 @@ export function parseLuaDefinitions(
 let cachedCompletions: LuaCompletions = {
   globals: [],
   members: {},
+  types: {},
+  typeNames: [],
   modules: [],
 };
 let loadStarted = false;
@@ -140,6 +226,21 @@ export function createDreamluauCompletionSource(
       }
     }
 
+    const typeAnnotMatch = context.matchBefore(/:\s+(\w*)$/);
+    if (typeAnnotMatch) {
+      const options = cachedCompletions.typeNames.filter(
+        (item) => !isolated || !item.fullOnly,
+      );
+      if (options.length) {
+        const prefixLen = typeAnnotMatch.text.match(/\w*$/)?.[0].length ?? 0;
+        return {
+          from: typeAnnotMatch.to - prefixLen,
+          options,
+          validFor: /^\w*$/,
+        };
+      }
+    }
+
     const memberMatch = context.matchBefore(/\b([A-Za-z_]\w*)[.:](\w*)$/);
     if (memberMatch) {
       const dotIdx = Math.max(
@@ -147,9 +248,18 @@ export function createDreamluauCompletionSource(
         memberMatch.text.lastIndexOf(':'),
       );
       const owner = memberMatch.text.slice(0, dotIdx);
-      const options = cachedCompletions.members[owner]?.filter(
-        (item) => !isolated || !item.fullOnly,
-      );
+      let rawOptions = cachedCompletions.members[owner];
+      if (!rawOptions) {
+        const typeName = resolveAnnotatedType(
+          context.state.sliceDoc(0, memberMatch.from),
+          owner,
+          cachedCompletions.types,
+        );
+        if (typeName) {
+          rawOptions = cachedCompletions.types[typeName];
+        }
+      }
+      const options = rawOptions?.filter((item) => !isolated || !item.fullOnly);
       if (options?.length) {
         return {
           from: memberMatch.from + dotIdx + 1,
@@ -213,12 +323,25 @@ export function createDreamluauHoverTooltip(isolated: boolean) {
     let title = word;
     if (ownerMatch) {
       const owner = ownerMatch[1];
-      entry = cachedCompletions.members[owner]?.find(
+      let memberList = cachedCompletions.members[owner];
+      let displayOwner = owner;
+      if (!memberList) {
+        const typeName = resolveAnnotatedType(
+          view.state.sliceDoc(0, line.from + start),
+          owner,
+          cachedCompletions.types,
+        );
+        if (typeName) {
+          memberList = cachedCompletions.types[typeName];
+          displayOwner = typeName;
+        }
+      }
+      entry = memberList?.find(
         (item) => item.label === word && (!isolated || !item.fullOnly),
       );
       if (entry) {
         const sep = entry.type === 'method' ? ':' : '.';
-        title = `${owner}${sep}${entry.label}`;
+        title = `${displayOwner}${sep}${entry.label}`;
       }
     } else {
       entry = cachedCompletions.globals.find(
