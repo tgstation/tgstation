@@ -12,10 +12,13 @@
 	if(!isliving(target) || QDELETED(target))
 		return agent_action_result("track_mob", action_index, FALSE, "invalid_ref")
 
-	// Use the same name-based target selection as the human AI UI. Clear the previous target first
-	// so a failed request leaves the eye where it is instead of silently continuing an old track.
+	// Refs identify the exact speaker; do not route through the human UI's name-based resolver,
+	// which can select a different mob with the same name. Clear the previous target first so a
+	// failed request leaves the eye where it is instead of silently continuing an old track.
 	ai.ai_tracking_tool.reset_tracking()
-	ai.ai_tracking_tool.track_mob(ai, target)
-	if(!ai.ai_tracking_tool.tracked_mob)
+	if(!target.can_track(ai))
+		return agent_action_result("track_mob", action_index, FALSE, "failed")
+	ai.ai_tracking_tool.set_tracked_mob(target, ai)
+	if(ai.ai_tracking_tool.tracked_mob != target)
 		return agent_action_result("track_mob", action_index, FALSE, "failed")
 	return agent_action_result("track_mob", action_index, TRUE)
