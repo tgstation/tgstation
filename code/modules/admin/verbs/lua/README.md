@@ -78,6 +78,15 @@ Luau does not inherently include the `loadstring` function common to a number of
 Calls the print wrapper with the passed in arguments.
 Raises an error if no print wrapper is set, as that means there is nothing to print with.
 
+### warn(...any): ()
+
+Calls the warn wrapper with the passed in arguments.
+Raises an error if no warn wrapper is set, as that means there is nothing to warn with.
+
+### is_true(value: any): boolean
+
+Evaluates `value` using DM truthiness rules (`nil`, `false`, `0`, and `""` are false; `"0"`, tables, and live DM objects are true; wrapped DM objects delegate to BYOND's `ByondValue_IsTrue`). Available in both normal and isolated states.
+
 ### \_state_id: integer
 
 The handle to the underlying luau state in the dreamluau binary.
@@ -86,18 +95,22 @@ The handle to the underlying luau state in the dreamluau binary.
 
 The `_exec` module includes volatile fields related to the current execution context.
 
-### \_next_yield_index: integer
+### next_yield_index: integer
 
 When yielding a thread with `coroutine.yield`, it will be inserted into an internal table at the first open integer index.
 This field corresponds to that first open integer index.
 
-### \_limit: integer?
+### limit: integer?
 
 If set, the execution limit, rounded to the nearest millisecond.
 
-### \_time: integer
+### time: integer
 
 The length of successive time luau code has been executed, including recursive calls to DM and back into luau, rounded to the nearest millisecond.
+
+### tick_remaining: integer?
+
+If DM set a shared tick deadline via `DREAMLUAU_SET_TICK_DEADLINE_MILLIS`, the remaining milliseconds before that deadline expires (clamped to `0`), or `nil` when no tick deadline is active.
 
 ## dm
 
@@ -206,6 +219,53 @@ Writes `value` to the underlying data the pointer references.
 ### unwrap(possible_pointer: any): any
 
 If `possible_pointer` is a pointer, reads it. Otherwise, it is returned as-is.
+
+# Isolated States
+
+States created with `DREAMLUAU_NEW_STATE(TRUE)` (or `new /datum/lua_state(name, isolated = TRUE)`) run in a restricted sandbox suitable for untrusted or in-game user scripts:
+
+- **Omitted globals:** `dm`, `list`, `pointer`, `package`, and `require` are not exposed (including Luau's built-in filesystem `require`).
+- **Text-only loading:** `DREAMLUAU_LOAD` and `loadstring` only accept Luau source text, never compiled bytecode.
+- **Resource limits:** isolated states default to a 4 MiB memory limit (configurable via `DREAMLUAU_SET_STATE_MEMORY_LIMIT`) and cap Lua-to-DM / DM-to-Lua table conversion at 32 levels of nesting and 4096 total entries.
+- **Preemptive yielding:** enabled by default on isolated `/datum/lua_state`s (and opt-in on full states via `DREAMLUAU_SET_STATE_PREEMPTIVE(state, TRUE)`). When enabled, reaching the execution limit or a shared tick deadline set via `DREAMLUAU_SET_TICK_DEADLINE_MILLIS` pauses the thread and queues it as `"status" = "sleep"`, so DM can resume it across ticks with `DREAMLUAU_AWAKEN` without scripts calling `sleep()` manually. Non-yieldable C-call/metamethod frames still error after a brief grace window.
+- **DM value conversion:** plain DM `/list` and `/alist` values passed from DM are deep-copied into pure Lua tables (preserving cycles; skipping associative entries whose keys convert to `nil`). Non-list refs become `nil` unless they match a loaded object API. `vars` and pseudo-lists (`contents`, `overlays`, etc.) are never exposed.
+- **Host APIs:** DM can define reusable API templates with `DREAMLUAU_DEFINE_API(name, spec)` and mount their top-level keys onto a state's globals with `DREAMLUAU_LOAD_API(state, name)`. Nested API tables are read-only, and leaf functions invoke the registered DM global proc as `(state_id, list/arguments)`. Data globals can be injected via `DREAMLUAU_SET_GLOBAL(state, name, value)`.
+- **Compile-time constant libraries:** DM can define reusable constant tables (`null`, numbers, strings) with `DREAMLUAU_DEFINE_CONSTANTS(name, list)` and attach them via `DREAMLUAU_LOAD_CONSTANTS(state, name)` before loading scripts. Static `name.MEMBER` reads fold directly into bytecode constants, and a read-only `name` table is mounted in `_G` so dynamic `name[key]` lookups also work.
+
+## Limited Object Proxies
+
+When DM defines an object API with `DREAMLUAU_DEFINE_OBJECT_API(name, typepath, spec)` and attaches it to a state with `DREAMLUAU_LOAD_OBJECT_API(state, name)`, matching DM datums passed into that isolated state are wrapped as restricted proxy userdata instead of becoming `nil`. If multiple attached object APIs match a datum, the most specific typepath wins.
+
+### \_\_index(key: string): any
+
+- If `key` is listed in `methods`, returns a method function that invokes the configured DM global proc as `(state_id, target, list/arguments)` (for example, `door:open("code")`). Calling a method with a mismatched `self` raises an error.
+- If `key` is listed in `read_vars`, reads that var from the underlying DM object and converts the result through the isolated converter.
+- Any other key raises an error.
+
+### \_\_newindex(key: any, value: any): ()
+
+Always raises an error. Limited object proxies are read-only; expose mutating operations through `methods`.
+
+### \_\_eq(other: any): boolean
+
+Returns `true` if `other` is a limited object proxy pointing to the same DM object.
+
+### \_\_tostring(): string
+
+Returns `"<api_name> (<typepath>)"` without invoking DM string conversion.
+
+### Passing back to DM and lifetime
+
+Passing a limited object proxy back to DM (as a return value or API argument) unwraps it to the underlying DM object. Limited proxies share the state's weak userdata cache, so calling `DREAMLUAU_CLEAR_REF_USERDATA` invalidates them and releases their BYOND refcount just like full `ByondObject` userdata.
+
+# Default Constant Libraries
+
+Every `/datum/lua_state` (both full and isolated) loads the following compile-time constant libraries by default:
+
+- **`dir`**: `NORTH`, `SOUTH`, `EAST`, `WEST`, `NORTHEAST`, `NORTHWEST`, `SOUTHEAST`, `SOUTHWEST`, `UP`, `DOWN`
+- **`stat`**: `STABLE`, `SOFT_CRIT`, `HARD_CRIT`, `DEAD`
+- **`damage`**: `BRUTE`, `BURN`, `TOX`, `OXY`, `STAMINA`, `BRAIN`
+- **`time`**: `DECISECONDS`, `SECONDS`, `MINUTES`, `HOURS`
 
 # The SS13 package
 

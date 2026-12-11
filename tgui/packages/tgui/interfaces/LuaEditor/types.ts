@@ -1,3 +1,5 @@
+import type { BooleanLike } from 'tgui-core/react';
+
 export type LuaEditorModal = 'states' | 'viewChunk' | 'call' | undefined;
 
 export type ListElement = { key: any; value: any };
@@ -39,26 +41,34 @@ export type CallInfo = {
 };
 
 type HasName = { name: string };
+type HasTiming = { elapsed_ms?: number };
 type HasReturnValues = {
   return_values: ListElement[];
   variants: VariantList;
 };
 type HasMessage = { message: string };
-type FinishedLog = HasName & {
-  status: 'finished';
-} & HasReturnValues;
-type SleepLog = HasName & {
-  status: 'sleep';
-};
-type YieldLog = HasName & {
-  status: 'yield';
-} & HasReturnValues;
+type FinishedLog = HasName &
+  HasTiming & {
+    status: 'finished';
+  } & HasReturnValues;
+type SleepLog = HasName &
+  HasTiming & {
+    status: 'sleep';
+  };
+type YieldLog = HasName &
+  HasTiming & {
+    status: 'yield';
+  } & HasReturnValues;
 type PrintLog = {
   status: 'print';
 } & HasMessage;
-type ErrorLog = HasName & {
-  status: 'error';
+type WarnLog = {
+  status: 'warn';
 } & HasMessage;
+type ErrorLog = HasName &
+  HasTiming & {
+    status: 'error';
+  } & HasMessage;
 type PanicLog = HasName & {
   status: 'panic';
 } & HasMessage;
@@ -74,24 +84,59 @@ export type LogEntry = (
   | SleepLog
   | YieldLog
   | PrintLog
+  | WarnLog
   | ErrorLog
   | PanicLog
   | RuntimeLog
 ) & { chunk?: string; repeats: number };
 
+export type LuaStateSummary = {
+  name: string;
+  isolated: BooleanLike;
+};
+
+export type LuaStateStats = {
+  state: number;
+  isolated: BooleanLike;
+  memory_bytes: number;
+  peak_memory_bytes: number;
+  memory_limit: number;
+  total_exec_ms: number;
+  max_exec_ms: number;
+  run_count: number;
+  sleep_count: number;
+  yield_count: number;
+  error_count: number;
+  sleeping_threads: number;
+  yielded_threads: number;
+};
+
+export type LuaStateConfig = {
+  name: string;
+  isolated: BooleanLike;
+  preemptive: BooleanLike;
+  executionLimitMs: number | null;
+  memoryLimit: number;
+  optimizationLevel: number;
+};
+
 export type LuaEditorData = {
   forceModal: LuaEditorModal;
   forceViewChunk?: string;
   forceInput?: string;
-  noStateYet: boolean;
-  states: string[];
+  noStateYet: BooleanLike;
+  stateId?: number;
+  draftCode?: string;
+  states: LuaStateSummary[];
   page: number;
   pageCount: number;
   lastError?: string;
-  showGlobalTable: boolean;
-  supressRuntimes: boolean;
+  showGlobalTable: BooleanLike;
+  supressRuntimes: BooleanLike;
   globals: LuaGlobals;
   tasks: LuaTasks;
+  stateStats?: LuaStateStats;
+  stateConfig?: LuaStateConfig;
   stateLog: LogEntry[];
   callArguments: ListElement[];
 };

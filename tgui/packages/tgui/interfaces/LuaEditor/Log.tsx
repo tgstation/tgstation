@@ -132,7 +132,7 @@ export const Log = (props: LogProps) => {
                   vvAct={(path) =>
                     act('vvReturnValue', {
                       entryIndex: i + 1,
-                      tableIndices: path,
+                      indices: path,
                     })
                   }
                 />
@@ -178,25 +178,48 @@ export const Log = (props: LogProps) => {
         output = message;
         break;
       }
+      case 'warn': {
+        const { message } = element;
+        output = message;
+        messageColor = 'orange';
+        break;
+      }
       default:
         logger.warn(`unknown log status ${status}`);
     }
     if (output === undefined) {
       return null;
     }
+    const elapsedMs = 'elapsed_ms' in element ? element.elapsed_ms : undefined;
     const { chunk } = element;
     if (chunk) {
       output = (
         <>
           <Box>{output}</Box>
-          <Button
-            onClick={() => {
-              setViewedChunk(chunk);
-              setModal('viewChunk');
-            }}
-          >
-            View Source
-          </Button>
+          <Stack align="center" mt="0.25rem">
+            <Stack.Item>
+              <Button
+                onClick={() => {
+                  setViewedChunk(chunk);
+                  setModal('viewChunk');
+                }}
+              >
+                View Source
+              </Button>
+            </Stack.Item>
+            {elapsedMs !== undefined && (
+              <Stack.Item>
+                <Box color="label">{elapsedMs.toFixed(2)} ms</Box>
+              </Stack.Item>
+            )}
+          </Stack>
+        </>
+      );
+    } else if (elapsedMs !== undefined) {
+      output = (
+        <>
+          <Box>{output}</Box>
+          <Box color="label">{elapsedMs.toFixed(2)} ms</Box>
         </>
       );
     }
