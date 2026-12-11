@@ -357,16 +357,17 @@
 		new /obj/item/grenade/c4/x4(src)
 
 /obj/item/storage/backpack/duffelbag/syndie/landmines/PopulateContents()
-	for(var/i in 1 to 2)
+	for(var/i in 1 to 3)
 		new /obj/item/mine/explosive/light(src)
 	for(var/i in 1 to 2)
+		new /obj/item/mine/explosive/heavy(src)
+	for(var/i in 1 to 3)
 		new /obj/item/mine/explosive/flame(src)
-	for(var/i in 1 to 2)
+	for(var/i in 1 to 3)
 		new /obj/item/mine/explosive/flash(src)
-	for(var/i in 1 to 2)
+	for(var/i in 1 to 3)
 		new /obj/item/mine/shrapnel(src)
 	new /obj/item/mine/gas/n2o(src)
-	new /obj/item/mine/explosive/heavy(src)
 
 /obj/item/storage/backpack/duffelbag/syndie/firestarter
 	desc = "A large duffel bag containing a New Russian pyro backpack sprayer, Elite MODsuit, a Stechkin APS pistol, minibomb, ammo, and other equipment."

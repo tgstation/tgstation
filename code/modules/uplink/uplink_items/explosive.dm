@@ -144,28 +144,28 @@
 /datum/uplink_item/explosives/landmine
 	abstract_type = /datum/uplink_item/explosives/landmine
 
-/datum/uplink_item/explosives/landmine/weak
-	name = "Landmine (Low-Yield)"
-	desc = "A low-yield landmine. Triggers on any pressure or movement. \
-		Largely incapable of causing serious damage, either to the surroundings or to those who trigger it."
-	cost = 2
-	limited_stock = 5
-	item = /obj/item/mine/explosive/light
-
 /datum/uplink_item/explosives/landmine/strong
 	name = "Landmine (High-Yield)"
 	desc = "A high-yield landmine. Triggers on any pressure or movement. \
 		May de-limb and even cause a hull breach."
-	cost = 3
-	limited_stock = 3
+	cost = 2
+	limited_stock = 5
 	item = /obj/item/mine/explosive/heavy
+
+/datum/uplink_item/explosives/landmine/weak
+	name = "Landmine (Low-Yield)"
+	desc = "A low-yield landmine. Triggers on any pressure or movement. \
+		Largely incapable of causing serious damage, either to the surroundings or to those who trigger it."
+	cost = 1
+	limited_stock = 10
+	item = /obj/item/mine/explosive/light
 
 /datum/uplink_item/explosives/landmine/incendiary
 	name = "Landmine (Incendiary)"
 	desc = "An incendiary landmine. Triggers on any pressure or movement. \
 		Bursts into flames upon detonation, though still capable of causing minor explosive damage."
-	cost = 2
-	limited_stock = 5
+	cost = 1
+	limited_stock = 10
 	item = /obj/item/mine/explosive/flame
 
 /datum/uplink_item/explosives/landmine/flash
@@ -173,15 +173,15 @@
 	desc = "A flash landmine. Triggers on any pressure or movement. \
 		Causes a blinding flash upon detonation, though still capable of causing minor explosive damage."
 	cost = 1
-	limited_stock = 5
+	limited_stock = 10
 	item = /obj/item/mine/explosive/flash
 
 /datum/uplink_item/explosives/landmine/shrapnel
 	name = "Landmine (Shrapnel)"
 	desc = "A shrapnel landmine. Triggers on any pressure or movement. \
 		Releases a burst of sharp shrapnel upon detonation, rather than exploding."
-	cost = 2
-	limited_stock = 5
+	cost = 1
+	limited_stock = 10
 	item = /obj/item/mine/shrapnel
 
 /datum/uplink_item/explosives/landmine/water_vapor
@@ -198,7 +198,7 @@
 	name = "Landmine (Sleepy)"
 	desc = "A nitrous landmine. Triggers on any pressure or movement. \
 		Releases sleep-inducing gas upon detonation."
-	cost = 4
+	cost = 3
 	limited_stock = 3
 	item = /obj/item/mine/gas/n2o
 
