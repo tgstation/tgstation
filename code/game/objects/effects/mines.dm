@@ -56,7 +56,7 @@
 /obj/item/mine/update_overlays()
 	. = ..()
 	if(armed)
-		. += "[base_icon_state]-em"
+		. += emissive_appearance(icon, "[base_icon_state]-em", src, alpha = src.alpha)
 
 /// The effect of the mine
 /obj/item/mine/proc/mine_effect(mob/victim)
