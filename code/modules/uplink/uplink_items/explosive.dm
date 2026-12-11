@@ -191,7 +191,7 @@
 	cost = 3
 	item = /obj/item/mine/gas/water_vapor
 	restricted_roles = list(JOB_CLOWN, JOB_JANITOR)
-	restricted_species = list(SPECIES_SNAIL)
+	restricted_species = list(SPECIES_SNAIL, SPECIES_CERULEAN)
 	purchasable_from = ~(UPLINK_ALL_SYNDIE_OPS)
 
 /datum/uplink_item/explosives/landmine/sleepy
