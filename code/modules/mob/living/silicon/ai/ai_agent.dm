@@ -117,7 +117,7 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	if(!length(message))
 		return
 	var/list/event = list(
-		"type" = "system",
+		"type" = "pda",
 		"time" = world.time / 10,
 		"source" = sanitize_agent_text(sender_name, 128),
 		"text" = "PDA message: [message]",
@@ -130,6 +130,8 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		var/datum/computer_file/program/messenger/sender = GLOB.pda_messengers[sender_ref]
 		if(!QDELETED(sender) && !QDELETED(sender.computer) && !sender.invisible && sender != inbox)
 			event["ref"] = sender_ref
+			if(isliving(sender.computer.loc))
+				event["speaker_ref"] = REF(sender.computer.loc)
 	enqueue_agent_event(event)
 
 /// Keyless perspective resets must clear tracking because the parent skips its reset signal without a client.
@@ -285,6 +287,8 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	)
 	if(event_id)
 		event["event_id"] = event_id
+	if(!concealed && isliving(original_speaker))
+		event["speaker_ref"] = REF(original_speaker)
 	if(!concealed && istext(job))
 		event["job"] = sanitize_agent_text(job, 128)
 	if(radio_freq)

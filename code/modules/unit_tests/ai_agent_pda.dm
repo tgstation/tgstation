@@ -51,7 +51,7 @@
 	RegisterSignal(pda, COMSIG_MODULAR_PDA_MESSAGE_RECEIVED, PROC_REF(on_pda_receive))
 	RegisterSignal(pda, COMSIG_COMPUTER_RECEIVED_MESSAGE, PROC_REF(on_holder_notification))
 
-	// Reproduce the radio-only observation without exposing the virtualspeaker's real source ref.
+	// Radio events carry the actual chat-link speaker ref separately from reply targets.
 	var/atom/movable/virtualspeaker/speaker = allocate(/atom/movable/virtualspeaker, null, crew, ai.radio)
 	var/request_text = "Send me a test PDA message, please."
 	ai.Hear(speaker, /datum/language/common, request_text, FREQ_COMMON, null, null, list(), list(), INFINITY)
@@ -64,8 +64,8 @@
 	TEST_ASSERT_EQUAL(event["text"], request_text, "The radio request text must reach the tick")
 	TEST_ASSERT_EQUAL(event["type"], "radio", "The request must be a radio observation")
 	TEST_ASSERT_EQUAL(event["channel"], "Common", "The request must retain its channel")
-	TEST_ASSERT_NULL(event["ref"], "Radio must not expose a source ref")
-	TEST_ASSERT_NULL(event["source_ref"], "Radio must not expose an implicit identity link")
+	TEST_ASSERT_NULL(event["ref"], "Radio must not expose a PDA reply target")
+	TEST_ASSERT_EQUAL(event["speaker_ref"], REF(crew), "Radio must expose the chat-link speaker ref")
 	TEST_ASSERT_EQUAL(length(tick["snapshot"]["entities"]), 0, "An off-camera speaker supplies no crew target")
 	TEST_ASSERT_NULL(controller.resolve_agent_messenger(crew.name), "A radio name is not an authorized target ref")
 	complete_tick(controller, list())
@@ -180,7 +180,7 @@
 	event = tick["events"][1]
 	TEST_ASSERT_EQUAL(event["source"], "Unknown", "Concealed radio speech must not identify the PDA owner")
 	TEST_ASSERT_NULL(event["job"], "Concealed speech must not leak the job")
-	TEST_ASSERT_NULL(event["source_ref"], "Concealed speech must not acquire an identity ref")
+	TEST_ASSERT_NULL(event["speaker_ref"], "Concealed speech must not acquire an identity ref")
 	complete_tick(controller, list())
 
 	crew.forceMove(remote_turf)
@@ -189,10 +189,11 @@
 	tick = json_decode(controller.in_flight_request.body)
 	TEST_ASSERT_EQUAL(length(tick["events"]), 1, "A delivered PDA DM must reach the next agent tick")
 	event = tick["events"][1]
-	TEST_ASSERT_EQUAL(event["type"], "system", "PDA receipt must use an existing v1 untrusted notification")
+	TEST_ASSERT_EQUAL(event["type"], "pda", "PDA receipt must use a private PDA event")
 	TEST_ASSERT_EQUAL(event["text"], "PDA message: [request_text]", "The tick must identify the incoming communication as a PDA message")
 	TEST_ASSERT_EQUAL(event["source"], pda.saved_identification, "PDA identity must use the displayed imprint, not a radio voice")
 	TEST_ASSERT_EQUAL(event["ref"], REF(messenger), "Receipt must expose the current public messenger reply address")
+	TEST_ASSERT_EQUAL(event["speaker_ref"], REF(crew), "PDA receipt must expose the live sender mob ref for tracking")
 	TEST_ASSERT_EQUAL(length(tick["snapshot"]["entities"]), 0, "PDA replies must not require the sender to be on camera")
 	action["target_ref"] = event["ref"]
 	action["message"] = "Reply to your PDA DM"

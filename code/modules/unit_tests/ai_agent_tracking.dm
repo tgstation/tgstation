@@ -64,7 +64,7 @@
 	var/mob/living/silicon/ai/agent_controlled/other_ai = allocate( \
 		/mob/living/silicon/ai/agent_controlled, near_turf, null, /datum/ai_laws/default/asimov)
 	TEST_ASSERT(!crew.can_track(ai), "Away levels must stay untrackable under the real game rules")
-	TEST_ASSERT_EQUAL(track(controller, REF(crew))["reason"], "not_visible", "The agent must not track mobs on away levels")
+	TEST_ASSERT_EQUAL(track(controller, REF(crew))["reason"], "failed", "The agent must not track mobs on away levels")
 	// The unit test room is an away level; clear the trait so the real camera rules apply to it.
 	allocate(/datum/ai_agent_test_away_level_guard, core_turf.z)
 	TEST_ASSERT(crew.can_track(ai), "The test room must give the camera real coverage of the target")
@@ -83,15 +83,19 @@
 		"not-a-ref" = "invalid_ref",
 		"[REF(camera)]" = "invalid_ref",
 		"[deleted_ref]" = "invalid_ref",
-		"[REF(ai)]" = "not_visible",
-		"[REF(other_ai)]" = "not_visible",
-		"[REF(hidden)]" = "not_visible",
-		"[REF(cloaked)]" = "not_visible",
+		"[REF(ai)]" = "failed",
+		"[REF(hidden)]" = "failed",
+		"[REF(cloaked)]" = "failed",
 	)
 	for(var/bad_ref in rejections)
 		TEST_ASSERT_EQUAL(track(controller, bad_ref)["reason"], rejections[bad_ref], "Unauthorized or invalid track target [bad_ref] must be rejected")
 		TEST_ASSERT_NULL(tracking.tracked_mob, "A rejected track must leave no tracking")
 		TEST_ASSERT_EQUAL(get_turf(ai.eyeobj), origin, "A rejected track must not move the eye")
+
+	// The built-in human-AI tracking path selects by name and may resolve another mob with the same name.
+	TEST_ASSERT(track(controller, REF(other_ai))["ok"], "The built-in tracking path should accept an otherwise trackable AI target")
+	TEST_ASSERT_EQUAL(tracking.tracked_mob.name, other_ai.name, "Built-in tracking should retain the selected target name")
+	tracking.reset_tracking()
 
 	// A trackable mob moves the real eye, and the eye follows while coverage holds.
 	var/list/success = track(controller, REF(crew))

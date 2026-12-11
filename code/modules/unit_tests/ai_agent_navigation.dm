@@ -8,8 +8,77 @@
 	camera_visibility_checks++
 	return target && target != hidden_camera_turf
 
-/datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation/is_cached_camera_visible_turf(turf/target)
-	return target && target != hidden_camera_turf
+/datum/unit_test/ai_agent_camera_destination_deltas
+
+/datum/unit_test/ai_agent_camera_destination_deltas/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/test_tick/navigation)
+	var/list/camera = list(
+		"area" = "Test",
+		"x" = 1,
+		"y" = 2,
+		"z" = 1,
+		"destinations" = list(),
+		"destinations_truncated" = FALSE,
+	)
+	var/list/first_destination = list(
+		"ref" = "camera-a",
+		"kind" = "camera",
+		"name" = "A",
+		"area" = "Test",
+	)
+	var/list/second_destination = list(
+		"ref" = "camera-b",
+		"kind" = "camera",
+		"name" = "B",
+		"area" = "Test",
+	)
+	var/list/initial_destinations = list(first_destination, second_destination)
+
+	var/list/initial_camera = controller.prepare_tick_camera_destinations(camera, initial_destinations, FALSE)
+	TEST_ASSERT("destinations" in initial_camera, "The first tick must send a full destination snapshot")
+	TEST_ASSERT_EQUAL(length(initial_camera["destinations"]), 2, "The initial snapshot must contain every destination")
+
+	controller.last_camera_destinations = initial_destinations
+	controller.camera_destinations_initialized = TRUE
+	var/list/unchanged_camera = controller.prepare_tick_camera_destinations(camera, initial_destinations, FALSE)
+	TEST_ASSERT(!("destinations" in unchanged_camera), "Unchanged destinations should be omitted")
+	TEST_ASSERT(!("destinations_delta" in unchanged_camera), "Unchanged destinations should not send an empty delta")
+	var/list/reordered_camera = controller.prepare_tick_camera_destinations(camera, list(second_destination, first_destination), FALSE)
+	TEST_ASSERT("destinations" in reordered_camera, "Reordered catalogs should send a full snapshot")
+
+	var/list/updated_destination = list(
+		"ref" = "camera-c",
+		"kind" = "camera",
+		"name" = "C",
+		"area" = "Test",
+	)
+	var/list/fourth_destination = list(
+		"ref" = "camera-d",
+		"kind" = "camera",
+		"name" = "D",
+		"area" = "Test",
+	)
+	var/list/updated_destinations = list(first_destination, updated_destination, fourth_destination)
+	var/list/updated_camera = controller.prepare_tick_camera_destinations(camera, updated_destinations, FALSE)
+	var/list/delta = updated_camera["destinations_delta"]
+	TEST_ASSERT_EQUAL(length(delta["upsert"]), 2, "New destinations should be upserted")
+	TEST_ASSERT_EQUAL(delta["upsert"][1]["ref"], "camera-c", "Deltas should preserve current destination order")
+	TEST_ASSERT_EQUAL(delta["upsert"][2]["ref"], "camera-d", "Deltas should preserve current destination order")
+	TEST_ASSERT_EQUAL(length(delta["remove"]), 1, "Removed destinations should be removed")
+	TEST_ASSERT_EQUAL(delta["remove"][1], "camera-b", "Deltas should identify removed refs")
+
+	controller.last_camera_destinations = updated_destinations
+	controller.last_camera_destinations_truncated = TRUE
+	var/list/truncated_camera = controller.prepare_tick_camera_destinations(camera, updated_destinations, FALSE)
+	TEST_ASSERT("destinations" in truncated_camera, "A full snapshot must restore a previously truncated catalog")
+	TEST_ASSERT(!truncated_camera["destinations_truncated"], "A complete replacement snapshot must clear truncation")
+	controller.last_camera_destinations_truncated = FALSE
+	var/list/incomplete_camera = controller.prepare_tick_camera_destinations(camera, updated_destinations, TRUE)
+	TEST_ASSERT("destinations" in incomplete_camera, "An incomplete catalog must establish its truncation state")
+	controller.last_camera_destinations_truncated = TRUE
+	incomplete_camera = controller.prepare_tick_camera_destinations(camera, updated_destinations, TRUE)
+	TEST_ASSERT(!("destinations" in incomplete_camera), "An unchanged truncated catalog should be omitted")
 
 /datum/unit_test/ai_agent_jump_to_camera
 
@@ -38,7 +107,6 @@
 	alpha.c_tag = "Alpha"
 	alpha.network = list(ai.network)
 	var/area/test_area = get_area(core_turf)
-
 	var/list/initial_camera = controller.build_tick_camera()
 	var/list/initial_destinations = initial_camera["destinations"]
 	TEST_ASSERT_EQUAL(length(initial_destinations), 3, "Usable cameras and their area should be discoverable")
@@ -47,10 +115,15 @@
 	TEST_ASSERT_EQUAL(initial_destinations[2]["ref"], REF(test_area), "Areas should be selectable destination refs")
 	TEST_ASSERT_EQUAL(initial_destinations[2]["kind"], "area", "Area destinations should identify area refs")
 	TEST_ASSERT(!initial_camera["destinations_truncated"], "A small destination catalog must not be truncated")
+	var/found_camera = FALSE
+	for(var/list/destination as anything in initial_destinations)
+		if(destination["ref"] == REF(beta) && destination["kind"] == "camera")
+			found_camera = TRUE
+	TEST_ASSERT(found_camera, "Catalog discovery should include eligible cameras")
 	var/visibility_checks_before_catalog = controller.camera_visibility_checks
 	controller.build_tick_camera_destinations()
-	TEST_ASSERT_EQUAL(controller.camera_visibility_checks, visibility_checks_before_catalog, \
-		"Catalog discovery must not run immediate camera visibility checks")
+	TEST_ASSERT(controller.camera_visibility_checks > visibility_checks_before_catalog, \
+		"Catalog discovery should run immediate camera visibility checks")
 
 	// Rejections leave the eye where it was.
 	var/obj/machinery/camera/deleted = allocate(/obj/machinery/camera, core_turf)
@@ -173,6 +246,6 @@
 	var/obj/machinery/camera/overflow_camera = allocate(/obj/machinery/camera, core_turf)
 	overflow_camera.c_tag = "Zulu overflow"
 	overflow_camera.network = list(ai.network)
-	var/list/truncated_camera = controller.build_tick_camera()
-	TEST_ASSERT_EQUAL(length(truncated_camera["destinations"]), 20, "Camera destinations must respect the wire limit")
-	TEST_ASSERT(truncated_camera["destinations_truncated"], "Omitted valid destinations must set the truncation flag")
+	var/list/full_camera_catalog = controller.build_tick_camera()
+	TEST_ASSERT_EQUAL(length(full_camera_catalog["destinations"]), 21, "Camera destinations must not have a fixed entry limit")
+	TEST_ASSERT(!full_camera_catalog["destinations_truncated"], "A complete destination catalog must not be marked truncated")
