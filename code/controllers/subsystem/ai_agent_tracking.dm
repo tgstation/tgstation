@@ -16,7 +16,7 @@
 	// which can select a different mob with the same name. Clear the previous target first so a
 	// failed request leaves the eye where it is instead of silently continuing an old track.
 	ai.ai_tracking_tool.reset_tracking()
-	if(!target.can_track(ai))
+	if(target == ai || !target.can_track(ai))
 		return agent_action_result("track_mob", action_index, FALSE, "failed")
 	ai.ai_tracking_tool.set_tracked_mob(target, ai)
 	if(ai.ai_tracking_tool.tracked_mob != target)
