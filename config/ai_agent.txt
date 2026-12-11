@@ -68,9 +68,8 @@
 ## Delay after processing a completed tick response, in deciseconds (default: 30, or 3 second).
 ## Requests never overlap. Total request-to-request time also includes agent processing,
 ## transport, and up to roughly one second of subsystem polling delay.
-## This increases request frequency compared with the previous 3-second delay; monitor provider
-## quotas and game load. Explicitly configured values are unchanged.
-#AI_AGENT_TICK_INTERVAL_DS 30
+## Set to 30 (3 seconds) here to reduce provider request frequency. Explicit values override the default.
+AI_AGENT_TICK_INTERVAL_DS 30
 
 ## HTTP request timeout in seconds (default: 10). Keep this above the agent's
 ## generation deadline (10 seconds by default), with margin for transport and subsystem polling.
