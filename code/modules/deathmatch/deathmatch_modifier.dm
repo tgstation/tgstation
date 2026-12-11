@@ -464,12 +464,11 @@
 	description = "Oh, it seems you've trotted on a mine!"
 
 /datum/deathmatch_modifier/minefield/on_start_game(datum/deathmatch_lobby/lobby)
-	var/list/mines = subtypesof(/obj/effect/mine)
-	mines -= list(
-		/obj/effect/mine/explosive, //too lethal.
-		/obj/effect/mine/kickmine, //will kick the client, lol
-		/obj/effect/mine/gas, //Just spawns oxygen.
-		/obj/effect/mine/gas/n2o, //no sleeping please.
+	var/list/mines = subtypesof(/obj/item/mine) - list(
+		/obj/item/mine/explosive, //too lethal.
+		/obj/item/mine/kickmine, //will kick the client, lol
+		/obj/item/mine/gas, //Just spawns oxygen.
+		/obj/item/mine/gas/n2o, //no sleeping please.
 	)
 
 	///1 every 11 turfs, but it will actually spawn fewer mines since groundless and closed turfs are skipped.
@@ -485,7 +484,7 @@
 		if(locate(/obj/machinery/conveyor) in target_turf.contents)
 			continue
 		var/mine_path = pick(mines)
-		new mine_path (target_turf)
+		new mine_path(target_turf, TRUE)
 
 /datum/deathmatch_modifier/random
 	name = "Random Modifiers"

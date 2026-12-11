@@ -1,0 +1,1 @@
+/obj/effect/mine/@SUBTYPES : /obj/item/mine/@SUBTYPES(@OLD)
