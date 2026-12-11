@@ -329,7 +329,7 @@
 /turf/open/water/beach,
 /area/virtual_domain/protected_space)
 "sj" = (
-/obj/effect/mine/explosive/light,
+/obj/item/mine/explosive/light,
 /turf/open/misc/beach/sand,
 /area/virtual_domain/fullbright)
 "td" = (

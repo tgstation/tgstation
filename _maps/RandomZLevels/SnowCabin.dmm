@@ -1939,7 +1939,7 @@
 /area/awaymission/cabin)
 "jK" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/mine/stun,
+/obj/item/mine/stun,
 /turf/open/floor/mineral/plastitanium/red{
 	name = "soviet floor"
 	},
@@ -2508,13 +2508,13 @@
 /area/awaymission/cabin/caves/sovietcave)
 "nq" = (
 /obj/effect/decal/cleanable/dirt,
-/obj/effect/mine/sound/bwoink,
+/obj/item/mine/sound/bwoink,
 /turf/open/floor/mineral/plastitanium/red{
 	name = "soviet floor"
 	},
 /area/awaymission/cabin/caves/sovietcave)
 "nr" = (
-/obj/effect/mine/sound/bwoink{
+/obj/item/mine/sound/bwoink{
 	name = "explosive mine"
 	},
 /obj/effect/decal/cleanable/dirt,
@@ -5294,7 +5294,7 @@
 /turf/open/floor/iron/white,
 /area/awaymission/cabin)
 "UO" = (
-/obj/effect/mine/stun,
+/obj/item/mine/stun,
 /turf/open/misc/asteroid/snow/snow_cabin,
 /area/awaymission/cabin/caves)
 "UR" = (
