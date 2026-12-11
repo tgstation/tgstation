@@ -5,6 +5,9 @@
 	icon = 'icons/obj/weapons/grenade.dmi'
 	icon_state = "landmine-inactive"
 	base_icon_state = "landmine"
+	throwforce = 5
+	throw_range = 2
+	throw_speed = 1
 	/// We manually check to see if we've been triggered in case multiple atoms cross us
 	/// in the time between the mine being triggered and it actually deleting, to avoid a race condition with multiple detonations
 	VAR_FINAL/triggered = FALSE
@@ -21,6 +24,8 @@
 	VAR_FINAL/datum/weakref/foot_on_mine
 	/// The amount of time it takes for the mine to become armed after being activated
 	var/arm_time = 3 SECONDS
+	/// Whether the mine should detonate instantly when triggered.
+	var/instant_detonate = FALSE
 
 /obj/item/mine/Initialize(mapload, spawn_armed = FALSE)
 	. = ..()
@@ -134,6 +139,12 @@
 
 	if(!can_trigger(arrived))
 		return
+	if(instant_detonate)
+		visible_message(span_danger("[icon2html(src, viewers(src))] *click*"))
+		playsound(src, 'sound/machines/click.ogg', 60, TRUE)
+		triggermine(arrived)
+		return
+
 	// Someone already on it
 	if(foot_on_mine?.resolve())
 		return
@@ -240,6 +251,7 @@
 
 /obj/item/mine/kickmine
 	name = "kick mine"
+	instant_detonate = TRUE
 
 /obj/item/mine/kickmine/mine_effect(mob/victim)
 	if(isliving(victim) && victim.client && Adjacent(victim))
@@ -248,6 +260,7 @@
 
 /obj/item/mine/gas
 	name = "oxygen mine"
+	instant_detonate = TRUE
 	var/gas_amount = 360
 	var/gas_type = GAS_O2
 
@@ -269,6 +282,7 @@
 
 /obj/item/mine/sound
 	name = "honkblaster 1000"
+	instant_detonate = TRUE
 	var/sound = 'sound/items/bikehorn.ogg'
 
 /obj/item/mine/sound/mine_effect(mob/victim)

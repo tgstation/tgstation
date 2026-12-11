@@ -184,6 +184,16 @@
 	limited_stock = 5
 	item = /obj/item/mine/shrapnel
 
+/datum/uplink_item/explosives/landmine/water_vapor
+	name = "Landmine (Water Vapor)"
+	desc = "A chilled vapor landmine. Triggers on any pressure or movement. \
+		Releases cold water vapor upon detonation, guaranteed to slip up anyone nearby."
+	cost = 3
+	item = /obj/item/mine/gas/water_vapor
+	restricted_roles = list(JOB_CLOWN, JOB_JANITOR)
+	restricted_species = list(SPECIES_SNAIL)
+	purchasable_from = ~(UPLINK_ALL_SYNDIE_OPS)
+
 /datum/uplink_item/explosives/landmine/sleepy
 	name = "Landmine (Sleepy)"
 	desc = "A nitrous landmine. Triggers on any pressure or movement. \
@@ -192,22 +202,18 @@
 	limited_stock = 3
 	item = /obj/item/mine/gas/n2o
 
-/datum/uplink_item/explosives/landmine/water_vapor
-	name = "Landmine (Water Vapor)"
-	desc = "A chilled vapor landmine. Triggers on any pressure or movement. \
-		Releases cold water vapor upon detonation, guaranteed to slip up anyone nearby."
-	cost = 4
-	limited_stock = 3
-	item = /obj/item/mine/gas/water_vapor
-	restricted_roles = list(JOB_CLOWN, JOB_MIME, JOB_JANITOR)
-	purchasable_from = ~(UPLINK_ALL_SYNDIE_OPS)
-
 /datum/uplink_item/explosives/landmine/plasma
 	name = "Landmine (Plasma)"
 	desc = "A plasma landmine. Triggers on any pressure or movement. \
 		Releases a burst of plasma upon detonation (which often catches fire due to the mine also emitting sparks)."
 	cost = 5
-	limited_stock = 3
 	item = /obj/item/mine/gas/plasma
 	restricted_species = list(SPECIES_PLASMAMAN)
+	purchasable_from = ~(UPLINK_ALL_SYNDIE_OPS|UPLINK_SPY)
+
+/datum/uplink_item/explosives/landmine/bag
+	name = "Bag of Landmines"
+	desc = "A duffel bag containing all sorts of landmines at a bulk discount. A minefield to go!"
+	cost = 12
+	item = /obj/item/storage/backpack/duffelbag/syndie/landmines
 	purchasable_from = ~(UPLINK_ALL_SYNDIE_OPS|UPLINK_SPY)
