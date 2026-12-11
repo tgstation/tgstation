@@ -65,7 +65,7 @@ DEFINE_BITFIELD(spread_flags, list(
 #define DISEASE_CYCLES_MEDIUM 70
 #define DISEASE_CYCLES_DANGEROUS 60
 #define DISEASE_CYCLES_HARMFUL 50
-#define DISEASE_CYCLES_BIOHAZARD 40
+#define DISEASE_CYCLES_BIOHAZARD 35
 
 //Natural Immunity/Recovery Balance Levers
 /// Recovery Constant - starting point, 'base' recovery when you get initially infected.
@@ -74,7 +74,7 @@ DEFINE_BITFIELD(spread_flags, list(
 /// Recovery Scaling - the divisor of the number of adjusted cycles at max_stages divided by Severity Guaranteed Cycles.
 //// Raise to make over-time scaling more aggressive as you get further away from Severity Guaranteed Cycles.
 //// Basically, once you hit Severity Guaranteed Cycles or equivalent, this will be your flat recovery chance, increasing by 1% for every Severity Guaranteed Cycles/this value cycles. So, if SGC = 30 and this = 3, every 10 cycles should give you another 1% per-cycle chance to recover.
-#define DISEASE_RECOVERY_SCALING 2.5
+#define DISEASE_RECOVERY_SCALING 2
 /// Slowdown Recovery Bonus - set this to the maximum extra chance per tick you want people to get to recover from spaceacillin or other slowdown/virus resistance effects
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS 2
 /// Slowdown Recovery Bonus Duration - set this to the maximum # of cycles you want things that cause slowdown/virus resistance to be able to add a bonus up to DISEASE_SLOWDOWN_RECOVERY_BONUS.

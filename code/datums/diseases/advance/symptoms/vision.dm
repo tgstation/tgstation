@@ -11,7 +11,7 @@
 	desc = "Sufferers exhibit dangerously low levels of frames per second in the eyes, leading to damage and eventually blindness."
 	illness = "Diluted Pupils"
 	stealth = 0
-	resistance = 0
+	resistance = -2
 	stage_speed = -3
 	transmittable = -2
 	level = 8
