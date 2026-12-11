@@ -141,6 +141,9 @@
 	limited_stock = 2
 	purchasable_from = ~UPLINK_ALL_SYNDIE_OPS
 
+/datum/uplink_item/explosives/landmine
+	abstract_type = /datum/uplink_item/explosives/landmine
+
 /datum/uplink_item/explosives/landmine/weak
 	name = "Landmine (Low-Yield)"
 	desc = "A low-yield landmine. Triggers on any pressure or movement. \
