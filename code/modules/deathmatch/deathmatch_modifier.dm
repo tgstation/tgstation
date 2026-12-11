@@ -464,7 +464,7 @@
 	description = "Oh, it seems you've trotted on a mine!"
 
 /datum/deathmatch_modifier/minefield/on_start_game(datum/deathmatch_lobby/lobby)
-	var/list/mines = subtypesof(/obj/item/mine) - list(
+	var/list/mines = valid_subtypesof(/obj/item/mine) - list(
 		/obj/item/mine/explosive, //too lethal.
 		/obj/item/mine/kickmine, //will kick the client, lol
 		/obj/item/mine/gas, //Just spawns oxygen.
