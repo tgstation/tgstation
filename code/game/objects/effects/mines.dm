@@ -31,7 +31,7 @@
 	AddElement(/datum/element/connect_loc, loc_connections)
 
 	if(armed)
-		update_appearance(UPDATE_ICON_STATE)
+		update_appearance()
 	else if((mapload && arm_on_mapload) || spawn_armed)
 		set_armed(TRUE)
 
@@ -53,6 +53,11 @@
 	else
 		icon_state = "[base_icon_state]-inactive"
 
+/obj/item/mine/update_overlays()
+	. = ..()
+	if(armed)
+		. += "[base_icon_state]-em"
+
 /// The effect of the mine
 /obj/item/mine/proc/mine_effect(mob/victim)
 	return
@@ -67,7 +72,7 @@
 	if(armed == new_armed)
 		return
 	armed = new_armed
-	update_appearance(UPDATE_ICON_STATE)
+	update_appearance()
 
 /obj/item/mine/attack_self(mob/user, modifiers)
 	. = ..()
