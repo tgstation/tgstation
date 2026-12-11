@@ -363,7 +363,7 @@
 		new /obj/item/mine/explosive/heavy(src)
 	for(var/i in 1 to 3)
 		new /obj/item/mine/explosive/flame(src)
-	for(var/i in 1 to 3)
+	for(var/i in 1 to 4)
 		new /obj/item/mine/explosive/flash(src)
 	for(var/i in 1 to 3)
 		new /obj/item/mine/shrapnel(src)
