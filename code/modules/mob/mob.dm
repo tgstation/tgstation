@@ -403,6 +403,47 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 	if(self_runechat && (audible_message_flags & EMOTE_MESSAGE) && runechat_prefs_check(src, audible_message_flags))
 		create_chat_message(src, raw_message = raw_self_message, runechat_flags = audible_message_flags)
 
+/**
+ * Used for generating a message about a combat encounter
+ *
+ * * attacker: Whoever incited the combat encounter.
+ * * defender: The target of the combat encounter.
+ * * to_attacker: Message sent to the attacker.
+ * * to_defender: Message sent to the defender.
+ * * to_blind_attacker (optional): Message sent to the attacker if they are blind.
+ * If null, to_attacker is used - if "", the attacker sees no message.
+ * * to_blind_defender (optional): Message sent to the defender if they are blind.
+ * If null, to_defender is used - if "", the defender sees no message.
+ * * to_viewers: Message visible to any other spectator
+ * * to_blind_viewers (optional): Message visible to other viewers if they are blind.
+ * If null or "", blind viewers do not see any message.
+ * * dangerous (optional): Whether the attack is considered dangerous.
+ * * blocked (optional): Whether the attack was blocked.
+ */
+/proc/combat_message(atom/attacker, atom/defender, to_attacker, to_defender, to_blind_attacker = to_attacker, to_blind_defender = to_defender, to_viewers, to_blind_viewers, dangerous = FALSE, blocked = FALSE)
+	ASSERT(istype(attacker), "combat_message: attacker must be an atom")
+	ASSERT(istype(defender), "combat_message: defender must be an atom")
+	ASSERT(istext(to_attacker), "combat_message: to_attacker must be a string")
+	ASSERT(istext(to_defender), "combat_message: to_defender must be a string")
+	ASSERT(istext(to_viewers), "combat_message: to_viewers must be a string")
+
+	var/gen_span = blocked ? "attack_blocked" : "attack_other"
+	attacker.visible_message(
+		message = "<span class='[gen_span]'>[to_viewers]</span>",
+		blind_message = to_blind_viewers ? span_hear(to_blind_viewers) : null,
+		vision_distance = COMBAT_MESSAGE_RANGE,
+		ignored_mobs = list(attacker, defender),
+	)
+	var/attacker_is_blind = astype(attacker, /mob)?.is_blind()
+	if(!attacker_is_blind || to_blind_attacker)
+		to_chat(attacker, "<span class='[gen_span]'>[attacker_is_blind ? to_blind_attacker : to_attacker]</span>")
+
+	if(attacker != defender)
+		var/defender_is_blind = astype(defender, /mob)?.is_blind()
+		if(!defender_is_blind || to_blind_defender)
+			var/self_span = dangerous ? (blocked ? "attack_self_major" : "attack_blocked_major") : (blocked ? "attack_blocked" : "attack_self")
+			to_chat(defender, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
+
 /// Gets a linked mob, letting atoms act as proxies for actions that rely on hearing sensitivity.
 /// For example, AIs hearing around their holopads, and dullahans hearing around their heads.
 /// Normal say messages are handled by Hear(), this is for other visible/audible messages
@@ -449,13 +490,13 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 /mob/proc/get_items_by_slots(slot_ids)
 	. = list()
 	for (var/slot_id in bitfield_to_list(slot_ids))
-		. += get_item_by_slot(slot_id)
+		. |= get_item_by_slot(slot_id)
 
 /// Gets what slot the item on the mob is held in.
 /// Returns null if the item isn't in any slots on our mob.
 /// Does not check if the passed item is null, which may result in unexpected outcoms.
 /mob/proc/get_slot_by_item(obj/item/looking_for)
-	if(looking_for in held_items)
+	if(is_holding(looking_for))
 		return ITEM_SLOT_HANDS
 
 	return null
@@ -561,14 +602,14 @@ GAME_VERB_CONTEXT(/mob, examinate, "Examine", "", null, /atom)
 		// shift-click catcher may issue examinate() calls for out-of-sight turfs
 		return
 
-	var/turf/examine_turf = get_turf(examinify)
-	if(is_blind()) //blind people see things differently (through touch)
+	if(is_blind()) // blind people see things differently (through touch)
 		if(!blind_examine_check(examinify))
 			return
-	else if(examine_turf && !(examine_turf.luminosity || examine_turf.get_dynamic_lumcount()) && \
-		get_dist(src, examine_turf) > 1 && \
-		!has_nightvision()) // If you aren't blind, it's in darkness (that you can't see) and farther then next to you
-		return
+
+	else // If you aren't blind, it's in darkness (that you can't see) and farther then next to you
+		var/turf/examine_turf = get_turf(examinify)
+		if(examine_turf && examine_turf.is_softly_lit() && get_dist(src, examine_turf) > 1 && !has_nightvision())
+			return
 
 	face_atom(examinify)
 	var/result_combined
@@ -709,24 +750,15 @@ GAME_VERB_CONTEXT(/mob, examinate, "Examine", "", null, /atom)
 		return
 
 	// check to see if their face is blocked or, if not, a signal blocks it
-	if(examined_mob.can_eye_contact() && SEND_SIGNAL(src, COMSIG_MOB_EYECONTACT, examined_mob, TRUE) != COMSIG_BLOCK_EYECONTACT)
-		var/obj/item/clothing/eye_cover = examined_mob.is_eyes_covered()
-		if (!eye_cover || (!eye_cover.tint && !eye_cover.flash_protect))
+	if(examined_mob.is_eyes_visible(1, FLASH_PROTECTION_FLASH, requires_eyes = TRUE))
+		if(SEND_SIGNAL(src, COMSIG_MOB_EYECONTACT, examined_mob, TRUE) != COMSIG_BLOCK_EYECONTACT)
 			var/msg = span_smallnotice("You make eye contact with [examined_mob].")
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(to_chat), src, msg), 0.3 SECONDS) // so the examine signal has time to fire and this will print after
 
-	if(!imagined_eye_contact && can_eye_contact() && !examined_mob.is_blind() && SEND_SIGNAL(examined_mob, COMSIG_MOB_EYECONTACT, src, FALSE) != COMSIG_BLOCK_EYECONTACT)
-		var/obj/item/clothing/eye_cover = is_eyes_covered()
-		if (!eye_cover || (!eye_cover.tint && !eye_cover.flash_protect))
+	if(!imagined_eye_contact && !examined_mob.is_blind() && is_eyes_visible(1, FLASH_PROTECTION_FLASH, requires_eyes = TRUE))
+		if(SEND_SIGNAL(examined_mob, COMSIG_MOB_EYECONTACT, src, FALSE) != COMSIG_BLOCK_EYECONTACT)
 			var/msg = span_smallnotice("[src] makes eye contact with you.")
 			addtimer(CALLBACK(GLOBAL_PROC, GLOBAL_PROC_REF(to_chat), examined_mob, msg), 0.3 SECONDS)
-
-/// Checks if we can make eye contact or someone can make eye contact with us
-/mob/living/proc/can_eye_contact()
-	return TRUE
-
-/mob/living/carbon/can_eye_contact()
-	return !(obscured_slots & HIDEFACE)
 
 /**
  * Called by using Activate Held Object with an empty hand/limb
@@ -900,58 +932,100 @@ GAME_VERB_NATIVE(/mob, DisDblClick, ".dblclick", null, argu = null as anything, 
 	SEND_SIGNAL(src, COMSIG_MOB_GET_STATUS_TAB_ITEMS, .)
 	return .
 
+/**
+ * Attempts to cycle through hands to select a new hand.
+ *
+ * - cycle_dir: A cardinal (NORTH, SOUTH, EAST, WEST) direction. Defaults to WEST, which is forwards.
+ * - climb: If TRUE, wrapping will also shift rows/columns.
+ * - silent: If applicable and TRUE, will output messages to the mob.
+ * - initial_index: The starting point for the iteration loop. Note that this hand is considered *last*.
+ */
+/mob/proc/cycle_hand(cycle_dir = WEST, climb = TRUE, silent = FALSE, initial_index = active_hand_index)
+	if(!(cycle_dir in GLOB.cardinals))
+		stack_trace("received invalid cycle_dir [!isnull(cycle_dir) ? cycle_dir : "null"]")
+		return FALSE
 
+	if(SEND_SIGNAL(src, COMSIG_MOB_CYCLE_HAND, cycle_dir, climb, silent) & COMPONENT_BLOCK_CYCLE)
+		return FALSE
+
+	var/step = ((cycle_dir & NORTHWEST) != 0) ? 1 : -1
+	var/by_row = cycle_dir & (NORTH|SOUTH)
+
+	var/hand_count = held_items.len
+	var/num_rows = floor(hand_count / 2)
+	var/row = floor((initial_index - 1) / 2)
+	var/column = (initial_index - 1) % 2
+
+	var/max_iterations // worst case, we iterate this many times up to our initial_index
+	if(climb)
+		max_iterations = hand_count
+	else if(!by_row)
+		max_iterations = 2
+	else
+		max_iterations = num_rows
+	for(var/i in 1 to max_iterations)
+		if(by_row) // vertically
+			row += step
+			if(row < 0 || row >= num_rows)
+				row = ((row % num_rows) + num_rows) % num_rows
+				if(climb)
+					column = abs(column + step) % 2
+		else // horizontally
+			column += step
+			if(column < 0 || column >= 2)
+				column = abs(column) % 2
+				if(climb)
+					row = (((row + step) % num_rows) + num_rows) % num_rows
+
+		var/desired_index = (row * 2 + column) + 1
+
+		var/sigresult = SEND_SIGNAL(src, COMSIG_MOB_CYCLE_HAND_INDEX(desired_index), cycle_dir, climb, silent)
+		if(sigresult & COMPONENT_BLOCK_CYCLE)
+			return FALSE
+		if(sigresult & COMPONENT_CONTINUE_CYCLE)
+			continue
+
+		return swap_hand(desired_index, silent = silent)
+	return FALSE
+
+/// Swaps the mob's active hand to the specified held_index.
+/// If intending to swap to the "next" hand, use [/mob/proc/cycle_hand] instead.
 /mob/proc/swap_hand(held_index, silent = FALSE)
 	SHOULD_NOT_OVERRIDE(TRUE) // Override perform_hand_swap instead
 
-	var/obj/item/held_item = get_active_held_item()
-	if(SEND_SIGNAL(src, COMSIG_MOB_SWAPPING_HANDS, held_item) & COMPONENT_BLOCK_SWAP)
-		if (!silent)
-			to_chat(src, span_warning("Your other hand is too busy holding [held_item]."))
+	if(!held_items.len)
 		return FALSE
 
-	var/result = perform_hand_swap(held_index)
-	if (result)
-		SEND_SIGNAL(src, COMSIG_MOB_SWAP_HANDS, get_active_held_item(), held_item)
+	if(!isnum(held_index))
+		stack_trace("You passed [held_index] into swap_hand instead of a number. WTF man")
+		return FALSE
 
-	return result
+	if(held_index < 1 || held_index > get_num_hand_slots())
+		stack_trace("held_index out of bounds ([held_index])")
+		return FALSE
+
+	if(SEND_SIGNAL(src, COMSIG_MOB_SWAPPING_HANDS, held_index, silent) & COMPONENT_BLOCK_SWAP)
+		return FALSE
+
+	var/obj/item/old_active_held_item = get_active_held_item()
+	. = perform_hand_swap(held_index)
+	if(.)
+		SEND_SIGNAL(src, COMSIG_MOB_SWAP_HANDS, get_active_held_item(), old_active_held_item)
 
 /// Performs the actual ritual of swapping hands, such as setting the held index variables
 /mob/proc/perform_hand_swap(held_index)
 	PROTECTED_PROC(TRUE)
-	if (!HAS_TRAIT(src, TRAIT_CAN_HOLD_ITEMS))
-		return FALSE
-
-	if(!held_index)
-		held_index = (active_hand_index % held_items.len) + 1
-
-	if(!isnum(held_index))
-		CRASH("You passed [held_index] into swap_hand instead of a number. WTF man")
 
 	var/previous_index = active_hand_index
 	active_hand_index = held_index
+
+	// update the previous handset
 	hud_used?.update_inventory_slot(ITEM_SLOT_HANDS, previous_index)
+	hud_used?.update_inventory_slot(ITEM_SLOT_HANDS, get_offhand_index(previous_index))
+	// update the current handset
 	hud_used?.update_inventory_slot(ITEM_SLOT_HANDS, held_index)
+	hud_used?.update_inventory_slot(ITEM_SLOT_HANDS, get_offhand_index(held_index))
 	return TRUE
-
-/mob/proc/activate_hand(selected_hand)
-	if (!HAS_TRAIT(src, TRAIT_CAN_HOLD_ITEMS))
-		return
-
-	if(!selected_hand)
-		selected_hand = active_hand_index
-	else if(istext(selected_hand))
-		selected_hand = LOWER_TEXT(selected_hand)
-		if(selected_hand == "right" || selected_hand == "r")
-			selected_hand = 2
-		if(selected_hand == "left" || selected_hand == "l")
-			selected_hand = 1
-
-	if(selected_hand != active_hand_index)
-		swap_hand(selected_hand)
-
-	// _queue_verb requires a client, so when we don't have it (AI controlled mob) we don't use it
-	client ? mode() : execute_mode()
 
 /mob/proc/assess_threat(judgement_criteria, lasercolor = "", datum/callback/weaponcheck=null) //For sec bot threat assessment
 	return 0

@@ -185,6 +185,12 @@
 
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_JOB_AFTER_SPAWN, src, spawned, player_client)
 
+	if(job_flags & JOB_ASSIGN_QUIRKS)
+		if(SSticker.current_state == GAME_STATE_SETTING_UP)
+			addtimer(CALLBACK(spawned, TYPE_PROC_REF(/mob/living, add_mood_event), "roundstart", /datum/mood_event/conditional/roundstart), rand(8, 12) SECONDS)
+		else
+			addtimer(CALLBACK(spawned, TYPE_PROC_REF(/mob/living, add_mood_event), "latejoin", /datum/mood_event/conditional/latejoin), rand(8, 12) SECONDS)
+
 /// Return the outfit to use
 /datum/job/proc/get_outfit(consistent)
 	return outfit
@@ -575,7 +581,6 @@
 
 		if (require_human)
 			set_species(/datum/species/human)
-			dna.species.roundstart_changed = TRUE
 
 		if(GLOB.current_anonymous_theme)
 			fully_replace_character_name(null, GLOB.current_anonymous_theme.anonymous_name(src), log_new_name = TRUE)
@@ -586,7 +591,6 @@
 		player_client.prefs.safe_transfer_prefs_to(src, TRUE, is_antag)
 		if(require_human && !ishumanbasic(src))
 			set_species(/datum/species/human)
-			dna.species.roundstart_changed = TRUE
 			apply_pref_name(/datum/preference/name/backup_human, player_client)
 		if(CONFIG_GET(flag/force_random_names))
 			real_name = generate_random_name_species_based(

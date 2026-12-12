@@ -796,6 +796,15 @@
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED|REAGENT_NO_RANDOM_RECIPE
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
 
+/datum/reagent/mutationtoxin/cerulean
+	name = "Cerulean Mutation Toxin"
+	description = "A fishy toxin."
+	color = "#5EFF3B" //RGB: 94, 255, 59
+	race = /datum/species/human/cerulean
+	taste_description = "salt and fish oil"
+	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
+
 /datum/reagent/mutationtoxin/jelly
 	name = "Imperfect Mutation Toxin"
 	description = "A jellyfying toxin."
@@ -1197,6 +1206,24 @@
 /datum/reagent/space_cleaner/sterilizine/on_burn_wound_processing(datum/wound/burn/flesh/burn_wound)
 	burn_wound.sanitization += 0.9
 
+/datum/reagent/dinitrogen_plasmide
+	name = "Dinitrogen Plasmide"
+	description = "A compound of nitrogen and stabilized plasma, this substance is commonly used in industrial cooling due to its extreme thermal conductivity."
+	ph = 4.8
+	specific_heat = SPECIFIC_HEAT_DEFAULT * 4
+	color = "#b779cc"
+	taste_description = "dull plasma"
+	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+	overdose_threshold = 40 // it takes a lot
+	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+
+/datum/reagent/dinitrogen_plasmide/overdose_process(mob/living/affected_mob, seconds_per_tick, times_fired)
+	. = ..()
+	holder.remove_reagent(type, 1.2 * seconds_per_tick)
+	holder.add_reagent(/datum/reagent/stable_plasma, 0.4 * seconds_per_tick)
+	holder.add_reagent(/datum/reagent/nitrogen, 0.8 * seconds_per_tick)
+
+
 /datum/reagent/iron
 	name = "Iron"
 	description = "Pure iron is a metal."
@@ -1240,52 +1267,14 @@
 	/// How radioactive is this reagent
 	var/rad_power = 1
 
+/datum/reagent/uranium/New()
+	. = ..()
+	AddElement(/datum/element/radioactive_reagent, rad_power = src.rad_power, exposed_volume_modifier = 5)
+
 /datum/reagent/uranium/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
-	if(!HAS_TRAIT(affected_mob, TRAIT_IRRADIATED) && SSradiation.can_irradiate_basic(affected_mob))
-		var/chance = min(volume / (20 - rad_power * 5), rad_power)
-		if(SPT_PROB(chance, seconds_per_tick)) // ignore rad protection calculations bc it's inside of us
-			affected_mob.AddComponent(/datum/component/irradiated)
-
-	if(affected_mob.adjust_tox_loss(tox_damage * seconds_per_tick * metabolization_rate, updating_health = FALSE))
+	if(affected_mob.adjust_tox_loss(tox_damage * seconds_per_tick * metabolization_ratio, updating_health = FALSE))
 		return UPDATE_MOB_HEALTH
-
-/datum/reagent/uranium/expose_obj(obj/exposed_obj, reac_volume, methods=TOUCH, show_message=TRUE)
-	. = ..()
-
-	if(!SSradiation.can_irradiate_basic(exposed_obj))
-		return
-
-	radiation_pulse(
-		source = exposed_obj,
-		max_range = 0,
-		threshold = RAD_VERY_LIGHT_INSULATION,
-		chance = (min(reac_volume * rad_power, CALCULATE_RAD_MAX_CHANCE(rad_power))),
-	)
-
-/datum/reagent/uranium/expose_mob(mob/living/exposed_mob, methods, reac_volume, show_message = TRUE, touch_protection = 0)
-	. = ..()
-
-	if(!SSradiation.can_irradiate_basic(exposed_mob))
-		return
-
-	if(ishuman(exposed_mob) && SSradiation.wearing_rad_protected_clothing(exposed_mob))
-		return
-
-	if(!(methods & (TOUCH|VAPOR)))
-		return
-
-	var/exposure_probability = min(100 - (touch_protection * 100), 0, 100)
-	if(exposure_probability && !prob(exposure_probability))
-		return
-
-
-	radiation_pulse(
-		source = exposed_mob,
-		max_range = 0,
-		threshold = RAD_VERY_LIGHT_INSULATION,
-		chance = (min(reac_volume * rad_power, CALCULATE_RAD_MAX_CHANCE(rad_power))),
-	)
 
 /datum/reagent/uranium/expose_turf(turf/exposed_turf, reac_volume)
 	. = ..()
@@ -1467,6 +1456,16 @@
 		burn_wound.victim.apply_damage(0.5, TOX)
 		burn_wound.victim.apply_damage(0.5, BURN, burn_wound.limb, wound_bonus = CANT_WOUND)
 
+/datum/reagent/space_cleaner/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
+	. = ..()
+	if(affected_mob.adjust_tox_loss(0.5 * metabolization_ratio * seconds_per_tick, updating_health = FALSE))
+		. = UPDATE_MOB_HEALTH
+
+	if(HAS_TRAIT(affected_mob, TRAIT_TOXINLOVER) || SPT_PROB(5, seconds_per_tick))
+		for(var/obj/item/organ/organ as anything in affected_mob.organs)
+			if(organ.zone == BODY_ZONE_CHEST || organ.zone == BODY_ZONE_PRECISE_MOUTH)
+				organ.wash(clean_types|CLEAN_RAD)
+
 /datum/reagent/space_cleaner/ez_clean
 	name = "EZ Clean"
 	description = "A powerful, acidic cleaner sold by Waffle Corp. Affects organic matter while leaving other objects unaffected."
@@ -1479,11 +1478,11 @@
 
 /datum/reagent/space_cleaner/ez_clean/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
-	var/heal = 1.1 * metabolization_ratio * seconds_per_tick
+	var/damage = 1.1 * metabolization_ratio * seconds_per_tick
 	var/need_mob_update
-	need_mob_update = affected_mob.adjust_brute_loss(heal, updating_health = FALSE)
-	need_mob_update += affected_mob.adjust_fire_loss(heal, updating_health = FALSE)
-	need_mob_update += affected_mob.adjust_tox_loss(heal, updating_health = FALSE)
+	need_mob_update += affected_mob.adjust_brute_loss(damage, updating_health = FALSE)
+	need_mob_update += affected_mob.adjust_fire_loss(damage, updating_health = FALSE)
+	need_mob_update += affected_mob.adjust_tox_loss(damage, updating_health = FALSE)
 	if(need_mob_update)
 		return UPDATE_MOB_HEALTH
 
@@ -1933,7 +1932,7 @@
 
 /datum/reagent/plantnutriment/endurogrow
 	name = "Enduro Grow"
-	description = "A specialized nutriment, which decreases product quantity and potency, but strengthens the plants endurance."
+	description = "A specialized nutriment, which decreases product quantity and potency, but strengthens the plant's endurance."
 	color = "#a06fa7" // RBG: 160, 111, 167
 	tox_prob = 8
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
@@ -1944,23 +1943,69 @@
 	if(!isnull(myseed))
 		myseed.adjust_potency(-round(volume * 0.1))
 		myseed.adjust_yield(-round(volume * 0.075))
-		myseed.adjust_endurance(round(volume * 0.35))
+		myseed.adjust_endurance(round(volume * 0.50))
 
 /datum/reagent/plantnutriment/liquidearthquake
 	name = "Liquid Earthquake"
-	description = "A specialized nutriment, which increases the plant's production speed, as well as it's susceptibility to weeds."
+	description = "A specialized nutriment, which increases the plant's production speed, as well as its susceptibility to weeds."
 	color = "#912e00" // RBG: 145, 46, 0
 	tox_prob = 13
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
 
 /datum/reagent/plantnutriment/liquidearthquake/on_hydroponics_apply(obj/machinery/hydroponics/mytray, mob/user)
-
 	var/obj/item/seeds/myseed = mytray.myseed
 	if(!isnull(myseed))
 		myseed.adjust_weed_rate(round(volume * 0.1))
 		myseed.adjust_weed_chance(round(volume * 0.3))
 		myseed.adjust_production(-round(volume * 0.075))
+
+/datum/reagent/plantnutriment/chemocultivate
+	name = "Chemo Cultivate"
+	description = "A specialized nutriment, which decreases the plant's vulnerability to weeds at the cost of its endurance and lifespan."
+	color = "#120202" // RBG: 18, 2, 2
+	tox_prob = 21
+	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
+
+/datum/reagent/plantnutriment/chemocultivate/on_hydroponics_apply(obj/machinery/hydroponics/mytray, mob/user)
+	var/obj/item/seeds/myseed = mytray.myseed
+	if(!isnull(myseed))
+		myseed.adjust_weed_rate(-round(volume * 0.05))
+		myseed.adjust_weed_chance(-round(volume * 0.05))
+		myseed.adjust_endurance(-round(volume * 0.5))
+		myseed.adjust_lifespan(-round(volume * 1))
+
+/datum/reagent/plantnutriment/stabilifeed  //randomly removes a trait from the possible removable genes when the proc works, like gene shears except random
+	name = "Stabili Feed"
+	description = "A specialized nutriment, which decreases the plant's instability but may cull various genetic qualities such as traits and internal chemicals."
+	color = "#e8e5d8" // RBG: 232, 229, 216
+	tox_prob = 3
+	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
+
+/datum/reagent/plantnutriment/stabilifeed/on_hydroponics_apply(obj/machinery/hydroponics/mytray, mob/user)
+	var/obj/item/seeds/myseed = mytray.myseed
+	if(isnull(myseed))
+		return
+
+	myseed.adjust_instability(-round(volume * 0.4))
+
+	var/list/removable_genes = list()
+	for(var/datum/plant_gene/gene in myseed.genes)
+		if(gene.mutability_flags & PLANT_GENE_REMOVABLE)
+			removable_genes += gene
+	if(!length(removable_genes))
+		return
+
+	if(!prob(volume * 2))  //a 2% chance per unit for a proc, adjust if necessary
+		return
+
+	var/datum/plant_gene/removed_gene = pick(removable_genes)
+	myseed.genes.Remove(removed_gene)
+	removed_gene.on_removed(myseed)
+	qdel(removed_gene)
+	myseed.reagents_from_genes()
 
 // GOON OTHERS
 
@@ -3043,6 +3088,23 @@
 	// Or non-real turfs
 	if (isclosedturf(exposed_turf) || isopenturf(exposed_turf))
 		metal_morph(exposed_turf)
+
+/datum/reagent/metalgen/expose_mob(mob/living/exposed_mob, methods, reac_volume, show_message, touch_protection)
+	. = ..()
+	if(methods & (VAPOR|INHALE))
+		var/obj/item/organ/lungs = exposed_mob.get_organ_slot(ORGAN_SLOT_LUNGS)
+		if(!isnull(lungs))
+			metal_morph(lungs)
+
+	if(methods & (INGEST))
+		var/obj/item/organ/stomach = exposed_mob.get_organ_slot(ORGAN_SLOT_STOMACH)
+		if(!isnull(stomach))
+			metal_morph(stomach)
+
+	if(methods & (INJECT|PATCH))
+		var/obj/item/organ/liver = exposed_mob.get_organ_slot(ORGAN_SLOT_LIVER)
+		if(!isnull(liver))
+			metal_morph(liver)
 
 ///turn an object into a special material
 /datum/reagent/metalgen/proc/metal_morph(atom/target)

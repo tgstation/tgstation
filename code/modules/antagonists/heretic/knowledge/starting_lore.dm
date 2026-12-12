@@ -68,6 +68,7 @@ GLOBAL_LIST_INIT(heretic_start_knowledge, initialize_starting_knowledge())
 		item.remove_filter("mansus_infusion")
 		REMOVE_TRAIT(item, TRAIT_ROD_MANSUS_INFUSED, REF(item))
 		item.difficulty_modifier += 20
+		UnregisterSignal(item, COMSIG_FISHING_ROD_CAUGHT_FISH)
 
 /datum/heretic_knowledge/spell/basic/proc/on_influence_tap(...)
 	SIGNAL_HANDLER
@@ -218,6 +219,7 @@ GLOBAL_LIST_INIT(heretic_start_knowledge, initialize_starting_knowledge())
 	. = TRUE
 
 	heretic_datum.feast_of_owls = TRUE
+	heretic_datum.unlimited_blades = FALSE
 	heretic_datum.update_heretic_aura()
 	user.set_temp_blindness(reward * 1 SECONDS)
 	user.AdjustParalyzed(reward * 1 SECONDS)

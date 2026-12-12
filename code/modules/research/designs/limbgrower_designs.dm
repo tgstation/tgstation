@@ -2,33 +2,41 @@
 //////////Limb Grower Designs ///////
 /////////////////////////////////////
 
-/datum/design/leftarm
+/datum/design/bodypart
+	abstract_type = /datum/design/bodypart
+	build_type = LIMBGROWER
+	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 25)
+	category = list(RND_CATEGORY_INITIAL, SPECIES_HUMAN, SPECIES_LIZARD, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_ETHEREAL)
+	///Whether the finalized path of the bodypart to print should depend on the selected category.
+	var/build_limb_from_cat = TRUE
+
+/datum/design/bodypart/leftarm
 	name = "Left Arm"
-	build_type = LIMBGROWER
-	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 25)
 	build_path = /obj/item/bodypart/arm/left
-	category = list(RND_CATEGORY_INITIAL, SPECIES_HUMAN, SPECIES_LIZARD, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_ETHEREAL)
 
-/datum/design/rightarm
+/datum/design/bodypart/rightarm
 	name = "Right Arm"
-	build_type = LIMBGROWER
-	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 25)
 	build_path = /obj/item/bodypart/arm/right
-	category = list(RND_CATEGORY_INITIAL, SPECIES_HUMAN, SPECIES_LIZARD, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_ETHEREAL)
 
-/datum/design/leftleg
+/datum/design/bodypart/leftleg
 	name = "Left Leg"
-	build_type = LIMBGROWER
-	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 25)
 	build_path = /obj/item/bodypart/leg/left
-	category = list(RND_CATEGORY_INITIAL, SPECIES_HUMAN, SPECIES_LIZARD, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_ETHEREAL, RND_CATEGORY_LIMBS_DIGITIGRADE)
 
-/datum/design/rightleg
+/datum/design/bodypart/rightleg
 	name = "Right Leg"
-	build_type = LIMBGROWER
-	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 25)
 	build_path = /obj/item/bodypart/leg/right
-	category = list(RND_CATEGORY_INITIAL, SPECIES_HUMAN, SPECIES_LIZARD, SPECIES_MOTH, SPECIES_PLASMAMAN, SPECIES_ETHEREAL, RND_CATEGORY_LIMBS_DIGITIGRADE)
+
+/datum/design/bodypart/l_leg_lizard_digi
+	name = "Digitigrade Left Leg"
+	category = list(RND_CATEGORY_INITIAL, SPECIES_LIZARD)
+	build_path = /obj/item/bodypart/leg/left/lizard/digitigrade
+	build_limb_from_cat = FALSE
+
+/datum/design/bodypart/r_leg_lizard_digi
+	name = "Digitigrade Right Leg"
+	category = list(RND_CATEGORY_INITIAL, SPECIES_LIZARD)
+	build_path = /obj/item/bodypart/leg/right/lizard/digitigrade
+	build_limb_from_cat = FALSE
 
 //Non-limb limb designs
 
@@ -117,6 +125,13 @@
 	build_path = /obj/item/organ/tail/cat
 	category = list(SPECIES_HUMAN)
 
+/datum/design/oversized_fish_tail
+	name = /obj/item/organ/tail/fish/cerulean::name
+	build_type = LIMBGROWER
+	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 20)
+	build_path = /obj/item/organ/tail/fish/cerulean
+	category = list(SPECIES_CERULEAN)
+
 /datum/design/cat_ears
 	name = "Cat Ears"
 	build_type = LIMBGROWER
@@ -138,6 +153,13 @@
 	build_path = /obj/item/organ/lungs/plasmaman
 	category = list(SPECIES_PLASMAMAN)
 
+/datum/design/fish_lungs
+	name = /obj/item/organ/lungs/fish::name
+	build_type = LIMBGROWER
+	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 10)
+	build_path = /obj/item/organ/lungs/fish
+	category = list(SPECIES_CERULEAN)
+
 /datum/design/plasmaman_tongue
 	name = "Plasma Bone Tongue"
 	build_type = LIMBGROWER
@@ -145,12 +167,26 @@
 	build_path = /obj/item/organ/tongue/bone/plasmaman
 	category = list(SPECIES_PLASMAMAN)
 
+/datum/design/fish_tongue
+	name = /obj/item/organ/tongue/fish::name
+	build_type = LIMBGROWER
+	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 10)
+	build_path = /obj/item/organ/tongue/fish
+	category = list(SPECIES_CERULEAN)
+
 /datum/design/plasmaman_liver
 	name = "Reagent Processing Crystal"
 	build_type = LIMBGROWER
 	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 10, /datum/reagent/toxin/plasma = 20)
 	build_path = /obj/item/organ/liver/bone/plasmaman
 	category = list(SPECIES_PLASMAMAN)
+
+/datum/design/fish_liver
+	name = /obj/item/organ/liver/fish::name
+	build_type = LIMBGROWER
+	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 10)
+	build_path = /obj/item/organ/liver/fish
+	category = list(SPECIES_CERULEAN)
 
 /datum/design/plasmaman_stomach
 	name = "Digestive Crystal"
@@ -168,6 +204,13 @@
 	)
 	build_path = /obj/item/organ/stomach/ethereal
 	category = list(SPECIES_ETHEREAL)
+
+/datum/design/fish_stomach
+	name = /obj/item/organ/stomach/fish::name
+	build_type = LIMBGROWER
+	reagents_list = list(/datum/reagent/medicine/c2/synthflesh = 10)
+	build_path = /obj/item/organ/stomach/fish
+	category = list(SPECIES_CERULEAN)
 
 /datum/design/ethereal_tongue
 	name = "Electrical Discharger"
@@ -250,3 +293,12 @@
 	name = "Ethereal Organ Design Disk"
 	desc = "Contains designs for ethereal organs for the limbgrower - Ethereal tongue and stomach."
 	build_path = /obj/item/disk/design_disk/limbs/ethereal
+
+/obj/item/disk/design_disk/limbs/cerulean
+	name = "Cerulean Organ Design Disk"
+	blueprints = list(/datum/design/fish_stomach, /datum/design/fish_liver, /datum/design/fish_lungs, /datum/design/fish_tongue, /datum/design/oversized_fish_tail)
+
+/datum/design/limb_disk/cerulean
+	name = "Cerulean Organ Design Disk"
+	desc = "Contains designs for fish organs for the limbgrower - Fish liver, lungs, stomach and large tail."
+	build_path = /obj/item/disk/design_disk/limbs/cerulean

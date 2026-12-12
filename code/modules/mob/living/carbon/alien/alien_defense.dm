@@ -28,9 +28,16 @@ In all, this is a lot like the monkey code. /N
 	else if(health > 0)
 		user.do_attack_animation(src, ATTACK_EFFECT_BITE)
 		playsound(loc, 'sound/items/weapons/bite.ogg', 50, TRUE, -1)
-		visible_message(span_danger("[user.name] bites [src]!"), \
-						span_userdanger("[user.name] bites you!"), span_hear("You hear a chomp!"), COMBAT_MESSAGE_RANGE, user)
-		to_chat(user, span_danger("You bite [src]!"))
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "You bite [src]!",
+			to_defender = "[user] bites you!",
+			to_blind_attacker = "You bite someone!",
+			to_blind_defender = "Something bites you!",
+			to_viewers = "[user] bites [src]!",
+			to_blind_viewers = "You hear a chomp!",
+		)
 		adjust_brute_loss(1)
 		log_combat(user, src, "attacked")
 	else
@@ -77,12 +84,12 @@ In all, this is a lot like the monkey code. /N
 
 		if (EXPLODE_HEAVY)
 			take_overall_damage(60, 60)
+			if(prob(50))
+				Unconscious(2 SECONDS)
 			sound_damage(30, 240 SECONDS)
 
 		if(EXPLODE_LIGHT)
 			take_overall_damage(30,0)
-			if(prob(50))
-				Unconscious(20)
 			sound_damage(15, 120 SECONDS)
 
 	return TRUE

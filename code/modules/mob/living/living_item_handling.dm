@@ -107,7 +107,7 @@
 	frequency_number = frequency_number + (rand(-5,5)/100); //Adds a bit of randomness in the frequency to not sound exactly the same.
 	//The volume of the sound takes the minimum between the distance thrown or the max range an item, but no more than 50. Short throws are quieter. A fast throwing speed also makes the noise sharper.
 	playsound(src, throwsound, clamp(8*min(get_dist(loc,target),thrown_thing.throw_range), 10, 50), vary = TRUE, extrarange = -1, frequency = frequency_number)
-	visible_message(span_danger("[src] [verb_text][plural_s(verb_text)] [thrown_thing][power_throw_text]"), \
+	visible_message(span_danger("[src] [PRESENT_TENSE(verb_text)] [thrown_thing][power_throw_text]"), \
 					span_danger("You [verb_text] [thrown_thing][power_throw_text]"))
 	log_message("has thrown [thrown_thing] [power_throw_text]", LOG_ATTACK)
 
@@ -162,7 +162,7 @@
 			to_chat(src, span_warning("You have to be beside [offered.p_them()]!"))
 			return
 
-		if(!HAS_TRAIT(offered, TRAIT_CAN_HOLD_ITEMS))
+		if(!offered.can_hold_items(offered_item))
 			to_chat(src, span_warning("[offered.p_They()] can't hold anything you offer!"))
 			return
 	else if(!(locate(/mob/living) in orange(1, src)))
@@ -198,7 +198,7 @@
 	if(!offered_item || offerer.get_active_held_item() != offered_item && !bypass)
 		to_chat(src, span_warning("[offerer] is no longer holding the item they were offering!"))
 		return
-	if(!get_empty_held_indexes())
+	if(!length(get_empty_held_indexes()))
 		to_chat(src, span_warning("You have no empty hands!"))
 		return
 
@@ -215,6 +215,6 @@
 	put_in_hands(offered_item)
 
 /mob/living/click_ctrl_shift(mob/user)
-	if(HAS_TRAIT(src, TRAIT_CAN_HOLD_ITEMS))
+	if(can_hold_items())
 		var/mob/living/living_user = user
 		living_user.give(src)

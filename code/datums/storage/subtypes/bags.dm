@@ -107,6 +107,18 @@
 		/obj/item/poster,
 	))
 
+/datum/storage/bag/books/can_insert(obj/item/to_insert, mob/user, messages = TRUE, force = STORAGE_NOT_LOCKED)
+	. = ..()
+	if(!.)
+		return FALSE
+
+	if(istype(to_insert, /obj/item/book) && length(to_insert.contents))
+		if(messages && user)
+			parent.balloon_alert(user, "can't store filled books!")
+		return FALSE
+
+	return TRUE
+
 ///Tray bag
 /datum/storage/bag/tray
 	max_specific_storage = WEIGHT_CLASS_BULKY //Plates are required bulky to keep them out of backpacks

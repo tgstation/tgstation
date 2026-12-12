@@ -21,6 +21,10 @@
 	icon_state = "hide_hoodie"
 	strict_coverage_zones = HAIR_APPENDAGE_TOP | HAIR_APPENDAGE_LEFT | HAIR_APPENDAGE_RIGHT | HAIR_APPENDAGE_REAR | HAIR_APPENDAGE_HANGING_REAR
 
+/datum/hair_mask/far_low
+	icon_state = "hide_far_low"
+	strict_coverage_zones = HAIR_APPENDAGE_FRONT
+
 // Cache of each hairstyle's icon after being blended with the given masks
 // "joined mask types" is each mask's type as a string joined by commas (for no masks, it is the empty string)
 // /datum/sprite_accessory/hair path -> list(joined mask types -> icon)
@@ -38,70 +42,81 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	var/list/hair_appendages_inner = null
 	var/list/hair_appendages_outer = null
 
-/// Retrieve the base hair icon with all hair appendeges blended in, with hair masks applied, from the cache, or generate it if it doesn't exist
-/datum/sprite_accessory/hair/proc/getCachedIcon(list/hair_masks)
-	var/icon/cachedIcon
-	var/joinedMasks = LAZYLEN(hair_masks) ? jointext(hair_masks, ",") : ""
-	var/list/masks_to_icons = GLOB.blended_hair_icons_cache[type]
-	if(!masks_to_icons)
-		GLOB.blended_hair_icons_cache[type] = list()
-	else
-		cachedIcon = masks_to_icons[joinedMasks]
+/// Returns an assoc list of overlays this hair provides (WITH hair masks but WITHOUT gradients) - assoc overlay to base icon
+/datum/sprite_accessory/hair/proc/get_overlays(list/hair_masks, image_dir)
+	var/list/all_hair_overlays = list()
+	// Hair masks
+	var/icon/base_icon = icon(get_cached_icon(hair_masks))
+	// Overlay
+	all_hair_overlays[image(base_icon, layer = -HAIR_LAYER, dir = image_dir)] = base_icon
+	// If we have any hair appendages (ponytails, etc.) sticking out on a particular side,
+	// we need to add an additional hair layer to go above hats/helmets for the sides they stick out on
+	if(LAZYLEN(hair_appendages_outer))
+		var/strictly_masked_zones = NONE
+		for(var/datum/hair_mask/mask as anything in hair_masks)
+			strictly_masked_zones |= mask.strict_coverage_zones
+		for(var/appendage_icon_state, appendage_zone in hair_appendages_outer)
+			if(!(appendage_zone & strictly_masked_zones)) // if there are no strict masks in this zone
+				all_hair_overlays[image(icon, icon_state = appendage_icon_state, layer = -OUTER_HAIR_LAYER, dir = image_dir)] = base_icon
 
-	if(!cachedIcon)
+	return all_hair_overlays
+
+/// Retrieve the base hair icon with all hair appendeges blended in, with hair masks applied, from the cache, or generate it if it doesn't exist
+/datum/sprite_accessory/hair/proc/get_cached_icon(list/hair_masks)
+	var/mask_key = LAZYLEN(hair_masks) ? jointext(hair_masks, ",") : ""
+	var/icon/cached_icon = GLOB.blended_hair_icons_cache[type]?[mask_key]
+	if(!cached_icon)
 		if(LAZYLEN(hair_masks))
 			if(LAZYLEN(hair_appendages_inner))
 				// Check if there are any hair appendages in a zone that is not strictly masked
 				var/found_mask_dodger = FALSE
 				for(var/datum/hair_mask/mask as anything in hair_masks)
-					for(var/appendage in hair_appendages_inner)
-						var/zone = hair_appendages_inner[appendage]
+					for(var/appendage, zone in hair_appendages_inner)
 						if(!(zone & mask.strict_coverage_zones))
 							found_mask_dodger = TRUE
 
 				if(found_mask_dodger)
 					// We have to process each icon individually
-					cachedIcon = icon(icon, icon_state)
+					cached_icon = icon(icon, icon_state)
 					// mask the base icon
 					for(var/datum/hair_mask/mask as anything in hair_masks)
 						var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 						mask_icon.Shift(SOUTH, y_offset)
-						cachedIcon.Blend(mask_icon, ICON_ADD)
+						cached_icon.Blend(mask_icon, ICON_ADD)
 
 					// mask the appendages if required and add them to the base icon
-					for(var/appendage_icon_state in hair_appendages_inner)
+					for(var/appendage_icon_state, zone in hair_appendages_inner)
 						var/icon/appendage_icon = icon(icon, appendage_icon_state)
-						var/zone = hair_appendages_inner[appendage_icon_state]
 						for(var/datum/hair_mask/mask as anything in hair_masks)
 							if(zone & mask.strict_coverage_zones)
 								var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 								mask_icon.Shift(SOUTH, y_offset)
 								appendage_icon.Blend(mask_icon, ICON_ADD)
-						cachedIcon.Blend(appendage_icon, ICON_OVERLAY)
+						cached_icon.Blend(appendage_icon, ICON_OVERLAY)
 				else
 					// No mask dodgers, so we can just mask the full (hopefully cached) icon
-					cachedIcon = icon(getCachedIcon())
+					cached_icon = icon(get_cached_icon())
 					for(var/datum/hair_mask/mask as anything in hair_masks)
 						var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 						mask_icon.Shift(SOUTH, y_offset)
-						cachedIcon.Blend(mask_icon, ICON_ADD)
+						cached_icon.Blend(mask_icon, ICON_ADD)
 			else
 				// No hair appendages, so just apply all hair masks to the base icon
-				cachedIcon = icon(icon, icon_state)
+				cached_icon = icon(icon, icon_state)
 				for(var/datum/hair_mask/mask as anything in hair_masks)
 					var/icon/mask_icon = icon('icons/mob/human/hair_masks.dmi', mask.icon_state)
 					mask_icon.Shift(SOUTH, y_offset)
-					cachedIcon.Blend(mask_icon, ICON_ADD)
+					cached_icon.Blend(mask_icon, ICON_ADD)
 		else
 			// no hair masks
-			cachedIcon = icon(icon, icon_state)
-			if(LAZYLEN(hair_appendages_inner))
-				for(var/appendage_icon_state in hair_appendages_inner)
-					var/icon/appendage_icon = icon(icon, appendage_icon_state)
-					cachedIcon.Blend(appendage_icon, ICON_OVERLAY)
+			cached_icon = icon(icon, icon_state)
+			for(var/appendage_icon_state in hair_appendages_inner)
+				var/icon/appendage_icon = icon(icon, appendage_icon_state)
+				cached_icon.Blend(appendage_icon, ICON_OVERLAY)
 		// set cache
-		GLOB.blended_hair_icons_cache[type][joinedMasks] = cachedIcon
-	return cachedIcon
+		GLOB.blended_hair_icons_cache[type] ||= list()
+		GLOB.blended_hair_icons_cache[type][mask_key] = cached_icon
+	return cached_icon
 
 
 // please make sure they're sorted alphabetically and, where needed, categorized
@@ -151,7 +166,10 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 
 /datum/sprite_accessory/hair/bald
 	name = "Bald"
-	icon_state = null
+	icon_state = SPRITE_ACCESSORY_NONE
+
+/datum/sprite_accessory/hair/bald/get_overlays(list/hair_masks, image_dir)
+	return list()
 
 /datum/sprite_accessory/hair/balding
 	name = "Balding Hair"

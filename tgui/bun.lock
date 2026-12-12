@@ -1,5 +1,6 @@
 {
   "lockfileVersion": 1,
+  "configVersion": 0,
   "workspaces": {
     "": {
       "name": "tgui-workspace",
@@ -42,7 +43,7 @@
         "color-blend": "4.0.0",
         "common": "workspace:*",
         "dateformat": "^5.0.3",
-        "dompurify": "^3.2.5",
+        "dompurify": "^3.5.0",
         "es-toolkit": "^1.43.0",
         "highlight.js": "^11.11.1",
         "jotai": "^2.16.0",
@@ -77,12 +78,23 @@
         "tgui-core": "^6.1.1",
       },
     },
+    "packages/tgui-lobby": {
+      "name": "tgui-lobby",
+      "version": "1.0.0",
+      "dependencies": {
+        "common": "workspace:*",
+        "react": "^19.1.0",
+        "react-dom": "^19.1.0",
+        "tgui": "workspace:*",
+        "tgui-core": "^6.1.1",
+      },
+    },
     "packages/tgui-panel": {
       "name": "tgui-panel",
       "version": "6.0.0",
       "dependencies": {
         "common": "workspace:*",
-        "dompurify": "^3.2.5",
+        "dompurify": "^3.5.0",
         "es-toolkit": "^1.43.0",
         "jotai": "^2.16.0",
         "react": "^19.1.0",
@@ -524,7 +536,7 @@
 
     "domhandler": ["domhandler@5.0.3", "", { "dependencies": { "domelementtype": "^2.3.0" } }, "sha512-cgwlv/1iFQiFnU96XXgROh8xTeetsnJiDsTc7TYCLFd9+/WNkIqPTxiM/8pSd8VIrhXGTf1Ny1q1hquVqDJB5w=="],
 
-    "dompurify": ["dompurify@3.4.11", "", { "optionalDependencies": { "@types/trusted-types": "^2.0.7" } }, "sha512-zhlUV12GsaRzMsf9q5M254YhA4+VuF0fG+QFqu6aYpoGlKtz+w8//jBcGVYBgQkR5GHjUomejY84AV+/uPbWdw=="],
+    "dompurify": ["dompurify@3.5.0", "", { "optionalDependencies": { "@types/trusted-types": "^2.0.7" } }, "sha512-LYC0ZkE8P1V42JsRYTwMdme/2ET8SpOc5AA2eOFjP/IadvRd2fwiT4TVz5vkfy0XUx12aS2UaRkTnfVPNOv9vw=="],
 
     "domutils": ["domutils@3.2.2", "", { "dependencies": { "dom-serializer": "^2.0.0", "domelementtype": "^2.3.0", "domhandler": "^5.0.3" } }, "sha512-6kZKyUajlDuqlHKVX1w7gyslj9MPIXzIFiz/rGu35uC1wMi+kMhQwGhl4lt9unC9Vb9INnY9Z3/ZA3+FhASLaw=="],
 
@@ -1093,6 +1105,8 @@
     "tgui-dev-server": ["tgui-dev-server@workspace:packages/tgui-dev-server"],
 
     "tgui-escape-menu": ["tgui-escape-menu@workspace:packages/tgui-escape-menu"],
+
+    "tgui-lobby": ["tgui-lobby@workspace:packages/tgui-lobby"],
 
     "tgui-panel": ["tgui-panel@workspace:packages/tgui-panel"],
 

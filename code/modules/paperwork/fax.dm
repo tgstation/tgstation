@@ -119,6 +119,7 @@ GLOBAL_VAR_INIT(fax_autoprinting, FALSE)
 
 /obj/machinery/fax/admin
 	name = "CentCom Fax Machine"
+	allow_exotic_faxes = TRUE
 
 /obj/machinery/fax/admin/Initialize(mapload)
 	if (!fax_name)
@@ -569,7 +570,7 @@ GLOBAL_VAR_INIT(fax_autoprinting, FALSE)
 			return TRUE
 	return FALSE
 
-/obj/machinery/fax/shock(mob/living/shocking, chance = 100, shock_source, siemens_coeff = 1)
+/obj/machinery/fax/shock(mob/living/shocking, chance, shock_source, siemens_coeff, allow_modifiers)
 	if( machine_stat & (BROKEN|NOPOWER))
 		return FALSE
 	if(isnull(siemens_coeff))

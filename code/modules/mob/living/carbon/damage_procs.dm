@@ -3,17 +3,15 @@
 	damagetype = BRUTE,
 	def_zone = null,
 	blocked = 0,
-	forced = FALSE,
-	spread_damage = FALSE,
 	wound_bonus = 0,
 	exposed_wound_bonus = 0,
 	sharpness = NONE,
 	attack_direction = null,
 	attacking_item,
-	wound_clothing = TRUE,
+	damage_flags = NONE,
 )
 	// Spread damage should always have def zone be null
-	if(spread_damage)
+	if(damage_flags & DAMAGE_SPREAD)
 		def_zone = null
 
 	// Otherwise if def zone is null, we'll get a random bodypart / zone to hit.
@@ -284,6 +282,9 @@
 	burn = abs(burn)
 
 	var/list/obj/item/bodypart/parts = get_damageable_bodyparts(required_bodytype)
+	// receive_damage() applies physiology, so it's divided back out of what each part took. Otherwise the leftovers make up for part of it
+	var/brute_physiology = forced ? DEFAULT_PHYSIOLOGY_VAL : GET_PHYSIOLOGY(src, BRUTE)
+	var/burn_physiology = forced ? DEFAULT_PHYSIOLOGY_VAL : GET_PHYSIOLOGY(src, BURN)
 	var/update = NONE
 	while(parts.len && (brute > 0 || burn > 0))
 		var/obj/item/bodypart/picked = pick(parts)
@@ -299,8 +300,8 @@
 
 		. -= picked.get_damage() // return the net amount of damage healed
 
-		brute = round(brute - (picked.brute_dam - brute_was), DAMAGE_PRECISION)
-		burn = round(burn - (picked.burn_dam - burn_was), DAMAGE_PRECISION)
+		brute = round(brute - (picked.brute_dam - brute_was) / brute_physiology, DAMAGE_PRECISION)
+		burn = round(burn - (picked.burn_dam - burn_was) / burn_physiology, DAMAGE_PRECISION)
 
 		parts -= picked
 

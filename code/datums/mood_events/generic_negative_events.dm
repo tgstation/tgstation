@@ -29,13 +29,21 @@
 	mood_change = -1
 	timeout = 2 MINUTES
 
+#define SCREENTEXT_ID_TEMPERATURE "temperature"
+
 /datum/mood_event/cold
 	description = "It's way too cold in here."
 	mood_change = -5
+	screentext_id = SCREENTEXT_ID_TEMPERATURE
+	screentext_color = COLOR_CYAN
 
 /datum/mood_event/hot
 	description = "It's getting hot in here."
 	mood_change = -5
+	screentext_id = SCREENTEXT_ID_TEMPERATURE
+	screentext_color = COLOR_ORANGE
+
+#undef SCREENTEXT_ID_TEMPERATURE
 
 /datum/mood_event/creampie
 	description = "I've been creamed. Tastes like pie flavor."
@@ -180,6 +188,7 @@
 /datum/mood_event/jittery
 	description = "I'm nervous and on edge and I can't stand still!!"
 	mood_change = -2
+	screentext_cooldown = 2 MINUTES
 
 /datum/mood_event/jittery/add_effects(...)
 	if(HAS_PERSONALITY(owner, /datum/personality/paranoid))
@@ -191,14 +200,38 @@
 	event_flags = MOOD_EVENT_FEAR
 
 /datum/mood_event/vomit
-	description = "I just threw up. Gross."
+	description = "I just threw up. Gross..."
 	mood_change = -2
 	timeout = 2 MINUTES
+	/// Replaces the description with this + taste of blood if it was blood vomid
+	var/bloody_description = "I just threw up..."
+	/// Was it vomitting blood
+	var/was_bloody = FALSE
 
-/datum/mood_event/vomitself
-	description = "I just threw up all over myself. This is disgusting."
+/datum/mood_event/vomit/add_effects(blood = FALSE)
+	was_bloody = blood
+
+	var/datum/blood_type/owner_blood = owner.get_bloodtype()
+	if(!was_bloody || isnull(owner_blood))
+		return // probably shouldn't happen but who knows
+
+	description = "[bloody_description] Why do I taste [owner_blood.reagent_type::taste_description]..?"
+	mood_change *= 2
+	timeout *= 1.5
+
+/datum/mood_event/vomit/be_refreshed(datum/mood/home, blood = FALSE)
+	if(!was_bloody && blood)
+		return ALLOW_NEW_MOOD // re-apply with new description
+	return ..() // normal refresh
+
+/datum/mood_event/vomit/self
+	description = "I just threw up all over myself. This is disgusting..."
+	bloody_description = "I just threw up all over myself..."
 	mood_change = -4
 	timeout = 3 MINUTES
+
+/datum/mood_event/vomit/self/be_replaced(datum/mood/home, datum/mood_event/new_event, blood)
+	return be_refreshed(home, blood) // vomit self won't be replaced with vomit other, just refreshed
 
 /datum/mood_event/painful_medicine
 	description = "Medicine may be good for me but right now it stings like hell."
@@ -251,12 +284,6 @@
 	description = "Bags never sit right on my back, this hurts like hell!"
 	mood_change = -15
 	event_flags = MOOD_EVENT_PAIN
-
-/datum/mood_event/sacrifice_bad
-	description = "Those darn savages!"
-	mood_change = -5
-	timeout = 2 MINUTES
-	event_flags = MOOD_EVENT_SPIRITUAL
 
 /datum/mood_event/artbad
 	description = "I've produced better art than that from my ass."
@@ -586,11 +613,13 @@
 	description = "I'm alone with someone - what if they want to kill me?"
 	mood_change = -3
 	event_flags = MOOD_EVENT_FEAR
+	screentext_cooldown = 3 MINUTES
 
 /datum/mood_event/paranoid/large_group
 	description = "There are so many people around - any one of them could be out to get me!"
 	mood_change = -3
 	event_flags = MOOD_EVENT_FEAR
+	screentext_cooldown = 3 MINUTES
 
 /datum/mood_event/nt_disillusioned
 	description = "I hate the company, and everything it stands for."
@@ -609,6 +638,7 @@
 /datum/mood_event/slacking_off_diligent
 	description = "I should get back to work."
 	mood_change = -1
+	screentext_cooldown = 10 MINUTES
 
 /datum/mood_event/unimaginative_patronage
 	description = "That felt like a waste of money."
@@ -629,6 +659,7 @@
 	description = "Eugh, I just got coated in blood!"
 	mood_change = -4
 	timeout = 4 MINUTES
+	screentext_cooldown = 1 MINUTES
 
 /datum/mood_event/splattered_with_blood/add_effects(...)
 	if(HAS_TRAIT(owner, TRAIT_CULT_HALO))
@@ -666,3 +697,58 @@
 	description = span_warning("I was forced to eat cement...")
 	mood_change = -6
 	timeout = 4 MINUTES
+
+/datum/mood_event/compound_fracture
+	description = "I'm pretty sure that bone is not supposed to be there!"
+	mood_change = -8
+	event_flags = MOOD_EVENT_FEAR
+
+/datum/mood_event/bleeding
+	abstract_type = /datum/mood_event/bleeding
+	event_flags = MOOD_EVENT_FEAR
+	var/downgrade_description = ""
+	var/upgrade_description = ""
+
+/datum/mood_event/bleeding/be_replaced(datum/mood/home, datum/mood_event/new_event, ...)
+	if(istype(new_event, /datum/mood_event/bleeding))
+		var/datum/mood_event/bleeding/new_bleeding_event = new_event
+		new_bleeding_event.replacing(src)
+		return ALLOW_NEW_MOOD
+	return BLOCK_NEW_MOOD
+
+/datum/mood_event/bleeding/proc/replacing(datum/mood_event/bleeding/existing_event)
+	if(existing_event.mood_change < mood_change) // inverted because more negative = worse
+		description = downgrade_description
+	if(existing_event.mood_change > mood_change) // inverted because less negative = better
+		description = upgrade_description
+	if(!description)
+		stack_trace("[existing_event.type] to [type] has no description set!")
+		description = initial(description)
+
+/datum/mood_event/bleeding/low
+	description = "Just a scrape."
+	downgrade_description = "Phew, bleeding's almost stopped."
+	mood_change = -1
+
+/datum/mood_event/bleeding/med
+	description = "I'm bleeding..."
+	downgrade_description = "I think the bleeding's slowing down."
+	upgrade_description = "I think I'm bleeding more than I thought."
+	mood_change = -3
+
+/datum/mood_event/bleeding/high
+	description = "I'm bleeding a lot!"
+	downgrade_description = "The bleeding is getting better, but I'm still losing a lot of blood."
+	upgrade_description = "The bleeding is getting worse, I need to stop it!"
+	mood_change = -6
+
+/datum/mood_event/bleeding/vhigh
+	description = "The blood won't stop!"
+	downgrade_description = "The bleeding is getting better, but I'm still losing a dangerous amount of blood."
+	upgrade_description = "The bleeding is getting worse, I need to stop it fast!"
+	mood_change = -8
+
+/datum/mood_event/bleeding/critical
+	description = "I'm losing so much blood!!"
+	upgrade_description = "The bleeding can't get any worse, I need to stop it immediately!"
+	mood_change = -12

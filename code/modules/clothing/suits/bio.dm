@@ -42,12 +42,13 @@
 	slowdown = 0.5
 	allowed = list(/obj/item/tank/internals, /obj/item/reagent_containers/dropper, /obj/item/flashlight/pen, /obj/item/reagent_containers/syringe, /obj/item/reagent_containers/hypospray, /obj/item/reagent_containers/cup/beaker, /obj/item/gun/syringe)
 	armor_type = /datum/armor/suit_bio_suit
-	flags_inv = HIDEGLOVES|HIDEJUMPSUIT|HIDEBELT
+	flags_inv = HIDEGLOVES|HIDEJUMPSUIT|HIDETAIL|HIDEBELT
 	strip_delay = 7 SECONDS
 	equip_delay_other = 7 SECONDS
 	resistance_flags = ACID_PROOF
 	supports_variations_flags = CLOTHING_DIGITIGRADE_MASK
-	bodyshapes_with_variations = BODYSHAPE_DIGITIGRADE
+	bodyshapes_with_variations = BODYSHAPE_DIGITIGRADE|BODYSHAPE_CERULEAN
+	cerulean_flipper_palette = "#eeeeee"
 	/// Type of texture applied by this
 	var/texture_type = /datum/bodypart_texture/mesh/biosuit
 
@@ -148,6 +149,7 @@
 	strip_delay = 4 SECONDS
 	equip_delay_other = 2 SECONDS
 	texture_type = /datum/bodypart_texture/mesh/black
+	supports_variations_flags = NONE
 
 /obj/item/clothing/suit/bio_suit/plaguedoctorsuit/Initialize(mapload)
 	. = ..()

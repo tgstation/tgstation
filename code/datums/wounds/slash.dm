@@ -22,6 +22,13 @@
 		if(WOUND_SEVERITY_CRITICAL)
 			return span_boldwarning("It's leaking blood from a major [LOWER_TEXT(undiagnosed_name || name)]!!")
 
+/datum/wound/slash/wound_injury(datum/wound/old_wound, attack_direction)
+	var/obj/item/stack/medical/wrap/current_gauze = LAZYACCESS(limb.applied_items, LIMB_ITEM_GAUZE)
+	if(!old_wound && !isnull(current_gauze) && (wound_flags & ACCEPTS_GAUZE))
+		// oops your existing gauze got cut through! need a new one now
+		limb.seep_gauze(initial(current_gauze.absorption_capacity) * 0.8)
+	return ..()
+
 /datum/wound_pregen_data/flesh_slash
 	abstract = TRUE
 
@@ -196,8 +203,7 @@
 			to_chat(user, span_warning("You can't lick wounds without a tongue!")) // f in chat
 			return
 
-	lick_wounds(user)
-	return TRUE
+	return lick_wounds(user)
 
 /// if a felinid is licking this cut to reduce bleeding
 /datum/wound/slash/flesh/proc/lick_wounds(mob/living/carbon/human/user)
@@ -207,10 +213,13 @@
 			continue
 		user.ForceContractDisease(iter_disease)
 
+	if(user.combat_mode)
+		return FALSE
+
 	user.visible_message(span_notice("[user] begins licking the wounds on [victim]'s [limb.plaintext_zone]."), span_notice("You begin licking the wounds on [victim]'s [limb.plaintext_zone]..."), ignored_mobs=victim)
 	to_chat(victim, span_notice("[user] begins to lick the wounds on your [limb.plaintext_zone]."))
 	if(!do_after(user, base_treat_time, target = victim, extra_checks = CALLBACK(src, PROC_REF(still_exists))))
-		return
+		return FALSE
 
 	user.visible_message(span_notice("[user] licks the wounds on [victim]'s [limb.plaintext_zone]."), span_notice("You lick some of the wounds on [victim]'s [limb.plaintext_zone]"), ignored_mobs=victim)
 	to_chat(victim, span_green("[user] licks the wounds on your [limb.plaintext_zone]!"))
@@ -221,6 +230,8 @@
 		try_handling(user)
 	else if(demotes_to)
 		to_chat(user, span_green("You successfully lower the severity of [user == victim_stored ? "your" : "[victim_stored]'s"] cuts."))
+
+	return TRUE
 
 /datum/wound/slash/flesh/adjust_blood_flow(adjust_by, minimum)
 	. = ..()
@@ -302,6 +313,7 @@
 	treat_text_short = "Apply bandaging or suturing."
 	examine_desc = "has an open cut"
 	occur_text = "is cut open, slowly leaking blood"
+	attack_trigger_message = "drawing blood with a cut"
 	sound_effect = 'sound/effects/wounds/blood1.ogg'
 	severity = WOUND_SEVERITY_MODERATE
 	initial_flow = 1.75
@@ -317,6 +329,7 @@
 /datum/wound/slash/flesh/moderate/update_descriptions()
 	if(!limb.can_bleed())
 		occur_text = "is cut open"
+		attack_trigger_message = "opening a cut"
 
 /datum/wound_pregen_data/flesh_slash/abrasion
 	abstract = FALSE
@@ -334,6 +347,7 @@
 	treat_text_short = "Apply bandaging, suturing, clotting agents, or cauterization."
 	examine_desc = "has a severe cut"
 	occur_text = "is ripped open, veins spurting blood"
+	attack_trigger_message = "ripping open a cut, veins spurting blood"
 	sound_effect = 'sound/effects/wounds/blood2.ogg'
 	severity = WOUND_SEVERITY_SEVERE
 	initial_flow = 2.75
@@ -358,6 +372,7 @@
 /datum/wound/slash/flesh/severe/update_descriptions()
 	if(!limb.can_bleed())
 		occur_text = "is ripped open"
+		attack_trigger_message = "ripping open a cut"
 
 /datum/wound/slash/flesh/critical
 	name = "Weeping Avulsion"
@@ -368,6 +383,7 @@
 	treat_text_short = "Apply bandaging, suturing, clotting agents, or cauterization."
 	examine_desc = "is carved down to the bone, spraying blood wildly"
 	occur_text = "is torn open, spraying blood wildly"
+	attack_trigger_message = "tearing open a cut, spraying blood wildly"
 	sound_effect = 'sound/effects/wounds/blood3.ogg'
 	severity = WOUND_SEVERITY_CRITICAL
 	initial_flow = 3.75
@@ -385,6 +401,7 @@
 /datum/wound/slash/flesh/critical/update_descriptions()
 	if (!limb.can_bleed())
 		occur_text = "is torn open"
+		attack_trigger_message = "tearing open a cut"
 
 /datum/wound_pregen_data/flesh_slash/avulsion
 	abstract = FALSE
@@ -413,6 +430,7 @@
 /datum/wound/slash/flesh/critical/cleave/update_descriptions()
 	if(!limb.can_bleed())
 		occur_text = "is ruptured"
+		attack_trigger_message = "rupturing a cut, spraying blood wildly"
 
 /datum/wound_pregen_data/flesh_slash/avulsion/clear
 	abstract = FALSE

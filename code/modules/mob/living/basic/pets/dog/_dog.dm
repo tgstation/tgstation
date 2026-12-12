@@ -11,7 +11,7 @@
 /datum/pet_command/attack/dog
 	attack_subtree = /datum/bt_node/subtree/pet_command/attack/dog
 
-/datum/pet_command/attack/dog/set_command_active(mob/living/parent, mob/living/commander)
+/datum/pet_command/attack/dog/set_command_active(mob/living/parent, mob/living/commander, radial_command = FALSE, datum/weakref/command_point, has_command_point = FALSE, explicit_command = TRUE, atom/initial_target)
 	. = ..()
 	parent.ai_controller.set_blackboard_key(BB_DOG_HARASS_HARM, TRUE)
 
@@ -80,8 +80,10 @@
 	)
 	AddComponent(/datum/component/tameable, food_types = food_types, tame_chance = 30, bonus_tame_chance = 15, unique = FALSE)
 	AddComponent(/datum/component/obeys_commands, pet_commands)
-	var/dog_area = get_area(src)
-	for(var/obj/structure/bed/dogbed/dog_bed in dog_area)
+	return INITIALIZE_HINT_LATELOAD
+
+/mob/living/basic/pet/dog/LateInitialize()
+	for(var/obj/structure/bed/dogbed/dog_bed in view(7, src))
 		if(dog_bed.update_owner(src)) //No muscling in on my turf you fucking parrot
 			break
 

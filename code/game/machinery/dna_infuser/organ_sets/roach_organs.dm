@@ -15,7 +15,7 @@
 		and you feel much more vulnerable to nuclear apocalypses.")
 	// - Immunity to nuke gibs
 	// - Nukes come with radiation (not actually but yknow)
-	bonus_traits = list(TRAIT_NUKEIMMUNE, TRAIT_RADIMMUNE, TRAIT_VIRUS_RESISTANCE)
+	bonus_traits = list(TRAIT_NUKEIMMUNE, TRAIT_UNBOTHERED_BY_RADIATION, TRAIT_VIRUS_RESISTANCE)
 	bonus_biotype = MOB_BUG
 	/// Armor type attached to the owner's physiology
 	var/datum/armor/given_armor = /datum/armor/roach_internal_armor
@@ -78,7 +78,7 @@
 
 /obj/item/organ/heart/roach/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
-	if(QDELETED(organ_owner))
+	if(QDELETED(organ_owner) || !ishuman(organ_owner))
 		return
 
 	UnregisterSignal(organ_owner, list(COMSIG_MOB_APPLY_DAMAGE_MODIFIERS, COMSIG_MOB_AFTER_APPLY_DAMAGE))

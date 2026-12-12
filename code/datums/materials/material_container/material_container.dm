@@ -348,7 +348,7 @@
 			var/atom/current_parent = parent
 			item_stack = target_item
 			var/requested_amount = tgui_input_number(user, "How much do you want to insert?", "Inserting [item_stack.singular_name]s", item_stack.amount, item_stack.amount)
-			if(!requested_amount || QDELETED(target_item) || QDELETED(user) || QDELETED(src))
+			if(!requested_amount || isnan(requested_amount) || QDELETED(target_item) || QDELETED(user) || QDELETED(src))
 				continue
 			if(parent != current_parent || user.get_active_held_item() != active_held)
 				continue
@@ -465,12 +465,12 @@
 							var/obj/item/stack/stack = item
 							var/sheets = min(count, amount) //minimum between sheets inserted vs sheets consumed(values differ for alloys)
 							if (sheets > 1)
-								to_chat(user, span_notice("[sheets] [stack.singular_name][plural_s(stack.singular_name)] were added to [parent]."))
+								to_chat(user, span_notice("[sheets] [PLURALIZE(stack.singular_name)] were added to [parent]."))
 							else
 								to_chat(user, span_notice("The [stack.singular_name] was added to [parent]."))
 						else
 							if (count > 1)
-								to_chat(user, span_notice("[count] [item.name][plural_s(item.name)], worth [amount] sheet\s, were added to [parent]."))
+								to_chat(user, span_notice("[count] [PLURALIZE(item.name)], worth [amount] sheet\s, were added to [parent]."))
 							else
 								to_chat(user, span_notice("\The [item], worth [amount] sheet\s, [item.p_were()] added to [parent]."))
 					if(MATERIAL_INSERT_ITEM_NO_SPACE) //no space
@@ -600,7 +600,7 @@
  * - amount: how much material do we need
  */
 /datum/material_container/proc/has_enough_of_material(datum/material/req_mat, amount = 1)
-	return get_material_amount(req_mat) >= OPTIMAL_COST(amount)
+	return (IS_FINITE(amount) && OPTIMAL_COST(amount) <= get_material_amount(req_mat))
 
 
 /**

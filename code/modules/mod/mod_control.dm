@@ -235,7 +235,7 @@
 	return ..()
 
 /obj/item/mod/control/wrench_act(mob/living/user, obj/item/wrench)
-	if(seconds_electrified && get_charge() && shock(user, 100))
+	if(seconds_electrified && get_charge() && shock(user, 125))
 		return ITEM_INTERACT_BLOCKING
 	if(open)
 		if(!core)
@@ -384,7 +384,7 @@
 	if(. & EMP_PROTECT_CONTENTS)
 		return
 	selected_module?.deactivate(display_message = TRUE)
-	wearer.apply_damage(5 / severity, BURN, spread_damage=TRUE)
+	wearer.apply_damage(5 / severity, BURN, damage_flags = DAMAGE_SPREAD)
 	to_chat(wearer, span_danger("You feel [src] heat up from the EMP, burning you slightly."))
 	if(!IS_UNCONSCIOUS(wearer) && prob(10))
 		wearer.emote("scream")
@@ -609,7 +609,7 @@
 		return
 	picked_module.on_select(user)
 
-/obj/item/mod/control/shock(mob/living/shocking, chance, shock_source, siemens_coeff)
+/obj/item/mod/control/shock(mob/living/shocking, chance, shock_source, siemens_coeff, allow_modifiers)
 	if(get_charge() < 1)
 		return FALSE
 	if(isnull(siemens_coeff))

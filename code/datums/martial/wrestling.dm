@@ -7,6 +7,7 @@ If you make a derivative work from this code, you must include this notification
 
 /datum/martial_art/wrestling
 	name = "Wrestling"
+	help_verb = "SNAP INTO A THIN TIM"
 	id = MARTIALART_WRESTLING
 	VAR_PRIVATE/datum/action/slam/slam
 	VAR_PRIVATE/datum/action/throw_wrassle/throw_wrassle
@@ -37,7 +38,7 @@ If you make a derivative work from this code, you must include this notification
 	switch(streak)
 		if("drop")
 			streak = ""
-			drop(attacker, defender)
+			INVOKE_ASYNC(src, PROC_REF(drop), attacker, defender)
 			return TRUE
 		if("strike")
 			streak = ""
@@ -49,11 +50,11 @@ If you make a derivative work from this code, you must include this notification
 			return TRUE
 		if("throw")
 			streak = ""
-			throw_wrassle(attacker, defender)
+			INVOKE_ASYNC(src, PROC_REF(throw_wrassle), attacker, defender)
 			return TRUE
 		if("slam")
 			streak = ""
-			slam(attacker, defender)
+			INVOKE_ASYNC(src, PROC_REF(slam), attacker, defender)
 			return TRUE
 	return FALSE
 
@@ -211,7 +212,7 @@ If you make a derivative work from this code, you must include this notification
 		defender.visible_message(span_danger("[attacker] throws [defender]!"), \
 						span_userdanger("You're thrown by [attacker]!"), span_hear("You hear aggressive shuffling and a loud thud!"), null, attacker)
 		to_chat(attacker, span_danger("You throw [defender]!"))
-		playsound(attacker.loc, SFX_SWING_HIT, 50, TRUE)
+		playsound(attacker.loc, /datum/sound_effect/swing_hit, 50, TRUE)
 		var/turf/T = get_edge_target_turf(attacker, attacker.dir)
 		if (T && isturf(T))
 			if (!IS_UNCONSCIOUS_OR_CRIT(defender))
@@ -310,10 +311,18 @@ If you make a derivative work from this code, you must include this notification
 			if (3)
 				fluff = "atomic [fluff]"
 
-		defender.visible_message(span_danger("[attacker] [fluff] [defender]!"), \
-						span_userdanger("You're [fluff]ed by [attacker]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), COMBAT_MESSAGE_RANGE, attacker)
-		to_chat(attacker, span_danger("You [fluff] [defender]!"))
-		playsound(attacker.loc, SFX_SWING_HIT, 50, TRUE)
+		combat_message(
+			attacker = attacker,
+			defender = defender,
+			to_attacker = "You [fluff] [defender]!",
+			to_defender = "[attacker] [PRESENT_TENSE(fluff)] you!",
+			to_blind_attacker = "You [fluff] someone!",
+			to_blind_defender = "Someone [PRESENT_TENSE(fluff)] you!",
+			to_viewers = "[attacker] [PRESENT_TENSE(fluff)] [defender]!",
+			to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+			dangerous = TRUE,
+		)
+		playsound(attacker.loc, /datum/sound_effect/swing_hit, 50, TRUE)
 		if (!IS_UNCONSCIOUS_OR_CRIT(defender))
 			defender.emote("scream")
 			defender.Paralyze(4 SECONDS)
@@ -355,11 +364,19 @@ If you make a derivative work from this code, you must include this notification
 		attacker.forceMove(defender.loc)
 		addtimer(CALLBACK(src, PROC_REF(CheckStrikeTurf), attacker, T), 0.4 SECONDS)
 
-		defender.visible_message(span_danger("[attacker] headbutts [defender]!"), \
-						span_userdanger("You're headbutted by [attacker]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), COMBAT_MESSAGE_RANGE, attacker)
-		to_chat(attacker, span_danger("You headbutt [defender]!"))
+		combat_message(
+			attacker = attacker,
+			defender = defender,
+			to_attacker = "You headbutt [defender]!",
+			to_defender = "[attacker] headbutts you!",
+			to_blind_attacker = "You headbutt someone!",
+			to_blind_defender = "Someone headbutts you!",
+			to_viewers = "[attacker] headbutts [defender]!",
+			to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+			dangerous = TRUE,
+		)
 		defender.adjust_brute_loss(rand(10,20))
-		playsound(attacker.loc, SFX_SWING_HIT, 50, TRUE)
+		playsound(attacker.loc, /datum/sound_effect/swing_hit, 50, TRUE)
 		defender.Unconscious(2 SECONDS)
 	log_combat(attacker, defender, "headbutted")
 
@@ -370,10 +387,18 @@ If you make a derivative work from this code, you must include this notification
 	attacker.emote("flip")
 	attacker.setDir(turn(attacker.dir, 90))
 
-	defender.visible_message(span_danger("[attacker] roundhouse-kicks [defender]!"), \
-					span_userdanger("You're roundhouse-kicked by [attacker]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), COMBAT_MESSAGE_RANGE, attacker)
-	to_chat(attacker, span_danger("You roundhouse-kick [defender]!"))
-	playsound(attacker.loc, SFX_SWING_HIT, 50, TRUE)
+	combat_message(
+		attacker = attacker,
+		defender = defender,
+		to_attacker = "You roundhouse-kick [defender]!",
+		to_defender = "[attacker] roundhouse-kicks you!",
+		to_blind_attacker = "You roundhouse-kick someone!",
+		to_blind_defender = "Someone roundhouse-kicks you!",
+		to_viewers = "[attacker] roundhouse-kicks [defender]!",
+		to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+		dangerous = TRUE,
+	)
+	playsound(attacker.loc, /datum/sound_effect/swing_hit, 50, TRUE)
 	defender.adjust_brute_loss(rand(10,20))
 
 	var/turf/T = get_edge_target_turf(attacker, get_dir(attacker, get_step_away(defender, attacker)))
@@ -439,7 +464,7 @@ If you make a derivative work from this code, you must include this notification
 		defender.visible_message(span_danger("[attacker] leg-drops [defender]!"), \
 						span_userdanger("You're leg-dropped by [attacker]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), null, attacker)
 		to_chat(attacker, span_danger("You leg-drop [defender]!"))
-		playsound(attacker.loc, SFX_SWING_HIT, 50, TRUE)
+		playsound(attacker.loc, /datum/sound_effect/swing_hit, 50, TRUE)
 		attacker.emote("scream")
 
 		if (falling == 1)
@@ -471,14 +496,17 @@ If you make a derivative work from this code, you must include this notification
 	if(attacker.pulling == defender)
 		return MARTIAL_ATTACK_FAIL
 	attacker.start_pulling(defender)
-	defender.visible_message(
-		span_danger("[attacker] gets [defender] in a cinch!"),
-		span_userdanger("You're put into a cinch by [attacker]!"),
-		span_hear("You hear aggressive shuffling!"),
-		COMBAT_MESSAGE_RANGE,
-		attacker,
+	combat_message(
+		attacker = attacker,
+		defender = defender,
+		to_attacker = "You get [defender] in a cinch!",
+		to_defender = "[attacker] gets you in a cinch!",
+		to_blind_attacker = "You get someone in a cinch!",
+		to_blind_defender = "Someone gets you in a cinch!",
+		to_viewers = "[attacker] gets [defender] in a cinch!",
+		to_blind_viewers = "You hear aggressive shuffling!",
+		dangerous = TRUE,
 	)
-	to_chat(attacker, span_danger("You get [defender] in a cinch!"))
 	defender.Stun(rand(6 SECONDS, 10 SECONDS))
 	log_combat(attacker, defender, "cinched")
 	return MARTIAL_ATTACK_SUCCESS

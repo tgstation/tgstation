@@ -50,6 +50,8 @@
 
 ///Initialize the lazylist
 #define LAZYINITLIST(L) L ||= list();
+///Initialize the lazylist and set it lengths if the list was not already initialized - does not change the length of existing lists
+#define LAZYINITLISTLEN(L, V) if (!L) { L = list(); L.len = V; }
 ///If the provided list is empty, set it to null
 #define UNSETEMPTY(L) if (L && !length(L)) L = null
 ///If the provided key -> list is empty, remove it from the list
@@ -510,6 +512,10 @@
 	for(var/item in list_to_pick)
 		if(!list_to_pick[item])
 			list_to_pick[item] = 0
+		TEST_ONLY_ASSERT( \
+			IS_FINITE(list_to_pick[item]) && list_to_pick[item] >= 0 && list_to_pick[item] == round(list_to_pick[item]), \
+			"pick_weight received invalid weight [list_to_pick[item]] for [item]; expected a non-negative integer." \
+		)
 		total += list_to_pick[item]
 
 	total = rand(1, total)
@@ -992,8 +998,8 @@
 	if(!islist(key_list))
 		return null
 	. = list()
-	for(var/key in key_list)
-		. |= LIST_VALUE_WRAP_LISTS(key_list[key])
+	for(var/key, value in key_list)
+		. |= LIST_VALUE_WRAP_LISTS(value)
 
 ///compare two lists, returns TRUE if they are the same
 /proc/compare_list(list/l,list/d)

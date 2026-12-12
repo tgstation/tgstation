@@ -86,13 +86,15 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	var/old_opacity = opacity
 	// I'm so sorry brother
 	// This is used for a starlight optimization
-	var/old_light_range = light_range
+	var/old_light_on = light_on
 	// We get just the bits of explosive_resistance that aren't the turf
 	var/old_explosive_resistance = explosive_resistance - get_explosive_block()
 	var/old_lattice_underneath = lattice_underneath
 
 	var/old_bp = blueprint_data
+	var/old_decals = base_decals
 	blueprint_data = null
+	base_decals = null
 
 	var/list/old_baseturfs = baseturfs
 	var/old_type = type
@@ -134,6 +136,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 					above.stack_ontop_of_baseturf(/turf/open/space/openspace, /turf/open/floor/engine/hull/ceiling)
 
 	new_turf.blueprint_data = old_bp
+	new_turf.base_decals = old_decals
 	new_turf.rcd_memory = old_rcd_memory
 	new_turf.explosion_throw_details = old_explosion_throw_details
 	new_turf.explosive_resistance += old_explosive_resistance
@@ -152,10 +155,10 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 		if(!space_lit)
 			if(old_lighting_object)
 				lighting_object = old_lighting_object
-				vis_contents += lighting_object
 			// Should have a lighting object if we never had one
-			else
-				new /atom/movable/lighting_object(null, src)
+			// New turf init could have ALSO created a lighting object so we have to double check
+			else if(!lighting_object)
+				new /atom/movable/lighting_object(src)
 		else if (old_lighting_object)
 			qdel(old_lighting_object, force = TRUE)
 
@@ -173,7 +176,8 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 			lit_turf.update_starlight()
 			for(var/turf/open/space/space_tile in RANGE_TURFS(1, src) - src)
 				space_tile.update_starlight()
-		else if(old_light_range)
+		// Space to space doesn't change our neighbours, so we keep the starlight we had
+		else if(old_light_on)
 			lit_turf.enable_starlight()
 
 	// If we're a cordon we count against a light, but also don't produce any ourselves
@@ -209,6 +213,10 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 	return new_turf
 
 /turf/open/ChangeTurf(path, list/new_baseturfs, flags) //Resist the temptation to make this default to keeping air.
+	var/list/turf_decals = list()
+	SEND_SIGNAL(src, COMSIG_OPEN_TURF_CHANGE, turf_decals)
+	base_decals ||= string_list(turf_decals, TRUE)
+
 	if ((flags & CHANGETURF_INHERIT_AIR) && ispath(path, /turf/open))
 		var/datum/gas_mixture/stashed_air = new()
 		stashed_air.copy_from(air)
@@ -238,6 +246,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 //If you modify this function, ensure it works correctly with lateloaded map templates.
 /turf/proc/AfterChange(flags, oldType) //called after a turf has been replaced in ChangeTurf()
 	levelupdate()
+	nav_dirty()
 	if(flags & CHANGETURF_RECALC_ADJACENT)
 		immediate_calculate_adjacent_turfs()
 		if(ispath(oldType, /turf/closed) && isopenturf(src))

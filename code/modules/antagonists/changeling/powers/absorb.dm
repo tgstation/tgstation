@@ -162,7 +162,7 @@
 				target.take_overall_damage(40)
 
 		SSblackbox.record_feedback("nested tally", "changeling_powers", 1, list("Absorb DNA", "[absorbing_iteration]"))
-		if(!do_after(owner, 15 SECONDS, target, cog_icon = null))
+		if(!do_after(owner, 15 SECONDS, target, timed_action_flags = HIDE_INTERACTION))
 			owner.balloon_alert(owner, "interrupted!")
 			qdel(absorbing_loop)
 			is_absorbing = FALSE
@@ -191,7 +191,7 @@
 /mob/eye/imaginary_friend/hivemind/greet()
 
 	var/greet_message = ""
-	greet_message += separator_hr(span_danger(span_slightly_larger("You are absorbed by the changeling!")))
+	greet_message += separator_hr_custom("You are absorbed by the changeling!", "danger slightly_larger")
 	greet_message += "You are now a part of the changeling hivemind, and can communicate with them freely by speaking. \
 		Your knowledge may be useful to them..."
 	greet_message += "<br>You may also choose to <a href='byond://?src=[REF(src)];exit_hivemind=1'>exit the hivemind</a> \

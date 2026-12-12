@@ -192,7 +192,7 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 		return SUCCESSFUL_BLOCK
 
 	var/block_chance_modifier = round(damage / -3)
-	for(var/obj/item/module in held_items)
+	for(var/obj/item/module as anything in get_held_items())
 		var/final_block_chance = module.block_chance - (clamp((armour_penetration - module.armour_penetration) / 2, 0, 100)) + block_chance_modifier
 		if(module.hit_reaction(src, hit_by, attack_text, final_block_chance, damage, attack_type, damage_type))
 			return SUCCESSFUL_BLOCK
@@ -259,14 +259,32 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 	var/obj/item/I = get_active_held_item()
 	if(I)
 		uneq_active()
-		visible_message(span_danger("[user] disarmed [src]!"), \
-			span_userdanger("[user] has disabled [src]'s active module!"), null, COMBAT_MESSAGE_RANGE)
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "You disarm [src]!",
+			to_defender = "[user] disables your active module!",
+			to_blind_attacker = "You disarm something!",
+			to_blind_defender = "Something disables your active module!",
+			to_viewers = "[user] disarms [src]!",
+			to_blind_viewers = "You hear something being disarmed!",
+			dangerous = TRUE,
+		)
 		log_combat(user, src, "disarmed", "[I ? " removing \the [I]" : ""]")
 	else
 		Stun(40)
 		step(src,get_dir(user,src))
-		visible_message(span_danger("[user] forces back [src]!"), \
-			span_userdanger("[user] forces you back!"), null, COMBAT_MESSAGE_RANGE)
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "You force back [src]!",
+			to_defender = "[user] forces you back!",
+			to_blind_attacker = "You force Something back!",
+			to_blind_defender = "Something forces you back!",
+			to_viewers = "[user] forces back [src]!",
+			to_blind_viewers = "You hear aggressive shuffling!",
+			dangerous = TRUE,
+		)
 		log_combat(user, src, "pushed")
 	playsound(loc, 'sound/items/weapons/pierce.ogg', 50, TRUE, -1)
 
@@ -507,19 +525,17 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 		. = TRUE
 	return ..() || .
 
-/mob/living/silicon/robot/apply_damage/apply_damage(
+/mob/living/silicon/robot/apply_damage(
 	damage = 0,
 	damagetype = BRUTE,
 	def_zone = null,
 	blocked = 0,
-	forced = FALSE,
-	spread_damage = FALSE,
 	wound_bonus = 0,
 	exposed_wound_bonus = 0,
 	sharpness = NONE,
 	attack_direction = null,
 	attacking_item,
-	wound_clothing = TRUE,
+	damage_flags = NONE,
 )
 	var/mob/living/silicon/robot/borg = src
 	var/obj/item/shield_module/shield = locate() in borg

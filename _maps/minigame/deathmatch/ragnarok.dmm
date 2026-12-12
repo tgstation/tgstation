@@ -1227,9 +1227,7 @@
 /area/deathmatch)
 "ZJ" = (
 /obj/structure/destructible/cult/pants_altar,
-/obj/effect/rune/apocalypse{
-	req_cultists = 999
-	},
+/obj/effect/rune/narsie,
 /obj/item/knife/ritual,
 /turf/open/floor/cult,
 /area/deathmatch)
