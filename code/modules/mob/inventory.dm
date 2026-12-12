@@ -295,24 +295,24 @@
 		return FALSE
 
 	// If the item is a stack and we're already holding a stack then merge
-	if (isstack(I))
+	if(isstack(I))
 		var/obj/item/stack/item_stack = I
-		var/obj/item/stack/active_stack = get_active_held_item()
-
-		if (item_stack.is_zero_amount(delete_if_zero = TRUE))
+		if(item_stack.is_zero_amount(delete_if_zero = TRUE))
 			return FALSE
 
-		if (merge_stacks)
-			if (istype(active_stack) && active_stack.can_merge(item_stack, inhand = TRUE))
-				if (item_stack.merge(active_stack))
-					to_chat(usr, span_notice("Your [active_stack.name] stack now contains [active_stack.get_amount()] [active_stack.singular_name]\s."))
+		if(merge_stacks)
+			var/list/obj/item/stack/held_stacks = get_held_items_of_type(item_stack.merge_type) - item_stack
+			if(held_stacks.len > 1)
+				// we shuffle incase there are two candidates with the same amount so that it's more organic
+				sortTim(shuffle_inplace(held_stacks), GLOBAL_PROC_REF(cmp_stack_amount_asc))
+			for(var/obj/item/stack/other_stack as anything in held_stacks)
+				if(!item_stack.can_merge(other_stack, inhand = TRUE))
+					continue
+				var/added_count = item_stack.merge(other_stack)
+				if(added_count)
+					to_chat(src, span_notice("You add [added_count] more [other_stack.singular_name]\s to the [other_stack.singular_name] stack."))
+				if(QDELING(item_stack))
 					return TRUE
-			else
-				var/obj/item/stack/inactive_stack = get_inactive_held_item()
-				if (istype(inactive_stack) && inactive_stack.can_merge(item_stack, inhand = TRUE))
-					if (item_stack.merge(inactive_stack))
-						to_chat(usr, span_notice("Your [inactive_stack.name] stack now contains [inactive_stack.get_amount()] [inactive_stack.singular_name]\s."))
-						return TRUE
 
 	if(put_in_active_hand(I, forced, ignore_animation, visuals_only))
 		return TRUE

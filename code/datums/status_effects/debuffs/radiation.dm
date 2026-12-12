@@ -72,7 +72,7 @@
 		return
 
 	if(can_propogate && COOLDOWN_FINISHED(src, propogation_cooldown) && isturf(owner.loc))
-		radiation_pulse(owner, 2, radlevel >= 50 ? RAD_MEDIUM_INSULATION : RAD_LIGHT_INSULATION)
+		radiation_pulse(owner, 2, radlevel >= 50 ? RAD_MEDIUM_INSULATION : RAD_LIGHT_INSULATION, minimum_exposure_time = 4 SECONDS)
 		COOLDOWN_START(src, propogation_cooldown, 10 SECONDS)
 
 	if(HAS_TRAIT(owner, TRAIT_STASIS) || HAS_TRAIT(owner, TRAIT_NO_RADIATION_EFFECTS))
@@ -115,7 +115,7 @@
 		visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
 	)
 
-	owner.apply_damage(12, BURN, affected_limb, wound_clothing = FALSE)
+	owner.apply_damage(12, BURN, affected_limb, damage_flags = DAMAGE_SKIP_CLOTHING_DAMAGE)
 	playsound(owner, /datum/sound_effect/sizzle, 50, vary = TRUE)
 
 /datum/status_effect/irradiated/proc/random_effects(time_since_irradiated, seconds_per_tick)
