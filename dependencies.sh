@@ -23,7 +23,7 @@ export PYTHON_VERSION=3.11.0
 export DREAMLUAU_REPO="tgstation/dreamluau"
 
 #dreamluau git tag
-export DREAMLUAU_VERSION=0.1.2
+export DREAMLUAU_VERSION=0.3.0
 
 #hypnagogic repo
 export CUTTER_REPO=spacestation13/hypnagogic
