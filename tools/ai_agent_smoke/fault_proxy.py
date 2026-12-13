@@ -36,6 +36,7 @@ class SmokeProxy(ThreadingHTTPServer):
         self.in_flight = {mode: dict.fromkeys(PATHS, 0) for mode in MODES}
         self.completed = {mode: dict.fromkeys(PATHS, 0) for mode in MODES}
         self.upstream_statuses = {path: {} for path in PATHS}
+        self.upstream_validation_errors = []
         super().__init__(address, SmokeHandler)
 
 
@@ -64,6 +65,7 @@ class SmokeHandler(BaseHTTPRequestHandler):
                 "upstream_statuses": {
                     path: counts.copy() for path, counts in self.server.upstream_statuses.items()
                 },
+                "upstream_validation_errors": list(self.server.upstream_validation_errors),
             }
         self.respond(200, json.dumps(status, separators=(",", ":")).encode())
 
@@ -115,6 +117,31 @@ class SmokeHandler(BaseHTTPRequestHandler):
                     counts = self.server.upstream_statuses[self.path]
                     counts[response.status] = counts.get(response.status, 0) + 1
                 response_body = response.read(MAX_BODY + 1)
+                if response.status == 422:
+                    try:
+                        error_body = json.loads(response_body)
+                    except (ValueError, UnicodeDecodeError):
+                        error_body = {}
+                    safe_errors = []
+                    for error in error_body.get("detail", []) if isinstance(error_body, dict) else []:
+                        if not isinstance(error, dict):
+                            continue
+                        location = [
+                            part for part in error.get("loc", [])
+                            if type(part) is int or part in {
+                                "action_results", "crew_manifest", "manifest", "positions",
+                                "exceptions", "open", "color", "name", "rank", "trim",
+                                "type", "ok", "response_tick_id", "reason",
+                            }
+                        ]
+                        error_type = error.get("type")
+                        safe_errors.append({
+                            "loc": location,
+                            "type": error_type if isinstance(error_type, str) else "unknown",
+                        })
+                    with self.server.lock:
+                        self.server.upstream_validation_errors.extend(safe_errors[:10])
+                        del self.server.upstream_validation_errors[20:]
                 if len(response_body) > MAX_BODY:
                     self.respond(502, b'{"error":"upstream response too large"}')
                     return

@@ -259,6 +259,7 @@ def run(game_dir, agent_url, provider_url, dreamdaemon, timeout):
                         "completed": proxy.completed,
                         "in_flight": proxy.in_flight,
                         "upstream_statuses": proxy.upstream_statuses,
+                        "upstream_validation_errors": proxy.upstream_validation_errors,
                     },
                     sort_keys=True,
                 ),
