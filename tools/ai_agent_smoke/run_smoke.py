@@ -98,6 +98,51 @@ def verify_observations(observations, expected_round):
     return False
 
 
+def verify_crew_manifest_result(observations, expected_round):
+    for observation in observations:
+        if not isinstance(observation, dict) or observation.get("round_id") != expected_round:
+            continue
+        tick_id = observation.get("tick_id")
+        if type(tick_id) is not int:
+            continue
+        for result in observation.get("action_results", []):
+            response_tick_id = result.get("response_tick_id") if isinstance(result, dict) else None
+            if (
+                not isinstance(result, dict)
+                or result.get("type") != "crew_manifest"
+                or result.get("ok") is not True
+                or type(result.get("action_index")) is not int
+                or result["action_index"] < 0
+                or type(response_tick_id) is not int
+                or response_tick_id >= tick_id
+            ):
+                continue
+            data = result.get("crew_manifest")
+            if not isinstance(data, dict) or set(data) != {"manifest", "positions"}:
+                continue
+            manifest = data.get("manifest")
+            positions = data.get("positions")
+            if not isinstance(manifest, dict) or not isinstance(positions, dict):
+                continue
+            if all(
+                isinstance(entries, list)
+                and all(
+                    isinstance(entry, dict)
+                    and all(isinstance(entry.get(key), str) for key in ("name", "rank", "trim"))
+                    for entry in entries
+                )
+                for entries in manifest.values()
+            ) and all(
+                isinstance(department, dict)
+                and isinstance(department.get("exceptions"), list)
+                and type(department.get("open")) is int
+                and isinstance(department.get("color"), str)
+                for department in positions.values()
+            ):
+                return True
+    return False
+
+
 def write_mode(path, mode):
     temporary = path.with_name("mode.next")
     temporary.write_text(mode, encoding="ascii")
@@ -179,9 +224,16 @@ def run(game_dir, agent_url, provider_url, dreamdaemon, timeout):
         round_id = (smoke_dir / "results.round").read_text(encoding="utf-8").strip()
         if not round_id or len(round_id) > 128:
             raise RuntimeError("game did not report a valid smoke round ID")
+
+        def has_smoke_results():
+            observations = read_json(provider_url + "/observations")
+            return verify_observations(observations, round_id) and verify_crew_manifest_result(
+                observations, round_id
+            )
+
         wait(
-            lambda: verify_observations(read_json(provider_url + "/observations"), round_id),
-            "provider action results",
+            has_smoke_results,
+            "provider action and crew manifest results",
         )
         (smoke_dir / "results.ack").write_text("ready", encoding="ascii")
         wait(lambda: (smoke_dir / "complete").is_file(), "game smoke completion")

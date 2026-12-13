@@ -942,6 +942,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"say_radio" = "handle_agent_say_radio",
 		"ai_announcement" = "handle_agent_announcement",
 		"state_laws" = "handle_agent_state_laws",
+		"crew_manifest" = "handle_agent_crew_manifest",
 		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
@@ -1108,6 +1109,20 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	ai.statelaws()
 	return agent_action_result("state_laws", action_index, TRUE)
 
+/// Return the same data used by the in-game CrewManifest UI to an authorized AI.
+/datum/controller/subsystem/ai_agent/proc/handle_agent_crew_manifest(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("crew_manifest", action_index, FALSE, "dead")
+	if(!ai.is_agent_controlled || ai.client || ai.key)
+		return agent_action_result("crew_manifest", action_index, FALSE, "disabled")
+	var/list/manifest_data = GLOB.manifest.ui_data(ai)
+	if(!islist(manifest_data) || !islist(manifest_data["manifest"]) || !islist(manifest_data["positions"]))
+		return agent_action_result("crew_manifest", action_index, FALSE, "failed")
+	var/list/result = agent_action_result("crew_manifest", action_index, TRUE)
+	result["crew_manifest"] = manifest_data
+	return result
+
 /datum/controller/subsystem/ai_agent/proc/agent_state_laws_unavailable_reason(mob/living/silicon/ai/agent_controlled/ai)
 	if(ai.incapacitated || ai.control_disabled || IS_UNCONSCIOUS(ai) || QDELETED(ai.laws) || !ai.can_speak())
 		return "failed"
@@ -1239,6 +1254,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"say_radio" = list("channel", "message"),
 		"ai_announcement" = list("message"),
 		"state_laws" = list(),
+		"crew_manifest" = list(),
 		"pda_message" = list("target_ref", "message"),
 		"jump_to_camera" = list("target_ref"),
 		"track_mob" = list("mob_ref"),
