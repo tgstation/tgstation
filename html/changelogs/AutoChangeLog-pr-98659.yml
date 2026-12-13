@@ -1,0 +1,4 @@
+author: "PapaMichael"
+delete-after: True
+changes:
+  - admin: "Added a button to the traitor panel to reassign a player's antag status to a random eligible player."
