@@ -84,8 +84,7 @@
 	var/list/all_mappings = list()
 	for(var/datum/asset/asset in assets)
 		var/mappings = asset.get_url_mappings()
-		for(var/name, url in mappings)
-			all_mappings[name] = url
+		all_mappings |= mappings
 		asset.send(client)
 	for(var/name, url in all_mappings)
 		// Not encoding since asset strings are considered safe
