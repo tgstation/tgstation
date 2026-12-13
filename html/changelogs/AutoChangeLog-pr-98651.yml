@@ -1,0 +1,4 @@
+author: "Glamyrio"
+delete-after: True
+changes:
+  - bugfix: "Ghosts can't more picking up the launchpad briefcases"
