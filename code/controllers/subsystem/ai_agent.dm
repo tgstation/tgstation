@@ -3,6 +3,8 @@
 #define AI_AGENT_SNAPSHOT_TEXT_LIMIT 128
 #define AI_AGENT_MAX_ACTIONS 3
 #define AI_AGENT_MAX_ACTION_RESULTS 3
+#define AI_AGENT_MAX_CREW_MONITOR_ENTRIES 100
+#define AI_AGENT_CREW_MONITOR_TEXT_LIMIT 24
 #define AI_AGENT_ACTION_COOLDOWN (1 SECONDS)
 #define AI_AGENT_DOOR_ACTION_COOLDOWN (5 SECONDS)
 #define AI_AGENT_GLOBAL_DOOR_ACTION_COOLDOWN (1 SECONDS)
@@ -771,11 +773,31 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		var/list/other_fields = action_result.Copy()
 		if(!CONFIG_GET(flag/ai_agent_examine_enabled))
 			other_fields -= "examine_text"
+		var/list/crew_monitor = other_fields["crew_monitor"]
+		other_fields -= "crew_monitor"
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
-		encoded_results += "[result_prefix]\"ok\":[success ? "true" : "false"]}"
+		var/crew_monitor_json = islist(crew_monitor) ? encode_agent_crew_monitor(crew_monitor) : null
+		var/crew_monitor_field = istext(crew_monitor_json) ? "\"crew_monitor\":[crew_monitor_json]," : ""
+		encoded_results += "[result_prefix][crew_monitor_field]\"ok\":[success ? "true" : "false"]}"
 	return "\[[jointext(encoded_results, ",")]]"
+
+/// Encode nested sensor integrity flags as JSON booleans rather than DM numbers.
+/datum/controller/subsystem/ai_agent/proc/encode_agent_crew_monitor(list/crew_monitor)
+	var/list/crew = crew_monitor["crew"]
+	if(!islist(crew))
+		return null
+	var/list/encoded_entries = list()
+	for(var/list/entry as anything in crew)
+		if(!islist(entry) || !isnum(entry["sensor_broken"]))
+			return null
+		var/list/entry_fields = entry.Copy()
+		var/sensor_broken = entry_fields["sensor_broken"]
+		entry_fields -= "sensor_broken"
+		var/entry_prefix = length(entry_fields) ? "[copytext(json_encode(entry_fields), 1, -1)]," : "{"
+		encoded_entries += "[entry_prefix]\"sensor_broken\":[sensor_broken ? "true" : "false"]}"
+	return "{\"crew\":[[jointext(encoded_entries, ",")]]}"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
@@ -943,6 +965,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"ai_announcement" = "handle_agent_announcement",
 		"state_laws" = "handle_agent_state_laws",
 		"crew_manifest" = "handle_agent_crew_manifest",
+		"crew_monitor" = "handle_agent_crew_monitor",
 		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
@@ -1123,6 +1146,97 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	result["crew_manifest"] = manifest_data
 	return result
 
+/// Return the sensor-limited data used by the in-game AI Crew Monitor to an authorized, clientless AI.
+/datum/controller/subsystem/ai_agent/proc/handle_agent_crew_monitor(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("crew_monitor", action_index, FALSE, "dead")
+	if(!ai.is_agent_controlled || ai.client || ai.key)
+		return agent_action_result("crew_monitor", action_index, FALSE, "disabled")
+	if(ai.incapacitated || ai.control_disabled)
+		return agent_action_result("crew_monitor", action_index, FALSE, "failed")
+	var/list/monitor_data = get_agent_crew_monitor(ai)
+	if(!islist(monitor_data))
+		return agent_action_result("crew_monitor", action_index, FALSE, "failed")
+	var/list/result = agent_action_result("crew_monitor", action_index, TRUE)
+	result["crew_monitor"] = monitor_data
+	return result
+
+/// Read the same cached sensor rows served to the AI's Crew Monitor UI, excluding UI-only icons.
+/datum/controller/subsystem/ai_agent/proc/get_agent_crew_monitor(mob/living/silicon/ai/agent_controlled/ai)
+	var/turf/ai_turf = get_turf(ai)
+	if(!ai_turf || QDELETED(GLOB.crewmonitor))
+		return null
+	var/list/ui_entries = GLOB.crewmonitor.update_data(ai_turf.z)
+	if(!islist(ui_entries))
+		return null
+	return serialize_agent_crew_monitor(ui_entries)
+
+/datum/controller/subsystem/ai_agent/proc/serialize_agent_crew_monitor(list/ui_entries)
+	var/list/crew = list()
+	for(var/list/ui_entry as anything in ui_entries)
+		if(length(crew) >= AI_AGENT_MAX_CREW_MONITOR_ENTRIES)
+			break
+		if(!islist(ui_entry))
+			continue
+		var/ref = ui_entry["ref"]
+		if(!istext(ref) || !length(ref) || length(ref) > 64)
+			continue
+		var/mob/living/carbon/human/sensor_subject = locate(ref)
+		if(QDELETED(sensor_subject) || REF(sensor_subject) != ref)
+			continue
+		var/obj/item/clothing/under/uniform = sensor_subject.w_uniform
+		if(!istype(uniform) || uniform.has_sensor == NO_SENSORS || uniform.sensor_mode <= SENSOR_OFF)
+			continue
+
+		var/name = sanitize_crew_monitor_text(ui_entry["name"])
+		if(!length(name))
+			name = "Unknown"
+		var/sensor_broken = uniform.has_sensor == BROKEN_SENSORS
+		var/list/entry = list(
+			"ref" = ref,
+			"name" = name,
+			"sensor_broken" = sensor_broken,
+		)
+		var/assignment = sanitize_crew_monitor_text(ui_entry["assignment"])
+		if(istext(assignment))
+			entry["assignment"] = assignment
+		var/status
+		if(isnum(ui_entry["life_status"]))
+			switch(ui_entry["life_status"])
+				if(STABLE)
+					status = "stable"
+				if(SOFT_CRIT)
+					status = "soft_crit"
+				if(HARD_CRIT)
+					status = "hard_crit"
+				if(DEAD)
+					status = "dead"
+		if(istext(status))
+			entry["life_status"] = status
+		for(var/reading in list("health", "oxydam", "toxdam", "burndam", "brutedam", "z_pos", "x_pos", "y_pos"))
+			if(isnum(ui_entry[reading]))
+				entry[reading] = ui_entry[reading]
+		var/area = sanitize_crew_monitor_text(ui_entry["area"])
+		if(istext(area))
+			entry["area"] = area
+		crew += list(entry)
+	return list("crew" = crew)
+
+/// Bound player-controlled labels and keep multibyte text safe for the request byte limit.
+/datum/controller/subsystem/ai_agent/proc/sanitize_crew_monitor_text(text)
+	if(!istext(text))
+		return null
+	text = strip_html_full(text, AI_AGENT_CREW_MONITOR_TEXT_LIMIT)
+	var/character_count = length_char(text)
+	while(length(text) > 64 && character_count > 0)
+		character_count--
+		text = copytext_char(text, 1, character_count + 1)
+	return text
+
+#undef AI_AGENT_MAX_CREW_MONITOR_ENTRIES
+#undef AI_AGENT_CREW_MONITOR_TEXT_LIMIT
+
 /// Preserve each visible crew member's name/job association while dropping UI-only grouping.
 /datum/controller/subsystem/ai_agent/proc/get_agent_crew_manifest()
 	var/list/ui_data = GLOB.manifest.ui_data(agent_ai)
@@ -1278,6 +1392,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"ai_announcement" = list("message"),
 		"state_laws" = list(),
 		"crew_manifest" = list(),
+		"crew_monitor" = list(),
 		"pda_message" = list("target_ref", "message"),
 		"jump_to_camera" = list("target_ref"),
 		"track_mob" = list("mob_ref"),
