@@ -1130,11 +1130,16 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 	if(!islist(departments))
 		return null
 	var/list/crew = list()
+	var/list/seen_crew = list()
 	for(var/department in departments)
 		var/list/department_crew = departments[department]
 		for(var/list/member as anything in department_crew)
 			if(!istext(member["name"]) || !istext(member["rank"]))
 				continue
+			var/member_key = json_encode(list(member["name"], member["rank"]))
+			if(seen_crew[member_key])
+				continue
+			seen_crew[member_key] = TRUE
 			crew += list(list(
 				"name" = member["name"],
 				"job" = member["rank"],
