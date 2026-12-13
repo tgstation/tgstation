@@ -1,0 +1,4 @@
+author: "PapaMichael"
+delete-after: True
+changes:
+  - bugfix: "Rust Charge no longer makes you immune to all damage forever if you use it a certain way"
