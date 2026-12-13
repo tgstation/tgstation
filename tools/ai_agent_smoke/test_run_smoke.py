@@ -8,11 +8,18 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 
-from run_smoke import TEST_NAME, local_origin, run, verify_observations, wait_until
+from run_smoke import (
+    TEST_NAME,
+    local_origin,
+    run,
+    verify_crew_manifest_result,
+    verify_observations,
+    wait_until,
+)
 
 
-def observation(round_id, tick_id, *, event=False, result=False):
-    return {
+def observation(round_id, tick_id, *, event=False, result=False, manifest_result=False):
+    output = {
         "round_id": round_id,
         "tick_id": tick_id,
         "events": [{
@@ -24,6 +31,22 @@ def observation(round_id, tick_id, *, event=False, result=False):
             "type": "say_radio", "ok": True, "action_index": 0, "response_tick_id": tick_id - 1
         }] if result else [],
     }
+    if manifest_result:
+        output["action_results"].append({
+            "type": "crew_manifest",
+            "ok": True,
+            "action_index": 0,
+            "response_tick_id": tick_id - 1,
+            "crew_manifest": {
+                "manifest": {
+                    "Command": [{"name": "Smoke AI", "rank": "Captain", "trim": "Captain"}],
+                },
+                "positions": {
+                    "Command": {"exceptions": [], "open": 0, "color": "#fff"},
+                },
+            },
+        })
+    return output
 
 
 class SmokeRunnerTest(unittest.TestCase):
@@ -94,6 +117,13 @@ class SmokeRunnerTest(unittest.TestCase):
         broken[2]["events"][0]["event_id"] = "e1"
         self.assertFalse(verify_observations(broken, "round"))
 
+    def test_requires_a_correlated_well_formed_manifest_ui_result(self):
+        observations = [observation("round", 5, manifest_result=True)]
+        self.assertTrue(verify_crew_manifest_result(observations, "round"))
+        self.assertFalse(verify_crew_manifest_result(observations, "other-round"))
+        observations[0]["action_results"][0]["crew_manifest"]["manifest"]["Command"][0].pop("trim")
+        self.assertFalse(verify_crew_manifest_result(observations, "round"))
+
     def test_service_origins_must_be_loopback_without_credentials(self):
         self.assertEqual(local_origin("http://127.0.0.1:8000/"), "http://127.0.0.1:8000")
         for value in (
@@ -110,7 +140,7 @@ class SmokeRunnerTest(unittest.TestCase):
             observation("round", 1, event=True),
             observation("round", 2, result=True),
             observation("round", 3, event=True),
-            observation("round", 4, result=True),
+            observation("round", 4, result=True, manifest_result=True),
         ]
 
         class FakeGame:
