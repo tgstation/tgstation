@@ -1,0 +1,4 @@
+author: "Thunder12345"
+delete-after: True
+changes:
+  - bugfix: "Metastation: Trash ejected from the disposals mass driver and xenobio will no longer be blocked by grilles."
