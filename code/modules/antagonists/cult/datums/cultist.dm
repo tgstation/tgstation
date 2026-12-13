@@ -54,6 +54,11 @@
 	for(var/recipe_type in cult_recipes)
 		owner.forget_crafting_recipe(recipe_type)
 
+	if(is_cult_leader())
+		cult_team.cult_leader_datum = null
+		if(owner.current)
+			UnregisterSignal(owner.current, COMSIG_MOB_STATCHANGE)
+
 	if (!owner.current)
 		return ..()
 
