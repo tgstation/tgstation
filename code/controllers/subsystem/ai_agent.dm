@@ -1135,10 +1135,10 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		for(var/list/member as anything in department_crew)
 			if(!istext(member["name"]) || !istext(member["rank"]))
 				continue
-		crew += list(list(
-			"name" = member["name"],
-			"job" = member["rank"],
-		))
+			crew += list(list(
+				"name" = member["name"],
+				"job" = member["rank"],
+			))
 	return list("crew" = crew)
 
 /datum/controller/subsystem/ai_agent/proc/agent_state_laws_unavailable_reason(mob/living/silicon/ai/agent_controlled/ai)
