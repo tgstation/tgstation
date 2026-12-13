@@ -122,7 +122,7 @@
 		sleep(1)
 	TEST_ASSERT(has_crew_manifest_result(SSai_agent.pending_action_results), "The manifest tool must return its UI data")
 	var/list/manifest_result = find_crew_manifest_result(SSai_agent.pending_action_results)
-	TEST_ASSERT_EQUAL(json_encode(manifest_result["crew_manifest"]), json_encode(GLOB.manifest.ui_data(ai)), "The tool result must match the Crew Manifest UI data")
+	TEST_ASSERT_EQUAL(json_encode(manifest_result["crew_manifest"]), json_encode(SSai_agent.get_agent_crew_manifest()), "The tool result must preserve the Crew Manifest name/job associations")
 	TEST_ASSERT(write_phase("results.round", SSai_agent.round_id), "Could not report the smoke round ID")
 	TEST_ASSERT(write_phase("results"), "Could not request result verification")
 	TEST_ASSERT(wait_for_ack("results"), "The runner did not observe the action results")

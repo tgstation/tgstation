@@ -1116,12 +1116,30 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return agent_action_result("crew_manifest", action_index, FALSE, "dead")
 	if(!ai.is_agent_controlled || ai.client || ai.key)
 		return agent_action_result("crew_manifest", action_index, FALSE, "disabled")
-	var/list/manifest_data = GLOB.manifest.ui_data(ai)
-	if(!islist(manifest_data) || !islist(manifest_data["manifest"]) || !islist(manifest_data["positions"]))
+	var/list/manifest_data = get_agent_crew_manifest()
+	if(!islist(manifest_data))
 		return agent_action_result("crew_manifest", action_index, FALSE, "failed")
 	var/list/result = agent_action_result("crew_manifest", action_index, TRUE)
 	result["crew_manifest"] = manifest_data
 	return result
+
+/// Preserve each visible crew member's name/job association while dropping UI-only grouping.
+/datum/controller/subsystem/ai_agent/proc/get_agent_crew_manifest()
+	var/list/ui_data = GLOB.manifest.ui_data(agent_ai)
+	var/list/departments = ui_data["manifest"]
+	if(!islist(departments))
+		return null
+	var/list/crew = list()
+	for(var/department in departments)
+		var/list/department_crew = departments[department]
+		for(var/list/member as anything in department_crew)
+			if(!istext(member["name"]) || !istext(member["rank"]))
+				continue
+		crew += list(list(
+			"name" = member["name"],
+			"job" = member["rank"],
+		))
+	return list("crew" = crew)
 
 /datum/controller/subsystem/ai_agent/proc/agent_state_laws_unavailable_reason(mob/living/silicon/ai/agent_controlled/ai)
 	if(ai.incapacitated || ai.control_disabled || IS_UNCONSCIOUS(ai) || QDELETED(ai.laws) || !ai.can_speak())

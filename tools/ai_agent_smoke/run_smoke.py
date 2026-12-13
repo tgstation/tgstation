@@ -118,26 +118,17 @@ def verify_crew_manifest_result(observations, expected_round):
             ):
                 continue
             data = result.get("crew_manifest")
-            if not isinstance(data, dict) or set(data) != {"manifest", "positions"}:
+            if not isinstance(data, dict) or set(data) != {"crew"}:
                 continue
-            manifest = data.get("manifest")
-            positions = data.get("positions")
-            if not isinstance(manifest, dict) or not isinstance(positions, dict):
+            crew = data.get("crew")
+            if not isinstance(crew, list):
                 continue
             if all(
-                isinstance(entries, list)
-                and all(
-                    isinstance(entry, dict)
-                    and all(isinstance(entry.get(key), str) for key in ("name", "rank", "trim"))
-                    for entry in entries
-                )
-                for entries in manifest.values()
-            ) and all(
-                isinstance(department, dict)
-                and isinstance(department.get("exceptions"), list)
-                and type(department.get("open")) is int
-                and isinstance(department.get("color"), str)
-                for department in positions.values()
+                isinstance(member, dict)
+                and set(member) == {"name", "job"}
+                and isinstance(member.get("name"), str)
+                and isinstance(member.get("job"), str)
+                for member in crew
             ):
                 return True
     return False

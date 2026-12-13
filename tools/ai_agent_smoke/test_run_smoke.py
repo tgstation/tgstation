@@ -37,14 +37,7 @@ def observation(round_id, tick_id, *, event=False, result=False, manifest_result
             "ok": True,
             "action_index": 0,
             "response_tick_id": tick_id - 1,
-            "crew_manifest": {
-                "manifest": {
-                    "Command": [{"name": "Smoke AI", "rank": "Captain", "trim": "Captain"}],
-                },
-                "positions": {
-                    "Command": {"exceptions": [], "open": 0, "color": "#fff"},
-                },
-            },
+            "crew_manifest": {"crew": [{"name": "Smoke AI", "job": "Captain"}]},
         })
     return output
 
@@ -121,7 +114,15 @@ class SmokeRunnerTest(unittest.TestCase):
         observations = [observation("round", 5, manifest_result=True)]
         self.assertTrue(verify_crew_manifest_result(observations, "round"))
         self.assertFalse(verify_crew_manifest_result(observations, "other-round"))
-        observations[0]["action_results"][0]["crew_manifest"]["manifest"]["Command"][0].pop("trim")
+        observations[0]["action_results"][0]["crew_manifest"]["crew"] = [
+            {"name": "Smoke AI"},
+        ]
+        self.assertFalse(verify_crew_manifest_result(observations, "round"))
+        observations[0]["action_results"][0]["crew_manifest"]["crew"] = [
+            {"name": "Smoke AI", "job": "Captain"},
+        ]
+        self.assertTrue(verify_crew_manifest_result(observations, "round"))
+        observations[0]["action_results"][0]["crew_manifest"]["crew"] = None
         self.assertFalse(verify_crew_manifest_result(observations, "round"))
 
     def test_service_origins_must_be_loopback_without_credentials(self):
