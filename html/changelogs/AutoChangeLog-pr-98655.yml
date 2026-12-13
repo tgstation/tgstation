@@ -1,0 +1,4 @@
+author: "DeliciousPlushie"
+delete-after: True
+changes:
+  - bugfix: "fixed position_indicators' plane didn't changed after z-level changed"
