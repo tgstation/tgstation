@@ -239,6 +239,13 @@
 	// Avoid replacing the live SSai_agent singleton.
 	return
 
+/datum/controller/subsystem/ai_agent/test_reset/crew_monitor
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/crew_monitor
+	var/list/test_monitor_data
+
+/datum/controller/subsystem/ai_agent/test_reset/crew_monitor/get_agent_crew_monitor(mob/living/silicon/ai/agent_controlled/ai)
+	return test_monitor_data
+
 /datum/controller/subsystem/ai_agent/test_reset/report_failure(message)
 	failures++
 
@@ -1650,6 +1657,89 @@
 	TEST_ASSERT(!normal["shunted"], "Unshunted AI must report unshunted")
 	TEST_ASSERT(shunted["shunted"], "Shunted AI must report shunted")
 	TEST_ASSERT_NULL(controller.serialize_status(null), "Missing AI status must fail closed")
+
+/datum/unit_test/ai_agent_crew_monitor
+
+/datum/unit_test/ai_agent_crew_monitor/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/crew_monitor/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/crew_monitor)
+	controller.agent_ai = ai
+	controller.test_monitor_data = list("crew" = list(
+		list("ref" = "[REF(ai)]", "name" = "Ada", "sensor_broken" = FALSE),
+	))
+	TEST_ASSERT_NULL(ai.client, "Crew monitor action must support the clientless agent")
+	TEST_ASSERT_NULL(ai.key, "Crew monitor action must not require a key")
+	TEST_ASSERT_EQUAL(controller.get_action_handler("crew_monitor"), "handle_agent_crew_monitor", "Crew monitor must be in the action allowlist")
+	TEST_ASSERT(controller.valid_action_args(list("type" = "crew_monitor"), "crew_monitor"), "Crew monitor accepts no arguments")
+	TEST_ASSERT(!controller.valid_action_args(list("type" = "crew_monitor", "extra" = TRUE), "crew_monitor"), "Crew monitor rejects extra arguments")
+	var/list/success = controller.handle_agent_crew_monitor(list("type" = "crew_monitor"), 0)
+	TEST_ASSERT(success["ok"], "A live clientless agent should receive the monitor snapshot")
+	TEST_ASSERT_EQUAL(json_encode(success["crew_monitor"]), json_encode(controller.test_monitor_data), "The result must preserve the sensor snapshot")
+	var/encoded_result = controller.encode_action_results(list(success))
+	TEST_ASSERT(findtext(encoded_result, "\"sensor_broken\":false"), "Nested sensor status must encode as a JSON boolean")
+	var/list/decoded_results = json_decode(encoded_result)
+	TEST_ASSERT(!decoded_results[1]["crew_monitor"]["crew"][1]["sensor_broken"], "Encoded monitor results must remain valid JSON")
+
+	ai.control_disabled = TRUE
+	TEST_ASSERT_EQUAL(controller.handle_agent_crew_monitor(list("type" = "crew_monitor"), 0)["reason"], "failed", "Disabled controls must prevent monitor use")
+	ai.control_disabled = FALSE
+	ai.is_agent_controlled = FALSE
+	TEST_ASSERT_EQUAL(controller.handle_agent_crew_monitor(list("type" = "crew_monitor"), 0)["reason"], "disabled", "Human ownership must prevent agent monitor access")
+	ai.is_agent_controlled = TRUE
+	ai.stat = DEAD
+	TEST_ASSERT_EQUAL(controller.handle_agent_crew_monitor(list("type" = "crew_monitor"), 0)["reason"], "dead", "Dead AIs must not read the crew monitor")
+	var/list/invalid_refs = controller.serialize_agent_crew_monitor(list(list("ref" = "not-a-ref")))
+	TEST_ASSERT_EQUAL(length(invalid_refs["crew"]), 0, "Invalid or stale refs must be omitted")
+
+/datum/unit_test/ai_agent_crew_monitor_serialization
+
+/datum/unit_test/ai_agent_crew_monitor_serialization/Run()
+	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
+	var/mob/living/carbon/human/consistent/crew = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
+	var/obj/item/clothing/under/sensor_test/uniform = allocate(/obj/item/clothing/under/sensor_test)
+	crew.equip_to_slot_or_del(uniform, ITEM_SLOT_ICLOTHING)
+	uniform.set_sensor_mode(SENSOR_COORDS)
+	var/list/ui_entry = list(
+		"ref" = REF(crew),
+		"name" = "<b>Ada & Crew</b>",
+		"assignment" = "Chief Engineer",
+		"life_status" = HARD_CRIT,
+		"health" = -20,
+		"oxydam" = 10,
+		"toxdam" = 11,
+		"burndam" = 12,
+		"brutedam" = 13,
+		"area" = "Engineering",
+		"z_pos" = crew.z,
+		"x_pos" = 49.5,
+		"y_pos" = 75,
+		"sechud_icon" = repeat_string(10000, "x"),
+		"ijob" = 11,
+	)
+	var/list/monitor = controller.serialize_agent_crew_monitor(list(ui_entry))
+	var/list/entry = monitor["crew"][1]
+	TEST_ASSERT_EQUAL(length(monitor["crew"]), 1, "A valid suit-sensor row must be included")
+	TEST_ASSERT_EQUAL(entry["name"], "Ada & Crew", "Crew names must be stripped of markup")
+	TEST_ASSERT_EQUAL(entry["life_status"], "hard_crit", "Game status codes must map to protocol labels")
+	TEST_ASSERT_EQUAL(entry["assignment"], "Chief Engineer", "The UI job assignment must be retained")
+	TEST_ASSERT_EQUAL(entry["x_pos"], 49.5, "Coordinates must be retained")
+	TEST_ASSERT(!("sechud_icon" in entry) && !("ijob" in entry), "UI-only icons and sort keys must not be sent")
+	TEST_ASSERT(!entry["sensor_broken"], "Working sensors must be marked reliable")
+	var/list/many_ui_entries = list()
+	for(var/index in 1 to 101)
+		many_ui_entries += list(ui_entry)
+	monitor = controller.serialize_agent_crew_monitor(many_ui_entries)
+	TEST_ASSERT_EQUAL(length(monitor["crew"]), 100, "Crew monitor results must cap at the protocol entry limit")
+
+	uniform.set_has_sensor(BROKEN_SENSORS)
+	monitor = controller.serialize_agent_crew_monitor(list(ui_entry))
+	TEST_ASSERT(monitor["crew"][1]["sensor_broken"], "Broken sensors must be marked despite cached UI readings")
+	var/list/invalid_rows = controller.serialize_agent_crew_monitor(list(
+		ui_entry,
+		list("ref" = "not-a-ref", "name" = "Unknown"),
+	))
+	TEST_ASSERT_EQUAL(length(invalid_rows["crew"]), 1, "Stale monitor refs must be dropped")
 
 /datum/unit_test/ai_agent_station_name_serialization
 
