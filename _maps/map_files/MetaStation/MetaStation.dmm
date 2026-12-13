@@ -35,11 +35,13 @@
 /turf/open/floor/iron,
 /area/station/engineering/main)
 "aaf" = (
+/obj/structure/cable,
+/obj/effect/turf_decal/tile/neutral/fourcorners,
 /obj/effect/turf_decal/bot{
 	dir = 1
 	},
-/obj/structure/extinguisher_cabinet/directional/west,
-/turf/open/floor/iron,
+/obj/structure/closet/crate/solarpanel_small,
+/turf/open/floor/iron/dark,
 /area/station/engineering/storage)
 "aag" = (
 /turf/closed/wall,
@@ -62,27 +64,11 @@
 /turf/open/floor/iron,
 /area/station/engineering/main)
 "aaj" = (
-/obj/structure/closet/crate/engineering,
-/obj/item/stack/sheet/glass/fifty,
-/obj/item/stack/sheet/glass/fifty,
-/obj/item/stack/sheet/glass/fifty,
-/obj/item/stack/sheet/iron/fifty,
-/obj/item/stack/sheet/iron/fifty,
-/obj/item/stack/sheet/iron/fifty,
-/obj/item/stack/rods/fifty,
-/obj/structure/sign/warning/engine_safety/directional/east,
-/turf/open/floor/iron,
-/area/station/engineering/storage)
-"aak" = (
-/obj/structure/cable,
+/obj/structure/cable/layer1,
+/obj/structure/window/reinforced/spawner/directional/north,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
-/obj/effect/turf_decal/bot{
-	dir = 1
-	},
-/obj/machinery/modular_computer/preset/engineering{
-	dir = 1
-	},
-/obj/machinery/camera/directional/south,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
 "aal" = (
@@ -127,12 +113,15 @@
 /turf/open/floor/iron,
 /area/station/engineering/storage)
 "aap" = (
-/obj/machinery/door/airlock/engineering{
-	name = "Laser Storage"
+/obj/structure/cable,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
 	},
-/obj/effect/mapping_helpers/airlock/access/all/engineering/general,
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
+/obj/machinery/atmospherics/pipe/layer_manifold/scrubbers/hidden{
+	dir = 8
+	},
+/obj/machinery/firealarm/directional/north,
+/turf/open/floor/iron/dark,
 /area/station/engineering/supermatter/room)
 "aaq" = (
 /obj/machinery/light/small/directional/east,
@@ -169,6 +158,15 @@
 "aav" = (
 /turf/closed/wall/r_wall,
 /area/station/engineering/storage)
+"aaw" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
+	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/brown/visible,
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
 "aax" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 9
@@ -177,10 +175,18 @@
 /turf/open/floor/iron,
 /area/station/engineering/main)
 "aay" = (
-/obj/machinery/power/smes/engineering,
-/obj/structure/cable,
-/obj/effect/turf_decal/tile/neutral/fourcorners,
-/turf/open/floor/iron/dark,
+/obj/structure/closet/crate/engineering,
+/obj/item/stack/sheet/glass/fifty,
+/obj/item/stack/sheet/glass/fifty,
+/obj/item/stack/sheet/glass/fifty,
+/obj/item/stack/sheet/iron/fifty,
+/obj/item/stack/sheet/iron/fifty,
+/obj/item/stack/sheet/iron/fifty,
+/obj/item/stack/rods/fifty,
+/obj/effect/turf_decal/bot{
+	dir = 1
+	},
+/turf/open/floor/iron,
 /area/station/engineering/storage)
 "aaz" = (
 /obj/effect/spawner/random/trash/cigbutt,
@@ -193,8 +199,11 @@
 /turf/open/floor/iron/textured,
 /area/station/medical/chem_storage)
 "aaA" = (
+/obj/machinery/power/smes/engineering,
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
+/obj/structure/sign/warning/electric_shock/directional/west,
+/obj/effect/turf_decal/delivery,
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
 "aaB" = (
@@ -216,7 +225,7 @@
 /obj/machinery/power/smes/engineering,
 /obj/structure/cable,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
-/obj/structure/sign/warning/electric_shock/directional/west,
+/obj/effect/turf_decal/delivery,
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
 "aaF" = (
@@ -327,6 +336,16 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
+"aaS" = (
+/obj/structure/cable,
+/obj/effect/turf_decal/tile/neutral/fourcorners,
+/obj/machinery/modular_computer/preset/engineering{
+	dir = 1
+	},
+/obj/machinery/camera/directional/south,
+/obj/effect/turf_decal/delivery,
+/turf/open/floor/iron/dark,
+/area/station/engineering/storage)
 "aaT" = (
 /obj/structure/cable/multilayer/connected,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
@@ -337,6 +356,16 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
+"aaU" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/brown/visible,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
+"aaV" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
 "aaX" = (
 /obj/item/clothing/head/cone{
 	pixel_x = -4;
@@ -363,6 +392,12 @@
 	},
 /turf/open/floor/iron,
 /area/station/engineering/storage)
+"aaY" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/brown/visible,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/mapping_helpers/burnt_floor,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
 "aaZ" = (
 /obj/structure/table,
 /obj/item/wrench,
@@ -412,6 +447,18 @@
 /obj/effect/landmark/event_spawn,
 /turf/open/floor/iron,
 /area/station/engineering/main)
+"abf" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/brown/visible,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/landmark/blobstart,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
+"abg" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/brown/visible,
+/obj/machinery/power/emitter,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
 "abh" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/effect/landmark/event_spawn,
@@ -423,24 +470,15 @@
 /obj/structure/cable/layer1,
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/effect/turf_decal/tile/neutral/fourcorners,
-/obj/effect/turf_decal/bot{
-	dir = 1
-	},
-/obj/machinery/computer/atmos_alert/station_only,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
 "abj" = (
-/obj/structure/cable/layer1,
-/obj/structure/window/reinforced/spawner/directional/north,
-/obj/effect/turf_decal/tile/neutral/fourcorners,
-/obj/effect/turf_decal/bot{
-	dir = 1
+/obj/machinery/computer/atmos_alert/station_only{
+	dir = 8
 	},
-/obj/machinery/computer/atmos_alert/station_only,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/turf/open/floor/iron/dark,
+/obj/effect/turf_decal/delivery,
+/turf/open/floor/iron,
 /area/station/engineering/storage)
 "abk" = (
 /obj/effect/turf_decal/stripes/line{
@@ -465,6 +503,19 @@
 /obj/structure/cable/multilayer/connected,
 /turf/open/floor/iron,
 /area/station/engineering/main)
+"abn" = (
+/obj/machinery/atmospherics/components/binary/pressure_valve/on{
+	dir = 4;
+	name = "Output Release"
+	},
+/obj/effect/spawner/structure/window/reinforced,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
+"abo" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/visible,
+/obj/structure/lattice,
+/turf/open/space/basic,
+/area/space/nearstation)
 "abp" = (
 /obj/effect/turf_decal/stripes/corner,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -481,6 +532,13 @@
 /obj/structure/cable,
 /turf/open/floor/iron,
 /area/station/engineering/storage)
+"abr" = (
+/obj/machinery/atmospherics/components/unary/passive_vent{
+	dir = 8
+	},
+/obj/structure/lattice/catwalk,
+/turf/open/space/basic,
+/area/space/nearstation)
 "abs" = (
 /obj/machinery/shieldgen,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -527,6 +585,14 @@
 /obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/plating,
 /area/station/engineering/storage)
+"abz" = (
+/obj/structure/reflector/single{
+	dir = 6
+	},
+/obj/effect/decal/cleanable/cobweb,
+/obj/effect/decal/cleanable/dirt/dust,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
 "abA" = (
 /obj/effect/turf_decal/stripes/line{
 	dir = 10
@@ -544,10 +610,11 @@
 /turf/open/floor/plating,
 /area/station/engineering/main)
 "abD" = (
-/obj/effect/turf_decal/bot{
-	dir = 1
+/obj/structure/sign/warning/engine_safety/directional/east,
+/obj/machinery/computer/atmos_alert/station_only{
+	dir = 8
 	},
-/obj/structure/closet/crate/solarpanel_small,
+/obj/effect/turf_decal/delivery,
 /turf/open/floor/iron,
 /area/station/engineering/storage)
 "abE" = (
@@ -680,10 +747,14 @@
 /turf/open/floor/iron,
 /area/station/engineering/storage)
 "abV" = (
-/obj/effect/mapping_helpers/broken_floor,
-/obj/machinery/light/small/directional/west,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/visible,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/brown/visible,
+/obj/machinery/door/airlock/engineering{
+	name = "Laser Storage"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineering/general,
 /obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating/airless,
+/turf/open/floor/plating,
 /area/station/engineering/supermatter/room)
 "abW" = (
 /obj/machinery/power/emitter,
@@ -802,31 +873,14 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/lesser)
-"ack" = (
-/obj/effect/landmark/blobstart,
-/obj/effect/decal/cleanable/dirt/dust,
+"acp" = (
+/obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/plating,
 /area/station/engineering/supermatter/room)
-"acl" = (
-/obj/effect/mapping_helpers/broken_floor,
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
-/area/station/engineering/supermatter/room)
-"acm" = (
+"acq" = (
 /obj/structure/reflector/single{
 	dir = 8
 	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
-/area/station/engineering/supermatter/room)
-"acn" = (
-/obj/structure/reflector/single{
-	dir = 6
-	},
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
-/area/station/engineering/supermatter/room)
-"aco" = (
 /obj/effect/decal/cleanable/cobweb/cobweb2,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/plating,
@@ -11651,18 +11705,6 @@
 /obj/effect/landmark/event_spawn,
 /turf/open/floor/iron,
 /area/station/maintenance/disposal/incinerator)
-"dQP" = (
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/effect/turf_decal/stripes/line{
-	dir = 1
-	},
-/obj/machinery/atmospherics/components/binary/pressure_valve/on{
-	dir = 1;
-	name = "Output Release"
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/turf/open/floor/engine,
-/area/station/engineering/supermatter/room)
 "dQT" = (
 /obj/structure/disposalpipe/segment{
 	dir = 4
@@ -32038,11 +32080,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/iron/dark,
 /area/station/engineering/atmos)
-"kKv" = (
-/obj/machinery/atmospherics/components/unary/passive_vent,
-/obj/structure/lattice/catwalk,
-/turf/open/space/basic,
-/area/space/nearstation)
 "kKw" = (
 /obj/structure/chair/stool/directional/south,
 /turf/open/floor/iron,
@@ -35511,11 +35548,6 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/atmos)
-"lXN" = (
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/visible,
-/obj/effect/spawner/structure/window/reinforced/plasma,
-/turf/open/floor/plating,
-/area/station/engineering/supermatter/room)
 "lXS" = (
 /turf/open/floor/wood,
 /area/station/commons/vacant_room/office)
@@ -58089,17 +58121,6 @@
 	},
 /turf/open/floor/plating,
 /area/station/maintenance/port/fore)
-"tJb" = (
-/obj/machinery/firealarm/directional/north,
-/obj/structure/cable,
-/obj/effect/turf_decal/stripes/line{
-	dir = 2
-	},
-/obj/machinery/atmospherics/pipe/layer_manifold/scrubbers/hidden{
-	dir = 8
-	},
-/turf/open/floor/iron/dark,
-/area/station/engineering/supermatter/room)
 "tJo" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable,
@@ -110657,10 +110678,10 @@ abT
 aba
 aaZ
 abE
-aaf
+aay
 aaM
 aaF
-aaE
+aaA
 aav
 abL
 abC
@@ -110917,7 +110938,7 @@ abG
 abA
 aaP
 aaJ
-aay
+aaE
 aav
 abJ
 abJ
@@ -111174,7 +111195,7 @@ abH
 abB
 aaT
 aaJ
-aay
+aaE
 aav
 abO
 abK
@@ -111429,9 +111450,9 @@ abp
 aaK
 abl
 abk
-abi
+aaj
 aaQ
-aaA
+aaf
 aav
 uXd
 uXd
@@ -111684,11 +111705,11 @@ acc
 abq
 aaX
 abN
-aaj
 abD
 abj
+abi
 aaR
-aak
+aaS
 aav
 wOB
 aax
@@ -115791,7 +115812,7 @@ tCS
 tCS
 kYG
 kYG
-sGC
+kYG
 kYG
 hwt
 hSO
@@ -116045,12 +116066,12 @@ ozs
 etA
 wJO
 kYn
-qXB
-aox
-aox
-kKv
-lXN
-dQP
+tCS
+abz
+aaY
+aaU
+abV
+aaw
 jmq
 gWv
 fjv
@@ -116302,10 +116323,10 @@ buk
 ifP
 doc
 dOY
-qXB
-lMJ
-lMJ
-lMJ
+tCS
+abW
+aaU
+aaV
 kYG
 xYD
 fCp
@@ -116558,11 +116579,11 @@ qSh
 tCS
 qXB
 doc
-qXB
-qXB
-aaa
-aaa
-aaa
+tCS
+tCS
+abP
+abf
+abQ
 kYG
 qIS
 aRX
@@ -116815,13 +116836,13 @@ qXB
 xtX
 hjp
 nqU
-qXB
-aaa
-aaa
-aaa
-aaa
+tCS
+acq
+aaV
+abg
+abY
 kYG
-tJb
+aap
 lDP
 lDP
 gvF
@@ -117072,11 +117093,11 @@ nkL
 syQ
 wyJ
 lTw
-qXB
-aaa
-aaa
-aaa
-aaa
+tCS
+kYG
+acp
+abn
+kYG
 kYG
 qoA
 aib
@@ -117332,7 +117353,7 @@ enK
 qXB
 aaa
 aaa
-aaa
+abo
 aaa
 kYG
 wUg
@@ -117587,10 +117608,10 @@ qXB
 pxG
 bid
 qXB
-lMJ
-lMJ
-lMJ
-lMJ
+aox
+aox
+abr
+aox
 kYG
 kYG
 pXy
@@ -117854,11 +117875,11 @@ kYG
 kYG
 kYG
 kYG
-acm
-abY
-abW
+aaa
+aaa
+aaa
 kYG
-aap
+kYG
 kYG
 kYG
 kYG
@@ -118109,14 +118130,14 @@ aaa
 aaa
 aaa
 aaa
+lMJ
 aaa
-kYG
-acn
-ack
-abP
-abV
-abP
-kYG
+aaa
+aaa
+aaa
+nsC
+aaa
+aaa
 aaa
 aaa
 lMJ
@@ -118365,15 +118386,15 @@ rrt
 rrt
 lMJ
 lMJ
+rrt
+rrt
+rrt
 lMJ
 lMJ
-kYG
-aco
-acl
-abW
-abP
-abQ
-kYG
+lMJ
+anS
+lMJ
+lMJ
 lMJ
 rrt
 rrt
@@ -118624,13 +118645,13 @@ aaa
 aaa
 lMJ
 aaa
-kYG
-kYG
-kYG
-kYG
-kYG
-kYG
-kYG
+lMJ
+aaa
+aaa
+aaa
+anS
+aaa
+aaa
 aaa
 lMJ
 aaa
