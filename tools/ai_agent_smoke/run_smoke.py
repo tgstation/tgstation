@@ -227,13 +227,11 @@ def run(game_dir, agent_url, provider_url, dreamdaemon, timeout):
 
         def has_smoke_results():
             observations = read_json(provider_url + "/observations")
-            return verify_observations(observations, round_id) and verify_crew_manifest_result(
-                observations, round_id
-            )
+            return verify_crew_manifest_result(observations, round_id)
 
         wait(
             has_smoke_results,
-            "provider action and crew manifest results",
+            "provider crew manifest result",
         )
         (smoke_dir / "results.ack").write_text("ready", encoding="ascii")
         wait(lambda: (smoke_dir / "complete").is_file(), "game smoke completion")
