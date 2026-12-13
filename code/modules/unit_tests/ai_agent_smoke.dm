@@ -115,6 +115,14 @@
 		sleep(1)
 	TEST_ASSERT_EQUAL(radio_replies, 2, "The restored event must produce a second received radio response")
 	TEST_ASSERT_EQUAL(agent_speech, 2, "Recovery must produce exactly one further agent utterance")
+
+	crew.say("\[smoke] manifest", language = /datum/language/common, ignore_spam = TRUE, message_mods = list(MODE_HEADSET = TRUE))
+	deadline = world.time + 60 SECONDS
+	while(!has_crew_manifest_result(SSai_agent.pending_action_results) && world.time < deadline)
+		sleep(1)
+	TEST_ASSERT(has_crew_manifest_result(SSai_agent.pending_action_results), "The manifest tool must return its UI data")
+	var/list/manifest_result = find_crew_manifest_result(SSai_agent.pending_action_results)
+	TEST_ASSERT_EQUAL(json_encode(manifest_result["crew_manifest"]), json_encode(GLOB.manifest.ui_data(ai)), "The tool result must match the Crew Manifest UI data")
 	TEST_ASSERT(write_phase("results.round", SSai_agent.round_id), "Could not report the smoke round ID")
 	TEST_ASSERT(write_phase("results"), "Could not request result verification")
 	TEST_ASSERT(wait_for_ack("results"), "The runner did not observe the action results")
@@ -149,3 +157,12 @@
 		if(event["type"] == "radio" && event["text"] == "\[smoke] respond")
 			return TRUE
 	return FALSE
+
+/datum/unit_test/ai_agent_smoke/proc/has_crew_manifest_result(list/results)
+	return !!find_crew_manifest_result(results)
+
+/datum/unit_test/ai_agent_smoke/proc/find_crew_manifest_result(list/results)
+	for(var/list/result as anything in results)
+		if(result["type"] == "crew_manifest" && result["ok"] && islist(result["crew_manifest"]))
+			return result
+	return null
