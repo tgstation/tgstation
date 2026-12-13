@@ -1,0 +1,5 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - rscadd: "Traitors can buy landmines"
+  - rscadd: "Landmines are now items; they can be picked up, stored, thrown, attacked... but be careful doing any of the above while they're armed."
