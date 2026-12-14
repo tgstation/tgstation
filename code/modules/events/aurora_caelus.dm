@@ -216,25 +216,39 @@
 	return who.has_quirk(/datum/quirk/spacer_born)
 
 // Vague haters
-/datum/mood_event/conditional/aurora_caelus/dont_care/misanthrope
+/datum/mood_event/conditional/aurora_caelus/misanthrope
 	mood_change = 0
 	description = "The galaxy's so beautiful... it's a shame we had to ruin it."
 	priority = 85
 
-/datum/mood_event/conditional/aurora_caelus/dont_care/misanthrope/condition_fulfilled(mob/living/who, ...)
+/datum/mood_event/conditional/aurora_caelus/misanthrope/condition_fulfilled(mob/living/who, ...)
 	return HAS_PERSONALITY(who, /datum/personality/misanthropic)
 
 // Random haters
-/datum/mood_event/conditional/aurora_caelus/dont_care
+/datum/mood_event/conditional/aurora_caelus/ambivalent
 	mood_change = 0
 	description = "Who cares about some dumb lights?"
 	priority = 90
 
-/datum/mood_event/conditional/aurora_caelus/dont_care/condition_fulfilled(mob/living/who, ...)
+/datum/mood_event/conditional/aurora_caelus/ambivalent/condition_fulfilled(mob/living/who, ...)
 	return HAS_PERSONALITY(who, /datum/personality/unimaginative) \
 		|| HAS_PERSONALITY(who, /datum/personality/callous) \
 		|| HAS_PERSONALITY(who, /datum/personality/apathetic) \
 		|| who.has_quirk(/datum/quirk/evil)
+
+// Spacephobes would see something weird happening and panic
+/datum/mood_event/conditional/aurora_caelus/space_phobic
+	mood_change = -4
+	description = "Oh god what's happening?!"
+	priority = 95
+	event_flags = MOOD_EVENT_FEAR
+
+/datum/mood_event/conditional/aurora_caelus/space_phobic/condition_fulfilled(mob/living/who, ...)
+	for(var/datum/brain_trauma/mild/phobia/phobia in astype(who, /mob/living/carbon)?.get_traumas())
+		if(phobia.phobia_type == /datum/brain_trauma/mild/phobia/space::phobia_type)
+			return TRUE
+
+	return FALSE
 
 // Aww you can't even see the colors
 /datum/mood_event/conditional/aurora_caelus/monochromatic
