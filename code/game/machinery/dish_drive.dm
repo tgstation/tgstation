@@ -71,7 +71,7 @@
 	var/obj/item/dish = LAZYACCESS(dish_drive_contents, LAZYLEN(dish_drive_contents)) //the most recently-added item
 	LAZYREMOVE(dish_drive_contents, dish)
 	user.put_in_hands(dish)
-	balloon_alert(user, "[dish] taken")
+	balloon_alert(user, "[dish.name] taken")
 	playsound(src, 'sound/items/pshoom/pshoom.ogg', 50, TRUE)
 	flick("synthesizer_beam", src)
 
@@ -91,7 +91,7 @@
 		if(!user.transferItemToLoc(tool, src))
 			return ITEM_INTERACT_BLOCKING
 		LAZYADD(dish_drive_contents, tool)
-		balloon_alert(user, "[tool] placed in drive")
+		balloon_alert(user, "[tool.name] placed in drive")
 		playsound(src, 'sound/items/pshoom/pshoom.ogg', 50, TRUE)
 		flick("synthesizer_beam", src)
 		return ITEM_INTERACT_SUCCESS
