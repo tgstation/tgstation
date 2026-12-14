@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - qol: "ERTs members now have full names, and gain their titles through their ID card's honorifics"
