@@ -115,3 +115,9 @@
   - rscadd: Traitors can buy landmines
   - rscadd: Landmines are now items; they can be picked up, stored, thrown, attacked...
       but be careful doing any of the above while they're armed.
+  - qol: ERTs members now have full names, and gain their titles through their ID
+      card's honorifics
+  Onlinegirlfriend, Vect0r:
+  - rscadd: turkeys (gobble gobble)
+  trexter5555:
+  - map: expanded botany on tramstation a little bit and added some missing stuff
