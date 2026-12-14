@@ -162,7 +162,7 @@
 	var/disposed = 0
 	for(var/obj/item/dish in dish_drive_contents)
 		if(is_type_in_list(dish, disposable_items))
-			if(!use_energy(active_power_usage, force = FALSE))
+			if(active_power_usage > 0 && !use_energy(active_power_usage, force = FALSE))
 				say("Not enough energy to continue!")
 				break
 			LAZYREMOVE(dish_drive_contents, dish)
