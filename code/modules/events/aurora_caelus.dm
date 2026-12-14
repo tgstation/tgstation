@@ -18,7 +18,11 @@
 	end_when = 80
 
 /datum/round_event/aurora_caelus/announce(fake)
-	priority_announce("[station_name()]: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. Nanotrasen has approved a short break for all employees to relax and observe this very rare event. During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. We hope you enjoy the lights.",
+	priority_announce("[station_name()]: A harmless cloud of ions is approaching your station, and will exhaust their energy battering the hull. \
+		Nanotrasen has approved a short break for all employees to relax and observe this very rare event. \
+		During this time, starlight will be bright but gentle, shifting between quiet green and blue colors. \
+		Any staff who would like to view these lights for themselves may proceed to the area nearest to them with viewing ports to open space. \
+		We hope you enjoy the lights.",
 	sound = 'sound/announcer/notice/notice2.ogg',
 	sender_override = "Nanotrasen Meteorology Division")
 	if (fake)
@@ -54,6 +58,13 @@
 					seymour.emote("scream")
 
 /datum/round_event/aurora_caelus/tick()
+	// two notes here:
+	// - one, this should technically iterate over living mobs (as mood is living level) but like, that's probably not very performant
+	// - two, i have no idea of the potential impact of locate(area) in view. yolo
+	for(var/mob/living/carbon/human/watcher as anything in GLOB.human_list)
+		if(locate(/area/space) in view(watcher, 3))
+			watcher.add_mood_event("aurora", /datum/mood_event/conditional/aurora_caelus)
+
 	if(activeFor % 8 != 0)
 		return
 	var/aurora_color = hsl_gradient((activeFor - start_when) / (end_when - start_when), 0, "#A2FF80", 1, "#A2FFEE")
@@ -66,7 +77,9 @@
 /datum/round_event/aurora_caelus/end()
 	fade_space()
 	fade_kitchen()
-	priority_announce("The aurora caelus event is now ending. Starlight conditions will slowly return to normal. When this has concluded, please return to your workplace and continue work as normal. Have a pleasant shift, [station_name()], and thank you for watching with us.",
+	priority_announce("The aurora caelus event is now ending. Starlight conditions will slowly return to normal. \
+		When this has concluded, please return to your workplace and continue work as normal. \
+		Have a pleasant shift, [station_name()], and thank you for watching with us.",
 	sound = 'sound/announcer/notice/notice2.ogg',
 	sender_override = "Nanotrasen Meteorology Division")
 
@@ -122,3 +135,108 @@
 	for(var/area/station/service/kitchen/affected_area in GLOB.areas)
 		for(var/turf/open/kitchen_floor in affected_area.get_turfs_from_all_zlevels())
 			kitchen_floor.set_light(end_range, end_power, end_color)
+
+// Mood events for viewing the aurora
+
+// Default
+/datum/mood_event/conditional/aurora_caelus
+	mood_change = 4
+	timeout = 5 MINUTES
+	description = "What a breathtaking view."
+
+/datum/mood_event/conditional/aurora_caelus/condition_fulfilled(mob/living/who, ...)
+	return TRUE
+
+// Foreigners, presumably missing home gazing out at the galaxy
+/datum/mood_event/conditional/foreigner
+	mood_change = 0
+	description = "I miss home."
+	priority = 5
+
+/datum/mood_event/conditional/foreigner/condition_fulfilled(mob/living/who, ...)
+	return who.has_quirk(/datum/quirk/foreigner)
+
+// Spiritual or the chaplain
+/datum/mood_event/conditional/aurora_caelus/religious
+	description = "Truly, a divine spectacle."
+	priority = 10
+
+/datum/mood_event/conditional/aurora_caelus/religious/condition_fulfilled(mob/living/who, ...)
+	return HAS_PERSONALITY(who, /datum/personality/spiritual) \
+		|| !!who.mind?.holy_role
+
+// Lazy people
+/datum/mood_event/conditional/aurora_caelus/lazy
+	description = "Work-approved break? Don't mind if I do."
+	priority = 15
+
+/datum/mood_event/conditional/aurora_caelus/lazy/condition_fulfilled(mob/living/who, ...)
+	return HAS_PERSONALITY(who, /datum/personality/slacking/lazy)
+
+// Work-focused people (against the whole "take a break" part)
+/datum/mood_event/conditional/aurora_caelus/back_to_work
+	mood_change = parent_type::mood_change * 0.5
+	description = "Cool and all, but I should get back to work."
+	priority = 20
+
+/datum/mood_event/conditional/aurora_caelus/back_to_work/condition_fulfilled(mob/living/who, ...)
+	return HAS_PERSONALITY(who, /datum/personality/slacking/diligent) \
+		|| HAS_PERSONALITY(who, /datum/personality/industrious)
+
+// Art lovers
+/datum/mood_event/conditional/aurora_caelus/artsy
+	mood_change = parent_type::mood_change * 1.25
+	description = "It's like the largest painting ever created."
+	priority = 30
+
+/datum/mood_event/conditional/aurora_caelus/artsy/condition_fulfilled(mob/living/who, ...)
+	return HAS_PERSONALITY(who, /datum/personality/creative) \
+		|| who.has_quirk(/datum/quirk/item_quirk/photographer)
+
+// Settlers (probably have never seen something like this)
+/datum/mood_event/conditional/aurora_caelus/settler
+	description = "So this is what the stars have been hiding..."
+	priority = 50
+
+/datum/mood_event/conditional/aurora_caelus/settler/condition_fulfilled(mob/living/who, ...)
+	return who.has_quirk(/datum/quirk/settler)
+
+// Spacers (probably have seen this often - but I think it's quaint if they still appreciate it, rather than brushing it off)
+/datum/mood_event/conditional/aurora_caelus/spacer
+	description = "I'll never get tired of this view."
+	priority = 50
+
+/datum/mood_event/conditional/aurora_caelus/spacer/condition_fulfilled(mob/living/who, ...)
+	return who.has_quirk(/datum/quirk/spacer_born)
+
+// Vague haters
+/datum/mood_event/conditional/aurora_caelus/dont_care/misanthrope
+	mood_change = 0
+	description = "The galaxy's so beautiful... it's a shame we had to ruin it."
+	priority = 85
+
+/datum/mood_event/conditional/aurora_caelus/dont_care/misanthrope/condition_fulfilled(mob/living/who, ...)
+	return HAS_PERSONALITY(who, /datum/personality/misanthropic)
+
+// Random haters
+/datum/mood_event/conditional/aurora_caelus/dont_care
+	mood_change = 0
+	description = "Who cares about some dumb lights?"
+	priority = 90
+
+/datum/mood_event/conditional/aurora_caelus/dont_care/condition_fulfilled(mob/living/who, ...)
+	return HAS_PERSONALITY(who, /datum/personality/unimaginative) \
+		|| HAS_PERSONALITY(who, /datum/personality/callous) \
+		|| HAS_PERSONALITY(who, /datum/personality/apathetic) \
+		|| who.has_quirk(/datum/quirk/evil)
+
+// Aww you can't even see the colors
+/datum/mood_event/conditional/aurora_caelus/monochromatic
+	mood_change = 1
+	description = "I guess the starlight feels a bit warmer."
+	priority = 100
+
+/datum/mood_event/conditional/aurora_caelus/monochromatic/condition_fulfilled(mob/living/who, ...)
+	return astype(who, /mob/living/carbon)?.has_trauma_type(/datum/brain_trauma/mild/color_blindness) \
+		|| who.has_quirk(/datum/quirk/monochromatic) \
+		|| who.is_blind()
