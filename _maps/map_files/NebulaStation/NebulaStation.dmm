@@ -12711,6 +12711,7 @@
 	dir = 4
 	},
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "bTD" = (
@@ -17185,7 +17186,6 @@
 /turf/open/floor/wood/tile,
 /area/station/service/boutique)
 "cCs" = (
-/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/orange/visible,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 4
@@ -17842,6 +17842,7 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner,
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "cHV" = (
@@ -18894,9 +18895,9 @@
 	},
 /area/station/commons/dorms)
 "cPK" = (
-/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "cPL" = (
@@ -25966,7 +25967,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 6
 	},
-/obj/structure/cable,
 /obj/machinery/status_display/evac/directional/south,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
 	dir = 1
@@ -27245,6 +27245,7 @@
 	},
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner,
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "eaA" = (
@@ -36982,10 +36983,6 @@
 /obj/machinery/disposal/bin/tagger,
 /turf/open/floor/iron/dark,
 /area/station/security/office)
-"fxz" = (
-/obj/structure/cable,
-/turf/closed/wall/r_wall,
-/area/station/maintenance/port/central)
 "fxB" = (
 /obj/effect/spawner/structure/window/reinforced/tinted,
 /obj/structure/cable,
@@ -40563,6 +40560,7 @@
 /area/station/commons/vacant_room/office)
 "fYj" = (
 /obj/effect/spawner/structure/window/reinforced/tinted,
+/obj/machinery/door/firedoor/heavy,
 /turf/open/floor/plating,
 /area/station/engineering/gravity_generator)
 "fYl" = (
@@ -41099,6 +41097,7 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
 	},
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "gcr" = (
@@ -47567,7 +47566,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 5
 	},
-/obj/structure/cable,
 /obj/machinery/status_display/evac/directional/north,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
@@ -51834,7 +51832,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/structure/cable,
 /obj/machinery/firealarm/directional/east,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -52699,7 +52696,6 @@
 /turf/open/floor/iron/dark,
 /area/station/science/xenobiology)
 "hMV" = (
-/obj/structure/cable,
 /obj/structure/rack,
 /obj/item/storage/toolbox/emergency,
 /obj/item/assembly/signaler{
@@ -56221,6 +56217,7 @@
 	dir = 1
 	},
 /obj/machinery/computer/security/telescreen/engine/directional/east,
+/obj/structure/cable,
 /turf/open/floor/iron/dark/textured_corner{
 	dir = 1
 	},
@@ -60673,7 +60670,6 @@
 /obj/effect/turf_decal/stripes/corner{
 	dir = 4
 	},
-/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "iVA" = (
@@ -61571,7 +61567,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
 	dir = 8
 	},
@@ -70212,7 +70207,6 @@
 /area/station/service/library/upper)
 "kpS" = (
 /obj/effect/turf_decal/stripes/corner,
-/obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 1
 	},
@@ -81001,6 +80995,11 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/iron/white,
 /area/station/medical/medbay/central)
+"lXZ" = (
+/obj/structure/cable/layer1,
+/obj/structure/cable,
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
 "lYc" = (
 /obj/structure/table/reinforced,
 /obj/item/paper_bin{
@@ -82234,7 +82233,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
 	},
@@ -95468,6 +95466,7 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "ohm" = (
@@ -98944,6 +98943,7 @@
 /obj/effect/turf_decal/trimline/yellow/corner,
 /obj/item/radio/intercom/directional/west,
 /obj/machinery/camera/autoname/directional/west,
+/obj/structure/cable,
 /turf/open/floor/iron/dark/textured_edge{
 	dir = 8
 	},
@@ -107292,9 +107292,6 @@
 /turf/open/floor/grass,
 /area/station/maintenance/port/central)
 "pOU" = (
-/obj/structure/cable{
-	dir = 1
-	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2{
 	dir = 1
 	},
@@ -107304,6 +107301,7 @@
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
+/obj/structure/cable,
 /turf/open/floor/plating{
 	dir = 1
 	},
@@ -107822,6 +107820,7 @@
 	name = "Mix Bypass"
 	},
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "pSo" = (
@@ -110053,6 +110052,7 @@
 	},
 /obj/machinery/atmospherics/pipe/smart/manifold4w/cyan/visible,
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "qlG" = (
@@ -110752,6 +110752,7 @@
 	dir = 4
 	},
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "qqN" = (
@@ -112147,7 +112148,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
 	},
@@ -123568,9 +123568,6 @@
 /turf/open/floor/carpet/blue,
 /area/station/commons/dorms)
 "sls" = (
-/obj/structure/cable/multilayer/multiz{
-	dir = 4
-	},
 /obj/structure/railing{
 	dir = 4
 	},
@@ -123586,6 +123583,7 @@
 /obj/structure/disposalpipe/trunk/multiz{
 	dir = 4
 	},
+/obj/structure/cable/multilayer/multiz,
 /turf/open/floor/catwalk_floor{
 	dir = 4
 	},
@@ -128837,7 +128835,6 @@
 /turf/open/floor/engine/hull/reinforced,
 /area/space/nearstation)
 "tbc" = (
-/obj/structure/cable,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/visible,
 /obj/effect/turf_decal/stripes/corner{
 	dir = 4
@@ -130033,11 +130030,6 @@
 	dir = 4
 	},
 /area/station/commons/dorms)
-"tka" = (
-/obj/structure/cable,
-/obj/effect/spawner/structure/window/reinforced/tinted,
-/turf/open/floor/plating,
-/area/station/engineering/gravity_generator)
 "tkm" = (
 /obj/item/chair/wood{
 	dir = 1
@@ -131044,7 +131036,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 4
 	},
-/obj/structure/cable,
 /obj/item/radio/intercom/directional/east,
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 8
@@ -134744,6 +134735,7 @@
 /obj/effect/landmark/navigate_destination,
 /obj/structure/cable,
 /obj/structure/disposalpipe/segment,
+/obj/machinery/door/firedoor/heavy,
 /turf/open/floor/iron/dark/smooth_large,
 /area/station/engineering/gravity_generator)
 "tRi" = (
@@ -150860,6 +150852,7 @@
 	},
 /obj/effect/turf_decal/trimline/yellow/filled/corner,
 /obj/structure/cable/layer1,
+/obj/structure/cable,
 /turf/open/floor/iron/dark/textured_corner,
 /area/station/engineering/engine_smes)
 "wmV" = (
@@ -152295,13 +152288,13 @@
 /turf/open/floor/iron/dark,
 /area/station/command)
 "wyG" = (
-/obj/structure/cable,
 /obj/effect/turf_decal/siding/thinplating_new/dark/corner{
 	dir = 4
 	},
 /obj/machinery/atmospherics/components/trinary/filter/flipped/critical{
 	dir = 8
 	},
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "wyO" = (
@@ -155380,6 +155373,7 @@
 /obj/effect/turf_decal/trimline/yellow/filled/corner{
 	dir = 8
 	},
+/obj/structure/cable,
 /turf/open/floor/iron/dark/textured_corner{
 	dir = 8
 	},
@@ -163858,6 +163852,7 @@
 /obj/effect/turf_decal/siding/thinplating_new/dark{
 	dir = 4
 	},
+/obj/structure/cable,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
 "ylG" = (
@@ -193679,7 +193674,7 @@ eZB
 kLF
 tOw
 jAZ
-lcj
+lXZ
 cOW
 gPT
 hUy
@@ -193936,7 +193931,7 @@ far
 qZM
 ukX
 pZH
-lcj
+lXZ
 ndZ
 gdP
 hhr
@@ -194181,7 +194176,7 @@ uLL
 jzx
 nJB
 xPY
-tka
+fYj
 xzI
 xzI
 wmS
@@ -194193,7 +194188,7 @@ jkx
 wMG
 tOw
 cGI
-lcj
+lXZ
 wJr
 lMi
 sHI
@@ -194695,7 +194690,7 @@ lUQ
 cQD
 fgs
 hMV
-fxz
+uLL
 xzI
 xzI
 wYn
@@ -194707,7 +194702,7 @@ jkx
 wMG
 tOw
 kFZ
-lcj
+lXZ
 qlC
 cHP
 bTC
