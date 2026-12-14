@@ -360,9 +360,10 @@
 	var/datum/controller/subsystem/ai_agent/test_reset/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset)
 	TEST_ASSERT(controller.load_personality_presets(), "The shipped presets must be valid: [controller.personality_preset_error]")
 	var/list/presets = controller.personality_presets
-	TEST_ASSERT_EQUAL(length(presets), 8, "The default pool must contain the eight service profiles")
+	TEST_ASSERT_EQUAL(length(presets), 9, "The default pool must contain all nine shipped profiles")
 	TEST_ASSERT_EQUAL(presets[1]["id"], "calm-advisor", "Default profile order must be preserved")
 	TEST_ASSERT_EQUAL(presets[8]["id"], "wry-companion", "Default profile order must be preserved")
+	TEST_ASSERT_EQUAL(presets[9]["id"], "emo-kid", "Default profile order must be preserved")
 	TEST_ASSERT_NULL(controller.parse_personality_presets(""), "Empty file must be rejected")
 	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list())), "Empty list must be rejected")
 	TEST_ASSERT_NULL(controller.parse_personality_presets(json_encode(list("x" = 1))), "An object is not a preset array")

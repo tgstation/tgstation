@@ -254,11 +254,11 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		return null
 	var/static/regex/id_format = regex(@"^[A-Za-z0-9][A-Za-z0-9_-]*$")
 	var/static/list/vocabularies = list(
-		"tone" = list("calm", "warm", "measured", "curious", "upbeat", "steady", "thoughtful", "wry"),
-		"formality" = list("formal", "casual", "neutral"),
-		"verbosity" = list("concise", "balanced"),
-		"humor" = list("none", "light", "dry"),
-		"quirk" = list("plain-spoken", "encouraging", "observant", "inquisitive", "supportive", "practical", "reflective", "understated"),
+		"tone" = list("calm", "warm", "measured", "curious", "upbeat", "steady", "thoughtful", "wry", "pensive", "nihilistic"),
+		"formality" = list("formal", "casual", "neutral", "familial", "medieval"),
+		"verbosity" = list("concise", "balanced", "meandering"),
+		"humor" = list("none", "light", "dry", "punny", "innuendo", "sarcastic", "dark"),
+		"quirk" = list("plain-spoken", "encouraging", "observant", "inquisitive", "supportive", "practical", "reflective", "understated", "caring", "flatterer", "introspective"),
 	)
 	var/list/ids = list()
 	for(var/index in 1 to length(presets))
