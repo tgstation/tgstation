@@ -60,12 +60,12 @@ DEFINE_BITFIELD(spread_flags, list(
 // Severity Guaranteed Cycles or how quickly natural recovery ramps up against diseases of each severity.
 /// Positive diseases should not self-cure by themselves, but if they do, they cure fast
 #define DISEASE_CYCLES_POSITIVE 15
-#define DISEASE_CYCLES_NONTHREAT 90
-#define DISEASE_CYCLES_MINOR 80
-#define DISEASE_CYCLES_MEDIUM 70
-#define DISEASE_CYCLES_DANGEROUS 60
-#define DISEASE_CYCLES_HARMFUL 50
-#define DISEASE_CYCLES_BIOHAZARD 35
+#define DISEASE_CYCLES_NONTHREAT 100
+#define DISEASE_CYCLES_MINOR 90
+#define DISEASE_CYCLES_MEDIUM 80
+#define DISEASE_CYCLES_DANGEROUS 70
+#define DISEASE_CYCLES_HARMFUL 60
+#define DISEASE_CYCLES_BIOHAZARD 50
 
 //Natural Immunity/Recovery Balance Levers
 /// Recovery Constant - starting point, 'base' recovery when you get initially infected.
@@ -81,14 +81,16 @@ DEFINE_BITFIELD(spread_flags, list(
 //// Scales down linearly over time.
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION 120
 /// Nutrition Recovery Bonus
-//// Flat bonus to recovery chance if fed and a penalty if starving. Raise to make nutrition matter more.
-#define DISEASE_NUTRITION_RECOVERY_MODIFIER 3
+//// Flat bonus to recovery chance if fed. Scales with nutrition, up to this amount. Raise to make nutrition matter more.
+#define DISEASE_NUTRITION_RECOVERY_BONUS 2
+//// Flat penalty to recovery chance if starving. Scales with nutrition, up to this amount. Raise to make nutrition matter more.
+#define DISEASE_NUTRITION_RECOVERY_PENALTY 3
 /// Good Sleeping Recovery Bonus - additive benefits for various types of good sleep (blanket, bed, darkness, pillows.)
 //// Raise to make each factor add this much chance to recover.
 #define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 1.2
 /// Sleeping Recovery Multiplier - multiplies ALL recovery chance effects by this amount.
 //// Set to 1 for no effect on recovery chances from sleeping.
-#define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 4
+#define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 3
 /// Symptom Offset Duration - number of cycles over which sleeping/having spaceacillin or a slowdown effect can prevent symptoms appearing
 //// Set to maximum # of cycles you want to be able to offset symptoms. Scales down linearly over time.
 #define DISEASE_SYMPTOM_OFFSET_DURATION 200

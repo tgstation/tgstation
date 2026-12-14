@@ -26,6 +26,7 @@
 	viable_mobtypes = list(/mob/living/carbon/human)
 	cures = null
 	visibility_flags = HIDDEN_BOOK // we have unique handling for advance diseases in the book
+	cure_text = "If you can see this, something has gone wrong."
 
 	// NEW VARS
 	var/list/properties = list()
@@ -123,7 +124,6 @@
 	A.properties = properties.Copy()
 	A.id = id
 	A.mutable = mutable
-	A.cure_text = cure_text
 	//this is a new disease starting over at stage 1, so processing is not copied
 	return A
 
@@ -220,7 +220,7 @@
 
 	if(properties?.len)
 		hidden_stages = (properties["stealth"] / properties["severity"]) * max_stages
-		if(hidden_stages >= 1 && properties["severity"] > 0) // If we reveal ourselves at stage 1 then the virus shouldn't be hidden unless it only has 1 stage
+		if(hidden_stages >= 1 && properties["severity"] > 0)
 			visibility_flags |= HIDDEN_SCANNER
 		else
 			visibility_flags &= ~HIDDEN_SCANNER
@@ -238,7 +238,6 @@
 		cure_chance = clamp(10 * (0.94 ** properties["resistance"]), 3.5, 12) // Capped at between -3 and 17 resistance
 		stage_prob = max(0.2 * properties["stage_rate"], 0) + 1.5
 		set_severity(round(properties["severity"]), 1)
-		cure_text = "If you can see this, something has gone wrong."
 	else
 		CRASH("Our properties were empty or null!")
 
