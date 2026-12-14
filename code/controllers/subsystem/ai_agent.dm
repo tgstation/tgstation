@@ -798,7 +798,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		var/entry_prefix = length(entry_fields) ? "[copytext(json_encode(entry_fields), 1, -1)]," : "{"
 		encoded_entries += "[entry_prefix]\"sensor_broken\":[sensor_broken ? "true" : "false"]}"
 	var/encoded_crew = jointext(encoded_entries, ",")
-	return "{\"crew\":[encoded_crew]}"
+	return "{\"crew\":\[[encoded_crew]]}"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
