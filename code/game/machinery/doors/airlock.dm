@@ -2415,6 +2415,28 @@
 	security_level = 1
 	damage_deflection = 30
 
+/obj/machinery/door/airlock/highsecurity/animation_length(animation)
+	switch(animation)
+		if(DOOR_OPENING_ANIMATION)
+			return 0.8 SECONDS
+		if(DOOR_CLOSING_ANIMATION)
+			return 0.8 SECONDS
+
+/obj/machinery/door/airlock/highsecurity/animation_segment_delay(animation)
+	switch(animation)
+		if(AIRLOCK_OPENING_TRANSPARENT)
+			return 0.2 SECONDS
+		if(AIRLOCK_OPENING_PASSABLE)
+			return 0.6 SECONDS
+		if(AIRLOCK_OPENING_FINISHED)
+			return 0.8 SECONDS
+		if(AIRLOCK_CLOSING_OPAQUE)
+			return 0.6 SECONDS
+		if(AIRLOCK_CLOSING_UNPASSABLE)
+			return 0.6 SECONDS
+		if(AIRLOCK_CLOSING_FINISHED)
+			return 0.8 SECONDS
+
 /obj/machinery/door/airlock/highsecurity/syndicate
 	icon = 'icons/obj/doors/airlocks/syndicate/highsec.dmi'
 	overlays_file = null
