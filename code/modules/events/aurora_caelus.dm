@@ -154,12 +154,12 @@
 			description = "I'm having a moment."
 
 // Foreigners, presumably missing home gazing out at the galaxy
-/datum/mood_event/conditional/foreigner
+/datum/mood_event/conditional/aurora_caelus/foreigner
 	mood_change = 0
 	description = "I miss home."
 	priority = 5
 
-/datum/mood_event/conditional/foreigner/condition_fulfilled(mob/living/who, ...)
+/datum/mood_event/conditional/aurora_caelus/foreigner/condition_fulfilled(mob/living/who, ...)
 	return who.has_quirk(/datum/quirk/foreigner)
 
 // Spiritual or the chaplain
