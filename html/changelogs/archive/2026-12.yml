@@ -110,3 +110,8 @@
   Thunder12345:
   - bugfix: 'Metastation: Trash ejected from the disposals mass driver and xenobio
       will no longer be blocked by grilles.'
+2026-12-14:
+  Melbert:
+  - rscadd: Traitors can buy landmines
+  - rscadd: Landmines are now items; they can be picked up, stored, thrown, attacked...
+      but be careful doing any of the above while they're armed.
