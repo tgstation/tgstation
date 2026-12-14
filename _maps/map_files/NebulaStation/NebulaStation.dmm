@@ -136873,6 +136873,17 @@
 	dir = 4
 	},
 /area/station/commons/dorms)
+"uiM" = (
+/obj/structure/cable,
+/obj/machinery/door/airlock/maintenance,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/effect/mapping_helpers/airlock/access/all/engineering/maintenance,
+/obj/structure/disposalpipe/segment{
+	dir = 2
+	},
+/turf/open/floor/plating,
+/area/station/maintenance/port/central)
 "uiQ" = (
 /obj/machinery/camera/autoname/directional/east,
 /turf/open/floor/glass,
@@ -191856,7 +191867,7 @@ kqb
 xei
 mLe
 iJN
-puD
+uiM
 tBY
 onX
 rHq
