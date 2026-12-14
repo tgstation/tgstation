@@ -1228,7 +1228,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 /datum/controller/subsystem/ai_agent/proc/sanitize_crew_monitor_text(text)
 	if(!istext(text))
 		return null
-	text = strip_html_full(text, AI_AGENT_CREW_MONITOR_TEXT_LIMIT)
+	text = STRIP_HTML_FULL(html_decode(text), AI_AGENT_CREW_MONITOR_TEXT_LIMIT)
 	var/character_count = length_char(text)
 	while(length(text) > 64 && character_count > 0)
 		character_count--
