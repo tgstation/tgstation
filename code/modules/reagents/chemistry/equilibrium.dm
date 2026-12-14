@@ -28,7 +28,7 @@
 	///What our last delta_ph was
 	var/reaction_quality = 1
 	///If we're done with this reaction so that holder can clear it.
-	VAR_PRIVATE/to_delete = FALSE
+	VAR_FINAL/to_delete = FALSE
 	///Result vars, private - do not edit unless in reaction_step()
 	///How much we're adding
 	var/delta_t
