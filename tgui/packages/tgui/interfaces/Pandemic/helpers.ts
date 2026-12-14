@@ -14,3 +14,19 @@ export const getColor = (severity: number) => {
     return 'bad';
   }
 };
+
+export const getHiddenStagesColor = (severity: number) => {
+  if (severity <= 0) {
+    return 'blue';
+  } else if (severity <= 1) {
+    return 'darkturquoise';
+  } else if (severity <= 2) {
+    return 'green';
+  } else if (severity <= 3) {
+    return 'yellow';
+  } else if (severity <= 4) {
+    return 'orange';
+  } else {
+    return 'bad';
+  }
+};

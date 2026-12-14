@@ -198,13 +198,14 @@
 
 //Generate disease properties based on the effects. Returns an associated list.
 /datum/disease/advance/proc/GenerateProperties()
-	properties = list("resistance" = 0, "stealth" = 0, "stage_rate" = 0, "transmittable" = 0, "severity" = 0)
+	properties = list("resistance" = 0, "stealth" = 0, "stage_rate" = 0, "transmittable" = 0, "severity" = 0, "hidden_stages" = 0)
 
 	for(var/datum/symptom/S in symptoms)
 		properties["resistance"] += S.resistance
 		properties["stealth"] += S.stealth
 		properties["stage_rate"] += S.stage_speed
 		properties["transmittable"] += S.transmittable
+		properties["hidden_stages"] = hidden_stages
 		if(!S.neutered)
 			properties["severity"] += S.severity // severity is based on the sum of all non-neutered symptoms' severity
 	if(properties["severity"] > 0)
@@ -214,12 +215,13 @@
 		properties["severity"] = round((properties["severity"] / 2), 1)
 		properties["severity"] *= (symptoms.len / VIRUS_SYMPTOM_LIMIT) //fewer symptoms, less severity
 		properties["severity"] = round(clamp(properties["severity"], 1, 7), 1)
+		hidden_stages = floor(clamp(properties["stealth"] / properties["severity"] * max_stages, 0, max_stages))
+	properties["hidden_stages"] = hidden_stages
 
 // Assign the properties that are in the list.
 /datum/disease/advance/proc/assign_properties()
 
 	if(properties?.len)
-		hidden_stages = (properties["stealth"] / properties["severity"]) * max_stages
 		if(hidden_stages >= 1 && properties["severity"] > 0)
 			visibility_flags |= HIDDEN_SCANNER
 		else
@@ -480,6 +482,9 @@
 
 /datum/disease/advance/proc/totalSeverity()
 	return properties["severity"]
+
+/datum/disease/advance/proc/totalHiddenStages()
+	return properties["hidden_stages"]
 
 /**
  *  If the disease has an incubation time (such as event diseases) start the timer, let properties determine if there's no timer set.
