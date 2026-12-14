@@ -28,7 +28,7 @@
 	///What our last delta_ph was
 	var/reaction_quality = 1
 	///If we're done with this reaction so that holder can clear it.
-	var/to_delete = FALSE
+	VAR_PRIVATE/to_delete = FALSE
 	///Result vars, private - do not edit unless in reaction_step()
 	///How much we're adding
 	var/delta_t
@@ -47,7 +47,7 @@
 	///Allow us to deal with lag by "charging" up our reactions to react faster over a period - this means that the reaction doesn't suddenly mass react - which can cause explosions
 	var/time_deficit
 	///Used to store specific data needed for a reaction, usually used to keep track of things between explosion calls. CANNOT be used as a part of chemical_recipe - those vars are static lookup tables.
-	var/data = list()
+	var/list/data
 
 /*
 * Creates and sets up a new equlibrium object
@@ -63,7 +63,6 @@
 		to_delete = TRUE
 		return
 	LAZYADD(holder.reaction_list, src)
-	SSblackbox.record_feedback("tally", "chemical_reaction", 1, "[reaction.type] attempts")
 
 /datum/equilibrium/Destroy()
 	LAZYREMOVE(holder.reaction_list, src)
@@ -189,11 +188,9 @@
 	//Are we overheated?
 	if(reaction.is_cold_recipe)
 		if(holder.chem_temp < reaction.overheat_temp && reaction.overheat_temp != NO_OVERHEAT) //This is before the process - this is here so that overly_impure and overheated() share the same code location (and therefore vars) for calls.
-			SSblackbox.record_feedback("tally", "chemical_reaction", 1, "[reaction.type] overheated reaction steps")
 			reaction.overheated(holder, src, step_volume_added)
 	else
 		if(holder.chem_temp > reaction.overheat_temp)
-			SSblackbox.record_feedback("tally", "chemical_reaction", 1, "[reaction.type] overheated reaction steps")
 			reaction.overheated(holder, src, step_volume_added)
 
 	//is our product too impure?
@@ -202,7 +199,6 @@
 		if(!reagent) //might be missing from overheat exploding
 			continue
 		if (reagent.purity < reaction.purity_min)//If purity is below the min, call the proc
-			SSblackbox.record_feedback("tally", "chemical_reaction", 1, "[reaction.type] overly impure reaction steps")
 			reaction.overly_impure(holder, src, step_volume_added)
 
 	//did we explode or run out of reagents?
@@ -346,7 +342,7 @@
 			pH_adjust = (delta_chem_factor * required_amount) * (reaction.H_ion_release * h_ion_mod)
 		holder.adjust_specific_reagent_ph(requirement, pH_adjust)
 
-	var/step_add
+	var/step_add = 0
 	var/total_step_added = 0
 	for(var/datum/reagent/product as anything in reaction.results)
 		//create the products
