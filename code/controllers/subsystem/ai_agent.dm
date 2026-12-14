@@ -5,6 +5,9 @@
 #define AI_AGENT_MAX_ACTION_RESULTS 3
 #define AI_AGENT_MAX_CREW_MONITOR_ENTRIES 100
 #define AI_AGENT_CREW_MONITOR_TEXT_LIMIT 24
+#define AI_AGENT_ALERT_TEXT_LIMIT 32
+#define AI_AGENT_MAX_ALERT_ENTRIES 20
+#define AI_AGENT_MAX_ALERT_CAMERAS 5
 #define AI_AGENT_ACTION_COOLDOWN (1 SECONDS)
 #define AI_AGENT_DOOR_ACTION_COOLDOWN (5 SECONDS)
 #define AI_AGENT_GLOBAL_DOOR_ACTION_COOLDOWN (1 SECONDS)
@@ -781,12 +784,16 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			other_fields -= "examine_text"
 		var/list/crew_monitor = other_fields["crew_monitor"]
 		other_fields -= "crew_monitor"
+		var/list/alert_list = other_fields["alert_list"]
+		other_fields -= "alert_list"
 		var/success = other_fields["ok"]
 		other_fields -= "ok"
 		var/result_prefix = length(other_fields) ? "[copytext(json_encode(other_fields), 1, -1)]," : "{"
 		var/crew_monitor_json = islist(crew_monitor) ? encode_agent_crew_monitor(crew_monitor) : null
 		var/crew_monitor_field = istext(crew_monitor_json) ? "\"crew_monitor\":[crew_monitor_json]," : ""
-		encoded_results += "[result_prefix][crew_monitor_field]\"ok\":[success ? "true" : "false"]}"
+		var/alert_list_json = islist(alert_list) ? encode_agent_alert_list(alert_list) : null
+		var/alert_list_field = istext(alert_list_json) ? "\"alert_list\":[alert_list_json]," : ""
+		encoded_results += "[result_prefix][crew_monitor_field][alert_list_field]\"ok\":[success ? "true" : "false"]}"
 	return "\[[jointext(encoded_results, ",")]]"
 
 /// Encode nested sensor integrity flags as JSON booleans rather than DM numbers.
@@ -805,6 +812,17 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		encoded_entries += "[entry_prefix]\"sensor_broken\":[sensor_broken ? "true" : "false"]}"
 	var/encoded_crew = jointext(encoded_entries, ",")
 	return "{\"crew\":\[[encoded_crew]]}"
+
+/// Encode the AI alert list into the JSON format used in tick responses.
+/datum/controller/subsystem/ai_agent/proc/encode_agent_alert_list(list/alert_list)
+	var/list/alarms = alert_list["alarms"]
+	if(!islist(alarms) || !isnum(alert_list["truncated"]))
+		return null
+	var/list/fields = alert_list.Copy()
+	var/truncated = fields["truncated"]
+	fields -= "truncated"
+	var/prefix = length(fields) ? "[copytext(json_encode(fields), 1, -1)]," : "{"
+	return "[prefix]\"truncated\":[truncated ? "true" : "false"]}"
 
 /datum/controller/subsystem/ai_agent/proc/begin_tick()
 	if(IsAdminAdvancedProcCall() || in_flight_request || !can_send_tick())
@@ -973,6 +991,7 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 		"state_laws" = "handle_agent_state_laws",
 		"crew_manifest" = "handle_agent_crew_manifest",
 		"crew_monitor" = "handle_agent_crew_monitor",
+		"alert_list" = "handle_agent_alert_list",
 		"pda_message" = "handle_agent_pda_message",
 		"jump_to_camera" = "handle_agent_jump_to_camera",
 		"track_mob" = "handle_agent_track_mob",
@@ -1229,6 +1248,93 @@ GLOBAL_VAR_INIT(ai_agent_announcement_cooldown_until, 0)
 			entry["area"] = area
 		crew += list(entry)
 	return list("crew" = crew)
+
+/// Return the AI alert list including alarm trigger/clear and linked cameras.
+/datum/controller/subsystem/ai_agent/proc/handle_agent_alert_list(list/action, action_index)
+	var/mob/living/silicon/ai/agent_controlled/ai = agent_ai
+	if(QDELETED(ai) || ai.stat == DEAD)
+		return agent_action_result("alert_list", action_index, FALSE, "dead")
+	if(!ai.is_agent_controlled || ai.client || ai.key)
+		return agent_action_result("alert_list", action_index, FALSE, "disabled")
+	if(ai.incapacitated || ai.control_disabled)
+		return agent_action_result("alert_list", action_index, FALSE, "failed")
+	var/list/alerts = get_agent_alert_list(ai)
+	if(!islist(alerts))
+		return agent_action_result("alert_list", action_index, FALSE, "failed")
+	var/list/result = agent_action_result("alert_list", action_index, TRUE)
+	result["alert_list"] = alerts
+	return result
+
+/// Read the AI's alert list from the alarm_listener, sanitizing text and cameras.
+/datum/controller/subsystem/ai_agent/proc/get_agent_alert_list(mob/living/silicon/ai/agent_controlled/ai)
+	var/datum/station_alert/alert_control = ai.alert_control
+	if(QDELETED(alert_control) || QDELETED(alert_control.listener))
+		return null
+	var/list/alarms = alert_control.listener.alarms
+	return serialize_agent_alert_list(alarms)
+
+/// Serialize the alarm_listener's raw alarms data into agent-safe JSON-able entries.
+/datum/controller/subsystem/ai_agent/proc/serialize_agent_alert_list(list/alarms)
+	var/list/alert_categories = list()
+	var/truncated = FALSE
+	var/active_alert_count = 0
+	for(var/alarm_type in list(ALARM_ATMOS, ALARM_FIRE, ALARM_POWER, ALARM_CAMERA, ALARM_BURGLAR, ALARM_MOTION))
+		var/list/areas_for_type = islist(alarms) ? alarms[alarm_type] : null
+		var/list/category_alerts = list()
+		if(islist(areas_for_type))
+			for(var/area_name in areas_for_type)
+				if(active_alert_count >= AI_AGENT_MAX_ALERT_ENTRIES)
+					truncated = TRUE
+					break
+				var/list/alarm_data = areas_for_type[area_name]
+				if(!islist(alarm_data) || length(alarm_data) < 3 || !islist(alarm_data[3]))
+					continue
+				var/area/source_area = alarm_data[1]
+				if(QDELETED(source_area))
+					continue
+				var/list/linked_cameras = alarm_data[2]
+				var/list/sources = alarm_data[3]
+				var/source_count = length(sources)
+				if(source_count < 1)
+					continue
+				var/list/cameras = list()
+				if(islist(linked_cameras))
+					for(var/obj/machinery/camera/camera as anything in linked_cameras)
+						if(QDELETED(camera))
+							continue
+						if(length(cameras) >= AI_AGENT_MAX_ALERT_CAMERAS)
+							truncated = TRUE
+							break
+						var/clean_camera_name = sanitize_alert_text(camera.c_tag)
+						if(!length(clean_camera_name))
+							clean_camera_name = "Unknown"
+						cameras += list(list(
+							"ref" = REF(camera),
+							"name" = clean_camera_name,
+						))
+				var/clean_area_name = sanitize_alert_text(get_area_name(source_area, TRUE))
+				category_alerts += list(list(
+					"area" = length(clean_area_name) ? clean_area_name : "Unknown",
+					"sources" = source_count,
+					"cameras" = cameras,
+				))
+				active_alert_count++
+		alert_categories += list(list(
+			"name" = alarm_type,
+			"alerts" = category_alerts,
+		))
+	return list("alarms" = alert_categories, "truncated" = truncated)
+
+/// Sanitize alert-related text (area names, camera labels) for agent safety.
+/datum/controller/subsystem/ai_agent/proc/sanitize_alert_text(text)
+	if(!istext(text))
+		return null
+	text = STRIP_HTML_FULL(html_decode(text), AI_AGENT_ALERT_TEXT_LIMIT)
+	var/character_count = length_char(text)
+	while(length(text) > 128 && character_count > 0)
+		character_count--
+		text = copytext_char(text, 1, character_count + 1)
+	return text
 
 /// Bound player-controlled labels and keep multibyte text safe for the request byte limit.
 /datum/controller/subsystem/ai_agent/proc/sanitize_crew_monitor_text(text)

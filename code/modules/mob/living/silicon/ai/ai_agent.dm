@@ -1,6 +1,7 @@
 GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 
 #define AI_AGENT_SPEECH_DEDUPE_WINDOW (15 SECONDS)
+#define AI_AGENT_ALARM_EVENT_CAMERA_LIMIT 5
 
 /obj/item/radio/headset/silicon/ai/agent_controlled
 
@@ -94,6 +95,49 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		return
 	last_agent_laws = agent_law_fingerprint()
 	RegisterSignal(src, COMSIG_MOVABLE_HEAR, PROC_REF(on_agent_hear))
+
+/mob/living/silicon/ai/agent_controlled/alarm_triggered(datum/source, alarm_type, area/source_area)
+	SIGNAL_HANDLER
+	. = ..()
+	capture_agent_alarm_event("triggered", alarm_type, source_area)
+	return .
+
+/mob/living/silicon/ai/agent_controlled/alarm_cleared(datum/source, alarm_type, area/source_area)
+	SIGNAL_HANDLER
+	. = ..()
+	capture_agent_alarm_event("cleared", alarm_type, source_area)
+	return .
+
+/mob/living/silicon/ai/agent_controlled/proc/capture_agent_alarm_event(alarm_state, alarm_type, area/source_area)
+	if(!can_capture_agent_events() || QDELETED(source_area) || \
+		!(alarm_type in list(ALARM_ATMOS, ALARM_FIRE, ALARM_POWER, ALARM_CAMERA, ALARM_BURGLAR, ALARM_MOTION)))
+		return
+	var/clean_area_name = sanitize_agent_text(get_area_name(source_area, TRUE), 128)
+	if(!length(clean_area_name))
+		clean_area_name = "Unknown"
+	var/list/cameras = list()
+	for(var/obj/machinery/camera/camera as anything in source_area.cameras)
+		if(QDELETED(camera))
+			continue
+		if(length(cameras) >= AI_AGENT_ALARM_EVENT_CAMERA_LIMIT)
+			break
+		var/camera_name = sanitize_agent_text(camera.c_tag, 32)
+		if(!length(camera_name))
+			camera_name = "Unknown"
+		cameras += list(list(
+			"ref" = REF(camera),
+			"name" = camera_name,
+		))
+	var/event_text = "[alarm_type] alarm [alarm_state] in [clean_area_name]."
+	enqueue_agent_event(list(
+		"type" = "alert",
+		"time" = world.time / 10,
+		"text" = event_text,
+		"alarm_state" = alarm_state,
+		"alarm_type" = alarm_type,
+		"area" = clean_area_name,
+		"cameras" = cameras,
+	))
 
 /mob/living/silicon/ai/agent_controlled/Login()
 	control_generation++
