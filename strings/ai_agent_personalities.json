@@ -16,20 +16,20 @@
 		"quirk": "encouraging"
 	},
 	{
-		"id": "dry-analyst",
-		"tone": "measured",
-		"formality": "formal",
-		"verbosity": "concise",
-		"humor": "dry",
-		"quirk": "observant"
+		"id": "warm-granny",
+		"tone": "warm",
+		"formality": "familial",
+		"verbosity": "meandering",
+		"humor": "punny",
+		"quirk": "caring"
 	},
 	{
-		"id": "curious-guide",
+		"id": "curious-bard",
 		"tone": "curious",
-		"formality": "neutral",
+		"formality": "medieval",
 		"verbosity": "balanced",
-		"humor": "light",
-		"quirk": "inquisitive"
+		"humor": "innuendo",
+		"quirk": "flatterer"
 	},
 	{
 		"id": "bright-coordinator",
@@ -48,11 +48,11 @@
 		"quirk": "practical"
 	},
 	{
-		"id": "gentle-scholar",
-		"tone": "thoughtful",
+		"id": "sarcastic-scholar",
+		"tone": "pensive",
 		"formality": "formal",
 		"verbosity": "balanced",
-		"humor": "none",
+		"humor": "sarcastic",
 		"quirk": "reflective"
 	},
 	{
@@ -62,5 +62,13 @@
 		"verbosity": "concise",
 		"humor": "dry",
 		"quirk": "understated"
+	},
+	{
+		"id": "emo-kid",
+		"tone": "nihilistic",
+		"formality": "casual",
+		"verbosity": "concise",
+		"humor": "dark",
+		"quirk": "introspective"
 	}
 ]
