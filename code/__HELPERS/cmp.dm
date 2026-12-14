@@ -238,3 +238,7 @@
 /// Sorts client colors based on their priority
 /proc/cmp_client_colours(datum/client_colour/first_color, datum/client_colour/second_color)
 	return second_color.priority - first_color.priority
+
+/// Sorts based on stack amount from smallest to largest.
+/proc/cmp_stack_amount_asc(obj/item/stack/first_stack, obj/item/stack/second_stack)
+	return first_stack.get_amount() - second_stack.get_amount()
