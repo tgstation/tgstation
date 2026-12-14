@@ -1788,8 +1788,7 @@
 		),
 		"truncated" = FALSE,
 	)
-	var/list/actions = controller.action_types
-	TEST_ASSERT_EQUAL(actions["alert_list"], "handle_agent_alert_list", "Alert list must be in the action allowlist")
+	TEST_ASSERT_EQUAL(controller.get_action_handler("alert_list"), "handle_agent_alert_list", "Alert list must be in the action allowlist")
 	var/list/success = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
 	TEST_ASSERT(success["ok"], "A live clientless agent should receive the alert list")
 	var/list/decoded = json_decode(json_encode(success["alert_list"]))
@@ -1816,10 +1815,11 @@
 	ai.is_agent_controlled = TRUE
 
 	// Dead AI must block alerts
+	var/old_stat = ai.stat
 	ai.stat = DEAD
 	var/list/dead_fail = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
 	TEST_ASSERT_EQUAL(dead_fail["reason"], "dead", "Dead AI must not expose alert_list")
-	ai.stat = STATIONARY
+	ai.stat = old_stat
 
 	// Empty alert list must return a valid response
 	controller.test_alerts = list("alarms" = list(), "truncated" = FALSE)
