@@ -339,4 +339,5 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 		event["channel"] = channel
 	enqueue_agent_event(event)
 
+#undef AI_AGENT_ALARM_EVENT_CAMERA_LIMIT
 #undef AI_AGENT_SPEECH_DEDUPE_WINDOW
