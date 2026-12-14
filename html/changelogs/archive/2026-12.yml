@@ -96,3 +96,28 @@
   kyunkyunkyun:
   - qol: You can now drag&drop PDA and handheld crew monitor while being prone, instead
       of getting told that you lack mobility
+2026-12-13:
+  DeliciousPlushie:
+  - bugfix: fixed position_indicators' plane didn't changed after z-level changed
+  Glamyrio:
+  - bugfix: Ghosts can't more picking up the launchpad briefcases
+  PapaMichael:
+  - bugfix: Admins removing antag status from players cleans up its effects more robustly
+  - admin: Added a button to the traitor panel to reassign a player's antag status
+      to a random eligible player.
+  - bugfix: Rust Charge no longer makes you immune to all damage forever if you use
+      it a certain way
+  Thunder12345:
+  - bugfix: 'Metastation: Trash ejected from the disposals mass driver and xenobio
+      will no longer be blocked by grilles.'
+2026-12-14:
+  Melbert:
+  - rscadd: Traitors can buy landmines
+  - rscadd: Landmines are now items; they can be picked up, stored, thrown, attacked...
+      but be careful doing any of the above while they're armed.
+  - qol: ERTs members now have full names, and gain their titles through their ID
+      card's honorifics
+  Onlinegirlfriend, Vect0r:
+  - rscadd: turkeys (gobble gobble)
+  trexter5555:
+  - map: expanded botany on tramstation a little bit and added some missing stuff
