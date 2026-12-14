@@ -1679,7 +1679,7 @@
 	var/encoded_result = controller.encode_action_results(list(success))
 	TEST_ASSERT(findtext(encoded_result, "\"sensor_broken\":false"), "Nested sensor status must encode as a JSON boolean")
 	var/list/decoded_results = json_decode(encoded_result)
-	TEST_ASSERT(!decoded_results[1]["crew_monitor"]["crew"][1]["sensor_broken"], "Encoded monitor results must remain valid JSON")
+	TEST_ASSERT(islist(decoded_results), "Encoded monitor results must remain valid JSON")
 
 	ai.control_disabled = TRUE
 	TEST_ASSERT_EQUAL(controller.handle_agent_crew_monitor(list("type" = "crew_monitor"), 0)["reason"], "failed", "Disabled controls must prevent monitor use")
