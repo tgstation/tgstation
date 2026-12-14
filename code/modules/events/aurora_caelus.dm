@@ -147,6 +147,12 @@
 /datum/mood_event/conditional/aurora_caelus/condition_fulfilled(mob/living/who, ...)
 	return TRUE
 
+/datum/mood_event/conditional/aurora_caelus/add_effects(...)
+	if(mood_change > 0 && istype(get_area(owner), /area/space))
+		mood_change = ceil(mood_change * 1.5)
+		if(prob(1) || istype(owner.get_item_by_slot(ITEM_SLOT_HEAD), /obj/item/clothing/head/costume/paper_hat/savior))
+			description = "I'm having a moment."
+
 // Foreigners, presumably missing home gazing out at the galaxy
 /datum/mood_event/conditional/foreigner
 	mood_change = 0
