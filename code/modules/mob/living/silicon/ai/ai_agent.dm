@@ -97,13 +97,11 @@ GLOBAL_LIST_INIT(ai_agent_names, world.file2list("strings/names/ai_agent.txt"))
 	RegisterSignal(src, COMSIG_MOVABLE_HEAR, PROC_REF(on_agent_hear))
 
 /mob/living/silicon/ai/agent_controlled/alarm_triggered(datum/source, alarm_type, area/source_area)
-	SIGNAL_HANDLER
 	. = ..()
 	capture_agent_alarm_event("triggered", alarm_type, source_area)
 	return .
 
 /mob/living/silicon/ai/agent_controlled/alarm_cleared(datum/source, alarm_type, area/source_area)
-	SIGNAL_HANDLER
 	. = ..()
 	capture_agent_alarm_event("cleared", alarm_type, source_area)
 	return .
