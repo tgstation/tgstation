@@ -246,6 +246,16 @@
 /datum/controller/subsystem/ai_agent/test_reset/crew_monitor/get_agent_crew_monitor(mob/living/silicon/ai/agent_controlled/ai)
 	return test_monitor_data
 
+/datum/controller/subsystem/ai_agent/test_reset/alert_list
+	abstract_type = /datum/controller/subsystem/ai_agent/test_reset/alert_list
+	var/list/test_alerts
+	var/list/alerts_override
+
+/datum/controller/subsystem/ai_agent/test_reset/alert_list/get_agent_alert_list(mob/living/silicon/ai/agent_controlled/ai)
+	if(islist(alerts_override))
+		return alerts_override
+	return test_alerts
+
 /datum/controller/subsystem/ai_agent/test_reset/report_failure(message)
 	failures++
 
@@ -1741,6 +1751,117 @@
 		list("ref" = "not-a-ref", "name" = "Unknown"),
 	))
 	TEST_ASSERT_EQUAL(length(invalid_rows["crew"]), 1, "Stale monitor refs must be dropped")
+
+/datum/unit_test/ai_agent_alert_list
+
+/datum/unit_test/ai_agent_alert_list/Run()
+	allocate(/datum/ai_agent_test_config_guard)
+	var/mob/living/silicon/ai/agent_controlled/ai = allocate(/mob/living/silicon/ai/agent_controlled, run_loc_floor_bottom_left, null, /datum/ai_laws/default/asimov)
+	var/datum/controller/subsystem/ai_agent/test_reset/alert_list/controller = allocate(/datum/controller/subsystem/ai_agent/test_reset/alert_list)
+	var/mob/living/silicon/ai/agent_controlled/old_agent_ai = SSai_agent.agent_ai
+	SSai_agent.agent_ai = ai
+	var/area/test_area = get_area(ai)
+	var/obj/machinery/camera/test_camera = allocate(/obj/machinery/camera, run_loc_floor_bottom_left)
+	test_camera.c_tag = "Camera Beta"
+	SEND_SIGNAL(ai.alert_control.listener, COMSIG_ALARM_LISTENER_TRIGGERED, ALARM_FIRE, test_area)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 1, "Alarm trigger should enqueue an agent alert event")
+	var/list/triggered_event = ai.pending_events[1]
+	TEST_ASSERT_EQUAL(triggered_event["type"], "alert", "Alarm changes should use the alert event type")
+	TEST_ASSERT_EQUAL(triggered_event["alarm_state"], "triggered", "Alarm triggers should include structured state")
+	TEST_ASSERT_EQUAL(triggered_event["alarm_type"], "Fire", "Alarm triggers should use the protocol category")
+	TEST_ASSERT_EQUAL(triggered_event["area"], get_area_name(test_area, TRUE), "Alarm triggers should include the visible area name")
+	SEND_SIGNAL(ai.alert_control.listener, COMSIG_ALARM_LISTENER_CLEARED, ALARM_FIRE, test_area)
+	TEST_ASSERT_EQUAL(length(ai.pending_events), 2, "Alarm clear should enqueue an agent alert event")
+	TEST_ASSERT_EQUAL(ai.pending_events[2]["alarm_state"], "cleared", "Alarm clears should include structured state")
+	SSai_agent.agent_ai = old_agent_ai
+	controller.agent_ai = ai
+	controller.reset_complete = TRUE
+	controller.test_alerts = list(
+		"alarms" = list(
+			list("name" = "Fire", "alerts" = list(
+				list(
+					"area" = "Test Chamber",
+					"sources" = 1,
+					"cameras" = list(list("ref" = "[0x1234]", "name" = "Camera Alpha")),
+				),
+			)),
+		),
+		"truncated" = FALSE,
+	)
+	TEST_ASSERT_EQUAL(controller.get_action_handler("alert_list"), "handle_agent_alert_list", "Alert list must be in the action allowlist")
+	var/list/success = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
+	TEST_ASSERT(success["ok"], "A live clientless agent should receive the alert list")
+	var/list/decoded = json_decode(json_encode(success["alert_list"]))
+	var/list/categories = decoded["alarms"]
+	TEST_ASSERT_EQUAL(length(categories), 1, "Mock alert list should contain its Fire category")
+	var/list/fire_alerts = categories[1]["alerts"]
+	TEST_ASSERT_EQUAL(categories[1]["name"], "Fire", "Alert category must match the protocol enum")
+	TEST_ASSERT_EQUAL(length(fire_alerts), 1, "Alert list should contain the test alarm")
+	TEST_ASSERT_EQUAL(fire_alerts[1]["area"], "Test Chamber", "Alert area must match the source alarm")
+	TEST_ASSERT_EQUAL(fire_alerts[1]["sources"], 1, "Alert source count must be serialized")
+	TEST_ASSERT_EQUAL(fire_alerts[1]["cameras"][1]["ref"], "[0x1234]", "Linked camera ref must be exposed")
+	TEST_ASSERT_EQUAL(fire_alerts[1]["cameras"][1]["name"], "Camera Alpha", "Linked camera name must be exposed")
+
+	// Disabled AI must block alerts
+	ai.control_disabled = TRUE
+	var/list/failed = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
+	TEST_ASSERT_EQUAL(failed["reason"], "failed", "Disabled AI controls must block alert_list access")
+	ai.control_disabled = FALSE
+
+	// Human ownership must block alerts
+	ai.is_agent_controlled = FALSE
+	var/list/ownership_fail = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
+	TEST_ASSERT_EQUAL(ownership_fail["reason"], "disabled", "Human ownership must prevent agent alert_list access")
+	ai.is_agent_controlled = TRUE
+
+	// Dead AI must block alerts
+	var/old_stat = ai.stat
+	ai.stat = DEAD
+	var/list/dead_fail = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
+	TEST_ASSERT_EQUAL(dead_fail["reason"], "dead", "Dead AI must not expose alert_list")
+	ai.stat = old_stat
+
+	// Empty alert list must return a valid response
+	controller.test_alerts = list("alarms" = list(), "truncated" = FALSE)
+	var/list/empty_success = controller.handle_agent_alert_list(list("type" = "alert_list"), 0)
+	TEST_ASSERT(empty_success["ok"], "Empty alert list must still return ok")
+	TEST_ASSERT_EQUAL(length(empty_success["alert_list"]["alarms"]), 0, "Empty alert list should contain no categories")
+	controller.alerts_override = null
+
+	// Serialize the alarm listener's actual area/camera/source tuple into the agent contract.
+	var/list/area_alarms = list()
+	area_alarms[test_area.name] = list(test_area, list(test_camera), list(ai))
+	var/list/serialized = controller.serialize_agent_alert_list(list(ALARM_FIRE = area_alarms))
+	var/list/serialized_fire = serialized["alarms"][2]["alerts"][1]
+	TEST_ASSERT_EQUAL(serialized_fire["area"], get_area_name(test_area, TRUE), "Alert serialization should use the visible area name")
+	TEST_ASSERT_EQUAL(serialized_fire["sources"], 1, "Alert serialization should count active alarm sources")
+	TEST_ASSERT_EQUAL(serialized_fire["cameras"][1]["ref"], REF(test_camera), "Alert serialization should retain the camera ref")
+	TEST_ASSERT_EQUAL(serialized_fire["cameras"][1]["name"], "Camera Beta", "Alert serialization should use the camera tag")
+
+	// Encoding must produce valid JSON
+	var/list/alert_list_data = list(
+		"alarms" = list(list("name" = "Power", "alerts" = list(list(
+			"area" = "Engines",
+			"sources" = 1,
+			"cameras" = list(list("ref" = "[0x5678]", "name" = "Camera Gamma")),
+		)))),
+		"truncated" = TRUE,
+	)
+	var/list/action_result = list(
+		"action_index" = 0,
+		"type" = "alert_list",
+		"ok" = TRUE,
+		"alert_list" = alert_list_data,
+	)
+	var/encoded_results = controller.encode_action_results(list(action_result))
+	var/list/decoded_results = json_decode(encoded_results)
+	TEST_ASSERT_EQUAL(length(splittext(encoded_results, "\"alert_list\":")), 2, "Action result JSON must encode alert_list exactly once")
+	TEST_ASSERT(decoded_results[1]["alert_list"]["truncated"], "Encoded truncation flag must be true")
+	TEST_ASSERT_EQUAL(decoded_results[1]["alert_list"]["alarms"][1]["name"], "Power", "Encoded category name must match the protocol")
+	var/list/encoded_alert = decoded_results[1]["alert_list"]["alarms"][1]["alerts"][1]
+	TEST_ASSERT_EQUAL(encoded_alert["sources"], 1, "Encoded alert source count must match")
+	TEST_ASSERT_EQUAL(encoded_alert["cameras"][1]["ref"], "[0x5678]", "Encoded camera ref must be retained")
+	TEST_ASSERT_EQUAL(encoded_alert["cameras"][1]["name"], "Camera Gamma", "Encoded camera name must be retained")
 
 /datum/unit_test/ai_agent_station_name_serialization
 
