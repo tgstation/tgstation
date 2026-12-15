@@ -222,7 +222,7 @@
 /datum/disease/advance/proc/assign_properties()
 
 	if(properties?.len)
-		if(hidden_stages >= 1 && properties["severity"] > 0)
+		if(hidden_stages >= 1)
 			visibility_flags |= HIDDEN_SCANNER
 		else
 			visibility_flags &= ~HIDDEN_SCANNER
