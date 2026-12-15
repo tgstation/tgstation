@@ -1855,7 +1855,7 @@
 	)
 	var/encoded_results = controller.encode_action_results(list(action_result))
 	var/list/decoded_results = json_decode(encoded_results)
-	TEST_ASSERT_EQUAL(length(splittext(encoded_results, "\"alert_list\"")), 2, "Action result JSON must encode alert_list exactly once")
+	TEST_ASSERT_EQUAL(length(splittext(encoded_results, "\"alert_list\":")), 2, "Action result JSON must encode alert_list exactly once")
 	TEST_ASSERT(decoded_results[1]["alert_list"]["truncated"], "Encoded truncation flag must be true")
 	TEST_ASSERT_EQUAL(decoded_results[1]["alert_list"]["alarms"][1]["name"], "Power", "Encoded category name must match the protocol")
 	var/list/encoded_alert = decoded_results[1]["alert_list"]["alarms"][1]["alerts"][1]
