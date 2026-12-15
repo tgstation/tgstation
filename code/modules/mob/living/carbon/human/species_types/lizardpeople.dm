@@ -36,8 +36,10 @@
 	digitigrade_customization = DIGITIGRADE_OPTIONAL
 
 	// Lizards are coldblooded and can stand a greater temperature range than humans
-	bodytemp_heat_damage_limit = BODYTEMP_HEAT_LAVALAND_SAFE
-	bodytemp_cold_damage_limit = (BODYTEMP_COLD_DAMAGE_LIMIT - 10)
+	bodytemp_heat_damage_limit = BODYTEMP_HEAT_DAMAGE_LIMIT + 40
+	bodytemp_cold_damage_limit = BODYTEMP_COLD_DAMAGE_LIMIT - 10
+	bodytemp_area_skin_modifier = parent_type::bodytemp_area_skin_modifier * 10
+	bodytemp_core_skin_modifier = parent_type::bodytemp_core_skin_modifier * 0.5
 
 	bodypart_overrides = list(
 		BODY_ZONE_HEAD = /obj/item/bodypart/head/lizard,
