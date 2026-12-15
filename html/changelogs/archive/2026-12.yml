@@ -121,3 +121,8 @@
   - rscadd: turkeys (gobble gobble)
   trexter5555:
   - map: expanded botany on tramstation a little bit and added some missing stuff
+2026-12-15:
+  tontyGH:
+  - refactor: Cyborg inventories got refactored. Report any issues to the GitHub.
+  - bugfix: Cyborgs can cycle through their modules with Swap Left/Right keybinds
+  - rscdel: Cyborg no longer has a bespoke "drop item" keybind.

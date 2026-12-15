@@ -1,6 +1,0 @@
-author: "tontyGH"
-delete-after: True
-changes:
-  - refactor: "Cyborg inventories got refactored. Report any issues to the GitHub."
-  - bugfix: "Cyborgs can cycle through their modules with Swap Left/Right keybinds"
-  - rscdel: "Cyborg no longer has a bespoke \"drop item\" keybind."
