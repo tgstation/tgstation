@@ -1,6 +1,10 @@
 //These procs handle putting stuff in your hand. It's probably best to use these rather than setting stuff manually
 //as they handle all relevant stuff like adding it to the player's screen and such
 
+/mob/living/silicon/robot/get_active_held_item()
+	if(modules_activated)
+		return ..()
+
 // We technically aren't *actively* holding anything if our modules aren't activated
 /mob/living/silicon/robot/put_in_hand_check(obj/item/item_equipping)
 	return (item_equipping in model.modules)
