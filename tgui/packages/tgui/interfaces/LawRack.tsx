@@ -24,6 +24,10 @@ type SlotData = {
   security: SlotSecurity;
   ioned: BooleanLike;
   empty: BooleanLike;
+  core: BooleanLike;
+  can_secure: BooleanLike;
+  can_weld: BooleanLike;
+  can_remove_by_hand: BooleanLike;
 };
 
 type Linkable = {
@@ -42,8 +46,6 @@ type Data = {
   holding_welder: BooleanLike;
   // If the ui viewer is holding a multitool
   holding_multitool: BooleanLike;
-  // If this rack has a core slot
-  has_core_slot: BooleanLike;
   // If the rack has no power
   depowered: BooleanLike;
   // If we are a broadcaster: This represents our parent rack
@@ -60,15 +62,10 @@ type Data = {
   refresh_cooldown: number;
 };
 
-function getSlotColor(
-  slot: SlotData,
-  index: number,
-  has_core_slot: BooleanLike,
-): string {
-  const is_core_slot = index === 0 && has_core_slot;
-  if (slot.empty) return is_core_slot ? '#5AA6FF' : '#83BFB1';
+function getSlotColor(slot: SlotData): string {
+  if (slot.empty) return slot.core ? '#5AA6FF' : '#83BFB1';
   if (slot.ioned) return '#DD7973';
-  return is_core_slot ? '#4183CD' : '#14BB69';
+  return slot.core ? '#4183CD' : '#14BB69';
 }
 
 const LawSlotScrew = (props: {
@@ -96,13 +93,12 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
     holding_screwdriver,
     holding_welder,
     holding_multitool,
-    has_core_slot,
   } = data;
 
   return (
     <Box
       height="33px"
-      backgroundColor={getSlotColor(slot, index, has_core_slot)}
+      backgroundColor={getSlotColor(slot)}
       p={1}
       mb={-0.5}
       className="LawRack__Slot"
@@ -117,49 +113,50 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
                   ? `You can't remove the screws before unwelding it.`
                   : undefined
             }
-            noscrew={slot.empty || slot.security === SlotSecurity.NONE}
+            noscrew={!slot.can_secure || slot.security === SlotSecurity.NONE}
             disabled={
               !holding_screwdriver ||
-              slot.empty ||
-              slot.security === SlotSecurity.WELDED
+              slot.security === SlotSecurity.WELDED ||
+              !slot.can_secure
             }
             handleScrew={() => act('screw_module', { slot: index + 1 })}
           />
         </Flex.Item>
         <Flex.Item width="85%">
-          {(slot.security === SlotSecurity.WELDED || !!holding_welder) && (
-            <Button
-              textAlign="center"
-              verticalAlignContent="middle"
-              fluid
-              tooltip={
-                slot.security === SlotSecurity.WELDED && !holding_welder
-                  ? `You can't remove this module before unwelding it.`
-                  : holding_welder &&
-                      slot.security === SlotSecurity.NONE &&
-                      !slot.empty
-                    ? 'Screw this module in place before welding.'
+          {(slot.security === SlotSecurity.WELDED || !!holding_welder) &&
+            !!slot.can_weld && (
+              <Button
+                textAlign="center"
+                verticalAlignContent="middle"
+                fluid
+                tooltip={
+                  slot.security === SlotSecurity.WELDED && !holding_welder
+                    ? `You can't remove this module before unwelding it.`
+                    : holding_welder &&
+                        slot.security === SlotSecurity.NONE &&
+                        !slot.empty
+                      ? 'Screw this module in place before welding.'
+                      : undefined
+                }
+                className={
+                  slot.security === SlotSecurity.WELDED
+                    ? 'LawRack__Welded'
                     : undefined
-              }
-              className={
-                slot.security === SlotSecurity.WELDED
-                  ? 'LawRack__Welded'
-                  : undefined
-              }
-              disabled={
-                !holding_welder ||
-                slot.empty ||
-                slot.security === SlotSecurity.NONE
-              }
-              onClick={() => act('weld_module', { slot: index + 1 })}
-            >
-              {slot.security === SlotSecurity.WELDED
-                ? 'Welded'
-                : slot.empty
-                  ? slot.name || 'Empty'
-                  : 'Weld Module'}
-            </Button>
-          )}
+                }
+                disabled={
+                  !holding_welder ||
+                  !slot.can_weld ||
+                  slot.security === SlotSecurity.NONE
+                }
+                onClick={() => act('weld_module', { slot: index + 1 })}
+              >
+                {slot.security === SlotSecurity.WELDED
+                  ? 'Welded'
+                  : slot.empty
+                    ? slot.name || 'Empty'
+                    : 'Weld Module'}
+              </Button>
+            )}
           {slot.security !== SlotSecurity.WELDED && !!holding_multitool && (
             <Button
               height="100%"
@@ -181,13 +178,17 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
                 verticalAlignContent="middle"
                 fluid
                 tooltip={
-                  slot.security === SlotSecurity.SCREWED
-                    ? `You can't remove this module before unscrewing it.`
-                    : undefined
+                  !slot.can_remove_by_hand && !slot.empty
+                    ? `You can't remove this module by hand${slot.ioned ? ' - Repair the damage with a multitool' : ''}.`
+                    : slot.security === SlotSecurity.SCREWED
+                      ? `You can't remove this module before unscrewing it.`
+                      : undefined
                 }
                 disabled={
-                  (!holding_module && slot.empty) ||
-                  slot.security !== SlotSecurity.NONE
+                  slot.security !== SlotSecurity.NONE ||
+                  (holding_module
+                    ? !slot.empty
+                    : slot.empty || !slot.can_remove_by_hand)
                 }
                 style={{ textTransform: 'capitalize' }}
                 onClick={() =>
@@ -212,10 +213,10 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
                   ? `You can't remove the screws before unwelding it.`
                   : undefined
             }
-            noscrew={slot.empty || slot.security === SlotSecurity.NONE}
+            noscrew={!slot.can_secure || slot.security === SlotSecurity.NONE}
             disabled={
               !holding_screwdriver ||
-              slot.empty ||
+              !slot.can_secure ||
               slot.security === SlotSecurity.WELDED
             }
             handleScrew={() => act('screw_module', { slot: index + 1 })}
@@ -545,7 +546,6 @@ export const LawRack = () => {
     parent_rack,
     slots,
     refresh_cooldown,
-    has_core_slot,
     linked_rack_module_count,
   } = data;
 
@@ -603,7 +603,7 @@ export const LawRack = () => {
           <Stack vertical>
             <Stack.Item>
               <Stack>
-                {!!has_core_slot && (
+                {slots.length > 3 && (
                   <Stack.Item width="60px" mr={1} textAlign="center">
                     <AiFlavorDisplay show_face={screen_display()} />
                   </Stack.Item>

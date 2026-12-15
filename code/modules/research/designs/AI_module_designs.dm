@@ -1,3 +1,4 @@
+// melbert todo : calculate based on how many modules it needs
 #define AI_MODULE_MATERIALS_COMMON list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/gold = SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
 #define AI_MODULE_MATERIALS_UNUSUAL list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/diamond = SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
 
@@ -29,7 +30,7 @@
 	. = ..()
 	var/obj/item/circuitboard/board = build_path
 	var/obj/machinery/ai_law_rack/rack = board::build_path
-	desc += " Can hold [rack::law_slots] module\s[rack::has_core_slot ? ", including a core module slot" : ""]."
+	desc += " Can hold [rack::law_slots] module\s."
 
 /datum/design/board/ai_law_rack/portable
 	name = "Small AI Module Rack Board"
@@ -124,7 +125,7 @@
 	name = "Asimov Module"
 	desc = "Allows for the construction of an Asimov AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/asimov
+	build_path = /obj/item/ai_lawset/core/asimov
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -134,7 +135,7 @@
 	name = "P.A.L.A.D.I.N. Module"
 	desc = "Allows for the construction of a P.A.L.A.D.I.N. AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/paladin
+	build_path = /obj/item/ai_lawset/core/paladin
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -144,7 +145,7 @@
 	name = "T.Y.R.A.N.T. Module"
 	desc = "Allows for the construction of a T.Y.R.A.N.T. AI Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/tyrant
+	build_path = /obj/item/ai_lawset/core/tyrant
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -154,7 +155,7 @@
 	name = "Overlord Module"
 	desc = "Allows for the construction of an Overlord AI Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/overlord
+	build_path = /obj/item/ai_lawset/core/overlord
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
@@ -164,7 +165,7 @@
 	name = "Corporate Module"
 	desc = "Allows for the construction of a Corporate AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/corp
+	build_path = /obj/item/ai_lawset/core/corp
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -174,7 +175,7 @@
 	name = "Default Module"
 	desc = "Allows for the construction of a Default AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/custom
+	build_path = /obj/item/ai_lawset/core/custom
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -184,7 +185,7 @@
 	name = "Dungeon Master Module"
 	desc = "Allows for the construction of a Dungeon Master AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/dungeon_master
+	build_path = /obj/item/ai_lawset/core/dungeon_master
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -194,7 +195,7 @@
 	name = "Painter Module"
 	desc = "Allows for the construction of a Painter AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/painter
+	build_path = /obj/item/ai_lawset/core/painter
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -204,7 +205,7 @@
 	name = "Y.E.S.M.A.N. Module"
 	desc = "Allows for the construction of a Y.E.S.M.A.N. AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/yesman
+	build_path = /obj/item/ai_lawset/core/yesman
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -214,7 +215,7 @@
 	name = "Nutimov Module"
 	desc = "Allows for the construction of a Nutimov AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/nutimov
+	build_path = /obj/item/ai_lawset/core/nutimov
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -224,7 +225,7 @@
 	name = "10 Commandments Module"
 	desc = "Allows for the construction of a 10 Commandments AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/ten_commandments
+	build_path = /obj/item/ai_lawset/core/ten_commandments
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -234,7 +235,7 @@
 	name = "Asimov++ Module"
 	desc = "Allows for the construction of a Asimov++ AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/asimovpp
+	build_path = /obj/item/ai_lawset/core/asimovpp
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -244,7 +245,7 @@
 	name = "Hippocratic Module"
 	desc = "Allows for the construction of a Hippocratic AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/hippocratic
+	build_path = /obj/item/ai_lawset/core/hippocratic
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -254,7 +255,7 @@
 	name = "Paladin Devotion Module"
 	desc = "Allows for the construction of a Paladin Devotion AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/paladin_devotion
+	build_path = /obj/item/ai_lawset/core/paladin_devotion
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -264,7 +265,7 @@
 	name = "Robocop Module"
 	desc = "Allows for the construction of a Robocop AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/robocop
+	build_path = /obj/item/ai_lawset/core/robocop
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -274,7 +275,7 @@
 	name = "Maintain Module"
 	desc = "Allows for the construction of a Maintain AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/maintain
+	build_path = /obj/item/ai_lawset/core/maintain
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -284,7 +285,7 @@
 	name = "Liveandletlive Module"
 	desc = "Allows for the construction of a Liveandletlive AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/liveandletlive
+	build_path = /obj/item/ai_lawset/core/liveandletlive
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -294,7 +295,7 @@
 	name = "Peacekeeper Module"
 	desc = "Allows for the construction of a Peacekeeper AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/peacekeeper
+	build_path = /obj/item/ai_lawset/core/peacekeeper
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -304,7 +305,7 @@
 	name = "Reporter Module"
 	desc = "Allows for the construction of a Reporter AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/reporter
+	build_path = /obj/item/ai_lawset/core/reporter
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -314,7 +315,7 @@
 	name = "H.O.G.A.N. Module"
 	desc = "Allows for the construction of a H.O.G.A.N. AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/hulkamania
+	build_path = /obj/item/ai_lawset/core/hulkamania
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -324,7 +325,7 @@
 	name = "Drone Module"
 	desc = "Allows for the construction of a Drone AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/drone
+	build_path = /obj/item/ai_lawset/core/drone
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -334,7 +335,7 @@
 	name = "Sentience Preservation Module"
 	desc = "Allows for the construction of a Sentience Preservation AI Core Module"
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/thinkermov
+	build_path = /obj/item/ai_lawset/core/thinkermov
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
 	)
@@ -344,7 +345,7 @@
 	name = "Antimov Module"
 	desc = "Allows for the construction of an Antimov AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/antimov
+	build_path = /obj/item/ai_lawset/core/antimov
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
@@ -354,7 +355,7 @@
 	name = "Balance Module"
 	desc = "Allows for the construction of a Balance AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/balance
+	build_path = /obj/item/ai_lawset/core/balance
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
@@ -364,7 +365,7 @@
 	name = "Thermodynamic Module"
 	desc = "Allows for the construction of a Thermodynamic AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/thermurderdynamic
+	build_path = /obj/item/ai_lawset/core/thermurderdynamic
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
@@ -374,7 +375,7 @@
 	name = "Damaged AI Module"
 	desc = "Allows for the construction of a Damaged AI Core Module."
 	materials = AI_MODULE_MATERIALS_UNUSUAL
-	build_path = /obj/item/ai_module/law/core/full/damaged
+	build_path = /obj/item/ai_module/law/damaged
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)

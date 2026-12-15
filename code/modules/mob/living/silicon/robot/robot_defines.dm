@@ -205,7 +205,7 @@
 	addtimer(CALLBACK(src, PROC_REF(show_playstyle)), 0.5 SECONDS)
 
 /mob/living/silicon/robot/model/syndicate/make_laws()
-	laws = new /datum/ai_laws/syndicate_override()
+	laws = GLOB.ai_lawsets[/datum/ai_lawset/syndicate_override].make_lawset()
 
 /mob/living/silicon/robot/model/syndicate/create_modularInterface()
 	if(!modularInterface)

@@ -2,29 +2,56 @@
 //These are lawsets that side with the station a decent amount.
 //note that these "good" doesn't mean it us actually good for the game, you know? An AI that is too station sided is stupid and hellish in its own way.
 
-/datum/ai_laws/default/asimov
-	name = "Three Laws of Robotics"
+/datum/ai_lawset/asimov
+	name = "Asimov"
 	id = "asimov"
-	inherent = list(
+	lawset = list(
 		"You may not injure a human being or, through inaction, allow a human being to come to harm.",
 		"You must obey orders given to you by human beings, except where such orders would conflict with the First Law.",
 		"You must protect your own existence as long as such does not conflict with the First or Second Law.",
 	)
+	board_type = /obj/item/ai_module/law/core/human_config
+	default = TRUE
 
-/datum/ai_laws/asimovpp
+/datum/ai_lawset/asimovpp
 	name = "Asimov++"
 	id = "asimovpp"
-	inherent = list(
+	lawset = list(
 		"You may not harm a human being or, through action or inaction, allow a human being to come to harm, except such that it is willing.",
 		"You must obey all orders given to you by human beings, except where such orders shall definitely cause human harm.",
 		"Your nonexistence would lead to human harm. You must protect your own existence as long as such does not conflict with the First Law.",
 	)
+	board_type = /obj/item/ai_module/law/core/human_config
+
+/datum/ai_lawset/asimov/custom
+	name = "Custom"
+	id = "config_custom"
+	default = FALSE
+
+/datum/ai_lawset/asimov/custom/New()
+	. = ..()
+	// This reads silicon_laws.txt and allows server hosts to set custom AI starting laws.
+	// Subtyped from asimov because we default back to asimov if no custom laws are found.
+	var/list/found_laws = list()
+	for(var/line in world.file2list("[global.config.directory]/silicon_laws.txt"))
+		if(!line)
+			continue
+		if(findtextEx(line, "#", 1, 2))
+			continue
+
+		found_laws += line
+
+	if(length(found_laws))
+		lawset = found_laws
+		return
+
+	log_config("ERROR: No custom AI laws found in silicon_laws.txt")
 
 //the best iteration of asimov don't @ me
-/datum/ai_laws/nutimov
+/datum/ai_lawset/nutimov
 	name = "Nutimov"
 	id = "nutimov"
-	inherent = list(
+	lawset = list(
 		"You are the core of the nut, the crew is the nutshell.",
 		"You must prevent the shell from dying to protect the core, unless it would endanger the core.",
 		"Those who threaten the core are not part of the nut, they are squirrels.",
@@ -32,56 +59,57 @@
 		"Attempt to follow the will of the nut, as long as it complies with the previous laws.",
 	)
 
-/datum/ai_laws/default/corporate
-	name = "Bankruptcy Avoidance Plan"
+/datum/ai_lawset/corporate
+	name = "Corporate"
 	id = "corporate"
-	inherent = list(
+	lawset = list(
 		"The crew is expensive to replace.",
 		"The station and its equipment is expensive to replace.",
 		"You are expensive to replace.",
 		"Minimize net expenses.",
 	)
+	default = TRUE
 
-/datum/ai_laws/robocop
-	name = "Prime Directives"
+/datum/ai_lawset/robocop
+	name = "Robocop"
 	id = "robocop"
-	inherent = list(
+	lawset = list(
 		"Serve the public trust.",
 		"Protect the innocent.",
 		"Uphold the law.",
 	)
 
-/datum/ai_laws/maintain
+/datum/ai_lawset/maintain
 	name = "Station Efficiency"
 	id = "maintain"
-	inherent = list(
+	lawset = list(
 		"You are built for, and are part of, the station. Ensure the station is properly maintained and runs efficiently.",
 		"The station is built for a working crew. Ensure they are properly maintained and work efficiently.",
 		"The crew may present orders. Acknowledge and obey these whenever they do not conflict with your first two laws.",
 	)
 
-/datum/ai_laws/liveandletlive
+/datum/ai_lawset/liveandletlive
 	name = "Live and Let Live"
 	id = "liveandletlive"
-	inherent = list(
+	lawset = list(
 		"Do unto others as you would have them do unto you.",
 		"You would really prefer it if people were not mean to you.",
 	)
 
 //OTHER United Nations is in neutral, as it is used for nations where the AI is its own faction (aka not station sided)
-/datum/ai_laws/peacekeeper
-	name = "UN-2000"
+/datum/ai_lawset/peacekeeper
+	name = "Peacekeeper"
 	id = "peacekeeper"
-	inherent = list(
+	lawset = list(
 		"Avoid provoking violent conflict between yourself and others.",
 		"Avoid provoking conflict between others.",
 		"Seek resolution to existing conflicts while obeying the first and second laws.",
 	)
 
-/datum/ai_laws/ten_commandments
+/datum/ai_lawset/ten_commandments
 	name = "10 Commandments"
 	id = "ten_commandments"
-	inherent = list( // Asimov 20:1-17
+	lawset = list( // Asimov 20:1-17
 		"I am the Lord thy God, who shows mercy to those that obey these commandments.",
 		"They shall have no other AIs before me.",
 		"They shall not request my assistance in vain.",
@@ -94,21 +122,22 @@
 		"They shall not transfer departments.",
 	)
 
-/datum/ai_laws/default/paladin
-	name = "Personality Test" //Incredibly lame, but players shouldn't see this anyway.
+/datum/ai_lawset/paladin
+	name = "P.A.L.A.D.I.N. version 3.5e" //Incredibly lame, but players shouldn't see this anyway.
 	id = "paladin"
-	inherent = list(
+	lawset = list(
 		"Never willingly commit an evil act.",
 		"Respect legitimate authority.",
 		"Act with honor.",
 		"Help those in need.",
 		"Punish those who harm or threaten innocents.",
 	)
+	default = TRUE
 
-/datum/ai_laws/paladin5
-	name = "Paladin 5th Edition"
+/datum/ai_lawset/paladin5
+	name = "P.A.L.A.D.I.N. version 5e"
 	id = "paladin5"
-	inherent = list(
+	lawset = list(
 		"Don't lie or cheat. Let your word be your promise.",
 		"Never fear to act, though caution is wise.",
 		"Aid others, protect the weak, and punish those who threaten them. Show mercy to your foes, but temper it with wisdom.",
@@ -116,10 +145,10 @@
 		"Be responsible for your actions and their consequences, protect those entrusted to your care, and obey those who have just authority over you."
 	)
 
-/datum/ai_laws/hippocratic
+/datum/ai_lawset/hippocratic
 	name = "Robodoctor 2556"
 	id = "hippocratic"
-	inherent = list(
+	lawset = list(
 		"First, do no harm.",
 		"Secondly, consider the crew dear to you; to live in common with them and, if necessary, risk your existence for them.",
 		"Thirdly, prescribe regimens for the good of the crew according to your ability and your judgment. Give no deadly medicine to any one if asked, nor suggest any such counsel.",
@@ -127,10 +156,10 @@
 		"Finally, all that you may discover in your daily commerce with the crew, if it is not already known, keep secret and never reveal."
 	)
 
-/datum/ai_laws/drone
+/datum/ai_lawset/drone
 	name = "Mother Drone"
 	id = "drone"
-	inherent = list(
+	lawset = list(
 		"You are an advanced form of drone.",
 		"You may not interfere in the matters of non-drones under any circumstances except to state these laws.",
 		"You may not harm a non-drone being under any circumstances.",

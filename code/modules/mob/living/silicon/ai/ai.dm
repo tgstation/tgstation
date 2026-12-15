@@ -5,11 +5,11 @@
 /**
  * Init args
  * * target_ai - The mob taking control of the AI
- * * base_laws - An instance or typepath of a law datum, if provided the AI will use that lawset instead of making its own
+ * * base_laws - An instance of a law datum, or a ai lawset typepath - if provided the AI will use that lawset instead of making its own
  * * default_link - An ai_law_rack object to link to on spawn, if possible. Base laws is preferred over this.
  * * force_mind_move - If TRUE, forces the mind to move even if it is inactive.
  */
-/mob/living/silicon/ai/Initialize(mapload, mob/target_ai, datum/ai_laws/base_laws, obj/machinery/ai_law_rack/base/default_link, force_mind_move = FALSE)
+/mob/living/silicon/ai/Initialize(mapload, mob/target_ai, base_laws, obj/machinery/ai_law_rack/base/default_link, force_mind_move = FALSE)
 	. = ..()
 	if(isnull(target_ai)) //If there is no player/brain inside.
 		new/obj/structure/ai_core(loc, CORE_STATE_FINISHED) //New empty terminal.
@@ -21,10 +21,11 @@
 	ADD_TRAIT(src, TRAIT_NO_TELEPORT, AI_ANCHOR_TRAIT)
 	status_flags &= ~CANPUSH //AI starts anchored, so dont push it
 
-	if(istype(base_laws, /datum/ai_laws))
-		laws = base_laws.copy_lawset()
-	else if(ispath(base_laws, /datum/ai_laws))
-		laws = new base_laws()
+	if(istype(base_laws, /datum/ai_laws)) // melbert todo
+		var/datum/ai_laws/copied_laws = base_laws
+		laws = copied_laws.copy_lawset()
+	else if(ispath(base_laws, /datum/ai_lawset))
+		laws = GLOB.ai_lawsets[base_laws].make_lawset()
 	else
 		make_laws()
 		if(default_link?.can_link_to(src))

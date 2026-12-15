@@ -250,7 +250,7 @@
 	var/mob/living/boss_mob = boss.current
 
 	malf_ai.no_law_rack_link = TRUE
-	malf_ai.replace_law_set(/datum/ai_laws/syndicate_override)
+	malf_ai.replace_law_set(/datum/ai_lawset/syndicate_override)
 	malf_ai.laws.set_zeroth_law("Only [boss_mob.real_name] and people [boss_mob.p_they()] designate[boss_mob.p_s()] as being such are Syndicate Agents.", force = TRUE)
 	malf_ai.laws.protected_zeroth = TRUE
 

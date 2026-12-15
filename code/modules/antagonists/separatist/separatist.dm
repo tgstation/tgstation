@@ -101,7 +101,7 @@
 	if(!isAI(united_nations_ai))
 		return
 	united_nations_ai.no_law_rack_link = TRUE
-	united_nations_ai.replace_law_set(/datum/ai_laws/united_nations)
+	united_nations_ai.replace_law_set(/datum/ai_lawset/united_nations)
 
 /datum/antagonist/separatist/on_removal()
 	remove_objectives()

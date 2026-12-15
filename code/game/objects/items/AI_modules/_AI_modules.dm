@@ -18,6 +18,13 @@
 	throw_range = 7
 	custom_materials = list(/datum/material/gold = SMALL_MATERIAL_AMOUNT * 0.5)
 
+	/// Whether it can be secured for tier one security
+	var/can_secure = TRUE
+	/// Whether it can be welded for tier two security
+	var/can_weld = TRUE
+	/// Whether it can just be yoinked out by hand
+	var/can_remove_by_hand = TRUE
+
 /// Called before being installed into a law rack. Return FALSE to block installation.
 /obj/item/ai_module/proc/can_install_to_rack(mob/living/user, obj/machinery/ai_law_rack/rack)
 	return TRUE
@@ -60,11 +67,10 @@
 /// When slotted into an AI law rack, adds laws! The bread and butter of AI modules.
 /obj/item/ai_module/law
 	desc = "An AI Module for programming laws to an AI."
-	/// This is where our laws get put at for the module
-	/// Assoc list, key = law text, value = is this an ion law
-	var/list/laws = list()
+	///
+	var/law
 	/// The laws list last time save_laws() was called
-	VAR_PRIVATE/list/saved_laws
+	VAR_PRIVATE/saved_law
 	/// If TRUE, this board has sustained damage and must be repaired
 	VAR_FINAL/ioned = FALSE
 	/// If TRUE, this module will never be ioned by an ion storm.
@@ -79,14 +85,12 @@
 /// Logs the installation of this module to the law change log and silicon log.
 /obj/item/ai_module/law/log_install(mob/living/user, obj/machinery/ai_law_rack/rack)
 	. = ..()
-	for(var/law, is_ioned in laws)
-		log_law_change(user, "added law to [rack] ([rack.log_status()], text: [law], ioned: [is_ioned])")
+	log_law_change(user, "added law to [rack] ([rack.log_status()], text: [law], ioned: [ioned])")
 
 /// Logs the uninstallation of this module to the law change log and silicon log.
 /obj/item/ai_module/law/log_uninstall(mob/living/user, obj/machinery/ai_law_rack/rack)
 	. = ..()
-	for(var/law, is_ioned in laws)
-		log_law_change(user, "removed law from [rack] ([rack.log_status()], text: [law], ioned: [is_ioned])")
+	log_law_change(user, "removed law from [rack] ([rack.log_status()], text: [law], ioned: [ioned])")
 
 /obj/item/ai_module/law/examine(mob/user)
 	. = ..()
@@ -105,31 +109,14 @@
 		return ITEM_INTERACT_BLOCKING
 	balloon_alert(user, "module repaired")
 	set_ioned(FALSE)
-	set_laws(saved_laws)
-	saved_laws = null
+	set_law(saved_law)
+	saved_law = null
 	return ITEM_INTERACT_SUCCESS
 
-/// Helper to set the laws list and automatically update any racks we're installed in.
-/obj/item/ai_module/law/proc/set_laws(list/new_laws)
-	laws = new_laws
-	update_rack_laws()
-
-/// Removes a law by text from the module and updates any racks we're installed in.
-/obj/item/ai_module/law/proc/remove_law(law_text)
-	laws -= law_text
-	update_rack_laws()
-
-/// Adds a law to the module and updates any racks we're installed in.
-/obj/item/ai_module/law/proc/add_law(law_text)
-	laws[law_text] = FALSE
-	update_rack_laws()
-
-/// Adds a law to the module at a specific index and updates any racks we're installed in.
-/obj/item/ai_module/law/proc/add_law_to_index(law_text, index)
-	if(isnum(index) && index <= length(laws))
-		laws -= law_text
-		laws.Insert(index, law_text)
-	laws[law_text] = FALSE
+/obj/item/ai_module/law/proc/set_law(new_law)
+	if(law == new_law)
+		return
+	law = new_law
 	update_rack_laws()
 
 /// Update any racks we're installed in
@@ -148,7 +135,7 @@
 /// Updates the "ioned" stat of the module
 /obj/item/ai_module/law/proc/set_ioned(new_ioned)
 	if(!ioned)
-		save_laws()
+		saved_law = law
 	var/old_ioned = ioned
 	ioned = new_ioned
 	if(old_ioned == ioned)
@@ -159,10 +146,6 @@
 		add_atom_colour(COLOR_RED_GRAY, TEMPORARY_COLOUR_PRIORITY)
 	else
 		remove_atom_colour(TEMPORARY_COLOUR_PRIORITY, COLOR_RED_GRAY)
-
-/// Saves whatever laws are currently programmed into the module, so they can be restored later.
-/obj/item/ai_module/law/proc/save_laws()
-	saved_laws = laws.Copy()
 
 /obj/item/ai_module/law/attack_self(mob/user)
 	. = ..()
@@ -182,30 +165,24 @@
 
 /// Returns a text display of the laws for the module.
 /obj/item/ai_module/law/proc/display_laws()
-	var/assembled_laws = ""
+	return "<b>Programmed Law:</b><br>[law]"
 
-	for(var/law in laws)
-		assembled_laws += "\"[law]\"<br>"
-
-	if(assembled_laws)
-		return "<b>Programmed Law[(length(laws) > 1) ? "s" : ""]:</b><br>[assembled_laws]"
-
-	return null
-
-///what this module should do if it is mapload spawning on a unique AI station trait round.
+/// What should this module do at mapload on a unique AI round?
+/// By default it will terminate itself, requiring the station research new modules instead of being supplied them
 /obj/item/ai_module/law/proc/handle_unique_ai()
-	return SHOULD_QDEL_MODULE //instead of the roundstart bid to un-unique the AI, there will be a research requirement for it.
+	return SHOULD_QDEL_MODULE
 
 /obj/item/ai_module/law/proc/apply_to_combined_lawset(datum/ai_laws/combined_lawset)
 	return
 
 /obj/item/ai_module/law/core
-	desc = "An AI Module for programming core laws to an AI."
+	desc = "An AI Module for programming a core law to an AI."
 	custom_materials = list(/datum/material/diamond = SHEET_MATERIAL_AMOUNT, /datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
+	var/parent_lawset_type
 
 /obj/item/ai_module/law/core/apply_to_combined_lawset(datum/ai_laws/combined_lawset)
-	for(var/law_text, is_ioned in laws)
-		combined_lawset.add_inherent_law(law_text, ioned = is_ioned)
+	if(law)
+		combined_lawset.add_inherent_law(law, ioned = ioned)
 
 /obj/item/ai_module/law/core/pre_user_uninstall_from_rack(mob/living/user, obj/machinery/ai_law_rack/rack)
 	var/obj/machinery/ai_law_rack/base/parent_rack = rack.get_parent_rack()
@@ -218,24 +195,18 @@
 			continue
 		to_chat(bot, span_userdanger("Core module removed. Recalculating directives..."))
 
-/obj/item/ai_module/law/core/full
-	var/law_id // if non-null, loads the laws from the ai_laws datums
+/obj/item/ai_module/law/core/human_config
+	var/base_law
+	var/subject = "human being"
 
-/obj/item/ai_module/law/core/full/Initialize(mapload)
-	. = ..()
-	if(!law_id)
-		return
-	var/lawtype = lawid_to_type(law_id)
-	if(!lawtype)
-		return
-	var/datum/ai_laws/core_laws = new lawtype
-	laws = core_laws.inherent
-
-/obj/item/ai_module/law/core/full/handle_unique_ai()
-	var/datum/ai_laws/default_laws = get_round_default_lawset()
-	if(law_id == initial(default_laws.id))
-		return
-	return SHOULD_QDEL_MODULE
+/obj/item/ai_module/law/core/human_config/configure(mob/user)
+	base_law ||= (saved_law || law)
+	var/new_beat = tgui_input_text(user, "Enter a new subject that the law is concerned with.", "Law Subject", subject, max_length = MAX_NAME_LEN)
+	if(!new_beat || !user.is_holding(src))
+		return FALSE
+	subject = new_beat
+	law = replacetext(base_law, "human being", subject)
+	return TRUE
 
 /obj/effect/spawner/round_default_module
 	name = "ai default lawset spawner"
@@ -245,28 +216,75 @@
 
 /obj/effect/spawner/round_default_module/Initialize(mapload)
 	. = ..()
-	var/datum/ai_laws/default_laws = get_round_default_lawset()
-	//try to spawn a law board, since they may have special functionality (asimov setting subjects)
-	for(var/obj/item/ai_module/law/core/full/potential_lawboard as anything in subtypesof(/obj/item/ai_module/law/core/full))
-		if(initial(potential_lawboard.law_id) != initial(default_laws.id))
-			continue
-		potential_lawboard = new potential_lawboard(loc)
-		return
-	//spawn the fallback instead
-	new /obj/item/ai_module/law/core/round_default_fallback(loc)
+	new /obj/item/ai_lawset/core(loc, get_round_default_lawset())
 
-///When the default lawset spawner cannot find a module object to spawn, it will spawn this, and this sets itself to the round default.
-///This is so /datum/lawsets can be picked even if they have no module for themselves.
-/obj/item/ai_module/law/core/round_default_fallback
+/// Holds multiple ai modules, inserting them all at once
+/obj/item/ai_lawset
+	name = "\improper AI module holder"
+	desc = "A large container designed to hold and load multiple AI modules at once."
+	icon = 'icons/obj/devices/circuitry_n_data.dmi'
+	icon_state = "std_mod"
+	base_icon_state = "std_mod"
+	inhand_icon_state = "electronic"
+	lefthand_file = 'icons/mob/inhands/items/devices_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/items/devices_righthand.dmi'
+	var/module_cap = 5
+	var/list/law_modules
 
-/obj/item/ai_module/law/core/round_default_fallback/Initialize(mapload)
+/obj/item/ai_lawset/Initialize(mapload)
 	. = ..()
-	var/datum/ai_laws/default_laws = get_round_default_lawset()
-	default_laws = new default_laws()
-	name = "'[default_laws.name]' Core AI Module"
-	laws = default_laws.inherent
+	if(mapload && HAS_TRAIT(SSstation, STATION_TRAIT_UNIQUE_AI) && is_station_level(z) && handle_unique_ai() == SHOULD_QDEL_MODULE)
+		. = INITIALIZE_HINT_QDEL
+	else if(!init_modules())
+		. = INITIALIZE_HINT_QDEL
 
-/obj/item/ai_module/law/core/round_default_fallback/handle_unique_ai()
-	return
+/// What should this lawset do at mapload on a unique AI round?
+/// By default it will terminate itself unless it matches the newly assigned round default lawset.
+/obj/item/ai_lawset/proc/handle_unique_ai()
+	return SHOULD_QDEL_MODULE
+
+/obj/item/ai_lawset/proc/init_modules()
+	law_modules = new(module_cap)
+	return TRUE
+
+/obj/item/ai_lawset/core
+	var/law_typepath
+
+/obj/item/ai_lawset/core/Initialize(mapload, new_law_typepath)
+	if(new_law_typepath)
+		src.law_typepath = new_law_typepath
+	return ..()
+
+/obj/item/ai_lawset/core/handle_unique_ai()
+	if(law_typepath != get_round_default_lawset())
+		return SHOULD_QDEL_MODULE
+
+/obj/item/ai_lawset/core/init_modules()
+	if(!law_typepath)
+		return FALSE
+
+	var/datum/ai_lawset/core_laws = GLOB.ai_lawsets[law_typepath]
+
+	name = "'[core_laws.name]' Core AI Module Set"
+	law_modules = GLOB.ai_lawsets[law_typepath].make_modules(src)
+	law_modules.len = max(module_cap, law_modules.len)
+	module_cap = law_modules.len
+	return TRUE
+
+/obj/item/ai_lawset/examine(mob/user)
+	. = ..()
+	var/list/module_info = list()
+	for(var/obj/item/ai_module/module as anything in law_modules)
+		module_info[module?.name || "Empty slot"] = astype(module, /obj/item/ai_module/law)?.law || ""
+
+	if(length(module_info))
+		. += "It carries the following modules:"
+		for(var/module_name, module_text in module_info)
+			. += "&bull; [module_name][module_text ? " - [module_text]" : ""]"
+
+/obj/item/ai_lawset/Exited(atom/movable/gone, direction)
+	. = ..()
+	if(gone in law_modules)
+		law_modules[law_modules.Find(gone)] = null
 
 #undef SHOULD_QDEL_MODULE
