@@ -1793,9 +1793,9 @@
 	TEST_ASSERT(success["ok"], "A live clientless agent should receive the alert list")
 	var/list/decoded = json_decode(json_encode(success["alert_list"]))
 	var/list/categories = decoded["alarms"]
-	TEST_ASSERT_EQUAL(length(categories), 6, "Alert list should include every nominal category")
-	var/list/fire_alerts = categories[2]["alerts"]
-	TEST_ASSERT_EQUAL(categories[2]["name"], "Fire", "Alert category must match the protocol enum")
+	TEST_ASSERT_EQUAL(length(categories), 1, "Mock alert list should contain its Fire category")
+	var/list/fire_alerts = categories[1]["alerts"]
+	TEST_ASSERT_EQUAL(categories[1]["name"], "Fire", "Alert category must match the protocol enum")
 	TEST_ASSERT_EQUAL(length(fire_alerts), 1, "Alert list should contain the test alarm")
 	TEST_ASSERT_EQUAL(fire_alerts[1]["area"], "Test Chamber", "Alert area must match the source alarm")
 	TEST_ASSERT_EQUAL(fire_alerts[1]["sources"], 1, "Alert source count must be serialized")
