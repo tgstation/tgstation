@@ -8,6 +8,7 @@ import {
   Section,
   Stack,
   Table,
+  Tooltip,
 } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 import { createSearch } from 'tgui-core/string';
@@ -451,16 +452,18 @@ const CrewTableEntry = (props: CrewTableEntryProps) => {
       <Table.Cell bold={jobIsHead(ijob)} color={jobToColor(ijob)}>
         <Flex align="center" gap={1}>
           {!!sechud_icon && (
-            <img
-              src={`data:image/png;base64,${sechud_icon}`}
-              style={{
-                width: '16px',
-                height: '16px',
-                imageRendering: 'pixelated',
-                flexShrink: 0,
-                marginRight: '6px',
-              }}
-            />
+            <Tooltip content={shown_job}>
+              <img
+                src={`data:image/png;base64,${sechud_icon}`}
+                style={{
+                  width: '16px',
+                  height: '16px',
+                  imageRendering: 'pixelated',
+                  flexShrink: 0,
+                  marginRight: '6px',
+                }}
+              />
+            </Tooltip>
           )}
           <Box>
             {name}
