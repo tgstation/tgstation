@@ -966,6 +966,9 @@
 					victim.Knockdown(4 SECONDS)
 				victim.throw_at(get_step(victim, dir), 1, 2, src, spin = FALSE, gentle = TRUE, quickstart = TRUE)
 
+			else
+				step_away(victim, src)
+
 		if(TOX)
 			var/bio_armor = (100 - victim.run_armor_check(attack_flag = BIO, silent = TRUE)) / 100
 			if((victim.reagents.get_reagent_amount(/datum/reagent/cryptobiolin) + force) < force * 2)
