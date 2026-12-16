@@ -160,7 +160,7 @@
 	price_max = CARGO_CRATE_VALUE * 10
 	availability_prob = 30
 
-/datum/market_item/consumable/macrobomb_fake_implant
+/datum/market_item/consumable/macrobomb_fake_implant_half_real
 	name = "Macrobomb Implant"
 	desc = "For when you really want to send a message, no refunds."
 	item = /obj/item/storage/box/syndie_kit/imp_microbomb
