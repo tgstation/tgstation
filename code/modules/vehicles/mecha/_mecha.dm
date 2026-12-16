@@ -959,12 +959,12 @@
 			if(damage_dealt >= 25 && force >= 35)
 				if(!victim.IsUnconscious())
 					victim.Unconscious(2 SECONDS)
-				victim.throw_at(get_step(victim, dir), 1, 4, src, spin = FALSE, gentle = TRUE, quickstart = TRUE)
+				victim.throw_at(get_step(victim, dir), 1, 4, src, gentle = TRUE, quickstart = TRUE)
 
 			else if(damage_dealt >= 15 && force >= 20)
 				if(!victim.IsKnockdown())
 					victim.Knockdown(4 SECONDS)
-				victim.throw_at(get_step(victim, dir), 1, 2, src, spin = FALSE, gentle = TRUE, quickstart = TRUE)
+				victim.throw_at(get_step(victim, dir), 1, 2, src, gentle = TRUE, quickstart = TRUE)
 
 			else
 				step_away(victim, src)
