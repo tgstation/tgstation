@@ -220,7 +220,7 @@
 	desc = "A random piece of tactical armor or equipment, perfect for people with money to spend who want to look intimidating."
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 30
-	item = /obj/effect/spawner/random/blac_market_tactical_lite
+	item = /obj/effect/spawner/random/black_market_tactical_lite
 	stock_min = 5
 	stock_max = 10
 	availability_prob = 30
