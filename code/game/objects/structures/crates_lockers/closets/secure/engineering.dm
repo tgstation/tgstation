@@ -7,7 +7,7 @@
 	..()
 
 	new /obj/item/storage/bag/garment/engineering_chief (src)
-	new /obj/item/computer_disk/command/ce(src)
+	new /obj/item/disk/computer/command/ce(src)
 	new /obj/item/radio/headset/heads/ce(src)
 	new /obj/item/megaphone/command(src)
 	new /obj/item/holosign_creator/atmos(src)
@@ -16,7 +16,6 @@
 	new /obj/item/storage/lockbox/medal/engineering(src)
 	new /obj/item/circuitboard/machine/techfab/department/engineering(src)
 	new /obj/item/extinguisher/advanced(src)
-	new /obj/item/storage/photo_album/ce(src)
 	new /obj/item/storage/box/skillchips/engineering(src)
 	new /obj/item/storage/box/stickers/chief_engineer(src)
 
@@ -26,6 +25,8 @@
 	// Traitor steal objective
 	new /obj/item/blueprints(src)
 	new /obj/item/pipe_dispenser(src)
+
+	new /obj/item/storage/photo_album/ce(src)
 
 /obj/structure/closet/secure_closet/engineering_electrical
 	name = "electrical supplies locker"
@@ -80,7 +81,7 @@
 
 /obj/structure/closet/secure_closet/atmospherics
 	name = "atmospheric technician's locker"
-	req_access = list(ACCESS_ATMOSPHERICS)
+	req_access = list(ACCESS_ATMOS_EQUIP)
 	icon_state = "atmos"
 
 /obj/structure/closet/secure_closet/atmospherics/PopulateContents()

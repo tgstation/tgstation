@@ -1,0 +1,144 @@
+name: Check generated navmaps
+
+on:
+  workflow_call:
+    inputs:
+      publish:
+        type: boolean
+        default: false
+    secrets:
+      APP_ID:
+        required: false
+      APP_PRIVATE_KEY:
+        required: false
+
+jobs:
+  check_navmap_bakes:
+    if: "!inputs.publish || (github.ref == 'refs/heads/master' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch'))"
+    name: Verify generated station navmaps
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.publish && 'master' || '' }}
+          persist-credentials: ${{ !inputs.publish }}
+
+      - name: Select affected station maps
+        id: maps
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          if [[ "$PUBLISH" == "true" ]]; then
+            maps=$(python3 tools/build_navmaps.py --list-maps)
+          elif [[ -n "$BASE_SHA" && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            git cat-file -e "$BASE_SHA^{commit}" 2>/dev/null || git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            maps=$(python3 tools/build_navmaps.py --list-maps --changed-since "$BASE_SHA")
+          else
+            maps=$(python3 tools/build_navmaps.py --list-maps)
+          fi
+          echo "maps=$maps" >> "$GITHUB_OUTPUT"
+          echo "Station maps to check: $maps"
+
+      - name: Configure BYOND version
+        if: steps.maps.outputs.maps != '[]'
+        uses: ./.github/actions/configure_byond_version
+
+      - parallel:
+        - name: Set up Bun
+          if: steps.maps.outputs.maps != '[]'
+          uses: ./.github/actions/setup_bun
+
+        - name: Restore or install BYOND
+          if: steps.maps.outputs.maps != '[]'
+          uses: ./.github/actions/restore_or_install_byond
+
+      - name: Install rust-g
+        if: steps.maps.outputs.maps != '[]'
+        run: bash tools/ci/install_rust_g.sh
+
+      - name: Install DreamLuau
+        if: steps.maps.outputs.maps != '[]'
+        run: bash tools/ci/install_dreamluau.sh
+
+      - name: Check generated navmaps
+        if: "!inputs.publish"
+        env:
+          ALLOW_STALE: ${{ github.base_ref == 'master' || github.event.merge_group.base_ref == 'refs/heads/master' || github.ref == 'refs/heads/master' || startsWith(github.ref, 'refs/heads/gh-readonly-queue/master/') }}
+          MAPS: ${{ steps.maps.outputs.maps }}
+        run: |
+          if [[ "$MAPS" != "[]" ]]; then
+            source "$HOME/BYOND/byond/bin/byondsetup"
+          fi
+          options=(--check)
+          if [[ "$ALLOW_STALE" == "true" ]]; then
+            options+=(--allow-stale)
+          fi
+          if [[ -n "$BASE_SHA" && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            options+=(--changed-since "$BASE_SHA")
+          fi
+          python3 tools/build_navmaps.py "${options[@]}"
+
+      - name: Generate app token
+        if: inputs.publish && env.APP_ID != '' && env.APP_PRIVATE_KEY != ''
+        id: app_token
+        uses: actions/create-github-app-token@v3.4.0
+        with:
+          client-id: ${{ secrets.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+        env:
+          APP_ID: ${{ secrets.APP_ID }}
+          APP_PRIVATE_KEY: ${{ secrets.APP_PRIVATE_KEY }}
+
+      - name: Bake and publish station navmaps
+        if: inputs.publish
+        env:
+          NAVMAP_PUSH_TOKEN: ${{ steps.app_token.outputs.token || github.token }}
+        run: |
+          source "$HOME/BYOND/byond/bin/byondsetup"
+          git config user.name "tgstation-ci[bot]"
+          git config user.email "179393467+tgstation-ci[bot]@users.noreply.github.com"
+          auth=$(printf 'x-access-token:%s' "$NAVMAP_PUSH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          unset NAVMAP_PUSH_TOKEN
+
+          for attempt in 1 2 3; do
+            baked_head=$(git rev-parse HEAD)
+            python3 tools/build_navmaps.py
+            git add -A -- 'build/navmaps/*.navmap.json' build/navmaps/index.json
+            if git diff --cached --quiet; then
+              echo "Generated navmaps are up to date"
+              exit 0
+            fi
+            git commit -m 'Regenerate station navmaps [ci skip]'
+            if git -c "http.extraheader=AUTHORIZATION: basic $auth" push origin HEAD:refs/heads/master; then
+              exit 0
+            fi
+
+            git fetch --no-tags --depth=1 origin refs/heads/master
+            if [[ "$(git rev-parse FETCH_HEAD)" == "$baked_head" ]]; then
+              echo "::error::Could not publish regenerated navmaps to master"
+              exit 1
+            fi
+            if ! git diff --quiet "$baked_head" FETCH_HEAD -- dependencies.sh tools/ci .github/actions; then
+              echo "::error::Master changed the bake setup. Run the updater against the new tip."
+              exit 1
+            fi
+            git reset --hard FETCH_HEAD
+          done
+          echo "::error::Master kept moving during the navmap bake"
+          exit 1
+
+      - name: Upload bake diagnostics
+        if: failure() || hashFiles('tmp/navmap-bake-check/*.json') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: navmap-bake-check-${{ github.run_id }}
+          path: |
+            tmp/navmap-bake-check/
+            data/logs/tmp/navmap-bake-logs/
+            build/navmaps/*.raw.json
+          if-no-files-found: ignore
+          retention-days: 7

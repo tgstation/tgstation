@@ -13,33 +13,61 @@
 	if(armour_penetration)
 		our_armor = max(PENETRATE_ARMOUR(our_armor, armour_penetration), 0)
 		if(penetrated_text)
-			to_chat(src, span_userdanger("[penetrated_text]"))
+			to_chat(src, span_grey("[penetrated_text]"))
 		else
-			to_chat(src, span_userdanger("Your armor was penetrated!"))
+			to_chat(src, span_grey("Your armor was penetrated!"))
 	else if(our_armor >= 100)
 		if(absorb_text)
-			to_chat(src, span_notice("[absorb_text]"))
+			to_chat(src, span_grey("[absorb_text]"))
 		else
-			to_chat(src, span_notice("Your armor absorbs the blow!"))
+			to_chat(src, span_grey("Your armor absorbs the blow!"))
 	else
 		if(soften_text)
-			to_chat(src, span_warning("[soften_text]"))
+			to_chat(src, span_grey("[soften_text]"))
 		else
-			to_chat(src, span_warning("Your armor softens the blow!"))
+			to_chat(src, span_grey("Your armor softens the blow!"))
 	return our_armor
 
 /mob/living/proc/getarmor(def_zone, type)
+	SHOULD_CALL_PARENT(TRUE)
+	var/worn_armor = get_worn_armor_value(def_zone, type)
+	var/inner_armor_percent = min(inner_armor?.get_rating(type) * 0.01, 1)
+	var/not_blocked = (100 - worn_armor) * (1 - inner_armor_percent)
+	return 100 - not_blocked
+
+/mob/living/proc/get_worn_armor_value(obj/item/bodypart/def_zone, damage_type)
 	return 0
 
-//this returns the mob's protection against eye damage (number between -1 and 2) from bright lights
+///This proc adds the ratings of an armor type to our inner armor, which is initialized if previously null.
+/mob/living/proc/add_inner_armor(datum/armor/armor_to_add)
+	if(isnull(inner_armor))
+		inner_armor = new
+	inner_armor = inner_armor.add_other_armor(armor_to_add)
+
+///This proc removes the ratings of an armor type from our inner armor, then deletes it if all ratings are 0.
+/mob/living/proc/remove_inner_armor(datum/armor/armor_to_remove)
+	if(isnull(inner_armor))
+		return
+	inner_armor = inner_armor.subtract_other_armor(armor_to_remove)
+	var/list/ratings_list = inner_armor.get_rating_list()
+	for(var/rating in ratings_list)
+		if(ratings_list[rating] != 0)
+			return
+	QDEL_NULL(inner_armor) //all ratings are 0, meaning we no longer have an intrinsic armor of some kind.
+
+/// This returns the mob's protection against eye damage (number between -1 and 2) from bright lights
 /mob/living/proc/get_eye_protection()
 	return 0
 
-///A easy to use proc to apply both organ damage and temporary deafness at once, so you don't have to get the ears everytime.
+/// This returns a number is subtracted from the severity of incoming emps against this mob.
+/mob/living/proc/get_emp_protection()
+	return emp_protection
+
+/// An easy to use proc to apply both organ damage and temporary deafness at once, so you don't have to get the ears everytime.
 /mob/living/proc/sound_damage(damage, deafen)
 	return
 
-//this returns the mob's protection against ear damage (0:no protection; 1: some ear protection; 2: has no ears)
+/// This returns the mob's protection against ear damage (0:no protection; 1: some ear protection; 2: has no ears)
 /mob/living/proc/get_ear_protection(ignore_deafness = FALSE)
 	if(!ignore_deafness && HAS_TRAIT(src, TRAIT_DEAF))
 		return INFINITY //For all my homies that can not hear in the world
@@ -47,7 +75,7 @@
 	SEND_SIGNAL(src, COMSIG_LIVING_GET_EAR_PROTECTION, sig_protection)
 	var/protection = sig_protection[EAR_PROTECTION_ARG]
 	var/turf/current_turf = get_turf(src)
-	var/datum/gas_mixture/environment = current_turf.return_air()
+	var/datum/gas_mixture/environment = current_turf?.return_air()
 	var/pressure = environment?.return_pressure()
 	if(pressure < SOUND_MINIMUM_PRESSURE) //space is empty
 		protection += EAR_PROTECTION_VACUUM
@@ -101,6 +129,14 @@
 	return null
 
 /**
+ * Checks if our mob has their eyes visible.
+ * More verbose then directly checking HIDEEYES and lets you search for tint, flash protection, or covering clothing.
+ * Retuns TRUE or FALSE
+ */
+/mob/living/proc/is_eyes_visible(max_tint, max_flash_protection, requires_eyes = FALSE, covered_check_flags = NONE)
+	return TRUE
+
+/**
  * Check if the passed body zone is covered by some clothes
  *
  * * location: body zone to check
@@ -131,18 +167,21 @@
 
 	switch (proj.suppressed)
 		if (SUPPRESSED_QUIET)
-			to_chat(src, span_userdanger("You're shot by \a [proj][organ_hit_text]!"))
+			to_chat(src, span_attack_self("You're shot by \a [proj][organ_hit_text]!"))
 		if (SUPPRESSED_NONE)
-			visible_message(span_danger("[src] is hit by \a [proj][organ_hit_text]!"), \
-					span_userdanger("You're hit by \a [proj][organ_hit_text]!"), null, COMBAT_MESSAGE_RANGE)
+			visible_message(
+				span_attack_other("[src] is hit by \a [proj][organ_hit_text]!"),
+				span_attack_self("You're hit by \a [proj][organ_hit_text]!"),
+				vision_distance = COMBAT_MESSAGE_RANGE,
+			)
 			if(is_blind())
-				to_chat(src, span_userdanger("You feel something hit you[organ_hit_text]!"))
+				to_chat(src, span_attack_self("You feel something fast hit you[organ_hit_text]!"))
 
 	if(proj.is_hostile_projectile())
 		apply_projectile_effects(proj, def_zone, blocked)
 
 /mob/living/proc/apply_projectile_effects(obj/projectile/proj, def_zone, armor_check)
-	apply_damage(
+	var/damage_dealt = apply_damage(
 		damage = proj.damage,
 		damagetype = proj.damage_type,
 		def_zone = def_zone,
@@ -153,6 +192,10 @@
 		attack_direction = get_dir(proj.starting, src),
 		attacking_item = proj,
 	)
+
+	if(proj.damage_type == BRUTE && damage_dealt >= 10 && proj.speed >= 1 && prob(0.1))
+		var/obj/item/organ/brain/a_brain = locate() in get_bodypart(def_zone)
+		a_brain?.cure_trauma_type(resilience = TRAUMA_RESILIENCE_LOBOTOMY)
 
 	apply_effects(
 		stun = proj.stun,
@@ -174,6 +217,10 @@
 
 	if (proj.damage && armor_check < 100)
 		create_projectile_hit_effects(proj, def_zone, armor_check)
+
+	if(proj.fired_from)
+		SEND_SIGNAL(proj.fired_from, COMSIG_PROJECTILE_POST_HIT_LIVING, src, def_zone, armor_check)
+	SEND_SIGNAL(proj, COMSIG_PROJECTILE_SELF_POST_HIT_LIVING, src, def_zone, armor_check)
 
 /mob/living/proc/create_projectile_hit_effects(obj/projectile/proj, def_zone, blocked)
 	if (proj.damage_type != BRUTE)
@@ -207,9 +254,9 @@
 		return clamp(w_class * 8, 20, 100) // Multiply the item's weight class by 8, then clamp the value between 20 and 100
 	return 0 // plays no sound
 
-/mob/living/proc/set_combat_mode(new_mode, silent = TRUE)
+/mob/living/proc/set_combat_mode(new_mode, silent = TRUE, force = FALSE)
 
-	if(HAS_TRAIT(src, TRAIT_COMBAT_MODE_LOCK))
+	if(HAS_TRAIT(src, TRAIT_COMBAT_MODE_LOCK) && !force)
 		return
 
 	if(combat_mode == new_mode)
@@ -217,8 +264,7 @@
 	. = combat_mode
 	combat_mode = new_mode
 	SEND_SIGNAL(src, COMSIG_COMBAT_MODE_TOGGLED)
-	if(hud_used?.action_intent)
-		hud_used.action_intent.update_appearance()
+	hud_used?.screen_objects[HUD_MOB_INTENTS]?.update_appearance()
 	if(silent || !client?.prefs.read_preference(/datum/preference/toggle/sound_combatmode))
 		return
 	if(combat_mode)
@@ -237,8 +283,8 @@
 		else
 			playsound(loc, 'sound/items/weapons/genhit.ogg', 50, TRUE, -1) //Item sounds are handled in the item itself
 			if(!isvendor(AM) && !iscarbon(AM)) //Vendors have special interactions, while carbon mobs already generate visible messages!
-				visible_message(span_danger("[src] is hit by [AM]!"), \
-							span_userdanger("You're hit by [AM]!"))
+				visible_message(span_attack_other("[src] is hit by [AM]!"), \
+							span_attack_self("You're hit by [AM]!"))
 		log_combat(AM, src, "hit ")
 		return ..()
 
@@ -262,8 +308,10 @@
 		log_hit_combat(throwingdatum?.get_thrower(), thrown_item)
 		return ..()
 
-	visible_message(span_danger("[src] is hit by [thrown_item]!"),
-		span_userdanger("You're hit by [thrown_item]!"))
+	visible_message(
+		span_attack_other("[src] is hit by [thrown_item]!"),
+		span_attack_self("You're hit by [thrown_item]!"),
+	)
 	if(!thrown_item.throwforce)
 		log_hit_combat(throwingdatum?.get_thrower(), thrown_item)
 		return
@@ -301,16 +349,23 @@
 		return FALSE
 	INVOKE_ASYNC(item, TYPE_PROC_REF(/obj/item, attempt_pickup), src, TRUE)
 	if(get_active_held_item() == item) //if our attack_hand() picks up the item...
-		visible_message(span_warning("[src] catches [item]!"), \
-						span_userdanger("You catch [item] in mid-air!"))
+		visible_message(
+			span_notice("[src] catches [item]!"),
+			span_notice("You catch [item] in mid-air!"),
+		)
 		return TRUE
 
 ///Checks the requites for catching a throw item.
 /mob/living/proc/can_catch_item(skip_throw_mode_check = FALSE, try_offhand = FALSE)
 	if(HAS_TRAIT(src, TRAIT_HANDS_BLOCKED))
 		return FALSE
-	if(get_active_held_item() && (!try_offhand || get_inactive_held_item() || !swap_hand()))
-		return FALSE
+
+	if(get_active_held_item())
+		if(!try_offhand)
+			return FALSE
+		var/empty_held_indexes = get_empty_held_indexes()
+		if(!length(empty_held_indexes) || !swap_hand(pick(empty_held_indexes)))
+			return FALSE
 	return TRUE
 
 /mob/living/fire_act()
@@ -323,13 +378,13 @@
  */
 /mob/living/proc/grab(mob/living/target)
 	if(!istype(target))
-		return FALSE
+		return GRAB_SKIP
 	if(SEND_SIGNAL(src, COMSIG_LIVING_GRAB, target) & (COMPONENT_CANCEL_ATTACK_CHAIN|COMPONENT_SKIP_ATTACK))
-		return FALSE
+		return GRAB_FAILURE
 	if(target.check_block(src, 0, "[src]'s grab", UNARMED_ATTACK))
-		return FALSE
+		return GRAB_FAILURE
 	target.grabbedby(src)
-	return TRUE
+	return GRAB_SUCCESS
 
 /**
  * Called when this mob is grabbed by another mob.
@@ -473,7 +528,7 @@
 	if(.)
 		return TRUE
 
-	if(!combat_mode && HAS_TRAIT(src, TRAIT_READY_TO_OPERATE) && user.perform_surgery(src))
+	if(!user.combat_mode && HAS_TRAIT(src, TRAIT_READY_TO_OPERATE) && user.perform_surgery(src))
 		return TRUE
 
 	return FALSE
@@ -501,14 +556,28 @@
 	if (HAS_TRAIT(user, TRAIT_PERFECT_ATTACKER) || prob(75))
 		log_combat(user, src, "attacked")
 		playsound(loc, 'sound/items/weapons/bite.ogg', 50, TRUE, -1)
-		visible_message(span_danger("[user.name] bites [src]!"), \
-						span_userdanger("[user.name] bites you!"), span_hear("You hear a chomp!"), COMBAT_MESSAGE_RANGE, user)
-		to_chat(user, span_danger("You bite [src]!"))
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "You bite [src]!",
+			to_defender = "[user] bites you!",
+			to_blind_attacker = "You bite someone!",
+			to_blind_defender = "Someone bites you!",
+			to_viewers = "[user] bites [src]!",
+			to_blind_viewers = "You hear a chomp!",
+		)
 		return TRUE
 	else
-		visible_message(span_danger("[user.name]'s bite misses [src]!"), \
-						span_danger("You avoid [user.name]'s bite!"), span_hear("You hear the sound of jaws snapping shut!"), COMBAT_MESSAGE_RANGE, user)
-		to_chat(user, span_warning("Your bite misses [src]!"))
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "Your bite misses [src]!",
+			to_defender = "You avoid [user]'s bite!",
+			to_blind_attacker = "Your jaws clamp down on nothing!",
+			to_blind_defender = "You hear the sound of jaws snapping shut!",
+			to_viewers = "[user]'s bite misses [src]!",
+			to_blind_viewers = "You hear the sound of jaws snapping shut!",
+		)
 
 	return FALSE
 
@@ -524,15 +593,29 @@
 		L.do_attack_animation(src)
 		if(prob(90))
 			log_combat(L, src, "attacked")
-			visible_message(span_danger("[L.name] bites [src]!"), \
-							span_userdanger("[L.name] bites you!"), span_hear("You hear a chomp!"), COMBAT_MESSAGE_RANGE, L)
-			to_chat(L, span_danger("You bite [src]!"))
+			combat_message(
+				attacker = L,
+				defender = src,
+				to_attacker = "You bite [src]!",
+				to_defender = "[L] bites you!",
+				to_blind_attacker = "You bite someone!",
+				to_blind_defender = "Someone bites you!",
+				to_viewers = "[L] bites [src]!",
+				to_blind_viewers = "You hear a chomp!",
+			)
 			playsound(loc, 'sound/items/weapons/bite.ogg', 50, TRUE, -1)
 			return TRUE
 		else
-			visible_message(span_danger("[L.name]'s bite misses [src]!"), \
-							span_danger("You avoid [L.name]'s bite!"), span_hear("You hear the sound of jaws snapping shut!"), COMBAT_MESSAGE_RANGE, L)
-			to_chat(L, span_warning("Your bite misses [src]!"))
+			combat_message(
+				attacker = L,
+				defender = src,
+				to_attacker = "Your bite misses [src]!",
+				to_defender = "You avoid [L]'s bite!",
+				to_blind_attacker = "Your jaws clamp down on nothing!",
+				to_blind_defender = "You hear the sound of jaws snapping shut!",
+				to_viewers = "[L]'s bite misses [src]!",
+				to_blind_viewers = "You hear the sound of jaws snapping shut!",
+			)
 			return FALSE
 
 	visible_message(span_notice("[L.name] rubs its head against [src]."), \
@@ -582,10 +665,11 @@
 /mob/living/proc/electrocute_act(shock_damage, source, siemens_coeff = 1, flags = NONE)
 	if(SEND_SIGNAL(src, COMSIG_LIVING_ELECTROCUTE_ACT, shock_damage, source, siemens_coeff, flags) & COMPONENT_LIVING_BLOCK_SHOCK)
 		return FALSE
+	siemens_coeff *= GET_PHYSIOLOGY(src, PHYS_COEFF_ELEC_CONDUCTIVITY)
 	shock_damage *= siemens_coeff
 	if((flags & SHOCK_TESLA) && HAS_TRAIT(src, TRAIT_TESLA_SHOCKIMMUNE))
 		return FALSE
-	if(HAS_TRAIT(src, TRAIT_SHOCKIMMUNE))
+	if(!(flags & SHOCK_IGNORE_IMMUNITY) && HAS_TRAIT(src, TRAIT_SHOCKIMMUNE))
 		return FALSE
 	if(shock_damage < 1)
 		return FALSE
@@ -608,6 +692,7 @@
 	. = ..()
 	if(. & EMP_PROTECT_CONTENTS)
 		return
+	severity += get_emp_protection()
 	for(var/obj/inside in contents)
 		inside.emp_act(severity)
 
@@ -668,7 +753,7 @@
 	return TRUE
 
 //called when the mob receives a loud bang
-/mob/living/proc/soundbang_act(intensity = SOUNDBANG_NORMAL, stun_pwr = 20, damage_pwr = 5, deafen_pwr = 15, ignore_deafness = FALSE, send_sound = TRUE)
+/mob/living/proc/soundbang_act(intensity = SOUNDBANG_NORMAL, stun_pwr = 2 SECONDS, damage_pwr = 5, deafen_pwr = 1.5 SECONDS, ignore_deafness = FALSE, send_sound = TRUE)
 	var/protection = get_ear_protection(ignore_deafness)
 	if(protection >= intensity)
 		return FALSE
@@ -800,7 +885,7 @@
 			if(obj_content.flags_1 & ON_BORDER_1 && obj_content.dir == shove_dir && obj_content.density)
 				shove_flags |= SHOVE_DIRECTIONAL_BLOCKED
 				break
-		if(target_turf != target_shove_turf && !(shove_flags && SHOVE_DIRECTIONAL_BLOCKED)) //Make sure that we don't run the exact same check twice on the same tile
+		if(target_turf != target_shove_turf && !(shove_flags & SHOVE_DIRECTIONAL_BLOCKED)) //Make sure that we don't run the exact same check twice on the same tile
 			for(var/obj/obj_content in target_shove_turf)
 				if(obj_content.flags_1 & ON_BORDER_1 && obj_content.dir == REVERSE_DIR(shove_dir) && obj_content.density)
 					shove_flags |= SHOVE_DIRECTIONAL_BLOCKED
@@ -812,18 +897,35 @@
 			return
 		if((shove_flags & SHOVE_BLOCKED) && !(shove_flags & (SHOVE_KNOCKDOWN_BLOCKED|SHOVE_CAN_KICK_SIDE)))
 			var/knocked_down = target.Knockdown(SHOVE_KNOCKDOWN_SOLID, daze_amount = 3 SECONDS)
-			target.visible_message(span_danger("[name] shoves [target.name][knocked_down ? ", knocking [target.p_them()] down" : ""]!"),
-				span_userdanger("You[knocked_down ? "'re knocked down" : " resist falling down"] from a shove by [name]!"), span_hear("You hear aggressive shuffling [knocked_down ? "followed by a loud thud!" : ""]"), COMBAT_MESSAGE_RANGE, src)
-			to_chat(src, span_danger("You shove [target.name][knocked_down ? ", knocking [target.p_them()] down" : ""]!"))
+			combat_message(
+				attacker = src,
+				defender = target,
+				to_attacker = "You shove [target][knocked_down ? ", knocking [target.p_them()] down" : ""]!",
+				to_defender = "[src] shoves you[knocked_down ? ", knocking you down" : ""]!",
+				to_blind_attacker = "You shove someone[knocked_down ? ", knocking them down" : ""]!",
+				to_blind_defender = "Someone shoves you[knocked_down ? ", knocking you down" : ""]!",
+				to_viewers = "[src] shoves [target][knocked_down ? ", knocking [target.p_them()] down" : ""]!",
+				to_blind_viewers = "You hear aggressive shuffling[knocked_down ? " followed by a loud thud!" : ""]!",
+			)
 			log_combat(src, target, "shoved", "[knocked_down ? "knocking them down[weapon ? " with [weapon]" : ""]" : ""]")
+			if(ishuman(target))
+				var/mob/living/carbon/human/human_target = target
+				human_target.force_say()
 			return
 
 	if(shove_flags & SHOVE_CAN_KICK_SIDE) //KICK HIM IN THE NUTS
 		if(target.Paralyze(SHOVE_CHAIN_PARALYZE))
 			target.apply_status_effect(/datum/status_effect/no_side_kick)
-			target.visible_message(span_danger("[name] kicks [target.name] onto [target.p_their()] side!"),
-							span_userdanger("You're kicked onto your side by [name]!"), span_hear("You hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, src)
-			to_chat(src, span_danger("You kick [target.name] onto [target.p_their()] side!"))
+			combat_message(
+				attacker = src,
+				defender = target,
+				to_attacker = "You kick [target] onto [target.p_their()] side!",
+				to_defender = "[src] kicks you onto your side!",
+				to_blind_attacker = "You kick someone onto their side!",
+				to_blind_defender = "Someone kicks you onto your side!",
+				to_viewers = "[src] kicks [target] onto [target.p_their()] side!",
+				to_blind_viewers = "You hear aggressive shuffling followed by a loud thud!",
+			)
 			addtimer(CALLBACK(target, TYPE_PROC_REF(/mob/living, SetKnockdown), 0), SHOVE_CHAIN_PARALYZE)
 			log_combat(src, target, "kicks", "onto their side (paralyzing)")
 			return
@@ -833,12 +935,17 @@
 	//Take their lunch money
 	var/target_held_item = target.get_active_held_item()
 	var/append_message = weapon ? " with [weapon]" : ""
-	// If it's in our typecache, they're staggered and it exists, disarm. If they're knocked down, disarm too.
-	if(target_held_item && target.get_timed_status_effect_duration(/datum/status_effect/staggered) && is_type_in_typecache(target_held_item, GLOB.shove_disarming_types) || target_held_item && target.body_position == LYING_DOWN)
-		target.dropItemToGround(target_held_item)
+	// You can disarm certain items when stagged
+	var/special_disarmable = is_type_in_typecache(target_held_item, GLOB.shove_disarming_types) && !!target.has_status_effect(/datum/status_effect/staggered)
+	// You can disarm any item if they're lying on the ground
+	var/generic_disarmable = target.body_position == LYING_DOWN
+	if(!isnull(target_held_item) && (special_disarmable || generic_disarmable) && target.dropItemToGround(target_held_item))
 		append_message = "causing [target.p_them()] to drop [target_held_item]"
-		target.visible_message(span_danger("[target.name] drops \the [target_held_item]!"),
-			span_warning("You drop \the [target_held_item]!"), null, COMBAT_MESSAGE_RANGE)
+		target.visible_message(
+			span_grey("[target] drops [target_held_item]!"),
+			span_grey("You drop [target_held_item]!"),
+			vision_distance = COMBAT_MESSAGE_RANGE,
+		)
 
 	if(shove_flags & SHOVE_CAN_STAGGER)
 		target.adjust_staggered_up_to(STAGGERED_SLOWDOWN_LENGTH, 10 SECONDS)
@@ -862,9 +969,16 @@
 
 ///Send the chat feedback message for shoving
 /mob/living/proc/get_shoving_message(mob/living/shover, obj/item/weapon, shove_flags)
-	visible_message(span_danger("[shover] shoves [name][weapon ? " with [weapon]" : ""]!"),
-		span_userdanger("You're shoved by [shover][weapon ? " with [weapon]" : ""]!"), span_hear("You hear aggressive shuffling!"), COMBAT_MESSAGE_RANGE, shover)
-	to_chat(shover, span_danger("You shove [name][weapon ? " with [weapon]" : ""]!"))
+	combat_message(
+		attacker = shover,
+		defender = src,
+		to_attacker = "You shove [src][weapon ? " with your [weapon.name]" : ""]!",
+		to_defender = "[shover] shoves you[weapon ? " with [shover.p_their()] [weapon.name]" : ""]!",
+		to_blind_attacker = "You shove someone[weapon ? " with your [weapon.name]" : ""]!",
+		to_blind_defender = "Someone shoves you[weapon ? " with their [weapon.name]" : ""]!",
+		to_viewers = "[shover] shoves [src][weapon ? " with [shover.p_their()] [weapon.name]" : ""]!",
+		to_blind_viewers = "You hear aggressive shuffling!",
+	)
 
 /mob/living/proc/check_block(atom/hit_by, damage, attack_text = "the attack", attack_type = MELEE_ATTACK, armour_penetration = 0, damage_type = BRUTE)
 	if(SEND_SIGNAL(src, COMSIG_LIVING_CHECK_BLOCK, hit_by, damage, attack_text, attack_type, armour_penetration, damage_type) & SUCCESSFUL_BLOCK)
@@ -877,9 +991,10 @@
 		return FALSE
 	if(has_status_effect(/datum/status_effect/hallucination) || has_status_effect(/datum/status_effect/drugginess))
 		return TRUE
-	if(IsSleeping() || IsUnconscious())
+	if(IS_UNCONSCIOUS(src))
 		return TRUE
 	if(HAS_TRAIT(src, TRAIT_DUMB))
 		return TRUE
-	if(mob_mood && mob_mood.sanity < SANITY_UNSTABLE)
+	if(mob_mood?.sanity < SANITY_UNSTABLE)
 		return TRUE
+	return FALSE

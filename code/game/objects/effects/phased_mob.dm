@@ -35,6 +35,7 @@
 	SET_PLANE_EXPLICIT(position_indicator, ABOVE_LIGHTING_PLANE, src)
 	RegisterSignal(mob_jaunter, COMSIG_MOB_LOGIN, PROC_REF(show_client_image))
 	RegisterSignal(mob_jaunter, COMSIG_MOB_STATCHANGE, PROC_REF(on_stat_change))
+	RegisterSignal(mob_jaunter, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(set_position_indicator_plane))
 	mob_jaunter.reset_perspective(src)
 	show_client_image(mob_jaunter)
 
@@ -122,5 +123,9 @@
 /// Signal proc for [COMSIG_MOB_STATCHANGE], to throw us out of the jaunt if we lose consciousness.
 /obj/effect/dummy/phased_mob/proc/on_stat_change(mob/living/source, new_stat, old_stat)
 	SIGNAL_HANDLER
-	if(source == jaunter && source.stat != CONSCIOUS)
+	if(source == jaunter && IS_UNCONSCIOUS_OR_CRIT(source))
 		eject_jaunter()
+
+/obj/effect/dummy/phased_mob/proc/set_position_indicator_plane()
+	SIGNAL_HANDLER
+	SET_PLANE_EXPLICIT(position_indicator, ABOVE_LIGHTING_PLANE, src)

@@ -14,6 +14,8 @@
 	var/pixel_z_offset
 	/// Which way a loose hat is offset
 	var/head_angle = 1
+	/// If our attached hat was created via the toggle_attached_clothing component, this is a weakref to that
+	var/datum/weakref/hat_deployable
 
 /datum/component/hat_stabilizer/Initialize(use_worn_icon = FALSE, pixel_z_offset = 0, loose_hat = FALSE)
 	if(!ismovable(parent))
@@ -42,6 +44,8 @@
 	RegisterSignal(source, COMSIG_ITEM_GET_SEPARATE_WORN_OVERLAYS, PROC_REF(get_separate_worn_overlays))
 
 	RegisterSignal(source, COMSIG_QDELETING, PROC_REF(on_qdel))
+
+	RegisterSignal(source, COMSIG_ITEM_BLOCKING_DEPLOYABLE, PROC_REF(on_blocking_deployable))
 
 // Inherit the new values passed to the component
 /datum/component/hat_stabilizer/InheritComponent(datum/component/hat_stabilizer/new_comp, original, use_worn_icon, pixel_z_offset, loose_hat)
@@ -80,6 +84,11 @@
 /datum/component/hat_stabilizer/proc/on_drop(datum/source, mob/dropper)
 	SIGNAL_HANDLER
 	UnregisterSignal(dropper, list(COMSIG_MOB_SLIPPED, COMSIG_LIVING_SLAPPED, COMSIG_MOVABLE_POST_THROW, COMSIG_LIVING_THUD))
+	// I could probably handle this via signal in some way but this feels simpler
+	var/datum/component/toggle_attached_clothing/deployer = hat_deployable?.resolve()
+	if(!QDELETED(deployer))
+		deployer.remove_deployable()
+		hat_deployable = null
 
 /datum/component/hat_stabilizer/proc/throw_hat(mob/hatless)
 	SIGNAL_HANDLER
@@ -104,13 +113,13 @@
 	else
 		base_examine += span_notice("There's nothing placed on [parent]. Yet.")
 
-/datum/component/hat_stabilizer/proc/get_worn_overlays(atom/movable/source, list/overlays, mutable_appearance/standing, isinhands, icon_file)
+/datum/component/hat_stabilizer/proc/get_worn_overlays(atom/movable/source, list/overlays, mutable_appearance/standing, isinhands, icon_file, bodyshape = NONE)
 	SIGNAL_HANDLER
 	if(isinhands)
 		return
 	if(!attached_hat)
 		return
-	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(default_layer = ABOVE_BODY_FRONT_HEAD_LAYER - 0.1, default_icon_file = 'icons/mob/clothing/head/default.dmi')
+	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(default_layer = ABOVE_BODY_FRONT_HEAD_LAYER - 0.1, default_icon_file = 'icons/mob/clothing/head/default.dmi', bodyshape = bodyshape)
 	worn_overlay.appearance_flags |= RESET_COLOR
 	// loose hats are slightly angled
 	if(loose_hat)
@@ -121,13 +130,13 @@
 	worn_overlay.pixel_z = pixel_z_offset + attached_hat.worn_y_offset
 	overlays += worn_overlay
 
-/datum/component/hat_stabilizer/proc/get_separate_worn_overlays(atom/movable/source, list/overlays, mutable_appearance/standing, mutable_appearance/draw_target, isinhands, icon_file)
+/datum/component/hat_stabilizer/proc/get_separate_worn_overlays(atom/movable/source, list/overlays, mutable_appearance/standing, mutable_appearance/draw_target, isinhands, icon_file, bodyshape = NONE)
 	SIGNAL_HANDLER
 	if (isinhands)
 		return
 	if(!attached_hat)
 		return
-	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(default_layer = ABOVE_BODY_FRONT_HEAD_LAYER - 0.1, default_icon_file = 'icons/mob/clothing/head/default.dmi')
+	var/mutable_appearance/worn_overlay = attached_hat.build_worn_icon(default_layer = ABOVE_BODY_FRONT_HEAD_LAYER - 0.1, default_icon_file = 'icons/mob/clothing/head/default.dmi', bodyshape = bodyshape)
 	for (var/mutable_appearance/overlay in worn_overlay.overlays)
 		overlay.layer = -ABOVE_BODY_FRONT_HEAD_LAYER + 0.1
 	// loose hats are slightly angled
@@ -187,6 +196,7 @@
 	former_flags = apparel.flags_cover
 	former_visor_flags = apparel.visor_flags_cover
 	apparel.flags_cover |= attached_hat.flags_cover
+	apparel.hair_mask = attached_hat.hair_mask
 	apparel.update_appearance()
 
 	if (ismob(apparel.loc))
@@ -195,7 +205,7 @@
 
 /datum/component/hat_stabilizer/proc/on_hat_movement(obj/hat, mob/user)
 	SIGNAL_HANDLER
-	remove_hat(user)
+	remove_hat(ismob(user) ? user : null)
 
 /datum/component/hat_stabilizer/proc/on_secondary_attack_hand(datum/source, mob/user)
 	SIGNAL_HANDLER
@@ -208,8 +218,6 @@
 	else
 		movable_parent.balloon_alert_to_viewers("the hat falls to the floor!")
 
-/datum/component/hat_stabilizer/proc/on_retraction()
-
 /datum/component/hat_stabilizer/proc/remove_hat(mob/user)
 	if(QDELETED(attached_hat))
 		return
@@ -220,7 +228,12 @@
 	if (attached_hat.loc == parent)
 		attached_hat.forceMove(movable_parent.drop_location())
 
-	if(!isnull(user))
+	// I could probably handle this via signal in some way but this feels simpler
+	var/datum/component/toggle_attached_clothing/deployer = hat_deployable?.resolve()
+	if(!QDELETED(deployer))
+		deployer.remove_deployable()
+		hat_deployable = null
+	else if(!isnull(user))
 		. = user.put_in_active_hand(attached_hat)
 	else
 		movable_parent.balloon_alert_to_viewers("the hat falls to the floor!")
@@ -237,6 +250,7 @@
 		apparel.detach_clothing_traits(truehat.clothing_traits)
 	apparel.flags_cover = former_flags
 	apparel.visor_flags_cover = former_visor_flags
+	apparel.hair_mask = initial(apparel.hair_mask)
 	apparel.update_appearance()
 	attached_hat = null
 	if (ismob(apparel.loc))
@@ -257,3 +271,18 @@
 		return CONTEXTUAL_SCREENTIP_SET
 
 	return NONE
+
+/datum/component/hat_stabilizer/proc/on_blocking_deployable(obj/item/source, datum/component/toggle_attached_clothing/deployer, mob/living/wearer)
+	SIGNAL_HANDLER
+
+	if(!QDELETED(attached_hat) || loose_hat)
+		return NONE
+
+	var/obj/item/to_deploy = deployer.get_deployable()
+	if(QDELETED(to_deploy))
+		return NONE
+
+	attach_hat(to_deploy)
+	deployer.set_deployable()
+	hat_deployable = WEAKREF(deployer)
+	return DEPLOYMENT_HANDLED

@@ -197,7 +197,8 @@
 
 	SEND_SIGNAL(src, COMSIG_ORGAN_REMOVED, organ_owner)
 	SEND_SIGNAL(organ_owner, COMSIG_CARBON_LOSE_ORGAN, src, special)
-	ADD_TRAIT(src, TRAIT_USED_ORGAN, ORGAN_TRAIT)
+	if(organ_owner.mind)
+		ADD_TRAIT(src, TRAIT_ORGAN_USED_BY_PLAYER, ORGAN_TRAIT)
 
 	if(!special)
 		organ_owner.hud_used?.update_locked_slots()
@@ -263,6 +264,8 @@
 	limb.owner?.synchronize_bodytypes()
 	limb.owner?.synchronize_bodyshapes()
 
+	SEND_SIGNAL(src, COMSIG_ORGAN_BODYPART_REMOVED, limb)
+
 	if(!bodypart_overlay)
 		return
 
@@ -270,8 +273,6 @@
 
 	if(use_mob_sprite_as_obj_sprite)
 		update_appearance(UPDATE_OVERLAYS)
-
-	color = bodypart_overlay.draw_color // so a pink felinid doesn't drop a gray tail
 
 	if(greyscale_config)
 		get_greyscale_color_from_draw_color()
@@ -305,7 +306,7 @@
 /obj/item/organ/proc/on_surgical_removal(mob/living/user, obj/item/bodypart/limb, obj/item/tool)
 	SHOULD_CALL_PARENT(TRUE)
 	SEND_SIGNAL(src, COMSIG_ORGAN_SURGICALLY_REMOVED, user, limb.owner, limb.body_zone, tool)
-	RemoveElement(/datum/element/decal/blood, _color = limb.owner.get_bloodtype()?.get_color() || BLOOD_COLOR_RED)
+	RemoveElement(/datum/element/decal/blood, _color = get_organ_blood_color(limb) || BLOOD_COLOR_RED)
 
 /**
  * Proc that gets called when the organ is surgically inserted by someone. Seem familiar?
@@ -325,3 +326,13 @@
 		CRASH("[src]'s ([type]) swap_zone was called with invalid zone [target_zone]")
 	zone = target_zone
 	slot = valid_zones[zone]
+
+/obj/item/organ/proc/get_organ_blood_color(obj/item/bodypart/limb)
+	var/blood_color = owner?.get_bloodtype()?.get_color()
+	if (!limb)
+		return blood_color
+	if (!blood_color)
+		blood_color = limb.owner?.get_bloodtype()?.get_color()
+	if (!blood_color && length(limb.blood_dna_info))
+		blood_color = get_color_from_blood_list(limb.blood_dna_info)
+	return blood_color

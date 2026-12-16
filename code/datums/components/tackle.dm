@@ -107,7 +107,7 @@
 	RegisterSignal(user, COMSIG_MOVABLE_MOVED, PROC_REF(checkObstacle))
 	playsound(user, 'sound/items/weapons/thudswoosh.ogg', 40, TRUE, -1)
 
-	var/leap_word = isfelinid(user) || HAS_TRAIT(user, TRAIT_TACKLING_TAILED_POUNCE) ? "pounce" : "leap" //If cat, "pounce" instead of "leap".
+	var/leap_word = HAS_TRAIT(user, TRAIT_CATLIKE_INSTINCT) || HAS_TRAIT(user, TRAIT_TACKLING_TAILED_POUNCE) ? "pounce" : "leap" //If cat, "pounce" instead of "leap".
 	if(can_see(user, clicked_atom, 7))
 		user.visible_message(span_warning("[user] [leap_word]s at [clicked_atom]!"), span_danger("You [leap_word] at [clicked_atom]!"))
 	else
@@ -153,7 +153,7 @@
 		return
 
 	var/mob/living/carbon/target = hit
-	var/tackle_word = isfelinid(user) ? "pounce" : "tackle" //If cat, "pounce" instead of "tackle".
+	var/tackle_word = HAS_TRAIT(user, TRAIT_CATLIKE_INSTINCT) ? "pounce" : "tackle" //If cat, "pounce" instead of "tackle".
 
 	var/roll = rollTackle(target)
 	tackling = FALSE
@@ -181,8 +181,9 @@
 /datum/component/tackler/proc/do_grab(mob/living/carbon/tackler, mob/living/carbon/tackled, skip_to_state = GRAB_PASSIVE)
 	set waitfor = FALSE
 
-	if(!tackler.grab(tackled) || tackler.pulling != tackled)
+	if(tackler.grab(tackled) != GRAB_SUCCESS || tackler.pulling != tackled)
 		return
+
 	if(tackler.grab_state != skip_to_state)
 		tackler.setGrabState(skip_to_state)
 
@@ -448,7 +449,8 @@
 
 	if(HAS_TRAIT(sacker, TRAIT_TACKLING_WINGED_ATTACKER))
 		var/obj/item/organ/wings/moth/sacker_moth_wing = sacker.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS)
-		if(!sacker_moth_wing || sacker_moth_wing.burnt)
+		//Flight potion wings cannot burn off. Only the moth's natural fragile pair can cost us the bonus
+		if(isnull(sacker_moth_wing) || (istype(sacker_moth_wing) && sacker_moth_wing.burnt))
 			attack_mod -= 2
 	var/obj/item/organ/wings/sacker_wing = sacker.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS)
 	if(sacker_wing)
@@ -563,7 +565,7 @@
 
 		if(93 to 96)
 			user.visible_message(span_danger("[user] slams face-first into [hit] with a concerning squish, immediately going limp!"), span_userdanger("You slam face-first into [hit], and immediately lose consciousness!"))
-			user.apply_damage(30, BRUTE, spread_damage = TRUE)
+			user.apply_damage(30, BRUTE, damage_flags = DAMAGE_SPREAD)
 			user.apply_damage(30, STAMINA)
 			user.Unconscious(10 SECONDS)
 			user.gain_trauma_type(BRAIN_TRAUMA_MILD)
@@ -573,7 +575,7 @@
 
 		if(86 to 92)
 			user.visible_message(span_danger("[user] slams head-first into [hit], suffering major cranial trauma!"), span_userdanger("You slam head-first into [hit], and the world explodes around you!"))
-			user.apply_damage(30, BRUTE, spread_damage = TRUE)
+			user.apply_damage(30, BRUTE, damage_flags = DAMAGE_SPREAD)
 			user.apply_damage(30, STAMINA)
 			user.adjust_confusion(15 SECONDS)
 			if(prob(80))
@@ -585,7 +587,7 @@
 
 		if(68 to 85)
 			user.visible_message(span_danger("[user] slams hard into [hit], knocking [user.p_them()] senseless!"), span_userdanger("You slam hard into [hit], knocking yourself senseless!"))
-			user.apply_damage(10, BRUTE, spread_damage = TRUE)
+			user.apply_damage(10, BRUTE, damage_flags = DAMAGE_SPREAD)
 			user.apply_damage(30, STAMINA)
 			user.adjust_confusion(10 SECONDS)
 			user.Knockdown(3 SECONDS)
@@ -593,7 +595,7 @@
 
 		if(1 to 67)
 			user.visible_message(span_danger("[user] slams into [hit]!"), span_userdanger("You slam into [hit]!"))
-			user.apply_damage(10, BRUTE, spread_damage = TRUE)
+			user.apply_damage(10, BRUTE, damage_flags = DAMAGE_SPREAD)
 			user.apply_damage(20, STAMINA)
 			user.Knockdown(2 SECONDS)
 			shake_camera(user, 2, 2)
@@ -637,7 +639,7 @@
 /datum/component/tackler/proc/delayedSmash(obj/structure/window/windscreen_casualty)
 	if(windscreen_casualty)
 		windscreen_casualty.atom_destruction()
-		playsound(windscreen_casualty, SFX_SHATTER, 70, TRUE)
+		playsound(windscreen_casualty, /datum/sound_effect/shatter, 70, TRUE)
 
 ///Check to see if we hit a table, and if so, make a big mess!
 /datum/component/tackler/proc/checkObstacle(mob/living/carbon/owner)

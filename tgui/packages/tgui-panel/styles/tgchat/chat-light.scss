@@ -267,6 +267,16 @@ a:visited {
   background: yellow;
 }
 
+.Chat__highlight {
+  color: oklch(from var(--highlight-color) min(l, 0.45) c h);
+  background: oklch(from var(--highlight-color) min(l, 0.45) c h / 25%);
+}
+
+.ChatMessage--highlighted {
+  border-left-color: oklch(from var(--highlight-color) min(l, 0.45) c h);
+  background: oklch(from var(--highlight-color) min(l, 0.45) c h / 14%);
+}
+
 h1,
 h2,
 h3,
@@ -320,6 +330,7 @@ em {
 .emote,
 .infoplain,
 .oocplain,
+.tooltip_subtle,
 .warningplain {
 }
 
@@ -452,6 +463,32 @@ h2.alert {
   font-size: 90%;
 }
 
+.attack_blocked {
+  color: hsl(30, 100%, 45%);
+}
+
+.attack_blocked_major {
+  color: hsl(30, 100%, 45%);
+  font-weight: bold;
+  font-size: 125%;
+}
+
+.attack_other {
+  color: hsl(0, 100%, 50%);
+}
+
+.attack_self {
+  color: hsl(0, 100%, 50%);
+  font-weight: bold;
+  font-size: 125%;
+}
+
+.attack_self_major {
+  color: hsl(0, 100%, 50%);
+  font-weight: bold;
+  font-size: 150%;
+}
+
 .warning {
   color: hsl(0, 100%, 50%);
   font-style: italic;
@@ -575,11 +612,21 @@ h2.alert {
 }
 
 .green {
-  color: hsl(132.9, 100%, 50.6%);
+  color: hsl(132.8, 93.4%, 29.6%);
 }
 
 .grey {
   color: hsl(0, 0%, 51.4%);
+}
+
+.grey_small {
+  color: hsl(0, 0%, 51.4%);
+  font-size: 90%;
+}
+
+.grey_tiny {
+  color: hsl(0, 0%, 51.4%);
+  font-size: 85%;
 }
 
 .red {
@@ -912,6 +959,13 @@ h2.alert {
   font-size: 125%;
 }
 
+.policy {
+  text-align: center;
+  font-size: 125%;
+  color: hsl(276, 70%, 52%);
+  font-style: italic;
+}
+
 .abductor {
   color: hsl(300, 100%, 25.1%);
   font-style: italic;
@@ -949,6 +1003,16 @@ h2.alert {
 .upside_down {
   transform: rotate(180deg);
   display: inline-block;
+}
+
+.mansus {
+  color: #0b8000;
+  text-shadow: 0 0 6px #0b8000;
+}
+
+.cyan {
+  color: #95afac;
+  text-shadow: 0 0 6px #95afac;
 }
 
 .connectionClosed,
@@ -1041,7 +1105,7 @@ h2.alert {
 .separator::after {
   content: '';
   flex: 1;
-  border-bottom: 1px solid hsl(215.5, 39.3%, 11%);
+  border-bottom: 1px solid currentColor;
 }
 
 .separator:not(:empty)::before {

@@ -2,6 +2,7 @@
 /datum/antagonist/traitor/contractor_support
 	name = "Contractor Support Unit"
 	pref_flag = ROLE_CONTRACTOR_SUPPORT
+	admin_reassignable = FALSE
 	employer = "Contractor Support Unit"
 	show_in_roundend = FALSE
 	give_objectives = TRUE

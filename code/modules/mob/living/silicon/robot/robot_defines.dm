@@ -13,12 +13,11 @@
 	health = 100
 	bubble_icon = "robot"
 	designation = "Default" //used for displaying the prefix & getting the current model of cyborg
-	has_limbs = TRUE
 	hud_type = /datum/hud/robot
 	unique_name = TRUE
 	mouse_drop_zone = TRUE
 	held_items = list(null, null, null) //we use held_items for the module holding, because that makes sense to do!
-	default_hand_amount = 3
+	hands_per_handset = 3
 	examine_thats = "This is"
 
 	///Represents the cyborg's model (engineering, medical, etc.)
@@ -41,7 +40,7 @@
 	// Parts
 	var/custom_name = ""
 	var/braintype = "Cyborg"
-	var/obj/item/mmi/mmi = null
+	var/obj/item/brain_processor/mmi = null
 	///Used for deconstruction to remember what the borg was constructed out of.
 	var/obj/item/robot_suit/robot_suit = null
 	///If this is a path, this gets created as an object in Initialize.
@@ -64,34 +63,22 @@
 
 	// Overlay for borg eye lights
 	var/mutable_appearance/eye_lights
+
+	/// The condition of the Borg's eyes
+	var/eye_lights_enabled = TRUE
+
 	///Holds a reference to the timer taking care of blinking lights on dead cyborgs
 	var/eye_flash_timer = null
 	// Overlay for borg hat
 	var/mutable_appearance/hat_overlay
 
-
-	// Hud
-	var/atom/movable/screen/inv1 = null
-	var/atom/movable/screen/inv2 = null
-	var/atom/movable/screen/inv3 = null
-	var/atom/movable/screen/hands = null
-
-	///Lamp button reference
-	var/atom/movable/screen/robot/lamp/lampButton
-
-	///The reference to the built-in tablet that borgs carry.
-	var/atom/movable/screen/robot/modpc/interfaceButton
-
-	var/sight_mode = 0
 	hud_possible = list(ANTAG_HUD, DIAG_STAT_HUD, DIAG_HUD, DIAG_BATT_HUD, DIAG_TRACK_HUD)
 
-
-	// Modules (tool slots)
-	var/obj/item/module_active = null
+	/// If we're currently using our modules. Setting to FALSE will treat cyborgs as if they have empty hands.
+	VAR_PRIVATE/modules_activated = FALSE
 
 	///For checking which modules are disabled or not.
 	var/disabled_modules
-
 
 	// Status
 	var/mob/living/silicon/ai/connected_ai = null
@@ -116,7 +103,7 @@
 	///Whether the robot has no charge left.
 	var/low_power_mode = FALSE
 	///So they can initialize sparks whenever/N
-	var/datum/effect_system/spark_spread/spark_system
+	var/datum/effect_system/basic/spark_spread/spark_system
 	///Smoke particle type for brute damage
 	var/smoke_particles
 	///Spark particle type for burn damage
@@ -143,8 +130,12 @@
 	can_buckle = TRUE
 	buckle_lying = FALSE
 
-	/// the last health before updating - to check net change in health
-	var/previous_health
+	/// The last module
+	VAR_FINAL/tmp/last_working_module
+
+	/// How much damage the cyborg needs to take for each module to break
+	VAR_FINAL/tmp/health_per_module
+
 	/// Station alert datum for showing alerts UI
 	var/datum/station_alert/alert_control
 
@@ -160,7 +151,7 @@
 /mob/living/silicon/robot/model
 	var/set_model = /obj/item/robot_model
 
-/mob/living/silicon/robot/model/Initialize(mapload)
+/mob/living/silicon/robot/model/Initialize(mapload, datum/ai_laws/innate_laws, mob/living/silicon/master_ai, aisync, lawsync)
 	. = ..()
 	INVOKE_ASYNC(model, TYPE_PROC_REF(/obj/item/robot_model, transform_to), set_model, TRUE)
 
@@ -212,11 +203,13 @@
 	cell = /obj/item/stock_parts/power_store/cell/hyper
 	radio = /obj/item/radio/borg/syndicate
 
-/mob/living/silicon/robot/model/syndicate/Initialize(mapload)
-	laws = new /datum/ai_laws/syndicate_override()
-	laws.associate(src)
+/mob/living/silicon/robot/model/syndicate/Initialize(mapload, datum/ai_laws/innate_laws, mob/living/silicon/master_ai, aisync, lawsync)
+	aisync = FALSE
 	. = ..()
 	addtimer(CALLBACK(src, PROC_REF(show_playstyle)), 0.5 SECONDS)
+
+/mob/living/silicon/robot/model/syndicate/make_laws()
+	laws = new /datum/ai_laws/syndicate_override()
 
 /mob/living/silicon/robot/model/syndicate/create_modularInterface()
 	if(!modularInterface)

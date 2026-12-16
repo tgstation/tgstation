@@ -34,20 +34,26 @@
 	button_icon_state = "meson"
 
 /datum/action/cooldown/mob_cooldown/minedrone/toggle_meson_vision/Activate()
-	if(owner.sight & SEE_TURFS)
-		owner.clear_sight(SEE_TURFS)
+	var/had_trait = HAS_TRAIT_FROM(owner, TRAIT_MESON_VISION, ACTION_TRAIT)
+	if(!had_trait)
 		owner.lighting_cutoff_red += 5
 		owner.lighting_cutoff_green += 15
 		owner.lighting_cutoff_blue += 5
+		RegisterSignal(owner, COMSIG_LIVING_RESTORE_INITIAL_SIGHT, PROC_REF(on_initial_sight)) //order is important as update_sight() is called when the vision trait is added/removed
+		ADD_TRAIT(owner, TRAIT_MESON_VISION, ACTION_TRAIT)
 	else
-		owner.add_sight(SEE_TURFS)
 		owner.lighting_cutoff_red -= 5
 		owner.lighting_cutoff_green -= 15
 		owner.lighting_cutoff_blue -= 5
+		UnregisterSignal(owner, COMSIG_LIVING_RESTORE_INITIAL_SIGHT)
+		REMOVE_TRAIT(owner, TRAIT_MESON_VISION, ACTION_TRAIT)
 
-	owner.sync_lighting_plane_cutoff()
+	to_chat(owner, span_notice("You toggle your meson vision [had_trait ? "off" : "on"]."))
 
-	to_chat(owner, span_notice("You toggle your meson vision [(owner.sight & SEE_TURFS) ? "on" : "off"]."))
+///Add meson green shading to darker areas
+/datum/action/cooldown/mob_cooldown/minedrone/proc/on_initial_sight(mob/living/source)
+	SIGNAL_HANDLER
+	source.lighting_color_cutoffs = blend_cutoff_colors(source.lighting_color_cutoffs, list(5, 15, 5))
 
 /datum/action/cooldown/mob_cooldown/missile_launcher
 	name = "Launch Missile"
@@ -115,8 +121,7 @@
 	var/turf/my_turf = get_turf(owner)
 	if(isgroundlessturf(my_turf))
 		return FALSE
-	var/obj/effect/mine/minebot/my_mine = new(my_turf)
-	my_mine.ignore_list = owner.faction.Copy()
+	new /obj/item/mine/minebot(my_turf, TRUE, owner.get_faction())
 	playsound(my_turf, 'sound/items/weapons/armbomb.ogg', 20)
 	StartCooldown()
 	return TRUE
@@ -153,36 +158,36 @@
 
 /obj/effect/temp_visual/falling_rocket/proc/create_explosion()
 	playsound(src, 'sound/items/weapons/minebot_rocket.ogg', 100, FALSE)
-	var/datum/effect_system/fluid_spread/smoke/smoke = new
-	smoke.set_up(1, holder = src)
-	smoke.start()
+	do_smoke(1, src, loc)
 	for(var/mob/living/living_target in oview(explosion_radius, src))
 		if(living_target.incorporeal_move)
 			continue
 		living_target.apply_damage(explosion_damage)
 
-/obj/effect/mine/minebot
+/obj/item/mine/minebot
 	name = "Landmine"
 	///we dont detonate if any of these people step on us
-	var/list/ignore_list = list()
+	var/list/ignore_list
 	///the damage we apply to whoever steps on us
 	var/damage_to_apply = 50
 
-/obj/effect/mine/minebot/mineEffect(mob/living/victim)
+/obj/item/mine/minebot/Initialize(mapload, spawn_armed = FALSE, list/new_ignore_list)
+	. = ..()
+	src.ignore_list = new_ignore_list
+
+/obj/item/mine/minebot/mine_effect(mob/living/victim)
 	if(!istype(victim))
 		return
-	var/datum/effect_system/fluid_spread/smoke/smoke = new
-	smoke.set_up(0, holder = src)
-	smoke.start()
+	do_smoke(0, src, loc)
 	playsound(src, 'sound/effects/explosion/explosion3.ogg', 100)
 	victim.apply_damage(damage_to_apply)
 
-/obj/effect/mine/minebot/can_trigger(atom/movable/on_who)
+/obj/item/mine/minebot/can_trigger(atom/movable/on_who)
 	if(REF(on_who) in ignore_list)
 		return FALSE
 	if(!isliving(on_who))
 		return ..()
 	var/mob/living/stepped_mob = on_who
-	if(FACTION_NEUTRAL in stepped_mob.faction)
+	if(stepped_mob.has_faction(FACTION_NEUTRAL))
 		return FALSE
 	return ..()

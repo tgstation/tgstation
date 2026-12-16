@@ -12,8 +12,17 @@
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_NOBREATH), PROC_REF(on_nobreath_trait_gain))
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_LIVERLESS_METABOLISM), PROC_REF(on_liverless_metabolism_trait_gain))
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_VIRUSIMMUNE), PROC_REF(on_virusimmune_trait_gain))
-	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_TOXIMMUNE), PROC_REF(on_toximmune_trait_gain))
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_GENELESS), PROC_REF(on_geneless_trait_gain))
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_NO_SPLIT_PERSONALITY), PROC_REF(on_no_split_personality_trait_gain))
+
+	RegisterSignals(src, list(SIGNAL_ADDTRAIT(TRAIT_NO_OXYLOSS_PASSOUT), SIGNAL_REMOVETRAIT(TRAIT_NO_OXYLOSS_PASSOUT)), PROC_REF(check_passout))
+
+	RegisterSignals(src, list(
+		SIGNAL_ADDTRAIT(TRAIT_NOHARDCRIT),
+		SIGNAL_REMOVETRAIT(TRAIT_NOHARDCRIT),
+		SIGNAL_ADDTRAIT(TRAIT_NOSOFTCRIT),
+		SIGNAL_REMOVETRAIT(TRAIT_NOSOFTCRIT),
+	), PROC_REF(update_stat))
 
 /**
  * On gain of TRAIT_AGENDER
@@ -95,7 +104,7 @@
 /mob/living/carbon/proc/on_liverless_metabolism_trait_gain(datum/source)
 	SIGNAL_HANDLER
 
-	for(var/addiction_type in subtypesof(/datum/addiction))
+	for(var/addiction_type in GLOB.addictions)
 		mind?.remove_addiction_points(addiction_type, MAX_ADDICTION_POINTS) //Remove the addiction!
 
 	reagents.end_metabolization(keep_liverless = TRUE)
@@ -112,16 +121,6 @@
 		disease.cure(FALSE)
 
 /**
- * On gain of TRAIT_TOXIMMUNE
- *
- * This will clear all toxin damage on the mob.
- */
-/mob/living/carbon/proc/on_toximmune_trait_gain(datum/source)
-	SIGNAL_HANDLER
-
-	set_tox_loss(0, updating_health = TRUE, forced = TRUE)
-
-/**
  * On gain of TRAIT_GENELLESS
  *
  * This will clear all DNA mutations on on the mob.
@@ -130,3 +129,25 @@
 	SIGNAL_HANDLER
 
 	dna?.remove_all_mutations()
+
+/**
+ * On gain of TRAIT_NO_SPLIT_PERSONALITY
+ *
+ * This will make the mob lose the split personality trauma if they have it.
+ */
+/mob/living/carbon/proc/on_no_split_personality_trait_gain(datum/source)
+	SIGNAL_HANDLER
+
+	cure_trauma_type(/datum/brain_trauma/severe/split_personality, TRAUMA_LIMIT_ABSOLUTE)
+
+/mob/living/carbon/on_hearing_loss(datum/source)
+	. = ..()
+	breathing_loop.stop()
+
+/mob/living/carbon/on_stasis_trait_gain(datum/source)
+	. = ..()
+	update_bodypart_bleed_overlays()
+
+/mob/living/carbon/on_stasis_trait_loss(datum/source)
+	. = ..()
+	update_bodypart_bleed_overlays()

@@ -174,7 +174,7 @@
 /datum/uplink_item/spy_unique/katana
 	name = "Katana"
 	desc = "A really sharp Katana. Did I mention it's sharp?"
-	item = /obj/item/katana
+	item = /obj/item/storage/belt/sheath/katana
 	cost = /datum/uplink_item/dangerous/doublesword::cost // Puts it in the same pool as Desword
 	uplink_item_flags = SYNDIE_ILLEGAL_TECH | SYNDIE_TRIPS_CONTRABAND
 
@@ -242,3 +242,9 @@
 	desc = "A scroll teaching you the basics of the Spider Bite martial art."
 	item = /obj/item/book/granter/martial/spider_bite
 	cost = SPY_UPPER_COST_THRESHOLD // While SCarp is firmly in the upper threshold, Spider Bite can be in either middle or upper.
+
+/datum/uplink_item/spy_unique/landmine_plasma
+	name = /datum/uplink_item/explosives/landmine/plasma::name
+	desc = /datum/uplink_item/explosives/landmine/plasma::desc
+	cost = SPY_UPPER_COST_THRESHOLD - 1
+	item = /obj/item/mine/gas/plasma

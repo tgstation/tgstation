@@ -5,7 +5,7 @@
 
 /datum/unit_test/shapeshift_spell_validity/Run()
 
-	var/list/types_to_test = subtypesof(/datum/action/cooldown/spell/shapeshift)
+	var/list/types_to_test = valid_subtypesof(/datum/action/cooldown/spell/shapeshift)
 
 	for(var/spell_type in types_to_test)
 		var/datum/action/cooldown/spell/shapeshift/shift = new spell_type()
@@ -30,7 +30,7 @@
 	var/mob/living/carbon/human/dummy = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 	dummy.mind_initialize()
 
-	for(var/spell_type in subtypesof(/datum/action/cooldown/spell/shapeshift))
+	for(var/spell_type in valid_subtypesof(/datum/action/cooldown/spell/shapeshift))
 		// Test all shapeshifts as if they were on the mob's body
 		var/datum/action/cooldown/spell/shapeshift/bodybound_shift = new spell_type(dummy)
 		bodybound_shift.Grant(dummy)
@@ -66,7 +66,7 @@
 			([dummy] was located within [dummy.loc], which is a [dummy.loc?.type || "null"]).")
 
 	var/mob/living/shape = dummy.loc
-	if(!(shift in shape.actions))
+	if(!(shift in shape.actions) && shift.owner_has_control)
 		return TEST_FAIL("Shapeshift spell: [shift.name] failed to grant the spell to the dummy's shape.")
 
 	TRIGGER_RESET_COOLDOWN(shift)
@@ -111,7 +111,7 @@
 /datum/unit_test/shapeshift_health
 
 /datum/unit_test/shapeshift_health/Run()
-	for(var/spell_type in subtypesof(/datum/action/cooldown/spell/shapeshift))
+	for(var/spell_type in valid_subtypesof(/datum/action/cooldown/spell/shapeshift))
 		var/mob/living/carbon/human/dummy = allocate(/mob/living/carbon/human/consistent, run_loc_floor_bottom_left)
 		var/datum/action/cooldown/spell/shapeshift/shift_spell = new spell_type(dummy)
 		shift_spell.Grant(dummy)
@@ -125,7 +125,7 @@
 			shift_spell.Trigger()
 			TEST_ASSERT(istype(dummy.loc, shift_spell.shapeshift_type), "Failed to transform into [shift_spell.shapeshift_type]using [shift_spell.name].")
 			var/mob/living/shifted_mob = dummy.loc
-			shifted_mob.apply_damage(shifted_mob.maxHealth * EXPECTED_HEALTH_RATIO, BRUTE, forced = TRUE)
+			shifted_mob.apply_damage(shifted_mob.maxHealth * EXPECTED_HEALTH_RATIO, BRUTE, damage_flags = DAMAGE_FORCED|DAMAGE_NO_MULTIPLIERS)
 			TRIGGER_RESET_COOLDOWN(shift_spell)
 			TEST_ASSERT(!istype(dummy.loc, shift_spell.shapeshift_type), "Failed to unfransform from [shift_spell.shapeshift_type] using [shift_spell.name].")
 			TEST_ASSERT_EQUAL(dummy.get_total_damage(), dummy.maxHealth * EXPECTED_HEALTH_RATIO, "Failed to transfer damage from [shift_spell.shapeshift_type] to original form using [shift_spell.name].")

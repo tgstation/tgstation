@@ -43,13 +43,7 @@
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_STASIS), PROC_REF(on_stasis_trait_gain))
 	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_STASIS), PROC_REF(on_stasis_trait_loss))
 
-	RegisterSignals(src, list(
-		SIGNAL_ADDTRAIT(TRAIT_CRITICAL_CONDITION),
-		SIGNAL_REMOVETRAIT(TRAIT_CRITICAL_CONDITION),
-
-		SIGNAL_ADDTRAIT(TRAIT_NODEATH),
-		SIGNAL_REMOVETRAIT(TRAIT_NODEATH),
-	), PROC_REF(update_succumb_action))
+	RegisterSignals(src, list(SIGNAL_ADDTRAIT(TRAIT_NODEATH), SIGNAL_REMOVETRAIT(TRAIT_NODEATH)), PROC_REF(on_nodeath))
 
 	RegisterSignal(src, COMSIG_MOVETYPE_FLAG_ENABLED, PROC_REF(on_movement_type_flag_enabled))
 	RegisterSignal(src, COMSIG_MOVETYPE_FLAG_DISABLED, PROC_REF(on_movement_type_flag_disabled))
@@ -73,18 +67,67 @@
 	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_BASIC_HEALTH_HUD_VISIBLE), PROC_REF(add_to_basic_health_hud))
 	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_BASIC_HEALTH_HUD_VISIBLE), PROC_REF(remove_from_basic_health_hud))
 
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_APATHETIC), PROC_REF(on_apathetic_trait_gain))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_APATHETIC), PROC_REF(on_apathetic_trait_loss))
+
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_MIND_TEMPORARILY_GONE), PROC_REF(on_mind_temporarily_gone_trait_gain))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_MIND_TEMPORARILY_GONE), PROC_REF(on_mind_temporarily_gone_trait_loss))
+
+	RegisterSignals(src, list(
+		SIGNAL_ADDTRAIT(TRAIT_NIGHT_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_NIGHT_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_MESON_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_MESON_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_TRUE_NIGHT_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_TRUE_NIGHT_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_THERMAL_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_THERMAL_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_XRAY_VISION),
+		SIGNAL_REMOVETRAIT(TRAIT_XRAY_VISION),
+		SIGNAL_ADDTRAIT(TRAIT_ECHOLOCATOR),
+		SIGNAL_REMOVETRAIT(TRAIT_ECHOLOCATOR),
+	), PROC_REF(update_sight))
+
+	RegisterSignals(src, list(SIGNAL_ADDTRAIT(TRAIT_PASSTABLE), SIGNAL_REMOVETRAIT(TRAIT_PASSTABLE)), PROC_REF(on_passtable_trait_toggled))
+	RegisterSignals(src, list(SIGNAL_ADDTRAIT(TRAIT_PASSWINDOW), SIGNAL_REMOVETRAIT(TRAIT_PASSWINDOW)), PROC_REF(on_passwindow_trait_toggled))
+	// Species bodyparts may grant these traits before our handlers are registered. awesome!!
+	if(HAS_TRAIT(src, TRAIT_PASSTABLE))
+		pass_flags |= PASSTABLE
+	if(HAS_TRAIT(src, TRAIT_PASSWINDOW))
+		pass_flags |= PASSWINDOW
+
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_UNBOTHERED_BY_RADIATION), PROC_REF(now_unbothered_by_radiation))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_UNBOTHERED_BY_RADIATION), PROC_REF(now_bothered_by_radiation))
+
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_GODMODE), PROC_REF(on_godmode_gain))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_GODMODE), PROC_REF(on_godmode_loss))
+
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_RADIMMUNE), PROC_REF(on_radimmune_gain))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_RADIMMUNE), PROC_REF(on_radimmune_loss))
+
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_TOXIMMUNE), PROC_REF(on_toximmune_gain))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_TOXIMMUNE), PROC_REF(on_toximmune_loss))
+
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_TOXINLOVER), PROC_REF(on_toxlover_gain))
+	RegisterSignal(src, SIGNAL_REMOVETRAIT(TRAIT_TOXINLOVER), PROC_REF(on_toxlover_loss))
 
 /// Called when [TRAIT_KNOCKEDOUT] is added to the mob.
 /mob/living/proc/on_knockedout_trait_gain(datum/source)
 	SIGNAL_HANDLER
-	if(stat < UNCONSCIOUS)
-		set_stat(UNCONSCIOUS)
+
+	apply_status_effect(/datum/status_effect/knocked_out)
+
+	if(stat <= SOFT_CRIT) // going into hard crit gives a similar log
+		log_combat(src, src, "lost consciousness")
 
 /// Called when [TRAIT_KNOCKEDOUT] is removed from the mob.
 /mob/living/proc/on_knockedout_trait_loss(datum/source)
 	SIGNAL_HANDLER
-	if(stat <= UNCONSCIOUS)
-		update_stat()
+
+	remove_status_effect(/datum/status_effect/knocked_out)
+
+	if(stat <= SOFT_CRIT) // leaving hard crit gives a similar log
+		log_combat(src, src, "regained consciousness")
 
 /// Called when [TRAIT_DEATHCOMA] is added to the mob.
 /mob/living/proc/on_deathcoma_trait_gain(datum/source)
@@ -181,11 +224,13 @@
 	mobility_flags &= ~(MOBILITY_PULL)
 	if(pulling)
 		stop_pulling()
+	pull_force_change()
 
 /// Called when [TRAIT_PULL_BLOCKED] is removed from the mob.
 /mob/living/proc/on_pull_blocked_trait_loss(datum/source)
 	SIGNAL_HANDLER
 	mobility_flags |= MOBILITY_PULL
+	pull_force_change()
 
 
 /// Called when [TRAIT_INCAPACITATED] is added to the mob.
@@ -217,12 +262,20 @@
 /// Called when [TRAIT_STASIS] is added to the mob
 /mob/living/proc/on_stasis_trait_gain(datum/source)
 	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_TUMOR_SUPPRESSED, TRAIT_STASIS)
 	update_incapacitated()
 
 /// Called when [TRAIT_STASIS] is removed from the mob
 /mob/living/proc/on_stasis_trait_loss(datum/source)
 	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_TUMOR_SUPPRESSED, TRAIT_STASIS)
 	update_incapacitated()
+
+/// Called when [TRAIT_NODEATH] is added or removed from the mob
+/mob/living/proc/on_nodeath()
+	SIGNAL_HANDLER
+	update_succumb_action()
+	update_stat()
 
 /**
  * Called when traits that alter succumbing are added/removed.
@@ -230,7 +283,6 @@
  * Will show or hide the succumb alert prompt.
  */
 /mob/living/proc/update_succumb_action()
-	SIGNAL_HANDLER
 	if (CAN_SUCCUMB(src) || HAS_TRAIT(src, TRAIT_SUCCUMB_OVERRIDE))
 		throw_alert(ALERT_SUCCUMB, /atom/movable/screen/alert/succumb)
 	else
@@ -313,3 +365,93 @@
 	SIGNAL_HANDLER
 	var/datum/atom_hud/data/human/medical/basic/hud = GLOB.huds[DATA_HUD_MEDICAL_BASIC]
 	hud.remove_atom_from_hud(src)
+
+/// Called when [TRAIT_APATHETIC] is added to the mob.
+/mob/living/proc/on_apathetic_trait_gain(datum/source)
+	SIGNAL_HANDLER
+	mob_mood?.update_mood()
+	mob_mood?.set_sanity(SANITY_NEUTRAL)
+
+/// Called when [TRAIT_APATHETIC] is removed from the mob.
+/mob/living/proc/on_apathetic_trait_loss(datum/source)
+	SIGNAL_HANDLER
+	mob_mood?.update_mood()
+
+/// Called when [TRAIT_MIND_TEMPORARILY_GONE] is added to the mob.
+/mob/living/proc/on_mind_temporarily_gone_trait_gain(datum/source)
+	SIGNAL_HANDLER
+	med_hud_set_status()
+
+/// Called when [TRAIT_MIND_TEMPORARILY_GONE] is removed from the mob.
+/mob/living/proc/on_mind_temporarily_gone_trait_loss(datum/source)
+	SIGNAL_HANDLER
+	med_hud_set_status()
+
+/// Called when [TRAIT_PASSTABLE] is added/removed to/from the mob.
+/mob/living/proc/on_passtable_trait_toggled(datum/source)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(src, TRAIT_PASSTABLE))
+		pass_flags |= PASSTABLE
+	else
+		pass_flags &= ~PASSTABLE
+
+/// Called when [TRAIT_PASSWINDOW] is added/removed to/from the mob.
+/mob/living/proc/on_passwindow_trait_toggled(datum/source)
+	SIGNAL_HANDLER
+	if(HAS_TRAIT(src, TRAIT_PASSWINDOW))
+		pass_flags |= PASSWINDOW
+	else
+		pass_flags &= ~PASSWINDOW
+
+/// Called when the mob gains [TRAIT_UNBOTHERED_BY_RADIATION]
+/mob/living/proc/now_unbothered_by_radiation(datum/source)
+	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_NO_RADIATION_EFFECTS, TRAIT_UNBOTHERED_BY_RADIATION)
+	ADD_TRAIT(src, TRAIT_ONLY_DIRECT_IRRADIATION_REMOVAL, TRAIT_UNBOTHERED_BY_RADIATION)
+
+/// Called when the mob loses [TRAIT_UNBOTHERED_BY_RADIATION]
+/mob/living/proc/now_bothered_by_radiation(datum/source)
+	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_NO_RADIATION_EFFECTS, TRAIT_UNBOTHERED_BY_RADIATION)
+	REMOVE_TRAIT(src, TRAIT_ONLY_DIRECT_IRRADIATION_REMOVAL, TRAIT_UNBOTHERED_BY_RADIATION)
+
+/// Called when the mob gains [TRAIT_GODMODE]
+/mob/living/proc/on_godmode_gain(datum/source)
+	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_NO_RADIATION_EFFECTS, TRAIT_GODMODE)
+
+/// Called when the mob loses [TRAIT_GODMODE]
+/mob/living/proc/on_godmode_loss(datum/source)
+	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_NO_RADIATION_EFFECTS, TRAIT_GODMODE)
+
+/// Called when the mob gains [TRAIT_RADIMMUNE]
+/mob/living/proc/on_radimmune_gain(datum/source)
+	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_NO_RADIATION_EFFECTS, TRAIT_RADIMMUNE)
+
+/// Called when the mob loses [TRAIT_RADIMMUNE]
+/mob/living/proc/on_radimmune_loss(datum/source)
+	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_NO_RADIATION_EFFECTS, TRAIT_RADIMMUNE)
+
+/// Called when the mob gains [TRAIT_TOXIMMUNE]
+/mob/living/proc/on_toximmune_gain(datum/source)
+	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_ONLY_DIRECT_IRRADIATION_REMOVAL, TRAIT_TOXIMMUNE)
+	set_tox_loss(0, updating_health = TRUE, forced = TRUE)
+
+/// Called when the mob loses [TRAIT_TOXIMMUNE]
+/mob/living/proc/on_toximmune_loss(datum/source)
+	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_ONLY_DIRECT_IRRADIATION_REMOVAL, TRAIT_TOXIMMUNE)
+
+/// Called when the mob gains [TRAIT_TOXINLOVER]
+/mob/living/proc/on_toxlover_gain(datum/source)
+	SIGNAL_HANDLER
+	ADD_TRAIT(src, TRAIT_ONLY_DIRECT_IRRADIATION_REMOVAL, TRAIT_TOXINLOVER)
+
+/// Called when the mob loses [TRAIT_TOXINLOVER]
+/mob/living/proc/on_toxlover_loss(datum/source)
+	SIGNAL_HANDLER
+	REMOVE_TRAIT(src, TRAIT_ONLY_DIRECT_IRRADIATION_REMOVAL, TRAIT_TOXINLOVER)

@@ -194,7 +194,6 @@
 
 /datum/deathmatch_modifier/xray/apply(mob/living/carbon/player, datum/deathmatch_lobby/lobby)
 	ADD_TRAIT(player, TRAIT_XRAY_VISION, DEATHMATCH_TRAIT)
-	player.update_sight()
 
 /datum/deathmatch_modifier/thermal
 	name = "Thermal Vision"
@@ -203,7 +202,6 @@
 
 /datum/deathmatch_modifier/thermal/apply(mob/living/carbon/player, datum/deathmatch_lobby/lobby)
 	ADD_TRAIT(player, TRAIT_THERMAL_VISION, DEATHMATCH_TRAIT)
-	player.update_sight()
 
 /datum/deathmatch_modifier/regen
 	name = "Health Regen"
@@ -253,13 +251,6 @@
 	SIGNAL_HANDLER
 	bonus_spread_values[MIN_BONUS_SPREAD_INDEX] += 10
 	bonus_spread_values[MAX_BONUS_SPREAD_INDEX] += 35
-
-/datum/deathmatch_modifier/four_hands
-	name = "Four Hands"
-	description = "When one pair isn't enough..."
-
-/datum/deathmatch_modifier/four_hands/apply(mob/living/carbon/player, datum/deathmatch_lobby/lobby)
-	player.change_number_of_hands(4)
 
 /datum/deathmatch_modifier/paraplegic
 	name = "Paraplegic"
@@ -473,12 +464,11 @@
 	description = "Oh, it seems you've trotted on a mine!"
 
 /datum/deathmatch_modifier/minefield/on_start_game(datum/deathmatch_lobby/lobby)
-	var/list/mines = subtypesof(/obj/effect/mine)
-	mines -= list(
-		/obj/effect/mine/explosive, //too lethal.
-		/obj/effect/mine/kickmine, //will kick the client, lol
-		/obj/effect/mine/gas, //Just spawns oxygen.
-		/obj/effect/mine/gas/n2o, //no sleeping please.
+	var/list/mines = valid_subtypesof(/obj/item/mine) - list(
+		/obj/item/mine/explosive, //too lethal.
+		/obj/item/mine/kickmine, //will kick the client, lol
+		/obj/item/mine/gas, //Just spawns oxygen.
+		/obj/item/mine/gas/n2o, //no sleeping please.
 	)
 
 	///1 every 11 turfs, but it will actually spawn fewer mines since groundless and closed turfs are skipped.
@@ -494,7 +484,7 @@
 		if(locate(/obj/machinery/conveyor) in target_turf.contents)
 			continue
 		var/mine_path = pick(mines)
-		new mine_path (target_turf)
+		new mine_path(target_turf, TRUE)
 
 /datum/deathmatch_modifier/random
 	name = "Random Modifiers"
@@ -528,9 +518,8 @@
 	///Pick global modifiers at random.
 	for(var/iteration in 1 to rand(3, 5))
 		var/datum/deathmatch_modifier/modifier = GLOB.deathmatch_game.modifiers[pick_n_take(modifiers_pool)]
-		modifier.on_select(lobby)
+		lobby.select_modifier(modifier)
 		modifier.on_start_game(lobby)
-		lobby += modifier.type
 		modifiers_pool -= modifier.blacklisted_modifiers
 		if(!length(modifiers_pool))
 			return

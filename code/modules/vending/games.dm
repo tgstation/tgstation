@@ -87,6 +87,8 @@
 				/obj/item/camera_film = 5,
 				/obj/item/cardpack/resin = 20, //Both card packs have had their count raised to 20 from 10 until card persistence is implemented.
 				/obj/item/cardpack/series_one = 20,
+				/obj/item/tcg_precondeck/command = 2,
+				/obj/item/tcg_precondeck/crew = 2,
 				/obj/item/dyespray = 3,
 				/obj/item/hourglass = 2,
 				/obj/item/instrument/piano_synth/headphones = 4,
@@ -95,6 +97,17 @@
 				/obj/item/storage/dice = 10,
 			),
 		),
+		list(
+			"name" = "pillow weapons",
+			"icon" = "bed",
+			"products" = list(
+				/obj/item/shield/mattress = 5,
+				/obj/item/spear/pillow = 4,
+				/obj/item/spear/pillow = 10,
+				/obj/item/pillow/clown = 2,
+				/obj/item/pillow/mime = 2,
+			)
+		)
 	)
 	contraband = list(
 		/obj/item/dice/fudge = 9,
@@ -110,6 +123,7 @@
 		/obj/item/clothing/shoes/wheelys/rollerskates= 3,
 		/obj/item/melee/skateboard/pro = 3,
 		/obj/item/melee/skateboard/hoverboard = 1,
+		/obj/item/music_tape/robocop = 1,
 	)
 	refill_canister = /obj/item/vending_refill/games
 	default_price = PAYCHECK_CREW

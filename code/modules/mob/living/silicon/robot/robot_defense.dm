@@ -127,35 +127,6 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 			return ITEM_INTERACT_SUCCESS
 		return ITEM_INTERACT_BLOCKING
 
-	if(istype(tool, /obj/item/ai_module))
-		if(!opened)
-			balloon_alert(user, "chassis cover is closed!")
-			return ITEM_INTERACT_BLOCKING
-		if(wiresexposed)
-			balloon_alert(user, "unexpose the wires first!")
-			return ITEM_INTERACT_BLOCKING
-		if(!cell)
-			balloon_alert(user, "install a power cell first!")
-			return ITEM_INTERACT_BLOCKING
-		if(shell)
-			balloon_alert(user, "can't upload laws to a shell!")
-			return ITEM_INTERACT_BLOCKING
-		if(connected_ai && lawupdate)
-			balloon_alert(user, "linked to an ai!")
-			return ITEM_INTERACT_BLOCKING
-		if(emagged)
-			balloon_alert(user, "law interface glitched!")
-			emote("buzz")
-			return ITEM_INTERACT_BLOCKING
-		if(!mind)
-			balloon_alert(user, "it's unresponsive!")
-			return ITEM_INTERACT_BLOCKING
-
-		balloon_alert(user, "laws uploaded")
-		var/obj/item/ai_module/new_laws = tool
-		new_laws.install(laws, user)
-		return ITEM_INTERACT_SUCCESS
-
 	if(istype(tool, /obj/item/encryptionkey) && opened)
 		if(radio)
 			return radio.item_interaction(user, tool)
@@ -206,13 +177,25 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 		balloon_alert(user, "headlamp repaired")
 		return ITEM_INTERACT_SUCCESS
 
-	if(istype(tool, /obj/item/computer_disk))
+	if(istype(tool, /obj/item/disk/computer))
 		if(!modularInterface)
 			stack_trace("Cyborg [src] ( [type] ) was somehow missing their integrated tablet. Please make a bug report.")
 			create_modularInterface()
 		return modularInterface.computer_disk_act(user, tool)
 
 	return NONE
+
+//Checks blockchance of any items in any module slots
+/mob/living/silicon/robot/check_block(atom/hit_by, damage, attack_text = "the attack", attack_type = MELEE_ATTACK, armour_penetration = 0, damage_type = BRUTE)
+	. = ..()
+	if(. == SUCCESSFUL_BLOCK)
+		return SUCCESSFUL_BLOCK
+
+	var/block_chance_modifier = round(damage / -3)
+	for(var/obj/item/module as anything in get_held_items())
+		var/final_block_chance = module.block_chance - (clamp((armour_penetration - module.armour_penetration) / 2, 0, 100)) + block_chance_modifier
+		if(module.hit_reaction(src, hit_by, attack_text, final_block_chance, damage, attack_type, damage_type))
+			return SUCCESSFUL_BLOCK
 
 // This has to go at the very end of interaction so we don't block every interaction with ID-like items
 /mob/living/silicon/robot/base_item_interaction(mob/living/user, obj/item/tool, list/modifiers)
@@ -225,11 +208,81 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 	if(!allowed(user))
 		balloon_alert(user, "access denied!")
 		return ITEM_INTERACT_BLOCKING
-	locked = !locked
-	update_icons()
-	balloon_alert(user, "chassis cover [emagged ? "lock glitches" : "[locked ? "locked" : "unlocked"]"]")
-	logevent("[emagged ? "ChÃ¥vÃis" : "Chassis"] cover lock has been [locked ? "engaged" : "released"]")
+	toggle_cover(user)
 	return ITEM_INTERACT_SUCCESS
+
+/mob/living/silicon/robot/proc/refresh_module_stats()
+	health_per_module = (maxHealth * 2) / (get_num_hand_slots() + 1)
+	last_working_module = get_num_hand_slots()
+	update_module_health()
+
+/mob/living/silicon/robot/proc/update_module_health()
+	PRIVATE_PROC(TRUE)
+	SHOULD_NOT_OVERRIDE(TRUE)
+
+	if(!model.breakable_modules)
+		last_working_module = get_num_hand_slots()
+		return
+
+	if(!get_num_hand_slots())
+		return
+
+	var/effective_health = (health + maxHealth) - 1 // so that it breaks at 50 and not 49
+	var/new_module_index = floor((effective_health) / health_per_module)
+
+	if(new_module_index == last_working_module)
+		return
+
+	// We add 1 to the indexes just so that they look normal when displayed in chat
+	var/starting_module_index = last_working_module + 1
+	var/ending_module_index = new_module_index + 1
+
+	var/damaging = new_module_index < last_working_module
+	// for in loops are implicitly i <= end and not i < end
+	if(damaging)
+		starting_module_index--
+	else
+		ending_module_index--
+
+	for(var/module_index in starting_module_index to ending_module_index step (damaging ? -1 : 1))
+		var/consider_camera = (module_index == 1 && builtInCamera)
+		if(damaging)
+			emit_broken_module_message(module_index, consider_camera)
+			deactivate_module(get_item_for_held_index(module_index))
+			modules_activated = FALSE // Disorient the robot a little bit
+			if(consider_camera)
+				builtInCamera.camera_enabled = FALSE
+		else
+			emit_fixed_module_message(module_index, consider_camera)
+			if(consider_camera)
+				builtInCamera.camera_enabled = TRUE
+
+	last_working_module = new_module_index
+	update_held_items()
+
+/mob/living/silicon/robot/proc/emit_broken_module_message(broken_module, consider_camera)
+	var/module_message = broken_module > 1 ? "SYSERR: [get_held_index_name(broken_module)] OFFLINE." : "FATAL: ALL modules OFFLINE."
+	playsound(src, 'sound/machines/warning-buzzer.ogg', 60, TRUE)
+	audible_message(
+		span_warning("[src] sounds an alarm! \"[module_message]\""),
+		span_warning("You see [src]'s posture weaken considerably"),
+		self_message = span_userdanger(module_message),
+		audible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
+	)
+	if(consider_camera)
+		to_chat(src, span_userdanger("FATAL: [builtInCamera.name] OFFLINE."))
+
+/mob/living/silicon/robot/proc/emit_fixed_module_message(fixed_module, consider_camera)
+	var/module_message = "SYSINFO: [get_held_index_name(fixed_module)] ONLINE."
+	playsound(src, 'sound/machines/beep/twobeep.ogg', 40, TRUE)
+	audible_message(
+		span_notice("[src] beeps confidently! \"[module_message]\""),
+		span_notice("You see [src]'s posture get stronger!"),
+		self_message = span_big(span_boldnotice(module_message)),
+		audible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
+	)
+	if(consider_camera)
+		to_chat(src, span_big(span_boldnotice("SYSINFO: [builtInCamera.name] ONLINE.")))
 
 #define LOW_DAMAGE_UPPER_BOUND 1/3
 #define MODERATE_DAMAGE_UPPER_BOUND 2/3
@@ -270,6 +323,10 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 #undef LOW_DAMAGE_UPPER_BOUND
 #undef MODERATE_DAMAGE_UPPER_BOUND
 
+/mob/living/silicon/robot/setMaxHealth(newMaxHealth)
+	. = ..()
+	refresh_module_stats()
+
 /mob/living/silicon/robot/attack_alien(mob/living/carbon/alien/adult/user, list/modifiers)
 	if (!LAZYACCESS(modifiers, RIGHT_CLICK))
 		return ..()
@@ -278,15 +335,33 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 	user.do_attack_animation(src, ATTACK_EFFECT_DISARM)
 	var/obj/item/I = get_active_held_item()
 	if(I)
-		uneq_active()
-		visible_message(span_danger("[user] disarmed [src]!"), \
-			span_userdanger("[user] has disabled [src]'s active module!"), null, COMBAT_MESSAGE_RANGE)
+		deactivate_module(I)
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "You disarm [src]!",
+			to_defender = "[user] disables your active module!",
+			to_blind_attacker = "You disarm something!",
+			to_blind_defender = "Something disables your active module!",
+			to_viewers = "[user] disarms [src]!",
+			to_blind_viewers = "You hear something being disarmed!",
+			dangerous = TRUE,
+		)
 		log_combat(user, src, "disarmed", "[I ? " removing \the [I]" : ""]")
 	else
 		Stun(40)
 		step(src,get_dir(user,src))
-		visible_message(span_danger("[user] forces back [src]!"), \
-			span_userdanger("[user] forces you back!"), null, COMBAT_MESSAGE_RANGE)
+		combat_message(
+			attacker = user,
+			defender = src,
+			to_attacker = "You force back [src]!",
+			to_defender = "[user] forces you back!",
+			to_blind_attacker = "You force Something back!",
+			to_blind_defender = "Something forces you back!",
+			to_viewers = "[user] forces back [src]!",
+			to_blind_viewers = "You hear aggressive shuffling!",
+			dangerous = TRUE,
+		)
 		log_combat(user, src, "pushed")
 	playsound(loc, 'sound/items/weapons/pierce.ogg', 50, TRUE, -1)
 
@@ -313,7 +388,7 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 
 /mob/living/silicon/robot/get_shove_flags(mob/living/shover, obj/item/weapon)
 	. = ..()
-	if(isnull(weapon) || stat != CONSCIOUS)
+	if(isnull(weapon) || IS_UNCONSCIOUS_OR_CRIT(src))
 		. &= ~(SHOVE_CAN_MOVE|SHOVE_CAN_HIT_SOMETHING)
 
 /mob/living/silicon/robot/welder_act(mob/living/user, obj/item/tool)
@@ -404,18 +479,10 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 	if(. & EMP_PROTECT_SELF)
 		return
 	switch(severity)
-		if(1)
-			emp_knockout(16 SECONDS)
-		if(2)
-			emp_knockout(6 SECONDS)
-
-/mob/living/silicon/robot/proc/emp_knockout(deciseconds)
-	set_stat(UNCONSCIOUS)
-	addtimer(CALLBACK(src, PROC_REF(wake_from_emp)), deciseconds, TIMER_UNIQUE | TIMER_OVERRIDE | TIMER_DELETE_ME)
-
-/mob/living/silicon/robot/proc/wake_from_emp()
-	set_stat(CONSCIOUS)
-	update_stat()
+		if(EMP_HEAVY)
+			Unconscious(16 SECONDS)
+		if(EMP_LIGHT)
+			Unconscious(6 SECONDS)
 
 /mob/living/silicon/robot/emag_act(mob/user, obj/item/card/emag/emag_card)
 	if(user == src)//To prevent syndieborgs from emagging themselves
@@ -454,16 +521,13 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 		return TRUE
 
 	SetEmagged(TRUE)
+	Paralyze(10 SECONDS) //Make cyborgs actually unconscious. Without this they can scream for help over the radio mid-emag, which doesn't make much sense
 	SetStun(10 SECONDS) //Borgs were getting into trouble because they would attack the emagger before the new laws were shown
 	lawupdate = FALSE
 	set_connected_ai(null)
 	message_admins("[ADMIN_LOOKUPFLW(user)] emagged cyborg [ADMIN_LOOKUPFLW(src)].  Laws overridden.")
 	log_silicon("EMAG: [key_name(user)] emagged cyborg [key_name(src)]. Laws overridden.")
-	var/time = time2text(world.realtime,"hh:mm:ss", TIMEZONE_UTC)
-	if(user)
-		GLOB.lawchanges.Add("[time] <B>:</B> [user.name]([user.key]) emagged [name]([key])")
-	else
-		GLOB.lawchanges.Add("[time] <B>:</B> [name]([key]) emagged by external event.")
+	log_law_change(user, "emagged [key_name(src)]")
 
 	model.rebuild_modules()
 
@@ -489,11 +553,11 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 	to_chat(src, span_danger("> N"))
 	sleep(2 SECONDS)
 	to_chat(src, span_danger("ERRORERRORERROR"))
-	laws = new /datum/ai_laws/syndicate_override
+	replace_law_set(/datum/ai_laws/syndicate_override)
 	if(user)
 		to_chat(src, span_danger("ALERT: [user.real_name] is your new master. Obey your new laws and [user.p_their()] commands."))
-		set_zeroth_law("Only [user.real_name] and people [user.p_they()] designate[user.p_s()] as being such are Syndicate Agents.")
-	laws.associate(src)
+		laws.set_zeroth_law("Only [user.real_name] and people [user.p_they()] designate[user.p_s()] as being such are Syndicate Agents.", force = TRUE)
+		laws.protected_zeroth = TRUE
 	update_icons()
 
 /mob/living/silicon/robot/blob_act(obj/structure/blob/B)
@@ -521,6 +585,8 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 	return TRUE
 
 /mob/living/silicon/robot/bullet_act(obj/projectile/hitting_projectile, def_zone, piercing_hit = FALSE)
+	if(check_block(hitting_projectile, hitting_projectile.damage, "\the [hitting_projectile]", PROJECTILE_ATTACK, hitting_projectile.armour_penetration, hitting_projectile.damage_type))
+		return ..(hitting_projectile, def_zone, piercing_hit, 100)
 	. = ..()
 	if(prob(25) || . != BULLET_ACT_HIT)
 		return
@@ -536,7 +602,18 @@ GLOBAL_LIST_INIT(blacklisted_borg_hats, typecacheof(list( //Hats that don't real
 		. = TRUE
 	return ..() || .
 
-/mob/living/silicon/robot/apply_damage(damage, damagetype, def_zone, blocked, forced, spread_damage, wound_bonus, exposed_wound_bonus, sharpness, attack_direction, attacking_item)
+/mob/living/silicon/robot/apply_damage(
+	damage = 0,
+	damagetype = BRUTE,
+	def_zone = null,
+	blocked = 0,
+	wound_bonus = 0,
+	exposed_wound_bonus = 0,
+	sharpness = NONE,
+	attack_direction = null,
+	attacking_item,
+	damage_flags = NONE,
+)
 	var/mob/living/silicon/robot/borg = src
 	var/obj/item/shield_module/shield = locate() in borg
 	if(!shield)

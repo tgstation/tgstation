@@ -39,6 +39,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 	//Antag panel properties
 	///This will hide adding this antag type in antag panel, use only for internal subtypes that shouldn't be added directly but still show if possessed by mind
 	var/show_in_antagpanel = TRUE
+	///Shows a "Reassign" link in antag panel. Probably turn this on for crew antags, and off for ghost antags
+	var/admin_reassignable = FALSE
 	///Antagpanel will display these together, REQUIRED
 	var/antagpanel_category = "Uncategorized"
 	///Will append antagonist name in admin listings - use for categories that share more than one antag type
@@ -57,6 +59,8 @@ GLOBAL_LIST_EMPTY(antagonists)
 	var/hardcore_random_bonus = FALSE
 	/// A path to the audio stinger that plays upon gaining this datum.
 	var/stinger_sound
+	/// Multiplicative modifier to the mind's desensitized level when this antagonist is applied. Minimum is 0.1.
+	var/desensitized_modifier = 1.0
 
 	//ANTAG UI
 
@@ -147,13 +151,13 @@ GLOBAL_LIST_EMPTY(antagonists)
 
 //button for antags to review their descriptions/info
 /datum/action/antag_info
-	name = "Open Special Role Information:"
+	name = "Open Special Role Information"
 	button_icon_state = "round_end"
 	show_to_observers = FALSE
 
 /datum/action/antag_info/New(Target)
 	. = ..()
-	name = "Open [target] Information:"
+	name = "Open [target] Information"
 
 /datum/action/antag_info/Trigger(mob/clicker, trigger_flags)
 	. = ..()
@@ -194,6 +198,10 @@ GLOBAL_LIST_EMPTY(antagonists)
 		if(old_body)
 			info_button.Remove(old_body)
 		info_button.Grant(new_body)
+	if (antag_moodlet)
+		if (old_body)
+			clear_antag_moodies(old_body)
+		give_antag_moodies(new_body)
 	apply_innate_effects(new_body)
 	if(new_body.stat != DEAD)
 		new_body.add_to_current_living_antags()
@@ -258,6 +266,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 		if(type_policy)
 			to_chat(owner.current, type_policy)
 
+	owner.desensitized_level *= max(DESENSITIZED_MINIMUM, desensitized_modifier)
 	apply_innate_effects()
 	give_antag_moodies()
 	RegisterSignal(owner, COMSIG_PRE_MINDSHIELD_IMPLANT, PROC_REF(pre_mindshield))
@@ -316,6 +325,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 	if(!owner)
 		CRASH("Antag datum with no owner.")
 
+	owner.desensitized_level /= max(DESENSITIZED_MINIMUM, desensitized_modifier)
 	if(owner.current)
 		remove_innate_effects()
 	clear_antag_moodies()
@@ -335,7 +345,6 @@ GLOBAL_LIST_EMPTY(antagonists)
 	SEND_SIGNAL(owner, COMSIG_ANTAGONIST_REMOVED, src)
 	if(owner.current)
 		SEND_SIGNAL(owner.current, COMSIG_MOB_ANTAGONIST_REMOVED, src)
-	qdel(src)
 
 /**
  * Proc that sends fluff or instructional messages to the player when they are given this antag datum.
@@ -364,18 +373,20 @@ GLOBAL_LIST_EMPTY(antagonists)
 /**
  * Proc that assigns this antagonist's ascribed moodlet to the player.
  */
-/datum/antagonist/proc/give_antag_moodies()
+/datum/antagonist/proc/give_antag_moodies(mob/living/mob_override)
 	if(!antag_moodlet)
 		return
-	owner.current.add_mood_event("antag_moodlet_[type]", antag_moodlet)
+	var/mob/living/target = mob_override || owner.current
+	target.add_mood_event("antag_moodlet_[type]", antag_moodlet)
 
 /**
  * Proc that removes this antagonist's ascribed moodlet from the player.
  */
-/datum/antagonist/proc/clear_antag_moodies()
+/datum/antagonist/proc/clear_antag_moodies(mob/living/mob_override)
 	if(!antag_moodlet)
 		return
-	owner.current.clear_mood_event("antag_moodlet_[type]")
+	var/mob/living/target = mob_override || owner.current
+	target.clear_mood_event("antag_moodlet_[type]")
 
 /**
  * Proc that will return the team this antagonist belongs to, when called. Helpful with antagonists that may belong to multiple potential teams in a single round.
@@ -443,6 +454,71 @@ GLOBAL_LIST_EMPTY(antagonists)
 	message_admins("[key_name_admin(user)] has removed [name] antagonist status from [key_name_admin(owner)].")
 	log_admin("[key_name(user)] has removed [name] antagonist status from [key_name(owner)].")
 	on_removal()
+	qdel(src)
+
+///Called when using admin tools to hand this antag off to a random eligible player
+/datum/antagonist/proc/admin_reassign(mob/admin)
+	if(!admin || !admin_reassignable)
+		return
+	var/list/datum/mind/candidates = get_reassign_candidates()
+	if(!length(candidates))
+		to_chat(admin, span_warning("No eligible players to reassign [name] to."))
+		return
+	if(tgui_alert(admin, "Remove [name] from [owner.name] and give it to a random eligible player? ([length(candidates)] eligible)", "Reassign Antagonist", list("Yes", "No")) != "Yes")
+		return
+	var/datum/mind/old_owner = owner
+	var/datum/mind/new_owner = pick(candidates)
+	var/antag_name = name
+	reassign_remove()
+	if(!reassign_grant(new_owner))
+		message_admins("[key_name_admin(admin)] has removed [antag_name] antagonist status from [key_name_admin(old_owner)], but reassigning it to [key_name_admin(new_owner)] failed.")
+		log_admin("[key_name(admin)] has removed [antag_name] antagonist status from [key_name(old_owner)], but reassigning it to [key_name(new_owner)] failed.")
+		return
+	message_admins("[key_name_admin(admin)] has reassigned [antag_name] antagonist status from [key_name_admin(old_owner)] to [key_name_admin(new_owner)].")
+	log_admin("[key_name(admin)] has reassigned [antag_name] antagonist status from [key_name(old_owner)] to [key_name(new_owner)].")
+
+///Takes this antag off its owner for admin_reassign
+/datum/antagonist/proc/reassign_remove()
+	on_removal()
+
+///Gives a fresh antag of our type to the new owner for admin_reassign. Returns TRUE on success
+/datum/antagonist/proc/reassign_grant(datum/mind/new_owner)
+	return !!new_owner.add_antag_datum(type)
+
+///Returns the minds of every player this antag could be reassigned to
+/datum/antagonist/proc/get_reassign_candidates()
+	var/list/datum/mind/candidates = list()
+	for(var/mob/living/carbon/human/player in GLOB.alive_player_list)
+		if(is_valid_reassign_target(player))
+			candidates += player.mind
+	return candidates
+
+///Checks if the passed player can be handed this antag by admin_reassign.
+/datum/antagonist/proc/is_valid_reassign_target(mob/living/player)
+// This is adapted from and similar to
+// /datum/dynamic_ruleset/midround/from_living/is_valid_candidate()
+	var/datum/mind/player_mind = player.mind
+	if(isnull(player_mind) || player_mind == owner || isnull(player.client))
+		return FALSE
+	if(player.stat == DEAD || player.client.is_afk())
+		return FALSE
+	if(!enabled_in_preferences(player_mind) || is_banned(player))
+		return FALSE
+	if(player.is_antag() || !can_be_owned(player_mind))
+		return FALSE
+	var/job_flags = player_mind.assigned_role.job_flags
+	if(!(job_flags & JOB_CREW_MEMBER) || (job_flags & JOB_ANTAG_BLACKLISTED))
+		return FALSE
+	if((job_flags & JOB_ANTAG_PROTECTED) && CONFIG_GET(flag/protect_roles_from_antagonist))
+		return FALSE
+	if(is_assistant_job(player_mind.assigned_role) && CONFIG_GET(flag/protect_assistant_from_antagonist))
+		return FALSE
+	// checks for stuff like bitrunner avatars and ghost mafia
+	if(HAS_TRAIT(player, TRAIT_MIND_TEMPORARILY_GONE) || HAS_TRAIT(player, TRAIT_TEMPORARY_BODY))
+		return FALSE
+	if(SEND_SIGNAL(player, COMSIG_MOB_MIND_BEFORE_MIDROUND_ROLL, src, pref_flag) & CANCEL_ROLL)
+		return FALSE
+	return TRUE
 
 //gamemode/proc/is_mode_antag(antagonist/A) => TRUE/FALSE
 
@@ -465,7 +541,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 /datum/antagonist/proc/get_admin_commands()
 	. = list()
 
-/// Creates an icon from the preview outfit.
+/// Creates a /datum/universal_icon from the preview outfit.
 /// Custom implementors of `get_preview_icon` should use this, as the
 /// result of `get_preview_icon` is expected to be the completed version.
 /datum/antagonist/proc/render_preview_outfit(datum/outfit/outfit, mob/living/carbon/human/dummy)
@@ -473,34 +549,35 @@ GLOBAL_LIST_EMPTY(antagonists)
 	dummy.equipOutfit(outfit, visuals_only = TRUE)
 	dummy.wear_suit?.update_greyscale()
 	dummy.set_combat_mode(TRUE)
-	var/icon = getFlatIcon(dummy)
+	var/datum/universal_icon/antag_icon = get_flat_uni_icon(dummy)
 
 	// We don't want to qdel the dummy right away, since its items haven't initialized yet.
 	SSatoms.prepare_deletion(dummy)
 
-	return icon
+	return antag_icon
 
-/// Given an icon, will crop it to be consistent of those in the preferences menu.
+/// Given a /datum/universal_icon, will crop it to be consistent of those in the preferences menu.
 /// Not necessary, and in fact will look bad if it's anything other than a human.
-/datum/antagonist/proc/finish_preview_icon(icon/icon)
+/datum/antagonist/proc/finish_preview_icon(datum/universal_icon/antag_icon)
 	// Zoom in on the top of the head and the chest
 	// I have no idea how to do this dynamically.
-	icon.Scale(115, 115)
+	antag_icon.scale(115, 115)
 
 	// This is probably better as a Crop, but I cannot figure it out.
-	icon.Shift(WEST, 8)
-	icon.Shift(SOUTH, 30)
+	antag_icon.shift(WEST, 8)
+	antag_icon.shift(SOUTH, 30)
 
-	icon.Crop(1, 1, ANTAGONIST_PREVIEW_ICON_SIZE, ANTAGONIST_PREVIEW_ICON_SIZE)
+	antag_icon.crop(1, 1, ANTAGONIST_PREVIEW_ICON_SIZE, ANTAGONIST_PREVIEW_ICON_SIZE)
 
-	return icon
+	return antag_icon
 
-/// Returns the icon to show on the preferences menu.
+/// Returns the /datum/universal_icon to shown on the preferences menu.
 /datum/antagonist/proc/get_preview_icon()
 	if (isnull(preview_outfit))
 		return null
 
-	return finish_preview_icon(render_preview_outfit(preview_outfit))
+	var/datum/universal_icon/preview_icon = render_preview_outfit(preview_outfit)
+	return finish_preview_icon(preview_icon)
 
 /datum/antagonist/proc/edit_memory(mob/user)
 	var/new_memo = tgui_input_text(user, "Write a new memory", "Antag Memory", antag_memory, multiline = TRUE)
@@ -589,6 +666,7 @@ GLOBAL_LIST_EMPTY(antagonists)
 	custom_objective.owner = owner
 	custom_objective.explanation_text = custom_objective_text
 	custom_objective.completed = TRUE
+	hijack_speed = max(hijack_speed, 0.5)
 
 	if (retain_existing)
 		objectives.Insert(1, custom_objective)
@@ -617,3 +695,34 @@ GLOBAL_LIST_EMPTY(antagonists)
 /// Return TRUE to prevent the antag's job from handling the respawn
 /datum/antagonist/proc/on_respawn(mob/new_character)
 	return FALSE
+
+/// Dissassociates the antag datum from its owner, without deleting it - allowing one datum and its objectives to be reused for another mind
+/datum/antagonist/proc/store_datum()
+	if(isnull(owner))
+		stack_trace("Tried to store an antagonist datum that already has no owner.")
+		return FALSE
+
+	on_removal()
+	var/datum/team/antag_team = get_team()
+	antag_team?.remove_member(owner)
+	LAZYREMOVE(owner.antag_datums, src)
+	owner = null
+	log_game("[key_name(owner)] has lost antag datum [src] ([type]).")
+	QDEL_NULL(team_hud_ref)
+	return TRUE
+
+/// Reassociates the antag datum with a new mind - allowing one datum and its objectives to be reused for another mind
+/datum/antagonist/proc/restore_datum(datum/mind/new_owner)
+	if(!isnull(owner))
+		stack_trace("Tried to restore an antagonist datum that already has an owner.")
+		return FALSE
+	if(!can_be_owned(new_owner))
+		return FALSE
+
+	owner = new_owner
+	LAZYADD(owner.antag_datums, src)
+	var/datum/team/antag_team = get_team()
+	antag_team?.add_member(new_owner)
+	on_gain()
+	log_game("[key_name(new_owner)] has gained antag datum [src] ([type]).")
+	return TRUE

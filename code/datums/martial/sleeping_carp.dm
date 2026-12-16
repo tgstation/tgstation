@@ -6,7 +6,7 @@
 /datum/martial_art/the_sleeping_carp
 	name = "The Sleeping Carp"
 	id = MARTIALART_SLEEPINGCARP
-	help_verb = /mob/living/proc/sleeping_carp_help
+	help_verb = "Recall Teachings"
 	display_combos = TRUE
 	grab_state_modifier = 1
 	/// List of traits applied to users of this martial art.
@@ -38,14 +38,15 @@
 	RegisterSignal(new_holder, COMSIG_ATOM_ATTACKBY, PROC_REF(on_attackby))
 	RegisterSignal(new_holder, COMSIG_ATOM_PRE_BULLET_ACT, PROC_REF(hit_by_projectile))
 	RegisterSignal(new_holder, COMSIG_LIVING_CHECK_BLOCK, PROC_REF(check_dodge))
-	new_holder.faction |= FACTION_CARP //:D
+	new_holder.add_faction(FACTION_CARP) //:D
 	new_holder.grant_language(/datum/language/carptongue, ALL, type)
 
 /datum/martial_art/the_sleeping_carp/deactivate_style(mob/living/remove_from)
 	remove_from.remove_traits(scarp_traits, SLEEPING_CARP_TRAIT)
 	UnregisterSignal(remove_from, list(COMSIG_ATOM_ATTACKBY, COMSIG_ATOM_PRE_BULLET_ACT, COMSIG_LIVING_CHECK_BLOCK))
-	remove_from.faction -= FACTION_CARP //:(
-	remove_from.remove_language(/datum/language/carptongue, ALL, type)
+	remove_from.remove_faction(FACTION_CARP) //:(
+	if (!QDELING(remove_from))
+		remove_from.remove_language(/datum/language/carptongue, ALL, type)
 	return ..()
 
 /datum/martial_art/the_sleeping_carp/proc/check_streak(mob/living/attacker, mob/living/defender)
@@ -80,14 +81,17 @@
 		return FALSE
 
 	attacker.do_attack_animation(defender, ATTACK_EFFECT_PUNCH)
-	defender.visible_message(
-		span_danger("[attacker] violently twists [defender]'s [affecting]!"),
-		span_userdanger("[attacker] violently twists your [affecting]!"),
-		span_hear("You hear a sickening sound of bone snapping!"),
-		null,
-		attacker,
+	combat_message(
+		attacker = attacker,
+		defender = defender,
+		to_attacker = "You violently twist [defender]'s [affecting.plaintext_zone]!",
+		to_defender = "[attacker] violently twists your [affecting.plaintext_zone]!",
+		to_blind_attacker = "You violently twist someone's' [affecting.plaintext_zone]!",
+		to_blind_defender = "Someone violently twists your [affecting.plaintext_zone]!",
+		to_viewers = "[attacker] violently twists [defender]'s [affecting.plaintext_zone]!",
+		to_blind_viewers = "You hear a sickening sound of bone snapping!",
+		dangerous = TRUE,
 	)
-	to_chat(attacker, span_danger("You violently twist [defender]'s [affecting]!"))
 	playsound(defender, 'sound/items/weapons/punch1.ogg', 25, TRUE, -1)
 	log_combat(attacker, defender, "wrist wrenched (Sleeping Carp)")
 	defender.apply_damage(20, BRUTE, affecting, wound_bonus = 30)
@@ -97,12 +101,15 @@
 /// Crashing Wave Kick: Harm Disarm combo, throws people seven tiles backwards
 /datum/martial_art/the_sleeping_carp/proc/launch_kick(mob/living/attacker, mob/living/defender)
 	attacker.do_attack_animation(defender, ATTACK_EFFECT_KICK)
-	defender.visible_message(
-		span_warning("[attacker] kicks [defender] square in the chest, sending them flying!"),
-		span_userdanger("You are kicked square in the chest by [attacker], sending you flying!"),
-		span_hear("You hear a sickening sound of flesh hitting flesh!"),
-		COMBAT_MESSAGE_RANGE,
-		attacker,
+	combat_message(
+		attacker = attacker,
+		defender = defender,
+		to_attacker = "You kick [defender] square in the chest, sending them flying!",
+		to_defender = "[attacker] kicks you square in the chest, sending you flying!",
+		to_blind_attacker = "You kick someone square in the chest, sending them flying!",
+		to_blind_defender = "Someone kicks you square in the chest, sending you flying!",
+		to_viewers = "[attacker] kicks [defender] square in the chest, sending them flying!",
+		to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
 	)
 	playsound(attacker, 'sound/effects/hit_kick.ogg', 50, TRUE, -1)
 	var/atom/throw_target = get_edge_target_turf(defender, attacker.dir)
@@ -117,12 +124,30 @@
 	playsound(attacker, 'sound/effects/hit_kick.ogg', 50, TRUE, -1)
 	if(defender.body_position == STANDING_UP)
 		defender.Knockdown(4 SECONDS)
-		defender.visible_message(span_warning("[attacker] kicks [defender] in the head, sending them face first into the floor!"), \
-					span_userdanger("You are kicked in the head by [attacker], sending you crashing to the floor!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), COMBAT_MESSAGE_RANGE, attacker)
+		combat_message(
+			attacker = attacker,
+			defender = defender,
+			to_attacker = "You kick [defender] in the head, sending [defender.p_them()] face first into the floor!",
+			to_defender = "[attacker] kicks you in the head, sending you face first into the floor!",
+			to_blind_attacker = "You kick someone, sending them into the floor!",
+			to_blind_defender = "Someone kicks you in the head, sending you face first into the floor!",
+			to_viewers = "[attacker] kicks [defender] in the head, sending [defender.p_them()] face first into the floor!",
+			to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+			dangerous = TRUE,
+		)
 	else
 		defender.drop_all_held_items()
-		defender.visible_message(span_warning("[attacker] kicks [defender] in the head!"), \
-					span_userdanger("You are kicked in the head by [attacker]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), COMBAT_MESSAGE_RANGE, attacker)
+		combat_message(
+			attacker = attacker,
+			defender = defender,
+			to_attacker = "You kick [defender] in the head!",
+			to_defender = "[attacker] kicks you in the head!",
+			to_blind_attacker = "You kick someone!",
+			to_blind_defender = "Someone kicks you in the head!",
+			to_viewers = "[attacker] kicks [defender] in the head!",
+			to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+			dangerous = TRUE,
+		)
 	defender.apply_damage(40, STAMINA)
 	defender.adjust_dizzy_up_to(10 SECONDS, 10 SECONDS)
 	defender.adjust_temp_blindness_up_to(2 SECONDS, 10 SECONDS)
@@ -133,12 +158,16 @@
 /datum/martial_art/the_sleeping_carp/proc/knee_stomach(mob/living/attacker, mob/living/defender)
 	attacker.do_attack_animation(defender, ATTACK_EFFECT_KICK)
 	playsound(attacker, 'sound/effects/hit_kick.ogg', 50, TRUE, -1)
-	defender.visible_message(
-		span_warning("[attacker] violently slams [attacker.p_their()] knee into [defender]!"),
-		span_userdanger("You slam your knee straight into [defender]!"),
-		span_hear("You hear a sickening sound of flesh hitting flesh!"),
-		COMBAT_MESSAGE_RANGE,
-		attacker,
+	combat_message(
+		attacker = attacker,
+		defender = defender,
+		to_attacker = "You slam your knee into [defender]'s stomach!",
+		to_defender = "[attacker] slams you in the stomach with [attacker.p_their()] knee!",
+		to_blind_attacker = "You slam your knee into someone!",
+		to_blind_defender = "Someone slam you in the stomach!",
+		to_viewers = "[attacker] slams [defender]'s stomach with [attacker.p_their()] knee!",
+		to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+		dangerous = TRUE,
 	)
 	defender.apply_damage(20, STAMINA)
 	defender.Paralyze(1 SECONDS)
@@ -162,10 +191,16 @@
 	var/grab_log_description = "grabbed"
 	attacker.do_attack_animation(defender, ATTACK_EFFECT_PUNCH)
 	playsound(defender, 'sound/items/weapons/punch1.ogg', 25, TRUE, -1)
-	if(defender.stat != DEAD && !defender.IsUnconscious() && defender.get_stamina_loss() >= 80) //We put our target to sleep.
-		defender.visible_message(
-			span_danger("[attacker] carefully pinch a nerve in [defender]'s neck, knocking them out cold!"),
-			span_userdanger("[attacker] pinches something in your neck, and you fall unconscious!"),
+	if(!IS_UNCONSCIOUS(defender) && defender.get_stamina_loss() >= 80) //We put our target to sleep.
+		combat_message(
+			attacker = attacker,
+			defender = defender,
+			to_attacker = "You carefully pinch a nerve in [defender]'s neck, knocking them out cold!",
+			to_defender = "[attacker] pinches something in your neck, and you fall unconscious!",
+			to_blind_attacker = "You carefully pinch someone's neck!",
+			to_blind_defender = "Someone pinches something in your neck, and you fall unconscious!",
+			to_viewers = "[attacker] pinches [defender]'s neck, knocking [defender.p_them()] unconscious!",
+			dangerous = TRUE,
 		)
 		grab_log_description = "grabbed and nerve pinched"
 		defender.Unconscious(10 SECONDS)
@@ -182,13 +217,17 @@
 		var/obj/item/bodypart/head = defender.get_bodypart(BODY_ZONE_HEAD)
 		if(!isnull(head))
 			playsound(defender, 'sound/effects/wounds/crack1.ogg', 100)
-			defender.visible_message(
-				span_danger("[attacker] snaps the neck of [defender]!"),
-				span_userdanger("Your neck is snapped by [attacker]!"),
-				span_hear("You hear a sickening snap!"),
-				ignored_mobs = attacker
+			combat_message(
+				attacker = attacker,
+				defender = defender,
+				to_attacker = "In a swift motion, you snap the neck of [defender]!",
+				to_defender = "[attacker] snaps your neck!",
+				to_blind_attacker = "In a swift motion, you snap someone's neck!",
+				to_blind_defender = "Someone snaps your neck!",
+				to_viewers = "[attacker] snaps [defender]'s neck!",
+				to_blind_viewers = "You hear a sickening snap!",
+				dangerous = TRUE,
 			)
-			to_chat(attacker, span_danger("In a swift motion, you snap the neck of [defender]!"))
 			log_combat(attacker, defender, "snapped neck")
 			defender.apply_damage(100, BRUTE, BODY_ZONE_HEAD, wound_bonus=CANT_WOUND)
 			if(!HAS_TRAIT(defender, TRAIT_NODEATH))
@@ -254,14 +293,12 @@
 	if(!prob(determine_avoidance))
 		return NONE
 
-
-
 	carp_user.visible_message(
-		span_danger("[carp_user] effortlessly swats [hitting_projectile] aside! [carp_user.p_They()] can block bullets with [carp_user.p_their()] bare hands!"),
-		span_userdanger("You deflect [hitting_projectile]!"),
+		span_attack_blocked("[carp_user] effortlessly swats [hitting_projectile] aside! [carp_user.p_They()] can block bullets with [carp_user.p_their()] bare hands!"),
+		span_attack_blocked("You deflect [hitting_projectile]!"),
 	)
-	playsound(carp_user, SFX_BULLET_MISS, 75, TRUE)
-	hitting_projectile.firer = carp_user
+	playsound(carp_user, /datum/sound_effect/bullet_miss, 75, TRUE)
+	hitting_projectile.set_firer(carp_user)
 	hitting_projectile.set_angle(rand(0, 360))//SHING
 	return COMPONENT_BULLET_PIERCED
 
@@ -275,8 +312,8 @@
 		return
 	var/obj/item/melee/touch_attack/touch_weapon = attack_weapon
 	carp_user.visible_message(
-		span_danger("[carp_user] carefully dodges [attacker]'s [touch_weapon]!"),
-		span_userdanger("You take great care to remain untouched by [attacker]'s [touch_weapon]!"),
+		span_attack_blocked("[carp_user] carefully dodges [attacker]'s [touch_weapon]!"),
+		span_attack_blocked("You take great care to remain untouched by [attacker]'s [touch_weapon]!"),
 	)
 	return COMPONENT_NO_AFTERATTACK
 
@@ -296,8 +333,9 @@
 		return NONE
 
 	carp_user.visible_message(
-		span_danger("[carp_user] cleanly avoids [attack_text] with incredible speed!"),
-		span_userdanger("You dodge [attack_text]"),
+		span_attack_blocked("[carp_user] cleanly avoids [attack_text] with incredible speed!"),
+		span_attack_blocked("You dodge [attack_text]!"),
+		vision_distance = COMBAT_MESSAGE_RANGE,
 	)
 	playsound(carp_user.loc, 'sound/items/weapons/punchmiss.ogg', 25, TRUE, -1)
 	return SUCCESSFUL_BLOCK
@@ -352,11 +390,11 @@
 		style_factor_points += 20
 
 	// We check for wielded objects. If they're not abstract items or exempt items, we add their weight as a penalty. And their block chance.
-	for(var/obj/item/possibly_a_held_object in human_carp_user.held_items)
+	for(var/obj/item/possibly_a_held_object as anything in human_carp_user.get_held_items())
 		if(possibly_a_held_object.item_flags & (ABSTRACT|HAND_ITEM) && !possibly_a_held_object.block_chance)
 			continue
 
-		if(possibly_a_held_object in exempt_objects)
+		if(is_type_in_list(possibly_a_held_object, exempt_objects))
 			continue
 
 		if(possibly_a_held_object.w_class <= WEIGHT_CLASS_SMALL && !possibly_a_held_object.block_chance)
@@ -373,24 +411,23 @@
 	return style_factor_points
 
 /// Verb added to humans who learn the art of the sleeping carp.
-/mob/living/proc/sleeping_carp_help()
-	set name = "Recall Teachings"
-	set desc = "Remember the martial techniques of the Sleeping Carp clan."
-	set category = "Sleeping Carp"
+/datum/martial_art/the_sleeping_carp/get_style_help()
+	. = list()
 
-	to_chat(usr, span_info("<b><i>You retreat inward and recall the teachings of the Sleeping Carp...</i></b>\n\
-	[span_notice("Gnashing Teeth")]: Punch Grab. Violently twists your opponent's arm, dislocating or even shattering bone and forcing them to drop their held items.\n\
-	[span_notice("Crashing Wave Kick")]: Punch Shove. Launch your opponent away from you with incredible force!\n\
-	[span_notice("Keelhaul")]: Shove Shove. Nonlethally kick an opponent to the floor, knocking them down, discombobulating them and dealing substantial stamina damage. If they're already prone, disarm them as well.\n\
-	[span_notice("Kraken Wrack")]: Grab Punch. Deliver a knee jab into the opponent, dealing high stamina damage, as well as briefly stunning them, winding them and making it difficult for them to speak.\n\
-	[span_notice("Grabs and Shoves")]: While in combat mode, your typical grab and shove do decent stamina damage, and your grabs harder to break. If you grab someone who has substantial amounts of stamina damage, you knock them out!\n\
-	<span class='notice'>While in combat mode (and not stunned, not a hulk, and not in a mech), you can reflect all projectiles that come your way, sending them back at the people who fired them! \n\
-	However, your ability to avoid projectiles is negatively affected when your are burdened by armor, or whenever you are carrying normal-sized or heavier objects in your hands. \n\
-	But if you commmit fully to the martial arts lifestyle by wearing martial arts or carp-related regalia, you will feel empowered enough to potentially avoid attacks even from melee weapons or other unarmed combatants. \n\
-	Some melee weapons, such as bo starves, spears, short blades, knives, toolboxes, baseball bats and non-blocking small objects are safe to carry without affecting your ability to defend yourself. Exploit this for a tactical advantage. \n\
-	Also, you are more resilient against suffering wounds in combat, and your limbs cannot be dismembered. This grants you extra staying power during extended combat, especially against slashing and other bleeding weapons. \n\
-	You are not invincible, however- while you may not suffer debilitating wounds often, you must still watch your health and should have appropriate medical supplies for use during downtime. \n\
-	In addition, your training has imbued you with a loathing of guns, and you can no longer use them.</span>"))
+	. += span_info("<b><i>You retreat inward and recall the teachings of the Sleeping Carp...</i></b>\n\
+		[span_notice("Gnashing Teeth")]: Punch Grab. Violently twists your opponent's arm, dislocating or even shattering bone and forcing them to drop their held items.\n\
+		[span_notice("Crashing Wave Kick")]: Punch Shove. Launch your opponent away from you with incredible force!\n\
+		[span_notice("Keelhaul")]: Shove Shove. Nonlethally kick an opponent to the floor, knocking them down, discombobulating them and dealing substantial stamina damage. If they're already prone, disarm them as well.\n\
+		[span_notice("Kraken Wrack")]: Grab Punch. Deliver a knee jab into the opponent, dealing high stamina damage, as well as briefly stunning them, winding them and making it difficult for them to speak.\n\
+		[span_notice("Grabs and Shoves")]: While in combat mode, your typical grab and shove do decent stamina damage, and your grabs harder to break. If you grab someone who has substantial amounts of stamina damage, you knock them out!\n\
+		<span class='notice'>While in combat mode (and not stunned, not a hulk, and not in a mech), you can reflect all projectiles that come your way, sending them back at the people who fired them! \n\
+		However, your ability to avoid projectiles is negatively affected when your are burdened by armor, or whenever you are carrying normal-sized or heavier objects in your hands. \n\
+		But if you commmit fully to the martial arts lifestyle by wearing martial arts or carp-related regalia, you will feel empowered enough to potentially avoid attacks even from melee weapons or other unarmed combatants. \n\
+		Some melee weapons, such as bo starves, spears, short blades, knives, toolboxes, baseball bats and non-blocking small objects are safe to carry without affecting your ability to defend yourself. Exploit this for a tactical advantage. \n\
+		Also, you are more resilient against suffering wounds in combat, and your limbs cannot be dismembered. This grants you extra staying power during extended combat, especially against slashing and other bleeding weapons. \n\
+		You are not invincible, however- while you may not suffer debilitating wounds often, you must still watch your health and should have appropriate medical supplies for use during downtime. \n\
+		In addition, your training has imbued you with a loathing of guns, and you can no longer use them.</span>")
+	return .
 
 /obj/item/staff/bostaff
 	name = "bo staff"
@@ -415,11 +452,8 @@
 	AddComponent(/datum/component/two_handed, \
 		force_unwielded = 10, \
 		force_wielded = 24, \
+		update_icon_state = TRUE, \
 	)
-
-/obj/item/staff/bostaff/update_icon_state()
-	icon_state = inhand_icon_state = "[base_icon_state][HAS_TRAIT(src, TRAIT_WIELDED)]"
-	return ..()
 
 /obj/item/staff/bostaff/attack(mob/target, mob/living/user, list/modifiers, list/attack_modifiers)
 	add_fingerprint(user)
@@ -437,7 +471,7 @@
 	if(!isliving(target))
 		return ..()
 	var/mob/living/carbon/C = target
-	if(C.stat)
+	if(IS_UNCONSCIOUS_OR_CRIT(C))
 		to_chat(user, span_warning("It would be dishonorable to attack a foe while they cannot retaliate."))
 		return
 	if(LAZYACCESS(modifiers, RIGHT_CLICK))
@@ -447,21 +481,39 @@
 			return ..()
 		var/mob/living/carbon/human/H = target
 		var/list/fluffmessages = list("club", "smack", "broadside", "beat", "slam")
-		H.visible_message(span_warning("[user] [pick(fluffmessages)]s [H] with [src]!"), \
-						span_userdanger("[user] [pick(fluffmessages)]s you with [src]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), null, user)
-		to_chat(user, span_danger("You [pick(fluffmessages)] [H] with [src]!"))
-		playsound(get_turf(user), 'sound/effects/woodhit.ogg', 75, TRUE, -1)
+		var/picked_fluff_message = pick(fluffmessages)
+		combat_message(
+			attacker = user,
+			defender = H,
+			to_attacker = "You [picked_fluff_message] [H] with [src]!",
+			to_defender = "[user] [PRESENT_TENSE(picked_fluff_message)] you with [src]!",
+			to_blind_attacker = "You [picked_fluff_message] someone with [src]!",
+			to_blind_defender = "Someone [PRESENT_TENSE(picked_fluff_message)] you with [src]!",
+			to_viewers = "[user] [PRESENT_TENSE(picked_fluff_message)] [H] with [src]!",
+			to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+		)
+		playsound(user, 'sound/effects/woodhit.ogg', 75, TRUE, -1)
 		H.adjust_stamina_loss(rand(13,20))
 		if(prob(10))
-			H.visible_message(span_warning("[H] collapses!"), \
-							span_userdanger("Your legs give out!"))
+			H.visible_message(
+				span_attack_other("[H] collapses!"),
+				span_userdanger("Your legs give out!"),
+				vision_distance = COMBAT_MESSAGE_RANGE,
+			)
 			H.Paralyze(8 SECONDS)
 		if(H.staminaloss && !H.IsSleeping())
 			var/total_health = (H.health - H.staminaloss)
-			if(total_health <= HEALTH_THRESHOLD_CRIT && !H.stat)
-				H.visible_message(span_warning("[user] delivers a heavy hit to [H]'s head, knocking [H.p_them()] out cold!"), \
-								span_userdanger("You're knocked unconscious by [user]!"), span_hear("You hear a sickening sound of flesh hitting flesh!"), null, user)
-				to_chat(user, span_danger("You deliver a heavy hit to [H]'s head, knocking [H.p_them()] out cold!"))
+			if(total_health <= H.crit_threshold && !IS_UNCONSCIOUS_OR_CRIT(H))
+				combat_message(
+					attacker = user,
+					defender = H,
+					to_attacker = "You deliver a heavy hit to [H]'s head, knocking [H.p_them()] out cold!",
+					to_defender = "[user] knocks you unconscious!",
+					to_blind_attacker = "You deliver a heavy hit to someone's head!",
+					to_blind_defender = "Someone knocks you unconscious!",
+					to_viewers = "[user] delivers a heavy hit to [H]'s head, knocking [H.p_them()] out cold!",
+					to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
+				)
 				H.SetSleeping(60 SECONDS)
 				H.adjust_organ_loss(ORGAN_SLOT_BRAIN, 15, 150)
 	else

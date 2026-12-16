@@ -106,7 +106,7 @@ Runes can either be invoked by one's self or with many different cultists. Each 
 	var/list/invokers = can_invoke(user)
 	if(length(invokers) >= req_cultists)
 		invoke(invokers)
-		SSblackbox.record_feedback("tally", "cult_rune_invoke", 1, "[name]")
+		SSblackbox.record_feedback("tally", "cult_rune_invoke", 1, cultist_name)
 	else
 		to_chat(user, span_danger("You need [req_cultists - length(invokers)] more adjacent cultists to use this rune in such a manner."))
 		fail_invoke()
@@ -158,7 +158,7 @@ structure_check() searches for nearby cultist structures required for the invoca
 				continue
 			if(!cultist.can_speak(allow_mimes = TRUE))
 				continue
-			if(cultist.stat != CONSCIOUS)
+			if(IS_UNCONSCIOUS_OR_CRIT(cultist))
 				continue
 			invokers += cultist
 
@@ -242,7 +242,7 @@ structure_check() searches for nearby cultist structures required for the invoca
 		if(!IS_CULTIST(non_cultist))
 			myriad_targets += non_cultist
 
-	if(!length(myriad_targets) && !try_spawn_sword())
+	if(!length(myriad_targets) && !try_sacrifice_item())
 		fail_invoke()
 		return
 
@@ -314,8 +314,6 @@ structure_check() searches for nearby cultist structures required for the invoca
 
 	if(check_holidays(APRIL_FOOLS) && prob(10))
 		convertee.Paralyze(10 SECONDS)
-		if(istype(human_convertee))
-			human_convertee.force_say()
 		convertee.say("You son of a bitch! I'm in.", forced = "That son of a bitch! They're in. (April Fools)")
 
 	else
@@ -400,57 +398,38 @@ structure_check() searches for nearby cultist structures required for the invoca
 		sacrificial.investigate_log("has been sacrificially gibbed by the cult.", INVESTIGATE_DEATHS)
 		sacrificial.gib(DROP_ALL_REMAINS)
 
-	try_spawn_sword() // after sharding and gibbing, which potentially dropped a null rod
+	try_sacrifice_item() // after sharding and gibbing, which potentially dropped a sacrificable item
 
 	return TRUE
 
-/// Tries to convert a null rod over the rune to a cult sword
-/obj/effect/rune/convert/proc/try_spawn_sword()
-	for(var/obj/item/potential_rod in loc)
-		if(!HAS_TRAIT(potential_rod, TRAIT_NULLROD_ITEM))
+/// Tries to convert a valid item over the rune to something else
+/obj/effect/rune/convert/proc/try_sacrifice_item()
+	for(var/obj/item/checked_item in loc)
+		if(checked_item.anchored || (checked_item.resistance_flags & INDESTRUCTIBLE))
 			continue
 
-		if(potential_rod.anchored || (potential_rod.resistance_flags & INDESTRUCTIBLE))
-			continue
-
-		var/num_slain = 0
-		if (istype(potential_rod, /obj/item/nullrod))
-			var/obj/item/nullrod/actual_rod = potential_rod
-			num_slain = LAZYLEN(actual_rod.cultists_slain)
-
-		var/displayed_message = "[potential_rod] glows an unholy red and begins to transform..."
-		if(num_slain && GET_ATOM_BLOOD_DNA_LENGTH(potential_rod))
-			displayed_message += " The blood of [num_slain] fallen cultist[num_slain == 1 ? "":"s"] is absorbed into [potential_rod]!"
-
-		potential_rod.visible_message(span_cult_italic(displayed_message))
-		switch(num_slain)
-			if(0)
-				animate_spawn_sword(potential_rod, /obj/item/melee/cultblade/dagger)
-			if(1)
-				animate_spawn_sword(potential_rod, /obj/item/melee/cultblade)
-			else
-				animate_spawn_sword(potential_rod, /obj/item/melee/cultblade/halberd)
-		return TRUE
+		if(SEND_SIGNAL(checked_item, COMSIG_ITEM_CULT_SACRIFICE, src) & COMPONENT_SACRIFICE_SUCCESSFUL)
+			return TRUE
 
 	return FALSE
 
-/// Does an animation of a null rod transforming into a cult sword
-/obj/effect/rune/convert/proc/animate_spawn_sword(obj/item/former_rod, new_blade_typepath)
+/// Does an animation of a sacrificable item transforming into something else
+/obj/effect/rune/convert/proc/animate_convert_item(obj/item/old_item, new_movable_typepath)
 	playsound(src, 'sound/effects/magic.ogg', 33, vary = TRUE, extrarange = SILENCED_SOUND_EXTRARANGE, frequency = 0.66)
-	former_rod.anchored = TRUE
-	former_rod.Shake()
-	animate(former_rod, alpha = 0, transform = matrix(former_rod.transform).Scale(0.01), time = 2 SECONDS, easing = BOUNCE_EASING, flags = ANIMATION_PARALLEL)
-	QDEL_IN(former_rod, 2 SECONDS)
+	old_item.anchored = TRUE
+	old_item.Shake()
+	animate(old_item, alpha = 0, transform = matrix(old_item.transform).Scale(0.01), time = 2 SECONDS, easing = BOUNCE_EASING, flags = ANIMATION_PARALLEL)
+	QDEL_IN(old_item, 2 SECONDS)
 
-	var/obj/item/new_blade = new new_blade_typepath(loc)
-	var/matrix/blade_matrix_on_spawn = matrix(new_blade.transform)
-	new_blade.name = "converted [new_blade.name]"
-	new_blade.anchored = TRUE
-	new_blade.alpha = 0
-	new_blade.transform = matrix(new_blade.transform).Scale(0.01)
-	new_blade.Shake()
-	animate(new_blade, alpha = 255, transform = blade_matrix_on_spawn, time = 2 SECONDS, easing = BOUNCE_EASING, flags = ANIMATION_PARALLEL)
-	addtimer(VARSET_CALLBACK(new_blade, anchored, FALSE), 2 SECONDS)
+	var/atom/movable/new_movable = new new_movable_typepath(loc)
+	var/matrix/matrix_on_spawn = matrix(new_movable.transform)
+	new_movable.name = "converted [new_movable.name]"
+	new_movable.anchored = TRUE
+	new_movable.alpha = 0
+	new_movable.transform = matrix(new_movable.transform).Scale(0.01)
+	new_movable.Shake()
+	animate(new_movable, alpha = 255, transform = matrix_on_spawn, time = 2 SECONDS, easing = BOUNCE_EASING, flags = ANIMATION_PARALLEL)
+	addtimer(VARSET_CALLBACK(new_movable, anchored, FALSE), 2 SECONDS)
 
 /obj/effect/rune/empower
 	cultist_name = "Empower"
@@ -554,8 +533,8 @@ structure_check() searches for nearby cultist structures required for the invoca
 				movesuccess = TRUE
 	if(movedsomething)
 		..()
-		playsound(src, SFX_PORTAL_ENTER, 50, TRUE)
-		playsound(target, SFX_PORTAL_ENTER, 50, TRUE)
+		playsound(src, /datum/sound_effect/portal_enter, 50, TRUE)
+		playsound(target, /datum/sound_effect/portal_enter, 50, TRUE)
 		if(moveuserlater)
 			if(do_teleport(user, target, channel = TELEPORT_CHANNEL_CULT))
 				movesuccess = TRUE
@@ -578,7 +557,7 @@ structure_check() searches for nearby cultist structures required for the invoca
 /obj/effect/rune/teleport/proc/handle_portal(portal_type, turf/origin)
 	var/turf/T = get_turf(src)
 	close_portal() // To avoid stacking descriptions/animations
-	playsound(T, SFX_PORTAL_CREATED, 100, TRUE, 14)
+	playsound(T, /datum/sound_effect/portal_created, 100, TRUE, 14)
 	inner_portal = new /obj/effect/temp_visual/cult/portal(T)
 	if(portal_type == "space")
 		set_light_color(color)
@@ -820,7 +799,9 @@ GLOBAL_VAR_INIT(narsie_summon_count, 0)
 
 /obj/effect/rune/wall/Destroy()
 	if(barrier)
-		QDEL_NULL(barrier)
+		if(!QDELING(barrier))
+			qdel(barrier)
+		barrier = null
 	return ..()
 
 /obj/effect/rune/wall/invoke(list/invokers)
@@ -899,8 +880,8 @@ GLOBAL_VAR_INIT(narsie_summon_count, 0)
 		log_game(fail_logmsg)
 		fail_invoke()
 		return
-	playsound(src, SFX_PORTAL_ENTER, 100, TRUE, SILENCED_SOUND_EXTRARANGE)
-	playsound(old_turf, SFX_PORTAL_ENTER, 100, TRUE, SILENCED_SOUND_EXTRARANGE)
+	playsound(src, /datum/sound_effect/portal_enter, 100, TRUE, SILENCED_SOUND_EXTRARANGE)
+	playsound(old_turf, /datum/sound_effect/portal_enter, 100, TRUE, SILENCED_SOUND_EXTRARANGE)
 	qdel(src)
 
 //Rite of Boiling Blood: Deals extremely high amounts of damage to non-cultists nearby
@@ -1035,7 +1016,6 @@ GLOBAL_VAR_INIT(narsie_summon_count, 0)
 			new_human.AddComponent( \
 				/datum/component/temporary_body, \
 				old_mind = ghost_to_spawn.mind, \
-				old_body = ghost_to_spawn.mind.current, \
 			)
 		new_human.PossessByPlayer(ghost_to_spawn.key)
 		var/datum/antagonist/cult/created_cultist = new_human.mind?.add_antag_datum(/datum/antagonist/cult)
@@ -1043,7 +1023,7 @@ GLOBAL_VAR_INIT(narsie_summon_count, 0)
 		to_chat(new_human, span_cult_italic("<b>You are a servant of the Geometer. You have been made semi-corporeal by the cult of Nar'Sie, and you are to serve them at all costs.</b>"))
 
 		while(!QDELETED(src) && !QDELETED(user) && !QDELETED(new_human) && (user in T))
-			if(user.stat != CONSCIOUS || HAS_TRAIT(new_human, TRAIT_CRITICAL_CONDITION))
+			if(IS_UNCONSCIOUS_OR_CRIT(user))
 				break
 			user.apply_damage(0.1, BRUTE)
 			sleep(0.1 SECONDS)
@@ -1100,137 +1080,3 @@ GLOBAL_VAR_INIT(narsie_summon_count, 0)
 	. = ..()
 	for(var/obj/item/organ/brain/B in .) //they're not that smart, really
 		. -= B
-
-
-/obj/effect/rune/apocalypse
-	cultist_name = "Apocalypse"
-	cultist_desc = "a harbinger of the end times. Grows in strength with the cult's desperation - but at the risk of... side effects."
-	invocation = "Ta'gh fara'qha fel d'amar det!"
-	icon = 'icons/effects/96x96.dmi'
-	icon_state = "apoc"
-	pixel_x = -32
-	pixel_y = 16
-	pixel_z = -48
-	color = RUNE_COLOR_DARKRED
-	req_cultists = 3
-	scribe_delay = 100
-
-/obj/effect/rune/apocalypse/invoke(list/invokers)
-	if(rune_in_use)
-		return
-	. = ..()
-
-	var/area/place = get_area(src)
-	var/mob/living/user = invokers[1]
-	var/datum/antagonist/cult/user_antag = user.mind.has_antag_datum(/datum/antagonist/cult,TRUE)
-	var/datum/objective/eldergod/summon_objective = locate() in user_antag.cult_team.objectives
-	if(length(summon_objective.summon_spots) <= 1)
-		to_chat(user, span_cult_large("Only one ritual site remains - it must be reserved for the final summoning!"))
-		return
-	if(!(place in summon_objective.summon_spots))
-		to_chat(user, span_cult_large("The Apocalypse rune will remove a ritual site, where Nar'Sie can be summoned, it can only be scribed in [english_list(summon_objective.summon_spots)]!"))
-		return
-
-	summon_objective.summon_spots -= place
-	rune_in_use = TRUE
-
-	var/turf/T = get_turf(src)
-	new /obj/effect/temp_visual/dir_setting/curse/grasp_portal/fading(T)
-	var/intensity = 0
-	for(var/mob/living/M in GLOB.player_list)
-		if(IS_CULTIST(M))
-			intensity++
-	intensity = max(60, 360 - (360*(intensity/length(GLOB.player_list) + 0.3)**2)) //significantly lower intensity for "winning" cults
-	var/duration = intensity*10
-
-	playsound(T, 'sound/effects/magic/enter_blood.ogg', 100, TRUE)
-	visible_message(span_warning("A colossal shockwave of energy bursts from the rune, disintegrating it in the process!"))
-
-	for(var/mob/living/target in range(src, 3))
-		target.Paralyze(30)
-	empulse(T, 0.42*(intensity), 1, emp_source = src)
-
-	var/list/images = list()
-	for(var/mob/living/M in GLOB.alive_mob_list)
-		if(!is_valid_z_level(T, get_turf(M)))
-			continue
-		if(ishuman(M))
-			if(!IS_CULTIST(M))
-				ADD_TRAIT(M, TRAIT_BLOCK_SECHUD, CULT_TRAIT)
-				addtimer(TRAIT_CALLBACK_REMOVE(M, TRAIT_BLOCK_SECHUD, CULT_TRAIT), duration)
-			var/image/A = image('icons/mob/nonhuman-player/cult.dmi',M,"cultist", ABOVE_MOB_LAYER)
-			A.override = 1
-			add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/noncult, "human_apoc", A, NONE)
-			addtimer(CALLBACK(M, TYPE_PROC_REF(/atom/, remove_alt_appearance),"human_apoc",TRUE), duration)
-			images += A
-			SEND_SOUND(M, pick(sound('sound/music/antag/bloodcult/bloodcult_gain.ogg'),sound('sound/music/antag/bloodcult/ghost_whisper.ogg'),sound('sound/music/antag/bloodcult/ghosty_wind.ogg')))
-		else
-			var/construct = pick("wraith","artificer","juggernaut")
-			var/image/B = image('icons/mob/nonhuman-player/cult.dmi',M,construct, ABOVE_MOB_LAYER)
-			B.override = 1
-			add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/noncult, "mob_apoc", B, NONE)
-			addtimer(CALLBACK(M, TYPE_PROC_REF(/atom/, remove_alt_appearance),"mob_apoc",TRUE), duration)
-			images += B
-		if(!IS_CULTIST(M))
-			if(M.client)
-				var/image/C = image('icons/effects/cult.dmi', M, "bloodsparkles", ABOVE_MOB_LAYER)
-				add_alt_appearance(/datum/atom_hud/alternate_appearance/basic/has_antagonist/cult, "cult_apoc", C, NONE)
-				addtimer(CALLBACK(M, TYPE_PROC_REF(/atom/, remove_alt_appearance),"cult_apoc",TRUE), duration)
-				images += C
-		else
-			to_chat(M, span_cult_large("An Apocalypse Rune was invoked in \the [place], it is no longer available as a summoning site!"))
-			SEND_SOUND(M, 'sound/effects/pope_entry.ogg')
-	image_handler(images, duration)
-	if(intensity >= 285) // Based on the prior formula, this means the cult makes up <15% of current players
-		var/outcome = rand(1,100)
-		switch(outcome)
-			if(1 to 10)
-				force_event_async(/datum/round_event_control/disease_outbreak, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/mice_migration, "an apocalypse rune")
-			if(11 to 20)
-				force_event_async(/datum/round_event_control/radiation_storm, "an apocalypse rune")
-
-			if(21 to 30)
-				force_event_async(/datum/round_event_control/brand_intelligence, "an apocalypse rune")
-
-			if(31 to 40)
-				force_event_async(/datum/round_event_control/immovable_rod, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/immovable_rod, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/immovable_rod, "an apocalypse rune")
-
-			if(41 to 50)
-				force_event_async(/datum/round_event_control/meteor_wave, "an apocalypse rune")
-
-			if(51 to 60)
-				SSdynamic.force_run_midround(/datum/dynamic_ruleset/midround/spiders)
-
-			if(61 to 70)
-				force_event_async(/datum/round_event_control/anomaly/anomaly_flux, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/anomaly/anomaly_grav, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/anomaly/anomaly_pyro, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/anomaly/anomaly_vortex, "an apocalypse rune")
-
-			if(71 to 80)
-				force_event_async(/datum/round_event_control/spacevine, "an apocalypse rune")
-				force_event_async(/datum/round_event_control/grey_tide, "an apocalypse rune")
-
-			if(81 to 100)
-				force_event_async(/datum/round_event_control/portal_storm_narsie, "an apocalypse rune")
-
-	qdel(src)
-
-/obj/effect/rune/apocalypse/proc/image_handler(list/images, duration)
-	var/end = world.time + duration
-	set waitfor = 0
-	while(end>world.time)
-		for(var/image/I in images)
-			I.override = FALSE
-			animate(I, alpha = 0, time = 25, flags = ANIMATION_PARALLEL)
-		sleep(3.5 SECONDS)
-		for(var/image/I in images)
-			animate(I, alpha = 255, time = 25, flags = ANIMATION_PARALLEL)
-		sleep(2.5 SECONDS)
-		for(var/image/I in images)
-			if(I.icon_state != "bloodsparkles")
-				I.override = TRUE
-		sleep(19 SECONDS)

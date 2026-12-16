@@ -27,7 +27,6 @@
 
 	ai_controller = /datum/ai_controller/basic_controller/brimdemon
 
-	crusher_loot = /obj/item/crusher_trophy/brimdemon_fang
 	butcher_results = list(
 		/obj/item/food/meat/slab = 2,
 		/obj/effect/decal/cleanable/brimdust = 1,
@@ -89,7 +88,7 @@
 	var/list/possible_targets = range(1, origin_turf)
 	for(var/mob/living/target in possible_targets)
 		var/armor = target.run_armor_check(attack_flag = BOMB)
-		target.apply_damage(20, damagetype = BURN, blocked = armor, spread_damage = TRUE)
+		target.apply_damage(20, damagetype = BURN, blocked = armor, damage_flags = DAMAGE_SPREAD)
 
 	for (var/atom/movable/thing as anything in contents)
 		thing.forceMove(loc)

@@ -13,6 +13,8 @@
 #define FACTION_ASHWALKER "ashwalker"
 /// Bears of all varieties
 #define FACTION_BEAR "bear"
+/// Blood worms
+#define FACTION_BLOOD_WORM "blood_worm"
 /// Megafauna bosses of mining
 #define FACTION_BOSS "boss"
 /// CARPS
@@ -75,6 +77,8 @@
 #define FACTION_SLIME "slime"
 /// Spiders and their webs
 #define FACTION_SPIDER "spiders"
+/// Specifically blood spiders, they hate everyone
+#define FACTION_BLOOD_SPIDER "blood_spider"
 /// Currently used only by floating eyeballs
 #define FACTION_SPOOKY "spooky"
 /// Statues that move around when nobody is watching them
@@ -89,6 +93,9 @@
 #define FACTION_RAPTOR "raptor"
 ///holy faction, for anything part of the church
 #define FACTION_HOLY "holy"
+/// Creatures that are spawned on the escape shuttle
+#define FACTION_SHUTTLE "shuttle"
+
 // Antagonist factions
 
 /// Cultists and their constructs
@@ -100,3 +107,67 @@
 
 /// Generates a mob faction for the passed owner, used by stabilized pink extracts
 #define FACTION_PINK_EXTRACT(owner) "pink_[owner]"
+
+/**
+ * SET_FACTION_AND_ALLIES_FROM(destination, source)
+ * Sets the atom's faction and allies to match that of the provided type's.
+ *
+ * This is equivalent to:
+ *   destination.set_faction(source.get_faction())
+ *    destination.set_allies(source.allies)
+ *
+ * This is a macro (not a proc) to avoid proc call overhead in hot paths.
+ */
+#define SET_FACTION_AND_ALLIES_FROM(destination, source) \
+	do { \
+		(destination).set_faction((source).get_faction()); \
+		(destination).set_allies(LAZYLISTDUPLICATE((source).allies)); \
+	} while(FALSE)
+
+/**
+ * APPLY_FACTION_AND_ALLIES_FROM(destination, source)
+ * Adds the provided type's factions and allies to the atom's current factions and allies.
+ *
+ * This is equivalent to:
+ *   destination.add_faction(source.get_faction())
+ *    destination.add_ally(source.allies)
+ *
+ * This is a macro (not a proc) to avoid proc call overhead in hot paths.
+ */
+#define APPLY_FACTION_AND_ALLIES_FROM(destination, source) \
+	do { \
+		(destination).add_faction((source).get_faction()); \
+		(destination).add_ally(LAZYLISTDUPLICATE((source).allies)); \
+	} while(FALSE)
+
+/**
+ * Compare two lists of factions, resolving to TRUE if both lists share at least one faction.
+ * If exact match is set, we only resolve to TRUE if ALL factions in faction_A are also present in faction_B.
+ * NB: that this means the order you check factions matters - checking A and B is not the same as checking B and A
+ *
+ * If allies lists are provided, the macro will also resolve to TRUE if there is any overlap between allies_A and allies_B,
+ * regardless of the exact_match flag.
+ */
+#define FACTION_CHECK(faction_A, faction_B, allies_A, allies_B, exact_match) \
+( \
+	ALLY_CHECK(allies_A, allies_B, FALSE/* we're ignoring exact_match here intentionally! */) || \
+	( (exact_match) ? \
+		( LAZYLEN(faction_A) && ( LAZYLEN((faction_A) & (faction_B)) == LAZYLEN(faction_A) ) ) \
+	: \
+		( LAZYLEN((faction_A) & (faction_B)) ) ) \
+)
+
+/**
+ * Compares two lists of allies, resolving to TRUE if there is any overlap.
+ * If exact_match is set, we only resolve to TRUE if ALL allies in allies_A are also present in allies_B.
+ *
+ * NB: exact_match will VERY OFTEN fail for allies as mobs are allied to themselves.
+ * Only use it if you know what you're doing (you will almost certainly want to do a faction check instead).
+ */
+#define ALLY_CHECK(allies_A, allies_B, exact_match) \
+( \
+	(exact_match) ? \
+		( LAZYLEN(allies_A) && ( LAZYLEN((allies_A) & (allies_B)) == LAZYLEN(allies_A) ) ) \
+	: \
+		( LAZYLEN((allies_A) & (allies_B)) ) \
+)

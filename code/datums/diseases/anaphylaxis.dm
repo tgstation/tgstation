@@ -1,9 +1,9 @@
 /datum/disease/anaphylaxis
-	form = "Shock"
+	form = "Condition"
 	name = "Anaphylaxis"
 	desc = "Patient is undergoing a life-threatening allergic reaction and will die if not treated."
 	max_stages = 3
-	cure_text = "Epinephrine"
+	cure_text = /datum/reagent/medicine/epinephrine::name
 	cures = list(/datum/reagent/medicine/epinephrine)
 	cure_chance = 20
 	agent = "Allergy"
@@ -16,7 +16,7 @@
 	bypasses_immunity = TRUE
 	stage_prob = 5
 
-/datum/disease/anaphylaxis/stage_act(seconds_per_tick, times_fired)
+/datum/disease/anaphylaxis/stage_act(seconds_per_tick)
 	. = ..()
 	if(!.)
 		return
@@ -44,7 +44,7 @@
 
 		// warning symptoms: violent shakes, dizziness, blurred vision, difficulty breathing
 		if(2)
-			affected_mob.apply_damage(0.33 * seconds_per_tick, TOX, spread_damage = TRUE)
+			affected_mob.apply_damage(0.33 * seconds_per_tick, TOX, damage_flags = DAMAGE_SPREAD)
 
 			if(affected_mob.num_hands >= 1 && SPT_PROB(5, seconds_per_tick))
 				to_chat(affected_mob, span_warning("You feel your hand[affected_mob.num_hands == 1 ? "":"s"] shake violently."))
@@ -78,6 +78,6 @@
 
 		// "you are too late" symptoms: death.
 		if(3)
-			affected_mob.apply_damage(3 * seconds_per_tick, TOX, spread_damage = TRUE)
-			affected_mob.apply_damage(1 * seconds_per_tick, OXY)
+			affected_mob.apply_damage(3 * seconds_per_tick, TOX, damage_flags = DAMAGE_SPREAD)
+			affected_mob.apply_damage(1 * seconds_per_tick, OXY, damage_flags = DAMAGE_SPREAD)
 			affected_mob.Unconscious(3 SECONDS * seconds_per_tick)

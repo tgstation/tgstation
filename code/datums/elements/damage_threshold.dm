@@ -6,8 +6,10 @@
 	argument_hash_start_idx = 2
 	/// Incoming attacks beneath this threshold, inclusive, will be blocked entirely
 	var/force_threshold = -1
+	/// An attack type that we block. If defined, we only check for this type.
+	var/attack_type_blocked
 
-/datum/element/damage_threshold/Attach(datum/target, threshold)
+/datum/element/damage_threshold/Attach(datum/target, threshold, attack_type_blocked)
 	. = ..()
 	if(!isliving(target))
 		return ELEMENT_INCOMPATIBLE
@@ -15,7 +17,8 @@
 		return ELEMENT_INCOMPATIBLE
 
 	RegisterSignal(target, COMSIG_LIVING_CHECK_BLOCK, PROC_REF(check_block))
-	force_threshold = threshold
+	src.force_threshold = threshold
+	src.attack_type_blocked = attack_type_blocked
 
 /datum/element/damage_threshold/Detach(datum/source, ...)
 	. = ..()
@@ -29,19 +32,21 @@
 	attack_type,
 	armour_penetration,
 	damage_type,
-	attack_flag,
 )
 	SIGNAL_HANDLER
 
 	if(damage <= 0) // Already handled
 		return NONE
 
+	if(attack_type_blocked && attack_type != attack_type_blocked)
+		return NONE
+
 	if(damage <= force_threshold)
 		var/obj/item/item_hitting = hitby
 		var/tap_vol = istype(item_hitting) ? item_hitting.get_clamped_volume() : 50
 		source.visible_message(
-			span_warning("[source] looks unharmed!"),
-			span_warning("[attack_text] deals no damage to you!"),
+			span_attack_blocked("[source] looks unharmed!"),
+			span_attack_blocked("[capitalize(attack_text)] deals no damage to you!"),
 			span_hear("You hear a thud."),
 			COMBAT_MESSAGE_RANGE,
 		)

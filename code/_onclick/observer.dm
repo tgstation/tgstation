@@ -34,6 +34,9 @@
 			MiddleClickOn(A, params)
 		return
 	if(LAZYACCESS(modifiers, ALT_CLICK))
+		if(LAZYACCESS(modifiers, CTRL_CLICK))
+			CtrlAltClickOn(A)
+			return
 		base_click_alt(A)
 		return
 	if(LAZYACCESS(modifiers, CTRL_CLICK))
@@ -60,11 +63,14 @@
 	return FALSE
 
 /mob/living/attack_ghost(mob/dead/observer/user)
-	if(user.client && (user.ghost_hud_flags & GHOST_HEALTH))
-		healthscan(user, src, 1, TRUE)
-	if(user.client && (user.ghost_hud_flags & GHOST_CHEM))
+	. = ..()
+	if(isnull(user.client))
+		return
+
+	if (user.ghost_hud_flags & GHOST_HEALTH)
+		healthscan(user, src, SCANNER_VERBOSE, SCANPOWER_SUPER)
+	if (user.ghost_hud_flags & GHOST_CHEM)
 		chemscan(user, src)
-	return ..()
 
 // ---------------------------------------
 // And here are some good things for free:

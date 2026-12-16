@@ -5,7 +5,7 @@ SUBSYSTEM_DEF(ban_cache)
 /datum/controller/subsystem/ban_cache
 	name = "Ban Cache"
 	init_stage = INITSTAGE_LAST
-	flags = SS_NO_FIRE
+	ss_flags = SS_NO_FIRE
 	var/query_started = FALSE
 
 /datum/controller/subsystem/ban_cache/Initialize()
@@ -36,6 +36,9 @@ SUBSYSTEM_DEF(ban_cache)
 		query_args += list("key[num_keys]" = ckey)
 		query_arg_keys += ":key[num_keys]"
 		num_keys++
+
+	if(!num_keys)
+		return
 
 	// We're gonna try and make a query for clients
 	var/datum/db_query/query_batch_ban_cache = SSdbcore.NewQuery(

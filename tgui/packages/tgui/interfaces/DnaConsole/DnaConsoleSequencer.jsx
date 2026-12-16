@@ -1,4 +1,11 @@
-import { Box, Button, Image, Section, Stack } from 'tgui-core/components';
+import {
+  Box,
+  Button,
+  Image,
+  NoticeBox,
+  Section,
+  Stack,
+} from 'tgui-core/components';
 import { classes } from 'tgui-core/react';
 
 import { resolveAsset } from '../../assets';
@@ -15,22 +22,38 @@ import {
 import { MutationInfo } from './MutationInfo';
 
 const GenomeImage = (props) => {
-  const { url, selected, onClick } = props;
+  const { url, selected, inScanner, onClick } = props;
   let outline;
   if (selected) {
     outline = '2px solid #22aa00';
   }
   return (
-    <Image
-      src={url}
-      style={{
-        width: '64px',
-        margin: '2px',
-        marginLeft: '4px',
-        outline,
-      }}
-      onClick={onClick}
-    />
+    <Box
+      inline
+      position="relative"
+      style={{ margin: '2px', marginLeft: '4px' }}
+    >
+      <Image
+        src={url}
+        style={{
+          width: '64px',
+          display: 'block',
+          outline,
+        }}
+        onClick={onClick}
+      />
+      {inScanner && (
+        <Box
+          position="absolute"
+          bottom="2px"
+          right="2px"
+          color="good"
+          style={{ fontSize: '10px', lineHeight: 1, pointerEvents: 'none' }}
+        >
+          <b>M</b>
+        </Box>
+      )}
+    </Box>
   );
 };
 
@@ -76,55 +99,31 @@ const GeneCycler = (props) => {
   );
 };
 
-const GenomeSequencer = (props) => {
-  const { mutation } = props;
-  if (!mutation) {
-    return <Box color="average">No genome selected for sequencing.</Box>;
-  }
-  if (mutation.Scrambled) {
-    return (
-      <Box color="average">
-        Sequence unreadable due to unpredictable mutation.
-      </Box>
-    );
-  }
-  // Create gene cycler buttons
-  const sequence = mutation.Sequence;
-  const defaultSeq = mutation.DefaultSeq;
-  const buttons = [];
-  for (let i = 0; i < sequence.length; i++) {
-    const gene = sequence.charAt(i);
-    const button = (
-      <GeneCycler
-        width="22px"
-        textAlign="center"
-        disabled={!!mutation.Scrambled || mutation.Class !== MUT_NORMAL}
-        className={
-          defaultSeq?.charAt(i) === 'X' && !mutation.Active
-            ? classes(['outline-solid', 'outline-color-orange'])
-            : false
-        }
-        gene={gene}
-        index={i}
-        alias={mutation.Alias}
-      />
-    );
-    buttons.push(button);
-  }
-  // Render genome in two rows
+function isPairMatched(sequence, index) {
+  const gene1 = sequence.charAt(index);
+  const gene2 = sequence.charAt(index + 1);
+  return (
+    (gene1 === 'A' && gene2 === 'T') ||
+    (gene1 === 'T' && gene2 === 'A') ||
+    (gene1 === 'G' && gene2 === 'C') ||
+    (gene1 === 'C' && gene2 === 'G')
+  );
+}
+
+function buildGenomePairs(sequence, renderGene) {
   const pairs = [];
-  for (let i = 0; i < buttons.length; i += 2) {
+  for (let i = 0; i < sequence.length; i += 2) {
     const pair = (
       <Box key={i} inline m={0.5}>
-        {buttons[i]}
+        {renderGene(i)}
         <Box
           mt="-2px"
           ml="10px"
-          width="2px"
+          width="3px"
           height="8px"
-          backgroundColor="label"
+          backgroundColor={isPairMatched(sequence, i) ? 'label' : 'red'}
         />
-        {buttons[i + 1]}
+        {renderGene(i + 1)}
       </Box>
     );
 
@@ -145,25 +144,99 @@ const GenomeSequencer = (props) => {
 
     pairs.push(pair);
   }
+  return pairs;
+}
+
+const GenomeSequencer = (props) => {
+  const {
+    mutation,
+    clickable = true,
+    sequenceOverride,
+    disabledOverride,
+  } = props;
+  if (!mutation) {
+    return <Box color="average">No genome selected for sequencing.</Box>;
+  }
+  if (mutation.Scrambled) {
+    return (
+      <Box color="average">
+        Sequence unreadable due to unpredictable mutation.
+      </Box>
+    );
+  }
+  const sequence = sequenceOverride || mutation.Sequence;
+  const defaultSeq = mutation.DefaultSeq;
+  const pairs = buildGenomePairs(sequence, (i) => (
+    <GeneCycler
+      width="22px"
+      textAlign="center"
+      style={{ pointerEvents: clickable ? 'auto' : 'none' }}
+      disabled={
+        disabledOverride ??
+        (!!mutation.Scrambled || mutation.Class !== MUT_NORMAL)
+      }
+      className={
+        defaultSeq?.charAt(i) === 'X' && !mutation.Active && clickable
+          ? classes(['outline-solid', 'outline-color-orange'])
+          : false
+      }
+      gene={sequence.charAt(i)}
+      index={i}
+      alias={mutation.Alias}
+    />
+  ));
   return (
     <>
       <Box m={-0.5}>{pairs}</Box>
-      <Box color="label" mt={1}>
-        <b>Tip:</b> Ctrl+Click on the gene to set it to X. Right Click to cycle
-        in reverse.
-      </Box>
+      {clickable && (
+        <Box color="label" mt={1}>
+          <b>Tip:</b> Ctrl+Click on the gene to set it to X. Right Click to
+          cycle in reverse.
+        </Box>
+      )}
     </>
+  );
+};
+
+// Used in chat
+export const GenomePreview = (props) => {
+  const { mutation_sequence, mutation_name } = props;
+  return (
+    <NoticeBox
+      mt={0.5}
+      backgroundColor="label"
+      style={{ borderRadius: '0.25rem' }}
+    >
+      <Box fontSize="125%" mb={1} italic>
+        {mutation_name}
+      </Box>
+      <Box style={{ fontStyle: 'normal' }}>
+        <GenomeSequencer
+          mutation={{ Sequence: mutation_sequence }} // no other data is needed
+          disabledOverride={false}
+          clickable={false}
+        />
+      </Box>
+    </NoticeBox>
   );
 };
 
 export const DnaConsoleSequencer = (props) => {
   const { data, act } = useBackend();
   const mutations = data.storage?.occupant ?? [];
-  const { isJokerReady, isMonkey, jokerSeconds, subjectStatus } = data;
+  const {
+    isJokerReady,
+    isMonkey,
+    jokerSeconds,
+    subjectStatus,
+    heldScannerBuffer,
+  } = data;
   const { sequencerMutation, jokerActive } = data.view;
   const mutation = mutations.find(
     (mutation) => mutation.Alias === sequencerMutation,
   );
+  const scannerSequence =
+    heldScannerBuffer && mutation && heldScannerBuffer[mutation.Alias];
   return (
     <>
       <Stack mb={1}>
@@ -178,6 +251,7 @@ export const DnaConsoleSequencer = (props) => {
                 key={mutation.Alias}
                 url={resolveAsset(mutation.Image)}
                 selected={mutation.Alias === sequencerMutation}
+                inScanner={!!heldScannerBuffer?.[mutation.Alias]}
                 onClick={() => {
                   act('set_view', {
                     sequencerMutation: mutation.Alias,
@@ -211,44 +285,55 @@ export const DnaConsoleSequencer = (props) => {
             Genetic sequence corrupted. Subject diagnostic report: TRANSFORMING.
           </Section>
         )) || (
-          <Section
-            title="Genome Sequencer™"
-            buttons={
-              (!isJokerReady && (
-                <Box lineHeight="20px" color="label">
-                  Joker on cooldown ({jokerSeconds}s)
-                </Box>
-              )) ||
-              (jokerActive && (
-                <>
-                  <Box mr={1} inline color="label">
-                    Click on a gene to reveal it.
+          <>
+            <Section
+              title="Genome Sequencer™"
+              buttons={
+                (!isJokerReady && (
+                  <Box lineHeight="20px" color="label">
+                    Joker on cooldown ({jokerSeconds}s)
                   </Box>
+                )) ||
+                (jokerActive && (
+                  <>
+                    <Box mr={1} inline color="label">
+                      Click on a gene to reveal it.
+                    </Box>
+                    <Button
+                      content="Cancel Joker"
+                      onClick={() =>
+                        act('set_view', {
+                          jokerActive: '',
+                        })
+                      }
+                    />
+                  </>
+                )) || (
                   <Button
-                    content="Cancel Joker"
+                    icon="crown"
+                    color="purple"
+                    content="Use Joker"
                     onClick={() =>
                       act('set_view', {
-                        jokerActive: '',
+                        jokerActive: '1',
                       })
                     }
                   />
-                </>
-              )) || (
-                <Button
-                  icon="crown"
-                  color="purple"
-                  content="Use Joker"
-                  onClick={() =>
-                    act('set_view', {
-                      jokerActive: '1',
-                    })
-                  }
+                )
+              }
+            >
+              <GenomeSequencer mutation={mutation} clickable={true} />
+            </Section>
+            {!!scannerSequence && (
+              <Section title="Held Scanner">
+                <GenomeSequencer
+                  mutation={mutation}
+                  sequenceOverride={scannerSequence}
+                  clickable={false}
                 />
-              )
-            }
-          >
-            <GenomeSequencer mutation={mutation} />
-          </Section>
+              </Section>
+            )}
+          </>
         )}
     </>
   );

@@ -1,4 +1,5 @@
 import {
+  DmIcon,
   Image,
   LabeledList,
   Modal,
@@ -16,8 +17,11 @@ type Data = {
   raptor_health: number;
   raptor_max_health: number;
   raptor_speed: number;
+  can_grow: boolean;
+  raptor_growth: number;
   raptor_color: string;
-  raptor_image: string;
+  raptor_icon: string;
+  raptor_icon_state: string;
   raptor_gender: string;
   raptor_happiness: string;
   raptor_description: string;
@@ -52,8 +56,11 @@ export const RaptorDexContent = (props) => {
     raptor_health,
     raptor_max_health,
     raptor_speed,
-    raptor_image,
+    raptor_icon,
+    raptor_icon_state,
     raptor_gender,
+    can_grow,
+    raptor_growth,
     inherited_attack,
     inherited_attack_max,
     inherited_health,
@@ -79,8 +86,9 @@ export const RaptorDexContent = (props) => {
       {' '}
       <Stack.Item width="33%">
         <Section textAlign="center" title={capitalizeAll(raptor_color)}>
-          <Image
-            src={`data:image/jpeg;base64,${raptor_image}`}
+          <DmIcon
+            icon={raptor_icon}
+            icon_state={raptor_icon_state}
             height="128px"
             width="224px"
             style={{
@@ -107,6 +115,11 @@ export const RaptorDexContent = (props) => {
             <LabeledList.Item label="Gender">
               {capitalizeFirst(raptor_gender)}
             </LabeledList.Item>
+            {!!can_grow && (
+              <LabeledList.Item label="Growth">
+                <ProgressBar value={raptor_growth} maxValue={100} />
+              </LabeledList.Item>
+            )}
           </LabeledList>
         </Section>
         <Section title="Inherit Modifiers">

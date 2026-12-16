@@ -16,16 +16,16 @@
 		TRAIT_NO_UNDERWEAR,
 		TRAIT_OVERDOSEIMMUNE,
 		TRAIT_PIERCEIMMUNE,
-		TRAIT_RADIMMUNE,
 		TRAIT_RESISTCOLD,
 		TRAIT_RESISTHEAT,
 		TRAIT_RESISTHIGHPRESSURE,
 		TRAIT_RESISTLOWPRESSURE,
 		TRAIT_TOXIMMUNE,
+		TRAIT_UNBOTHERED_BY_RADIATION,
 	)
 
 	inherent_biotypes = MOB_ROBOTIC|MOB_HUMANOID
-	exotic_bloodtype = BLOOD_TYPE_OIL
+	exotic_bloodtype = /datum/blood_type/oil
 	meat = null
 	mutantbrain = /obj/item/organ/brain/cybernetic
 	mutanttongue = /obj/item/organ/tongue/robot

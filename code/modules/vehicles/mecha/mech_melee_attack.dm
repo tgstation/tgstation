@@ -146,17 +146,25 @@
 
 	var/damage = rand(mecha_attacker.force * 0.5, mecha_attacker.force)
 	if (mecha_attacker.damtype == BRUTE || mecha_attacker.damtype == BURN)
-		var/def_zone = get_random_valid_zone(user.zone_selected, even_weights = TRUE)
+		var/def_zone = get_random_valid_zone(user?.zone_selected, even_weights = TRUE)
 		var/zone_readable = parse_zone_with_bodypart(def_zone)
 		apply_damage(damage, mecha_attacker.damtype, def_zone, run_armor_check(
 			def_zone = def_zone,
 			attack_flag = MELEE,
-			absorb_text = span_notice("Your armor has protected your [zone_readable]!"),
-			soften_text = span_warning("Your armor has softened a hit to your [zone_readable]!")
+			absorb_text = "Your armor has protected your [zone_readable]!",
+			soften_text = "Your armor has softened a hit to your [zone_readable]!",
 		))
 
-	visible_message(span_danger("[mecha_attacker.name] [mecha_attacker.attack_verbs[1]] [src]!"), \
-		span_userdanger("[mecha_attacker.name] [mecha_attacker.attack_verbs[2]] you!"), span_hear("You hear a sickening sound of flesh [mecha_attacker.attack_verbs[3]] flesh!"), COMBAT_MESSAGE_RANGE, list(mecha_attacker))
-	to_chat(mecha_attacker, span_danger("You [mecha_attacker.attack_verbs[1]] [src]!"))
+	combat_message(
+		attacker = mecha_attacker,
+		defender = src,
+		to_attacker = "You [mecha_attacker.attack_verbs[1]] [src]!",
+		to_defender = "[mecha_attacker] [mecha_attacker.attack_verbs[2]] you!",
+		to_blind_attacker = "You [mecha_attacker.attack_verbs[1]] something!",
+		to_blind_defender = "Something [mecha_attacker.attack_verbs[2]] you!",
+		to_viewers = "[mecha_attacker] [mecha_attacker.attack_verbs[1]] [src]!",
+		to_blind_viewers = "You hear a sickening sound of flesh [mecha_attacker.attack_verbs[3]] flesh!",
+		dangerous = TRUE,
+	)
 	..()
 	return damage

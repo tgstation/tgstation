@@ -64,7 +64,7 @@
 
 /obj/effect/spawner/abandoned_crate/space_suit
 	loot = list(
-		/obj/item/borg/upgrade/modkit/aoe/mobs = 1,
+		/obj/item/borg/upgrade/modkit/cooldown/aoe/mobs = 1,
 		/obj/item/clothing/suit/space = 1,
 		/obj/item/clothing/head/helmet/space = 1
 		)
@@ -137,15 +137,8 @@
 /obj/effect/spawner/abandoned_crate/bwoink
 	loot = list(
 		/obj/item/banhammer = 1,
-		/obj/effect/mine/sound/bwoink = 3
+		/obj/item/mine/sound/bwoink = 3
 		)
-
-/obj/effect/spawner/abandoned_crate/bwoink/Initialize(mapload)
-	. = ..()
-
-	for(var/obj/effect/mine/sound/bwoink/mine in loc)
-		mine.set_anchored(FALSE)
-		mine.move_resist = MOVE_RESIST_DEFAULT
 
 /obj/effect/spawner/abandoned_crate/pay_day
 	loot = list(

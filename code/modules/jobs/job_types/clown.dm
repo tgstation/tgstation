@@ -36,15 +36,24 @@
 	job_flags = STATION_JOB_FLAGS
 
 	job_tone = "honk"
+	tgui_icon = FA_ICON_FACE_GRIN_TEARS
 
 /datum/job/clown/after_spawn(mob/living/spawned, client/player_client)
 	if (ishuman(spawned))
 		spawned.apply_pref_name(/datum/preference/name/clown, player_client)
 		if(check_holidays(APRIL_FOOLS)) // Clown blood is real
 			var/mob/living/carbon/human/human_clown = spawned
-			human_clown.set_blood_type(BLOOD_TYPE_CLOWN)
+			human_clown.set_blood_type(/datum/blood_type/clown)
 
+	RegisterSignal(spawned, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED, PROC_REF(sillify_pills))
 	return ..()
+
+/// Makes roundstart pills (like from quirks) child-unsafe
+/datum/job/clown/proc/sillify_pills(mob/living/origin)
+	for (var/obj/item/storage/pill_bottle/unsilly_pills in origin.get_all_gear())
+		unsilly_pills.icon_state = "silly_pills"
+		astype(unsilly_pills.atom_storage, /datum/storage/pillbottle).child_safe = FALSE
+	UnregisterSignal(origin, COMSIG_HUMAN_CHARACTER_SETUP_FINISHED)
 
 /datum/outfit/job/clown
 	name = "Clown"
@@ -60,7 +69,7 @@
 		/obj/item/instrument/bikehorn = 1,
 		/obj/item/storage/box/balloons = 1,
 		)
-	belt = /obj/item/modular_computer/pda/clown
+	belt = /obj/item/modular_computer/pda/crew/clown
 	ears = /obj/item/radio/headset/headset_srv
 	shoes = /obj/item/clothing/shoes/clown_shoes
 	mask = /obj/item/clothing/mask/gas/clown_hat
@@ -101,4 +110,4 @@
 	H.fully_replace_character_name(H.real_name, pick(GLOB.clown_names)) //rename the mob AFTER they're equipped so their ID gets updated properly.
 	H.dna.add_mutation(/datum/mutation/clumsy, MUTATION_SOURCE_CLOWN_CLUMSINESS)
 	ADD_TRAIT(H, TRAIT_CLOWN_ENJOYER, INNATE_TRAIT)
-	H.faction |= FACTION_CLOWN
+	H.add_faction(FACTION_CLOWN)

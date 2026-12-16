@@ -20,13 +20,14 @@
 		/obj/item = 'sound/items/handling/surgery/scalpel1.ogg',
 	)
 	success_sound = 'sound/items/handling/surgery/organ2.ogg'
-	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED|SURGERY_VESSELS_CLAMPED
+	all_surgery_states_required = SURGERY_SKIN_OPEN|SURGERY_BONE_SAWED
+	any_surgery_states_blocked = SURGERY_VESSELS_UNCLAMPED
 
 /datum/surgery_operation/limb/amputate/get_recommended_tool()
 	return TOOL_SAW
 
 /datum/surgery_operation/limb/amputate/get_default_radial_image()
-	return image(/obj/item/shears)
+	return image('icons/hud/surgery_radial.dmi', "amputate")
 
 /datum/surgery_operation/limb/amputate/state_check(obj/item/bodypart/limb)
 	if(limb.body_zone == BODY_ZONE_CHEST)

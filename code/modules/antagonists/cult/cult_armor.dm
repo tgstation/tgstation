@@ -13,7 +13,7 @@
 	body_parts_covered = CHEST|GROIN|LEGS|ARMS
 	allowed = list(/obj/item/tome, /obj/item/melee/cultblade, /obj/item/melee/sickly_blade/cursed)
 	armor_type = /datum/armor/hooded_cultrobes
-	flags_inv = HIDEJUMPSUIT
+	flags_inv = HIDEJUMPSUIT|HIDETAIL
 	cold_protection = CHEST|GROIN|LEGS|ARMS
 	min_cold_protection_temperature = ARMOR_MIN_TEMP_PROTECT
 	heat_protection = CHEST|GROIN|LEGS|ARMS
@@ -58,11 +58,19 @@
 	inhand_icon_state = null
 	hoodtype = /obj/item/clothing/head/hooded/cult_hoodie/alt
 
+/obj/item/clothing/suit/hooded/cultrobes/alt/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/equipment_bodypart_texture, BODY_ZONE_CHEST, /datum/bodypart_texture/mesh/cult)
+
 /obj/item/clothing/head/hooded/cult_hoodie/alt
 	name = "cultist hood"
 	desc = "An armored hood worn by the followers of Nar'Sie."
 	icon_state = "cult_hoodalt"
 	inhand_icon_state = null
+
+/obj/item/clothing/head/hooded/cult_hoodie/alt/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/equipment_bodypart_texture, BODY_ZONE_HEAD, /datum/bodypart_texture/mesh/cult)
 
 ///'Ghost' subtype, given to cultists spawned by Spirit Realm. Can't be dropped.
 /obj/item/clothing/suit/hooded/cultrobes/alt/ghost
@@ -95,6 +103,7 @@
 /obj/item/clothing/suit/hooded/cultrobes/hardened/Initialize(mapload)
 	. = ..()
 	RegisterSignal(src, COMSIG_BIBLE_SMACKED, PROC_REF(on_bible_smacked))
+	AddElement(/datum/element/equipment_bodypart_texture, BODY_ZONE_CHEST, /datum/bodypart_texture/mesh/cult)
 
 /obj/item/clothing/suit/hooded/cultrobes/hardened/proc/on_bible_smacked(obj/item/book/bible/source, mob/user)
 	SIGNAL_HANDLER
@@ -151,7 +160,7 @@
 		return
 	if(!SPT_PROB(15, seconds_per_tick))
 		return
-	var/obj/item/bodypart/bone_to_wound = pick(wearer.bodyparts)
+	var/obj/item/bodypart/bone_to_wound = pick(wearer.get_bodyparts())
 	var/wound_type = pick(list(
 		/datum/wound/blunt/bone/moderate,
 		/datum/wound/pierce/bleed/moderate,
@@ -173,6 +182,10 @@
 	flash_protect = FLASH_PROTECTION_WELDER
 	flags_cover = HEADCOVERSEYES | HEADCOVERSMOUTH | PEPPERPROOF
 	resistance_flags = NONE
+
+/obj/item/clothing/head/hooded/cult_hoodie/hardened/Initialize(mapload)
+	. = ..()
+	AddElement(/datum/element/equipment_bodypart_texture, BODY_ZONE_HEAD, /datum/bodypart_texture/mesh/cult)
 
 /**
  * Shielded armor
@@ -220,10 +233,18 @@
 
 ///Callback when the shield breaks, since cult robes are stupid and have different effects.
 /obj/item/clothing/suit/hooded/cultrobes/cult_shield/proc/shield_damaged(mob/living/wearer, attack_text, new_current_charges)
-	wearer.visible_message(span_danger("[wearer]'s robes neutralize [attack_text] in a burst of blood-red sparks!"))
+	wearer.visible_message(
+		span_attack_blocked("[wearer]'s robes neutralize [attack_text] in a burst of blood-red sparks!"),
+		span_attack_blocked("Your robes neutralize [attack_text] in a burst of blood-red sparks!"),
+		vision_distance = COMBAT_MESSAGE_RANGE,
+	)
 	new /obj/effect/temp_visual/cult/sparks(get_turf(wearer))
 	if(new_current_charges == 0)
-		wearer.visible_message(span_danger("The runed shield around [wearer] suddenly disappears!"))
+		wearer.visible_message(
+			span_attack_blocked("The runed shield around [wearer] suddenly disappears!"),
+			span_attack_blocked("Your runed shield suddenly disappears!"),
+			vision_distance = COMBAT_MESSAGE_RANGE,
+		)
 
 /obj/item/clothing/head/hooded/cult_hoodie/cult_shield
 	name = "empowered cultist helmet"

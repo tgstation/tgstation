@@ -30,7 +30,7 @@
 /// When we're taken out of someone, do something spooky
 /datum/element/corrupted_organ/proc/on_removed(atom/organ, mob/living/remover, mob/living/carbon/loser)
 	SIGNAL_HANDLER
-	if (loser.has_reagent(/datum/reagent/water/holywater) || loser.can_block_magic(MAGIC_RESISTANCE|MAGIC_RESISTANCE_HOLY) || prob(20))
+	if (loser?.has_reagent(/datum/reagent/water/holywater) || loser?.can_block_magic(MAGIC_RESISTANCE|MAGIC_RESISTANCE_HOLY) || prob(20))
 		return
 	if (prob(75))
 		organ.AddComponent(\
@@ -47,7 +47,7 @@
 	organ.visible_message(span_revenwarning("[organ] explodes in a burst of dark energy!"))
 	for(var/mob/living/target in range(1, origin_turf))
 		var/armor = target.run_armor_check(attack_flag = BOMB)
-		target.apply_damage(30, damagetype = BURN, blocked = armor, spread_damage = TRUE)
+		target.apply_damage(30, damagetype = BURN, blocked = armor, damage_flags = DAMAGE_SPREAD)
 	qdel(organ)
 
 /obj/effect/temp_visual/curse_blast

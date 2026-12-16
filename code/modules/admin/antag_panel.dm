@@ -164,6 +164,8 @@ GLOBAL_VAR(antag_prototypes)
 			priority_sections |= antag_category
 			antag_header_parts += span_bad("[current_antag.name]")
 			antag_header_parts += "<a href='byond://?src=[REF(src)];remove_antag=[REF(current_antag)]'>Remove</a>"
+			if(current_antag.admin_reassignable)
+				antag_header_parts += "<a href='byond://?src=[REF(src)];reassign_antag=[REF(current_antag)]' title='Give to a random eligible player'>Reassign</a>"
 			antag_header_parts += "<a href='byond://?src=[REF(src)];open_antag_vv=[REF(current_antag)]'>Open VV</a>"
 
 
@@ -205,12 +207,8 @@ GLOBAL_VAR(antag_prototypes)
 		if(U)
 			if (check_rights(R_FUN, 0))
 				uplink_info += ", <a href='byond://?src=[REF(src)];common=crystals'>[U.uplink_handler.telecrystals]</a> TC"
-				if(U.uplink_handler.has_progression)
-					uplink_info += ", <a href='byond://?src=[REF(src)];common=progression'>[U.uplink_handler.progression_points]</a> PR"
 			else
 				uplink_info += ", [U.uplink_handler.telecrystals] TC"
-				if(U.uplink_handler.has_progression)
-					uplink_info += ", [U.uplink_handler.progression_points] PR"
 		else
 			uplink_info += "<a href='byond://?src=[REF(src)];common=uplink'>give</a>"
 		uplink_info += "." //hiel grammar

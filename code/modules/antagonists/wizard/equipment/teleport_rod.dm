@@ -163,8 +163,7 @@
 	owner.apply_damage(
 		damage = tp_damage,
 		damagetype = tp_damage_type,
-		spread_damage = TRUE,
-		forced = TRUE,
+		damage_flags = DAMAGE_SPREAD|DAMAGE_NO_MULTIPLIERS|DAMAGE_FORCED,
 	)
 	log_combat(owner, owner, "teleported too soon")
 
@@ -214,7 +213,7 @@
 /atom/movable/screen/alert/status_effect/teleport_flux
 	name = "Teleport Flux"
 	desc = "Your body exists in a state of flux, making further teleportation dangerous."
-	use_user_hud_icon = TRUE
+	use_user_hud_icon = USER_HUD_STYLE_INHERIT
 	overlay_state = "flux"
 
 /atom/movable/screen/alert/status_effect/teleport_flux/perma

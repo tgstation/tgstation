@@ -11,6 +11,7 @@
 	airlock_wires = /datum/wires/airlock/engineering
 	sound_environment = SOUND_AREA_SPACE
 	default_gravity = ZERO_GRAVITY
+	skip_minimap_rendering = TRUE
 
 /area/station/solars/fore
 	name = "\improper Fore Solar Array"
@@ -77,6 +78,7 @@
 /area/station/maintenance/solars
 	name = "Solar Maintenance"
 	icon_state = "yellow"
+	tacmap_color = TACMAP_AREA_ENGINEERING
 
 /area/station/maintenance/solars/port
 	name = "Port Solar Maintenance"
