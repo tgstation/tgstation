@@ -166,9 +166,9 @@
 
 /datum/market_item/weapon/scam_sword
 	name = "Fine hand crafted sword"
-	desc = "Me and my ashkin wife have been hand crafting these swords for decades and now its time for us to retire after an amazing career \
-	we thank all of our consistent customers out there and we hope you enjoy these final pieces as we clean out our shop and retire we are selling \
-	them in bulk to get rid of things quickly, get them while they are in stock!"
+	desc = "Me and my ashkin wife have been hand-crafting these swords for decades and now its time for us to retire after an amazing career. \
+		We thank all of our consistent customers out there and we hope you enjoy these final pieces as we clean out our shop.\
+		There won't be any more, so get them while stocks last!"
 	item = /obj/effect/spawner/random/scam_sword_spawner
 	price_min = CARGO_CRATE_VALUE * 2
 	price_max = CARGO_CRATE_VALUE * 5
