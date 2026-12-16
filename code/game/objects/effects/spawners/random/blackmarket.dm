@@ -106,9 +106,8 @@
 
 /obj/effect/spawner/random/nt_prince_ransom
 	name = "Princes ransom"
-	spawn_loot_count = 5
 	loot = list(
-		/obj/item/stack/spacecash/c10000,
+		/obj/item/stack/spacecash/c50000,
 	)
 
 /obj/effect/spawner/random/galatron_prize
