@@ -1,6 +1,6 @@
 //consumables
 
-/obj/effect/spawner/random/edible_food
+/obj/effect/spawner/random/black_market_edible_food
 	name = "scam spawner"
 	loot = list(
 		/obj/item/food/cake/birthday/energy,
