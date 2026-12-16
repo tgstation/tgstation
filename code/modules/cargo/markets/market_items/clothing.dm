@@ -136,7 +136,7 @@
 
 /datum/market_item/clothing/combat_gloves
 	name = "Combat Gloves"
-	desc = "Combat gloves, these things are way more common then you think they are but theyre still useful."
+	desc = "Combat gloves, these things are way more common then you would think they are but they're still useful."
 	item = /obj/item/clothing/gloves/tackler/combat/insulated
 	price_min = CARGO_CRATE_VALUE * 2
 	price_max = CARGO_CRATE_VALUE * 4
@@ -145,7 +145,7 @@
 
 /datum/market_item/clothing/old_atmospheric_gas_mask
 	name = "Old atmospheric gas mask"
-	desc = "Back in the day, nanotrasen used to make their gas masks, different. This one is one of those old gas masks, it has all the benefits as a normal atmo gas mask- and you can weld with it."
+	desc = "Back in the day, Nanotrasen used to make their gas masks, different. This one is one of those old gas masks, it has all the benefits as a normal atmospheric gas mask- and you can weld with it."
 	item = /obj/item/clothing/mask/gas/atmos/weldingprotect
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 10
@@ -154,7 +154,7 @@
 
 /datum/market_item/clothing/tinfoil_hat
 	name = "Tinfoil Hat"
-	desc = "A tinfoil hat! it will protect you from mind control! as if."
+	desc = "A tinfoil hat! It will protect you from mind control!"
 	item = /obj/item/clothing/head/costume/foilhat
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 10
@@ -162,8 +162,8 @@
 	availability_prob = 10
 
 /datum/market_item/clothing/no_slip_chameleon_shoes
-	name = "No slip chameleon shoes"
-	desc = "A pair of chameleon shoes that provide extra traction- unfortunately the chameleon part is broken but this is still one of the best things you can wear on your feet."
+	name = "No-Slip Chameleon Shoes"
+	desc = "A pair of chameleon shoes that provide extra traction- unfortunately the chameleon part is broken but these are still some of the best things you can wear on your feet."
 	item = /obj/item/clothing/shoes/chameleon/noslip/broken
 	price_min = CARGO_CRATE_VALUE * 20
 	price_max = CARGO_CRATE_VALUE * 40
@@ -172,7 +172,7 @@
 
 /datum/market_item/clothing/maid_outfit
 	name = "Maid Outfit"
-	desc = "Im not putting a description here for this you read the name you know what it is."
+	desc = "I'm not putting a description here for this you read the name you know what it is."
 	item = /obj/effect/spawner/costume/maid
 	price_min = CARGO_CRATE_VALUE * 20
 	price_max = CARGO_CRATE_VALUE * 40
@@ -181,7 +181,7 @@
 
 /datum/market_item/clothing/surplus_armor
 	name = "Surplus Armor"
-	desc = "Old crappy russian armor, it beats durathread."
+	desc = "Old crappy Russian armor, it beats durathread."
 	item = /obj/item/clothing/suit/armor/vest/russian
 	price_min = CARGO_CRATE_VALUE * 3
 	price_max = CARGO_CRATE_VALUE * 6
@@ -191,7 +191,7 @@
 
 /datum/market_item/clothing/surplus_armor_helmet
 	name = "Surplus Helmet"
-	desc = "Old crappy press helmet, so we found like fourty of these things behind in a dumpster near a NT cloning facility, stylistically they are better than those russian helmets."
+	desc = "Old crappy press helmet, so we found like fourty of these things behind in a dumpster near a NT cloning facility, stylistically they are better than those Russian helmets."
 	item = /obj/item/clothing/head/helmet/press
 	price_min = CARGO_CRATE_VALUE * 3
 	price_max = CARGO_CRATE_VALUE * 6
@@ -200,8 +200,8 @@
 	availability_prob = 60
 
 /datum/market_item/clothing/modsuit_tie
-	name = "Modsuit tie"
-	desc = "Okay okay here me out, its a modsuit- except its a tie, thats bigger than you think it is- but not that big."
+	name = "MODsuit tie"
+	desc = "Okay okay hear me out, its a MODsuit- except it's a tie. It's bigger than you think it is, but not that big."
 	item = /obj/item/mod/control/pre_equipped/portable_suit
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 10

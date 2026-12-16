@@ -86,7 +86,7 @@
 	return ..()
 
 /datum/market_item/hostage/gregory
-	name = "Guy who couldnt keep their mouth shut"
+	name = "Guy who couldn't keep their mouth shut"
 	desc = "This guy fucking sucks just fucking take him we dont want him."
 	item = /obj/effect/mob_spawn/ghost_role/human
 	stock_min = 1

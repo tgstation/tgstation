@@ -178,7 +178,7 @@
 
 /datum/market_item/weapon/claw_hammer//can be combined with 40mm cannon shell for funny
 	name = "Claw Hammer"
-	desc = "A sturdy hammer thats perfect for brutally bashing in the heads of your enemies!"
+	desc = "A sturdy hammer that's perfect for brutally bashing in the heads of your enemies!"
 	item = /obj/item/crowbar/hammer
 	price_min = CARGO_CRATE_VALUE
 	price_max = CARGO_CRATE_VALUE * 1.5

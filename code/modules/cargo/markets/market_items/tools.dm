@@ -112,7 +112,7 @@
 
 /datum/market_item/tool/boom_box
 	name = "Boom Box"
-	desc = "We bought this from some pirates, its a huge wooden chest that just has 'bOOnn' written on it, well sell you some of the contents."
+	desc = "We bought this from some pirates, it's a huge wooden chest that just has 'bOOnn' written on it."
 	item = /obj/structure/closet/crate/wooden
 	price_min = CARGO_CRATE_VALUE * 10
 	price_max = CARGO_CRATE_VALUE * 40

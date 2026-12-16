@@ -206,8 +206,8 @@
 
 /datum/market_item/misc/pirate_crate
 	name = "Swashbuckler Starter kit"
-	desc = "A random pirate themed thing to start your swashbuckling adventures with taken directly from the source after they tried to \
-	stiff us, dont make the same mistake."
+	desc = "A random pirate themed thing to start your swashbuckling adventures with, taken directly from the source after they tried to \
+	stiff us. Don't make the same mistake."
 	price_min = CARGO_CRATE_VALUE * 4
 	price_max = CARGO_CRATE_VALUE * 10
 	item = /obj/effect/spawner/random/blackmarketpirate
@@ -217,7 +217,7 @@
 
 /datum/market_item/misc/tac_lite_crate
 	name = "Tactical item (NOT SCAM)"
-	desc = "A random piece of tactical armor or equipment perfect for those people you with money to spend who want to look intimidating."
+	desc = "A random piece of tactical armor or equipment, perfect for people with money to spend who want to look intimidating."
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 30
 	item = /obj/effect/spawner/random/blackmarkettacticallite
@@ -227,7 +227,7 @@
 
 /datum/market_item/misc/tac_crate
 	name = "Tactical item (NOT SCAM)"
-	desc = "A random piece of tactical armor or equipment perfect for those people you with money to spend who want to look intimidating."
+	desc = "A random piece of tactical armor or equipment, perfect for people with money to spend who want to look intimidating."
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 30
 	item = /obj/effect/spawner/random/blackmarkettactical
@@ -314,7 +314,7 @@
 	availability_prob = 30
 
 /datum/market_item/misc/uranium_nuke_statue//if tg ever gets like any nuclear or hazardeous waste materials, replace this with that.
-	name = "Uranium nuke statue"
+	name = "Uranium Nuke Statue"
 	desc = "We just need to get rid of these as soon as possible, let us throw them at the station and well pay you."
 	item = /obj/structure/statue/uranium/nuke
 	price_min = CARGO_CRATE_VALUE * -0.5
@@ -334,8 +334,8 @@
 	availability_prob = 60
 
 /datum/market_item/misc/evil_cult_thing//combine this with a sentience potion for your own constructs! Just hope that the emergency nar nar shuttle is not called otherwise a cult could break out.
-	name = "Occult thing"
-	desc = "We found an empty an abandoned nanotrasen station the other stripped of most valuable things, except this- it was a pain to cage and trap, we dont know what it is, but its gotta be worth something."
+	name = "Occult Thing"
+	desc = "We found an empty and abandoned Nanotrasen station stripped of most valuable things, except this. It was a pain to cage and trap and we don't know what it is but its gotta be worth something."
 	item = /mob/living/basic/construct/artificer/hostile
 	price_min = CARGO_CRATE_VALUE * 30
 	price_max = CARGO_CRATE_VALUE * 40

@@ -1,6 +1,3 @@
-//clothing
-//no clothing for the time being
-
 //consumables
 
 /obj/effect/spawner/random/edible_food
@@ -32,7 +29,7 @@
 
 //misc
 
-/obj/effect/spawner/random/blackmarketpirate
+/obj/effect/spawner/random/black_market_pirate
 	name = "Pirate booty spawner"
 	loot = list(
 		/obj/item/clothing/head/costume/pirate/armored = 10,
