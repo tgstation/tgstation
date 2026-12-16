@@ -956,11 +956,11 @@
 /obj/vehicle/sealed/mecha/proc/melee_attack_effect(mob/living/victim, damage_dealt)
 	switch(damtype)
 		if(BRUTE)
-			if(damage_dealt > 25 && force > 35)
+			if(damage_dealt >= 25 && force >= 35)
 				if(!victim.IsUnconscious())
 					victim.Unconscious(2 SECONDS)
 
-			else if(damage_dealt > 15 && force > 20)
+			else if(damage_dealt >= 15 && force >= 20)
 				if(!victim.IsKnockdown())
 					victim.Knockdown(4 SECONDS)
 
