@@ -153,3 +153,70 @@
 	price_max = CARGO_CRATE_VALUE * 5
 	stock_max = 2
 	availability_prob = 80
+
+/datum/market_item/weapon/earthcracker
+	name = "E-1 Earthcracker"
+	desc = "Surplus mining equipment from one of the many, nameless asteroid mining companies bought out by Nanotrasen in this sector.\
+		While they were decent enough at mining asteroids, these things really shine at leaving large cracks on station-class hulls when deployed these days."
+	item = /obj/item/earthcracker/small
+	price_min = CARGO_CRATE_VALUE
+	price_max = CARGO_CRATE_VALUE * 3
+	stock_max = 1
+	availability_prob = 30
+
+/datum/market_item/weapon/scam_sword
+	name = "Fine hand crafted sword"
+	desc = "Me and my ashkin wife have been hand crafting these swords for decades and now its time for us to retire after an amazing career \
+	we thank all of our consistent customers out there and we hope you enjoy these final pieces as we clean out our shop and retire we are selling \
+	them in bulk to get rid of things quickly, get them while they are in stock!"
+	item = /obj/effect/spawner/random/scam_sword_spawner
+	price_min = CARGO_CRATE_VALUE * 2
+	price_max = CARGO_CRATE_VALUE * 5
+	stock_min = 5
+	stock_max = 20
+	availability_prob = 50
+
+/datum/market_item/weapon/claw_hammer//can be combined with 40mm cannon shell for funny
+	name = "Claw Hammer"
+	desc = "A sturdy hammer thats perfect for brutally bashing in the heads of your enemies!"
+	item = /obj/item/crowbar/hammer
+	price_min = CARGO_CRATE_VALUE
+	price_max = CARGO_CRATE_VALUE * 1.5
+	stock_max = 1
+	availability_prob = 50
+
+/datum/market_item/weapon/cannon_shell//can be combined with claw hammer for funny
+	name = "40mm Cannon Shell"
+	desc = "Not to be confused with a 40mm grenade, this thing is just laying around we would just be happy if you took it off our hands."
+	item = /obj/item/ammo_casing/mm40
+	price_min = CARGO_CRATE_VALUE
+	price_max = CARGO_CRATE_VALUE * 2
+	stock = 1
+	availability_prob = 50
+
+/datum/market_item/weapon/golden_revolver
+	name = "Genuine three five seven revolver"
+	desc = "The genuine article for all of those gunslinging and crime fighting cowboys out there a three five seven revolver or your money back! Not really, we dont do refunds."
+	item = /obj/item/gun/ballistic/revolver/golden
+	price_min = CARGO_CRATE_VALUE * 5
+	price_max = CARGO_CRATE_VALUE * 10
+	stock = 1
+	availability_prob = 10
+
+/datum/market_item/weapon/troll_revolver
+	name = "Genuine three five seven revolver"
+	desc = "The genuine article for all of those gunslinging and crime fighting cowboys out there a three five seven revolver or your money back! Not really, we dont do refunds."
+	item = /obj/item/gun/ballistic/revolver/reverse/mateba
+	price_min = CARGO_CRATE_VALUE * 5
+	price_max = CARGO_CRATE_VALUE * 10
+	stock = 1
+	availability_prob = 10
+
+/datum/market_item/weapon/pea_shooter_revolver
+	name = "Peashooter revolver"
+	desc = "This thing is a peashooter revolver, you could literally use any other weapon these things are less than worthless."
+	item = /obj/item/gun/ballistic/revolver/reverse/mateba
+	price_min = PAYCHECK_CREW * 0.5
+	price_max = PAYCHECK_CREW * 1
+	stock = 20
+	availability_prob = 50
