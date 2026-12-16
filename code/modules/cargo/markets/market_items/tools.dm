@@ -109,20 +109,3 @@
 	price_max = CARGO_CRATE_VALUE * 2
 	stock_max = 3
 	availability_prob = 40
-
-/datum/market_item/tool/boom_box
-	name = "Boom Box"
-	desc = "We bought this from some pirates, it's a huge wooden chest that just has 'bOOnn' written on it."
-	item = /obj/structure/closet/crate/wooden
-	price_min = CARGO_CRATE_VALUE * 10
-	price_max = CARGO_CRATE_VALUE * 40
-	stock_max = 1
-	availability_prob = 25
-
-/datum/market_item/tool/boom_box/spawn_item(loc, datum/market_purchase/purchase)
-	. = ..()
-	var/obj/structure/closet/crate/wooden/C = new(loc)
-	for (var/i = 1 to 10)
-		new /obj/effect/spawner/random/boom_box_fill(loc)
-		new type(C)
-	return C
