@@ -226,10 +226,10 @@
 		/obj/item/grenade/chem_grenade/bioterrorfoam = 1,
 	)
 
-//black market section begins here
+// market section begins here
 //consumables
 
-/obj/effect/spawner/random/black_market_edible_food
+/obj/effect/spawner/random/_market_edible_food
 	name = "scam spawner"
 	loot = list(
 		/obj/item/food/cake/birthday/energy,
@@ -250,7 +250,7 @@
 
 //misc
 
-/obj/effect/spawner/random/black_market_pirate
+/obj/effect/spawner/random/_market_pirate
 	name = "Pirate booty spawner"
 	loot = list(
 		/obj/item/clothing/head/costume/pirate/armored = 10,
@@ -294,7 +294,7 @@
 		/obj/item/clothing/shoes/combat/coldres,
 	)
 
-/obj/effect/spawner/random/blackmarkettacticallite
+/obj/effect/spawner/random/market_tactical_lite
 	name = "Tactical item spawner"
 	loot = list(
 		/obj/item/storage/medkit/tactical_lite = 10,
@@ -307,7 +307,7 @@
 		/obj/effect/spawner/random/armory/buckshot/sketchy = 10,
 	)
 
-/obj/effect/spawner/random/blackmarkettactical
+/obj/effect/spawner/random/market_tactical
 	name = "Tactical item spawner"
 	loot = list(
 		/obj/item/storage/medkit/tactical/premium = 10,
