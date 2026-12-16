@@ -3102,8 +3102,6 @@
 /obj/machinery/door/airlock/hatch,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/obj/machinery/door/puzzle/keycard/heretic_entrance,
-/obj/effect/mapping_helpers/airlock/access/all/supply,
 /turf/open/floor/iron,
 /area/awaymission/caves/heretic_laboratory)
 "qn" = (
@@ -6154,12 +6152,6 @@
 /obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
-/turf/open/floor/iron,
-/area/awaymission/caves/heretic_laboratory)
-"Gk" = (
-/obj/machinery/door/airlock/hatch,
-/obj/machinery/door/puzzle/keycard/heretic_entrance,
-/obj/effect/mapping_helpers/airlock/access/all/supply,
 /turf/open/floor/iron,
 /area/awaymission/caves/heretic_laboratory)
 "Gm" = (
