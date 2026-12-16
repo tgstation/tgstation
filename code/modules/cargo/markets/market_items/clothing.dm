@@ -161,15 +161,6 @@
 	stock_max = 1
 	availability_prob = 10
 
-/datum/market_item/clothing/no_slip_chameleon_shoes
-	name = "No-Slip Chameleon Shoes"
-	desc = "A pair of chameleon shoes that provide extra traction- unfortunately the chameleon part is broken but these are still some of the best things you can wear on your feet."
-	item = /obj/item/clothing/shoes/chameleon/noslip/broken
-	price_min = CARGO_CRATE_VALUE * 20
-	price_max = CARGO_CRATE_VALUE * 40
-	stock_max = 1
-	availability_prob = 10
-
 /datum/market_item/clothing/maid_outfit
 	name = "Maid Outfit"
 	desc = "I'm not putting a description here for this you read the name you know what it is."
