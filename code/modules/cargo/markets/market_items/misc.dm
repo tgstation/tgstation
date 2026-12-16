@@ -204,6 +204,58 @@
 		new type(C)
 	return C
 
+/datum/market_item/misc/pirate_crate
+	name = "Swashbuckler Starter kit"
+	desc = "A random pirate themed thing to start your swashbuckling adventures with taken directly from the source after they tried to \
+	stiff us, dont make the same mistake."
+	price_min = CARGO_CRATE_VALUE * 4
+	price_max = CARGO_CRATE_VALUE * 10
+	item = /obj/effect/spawner/random/blackmarketpirate
+	stock_min = 3
+	stock_max = 10
+	availability_prob = 40
+
+/datum/market_item/misc/tac_lite_crate
+	name = "Tactical item (NOT SCAM)"
+	desc = "A random piece of tactical armor or equipment perfect for those people you with money to spend who want to look intimidating."
+	price_min = CARGO_CRATE_VALUE * 5
+	price_max = CARGO_CRATE_VALUE * 30
+	item = /obj/effect/spawner/random/blackmarkettacticallite
+	stock_min = 5
+	stock_max = 10
+	availability_prob = 30
+
+/datum/market_item/misc/tac_crate
+	name = "Tactical item (NOT SCAM)"
+	desc = "A random piece of tactical armor or equipment perfect for those people you with money to spend who want to look intimidating."
+	price_min = CARGO_CRATE_VALUE * 5
+	price_max = CARGO_CRATE_VALUE * 30
+	item = /obj/effect/spawner/random/blackmarkettactical
+	stock_min = 5
+	stock_max = 10
+	availability_prob = 2
+
+/datum/market_item/misc/free_money
+	name = "Small loan needed!"
+	desc = "Hello friend my name is johneethan and I am a Nanotrasen prince, I hav one hundred tousand credit in my bank acount but I need one \
+	one tousand credits to acess my acount if you loan me the cedits I wil give you fifty tousand credits in turn."
+	price_min = CARGO_CRATE_VALUE * 5
+	price_max = CARGO_CRATE_VALUE * 5
+	item = /obj/effect/spawner/random/scam_spawner
+	stock_min = 1
+	stock_max = 1
+	availability_prob = 75
+
+/datum/market_item/misc/galatron_prize
+	name = "Galatron Prize!"
+	desc = "Now you too can be hated by everyone!."
+	price_min = CARGO_CRATE_VALUE * 10
+	price_max = CARGO_CRATE_VALUE * 20
+	item = /obj/effect/spawner/random/galatron_prize
+	stock_min = 3
+	stock_max = 10
+	availability_prob = 20
+
 /datum/market_item/misc/self_surgery_skillchip
 	name = /obj/item/skillchip/self_surgery::name
 	desc = "Man, the insurance companies HATE this one. Damn fat-cats can't stand the idea of people treating their own illnesses - \
@@ -230,3 +282,63 @@
 	price_max = PAYCHECK_CREW * 3
 	stock_max = 3
 	availability_prob = 25
+
+/datum/market_item/misc/nutrient_pump
+	name = "Nutriment Pump Implant Plus Plus Plus"
+	desc = "We turned this thing up as far as it'll go, and then some. Guaranteed to keep you well fed at all times."
+	price_min = CARGO_CRATE_VALUE * 2
+	price_max = CARGO_CRATE_VALUE * 3
+	item = /obj/item/organ/cyberimp/chest/nutriment/black_market
+	stock_max = 2
+	availability_prob = 60
+
+/datum/market_item/misc/hexacrete
+	name = "Jerrycan of Hexacrete"
+	desc = "Need to make a blacksite in a jiffy? Skip the fuss with this 200u jerrycan of hexacrete!"
+	item = /obj/item/reagent_containers/cup/jerrycan/hexacrete
+
+	price_min = CARGO_CRATE_VALUE * 3
+	price_max = CARGO_CRATE_VALUE * 5
+	stock_min = 2
+	stock_max = 5
+	availability_prob = 100
+
+/datum/market_item/misc/jazz_tape
+	name = "Boombox tape (Jazz)"
+	desc = "Due to the interstellar regulations on freeform jazz, it's hard to find any of the good stuff these days.\
+		This, my friend, is real jazz, performed by the infamous 'Franky Boomer'. Boombox not included."
+	item = /obj/item/music_tape/jazz
+	price_min = PAYCHECK_CREW * 2
+	price_max = PAYCHECK_CREW * 10 //The price is also freeform.
+	stock_max = 1
+	availability_prob = 30
+
+/datum/market_item/misc/uranium_nuke_statue//if tg ever gets like any nuclear or hazardeous waste materials, replace this with that.
+	name = "Uranium nuke statue"
+	desc = "We just need to get rid of these as soon as possible, let us throw them at the station and well pay you."
+	item = /obj/structure/statue/uranium/nuke
+	price_min = CARGO_CRATE_VALUE * -0.5
+	price_max = CARGO_CRATE_VALUE * -1
+	stock_min = 8
+	stock_max = 12
+	availability_prob = 20
+
+/datum/market_item/misc/sum_of_human_knowledge
+	name = "The Sum of Human Knowledge"
+	desc = "All knowledge humanity has ever posessed at your fingertips yours for the taking, you just have to give us a singular payment of around two thousand credits."
+	item = /obj/item/modular_computer/laptop/gamer
+	price_min = CARGO_CRATE_VALUE * 9
+	price_max = CARGO_CRATE_VALUE * 11
+	stock_min = 2
+	stock_max = 4
+	availability_prob = 60
+
+/datum/market_item/misc/evil_cult_thing//combine this with a sentience potion for your own constructs! Just hope that the emergency nar nar shuttle is not called otherwise a cult could break out.
+	name = "Occult thing"
+	desc = "We found an empty an abandoned nanotrasen station the other stripped of most valuable things, except this- it was a pain to cage and trap, we dont know what it is, but its gotta be worth something."
+	item = /mob/living/basic/construct/artificer/hostile
+	price_min = CARGO_CRATE_VALUE * 30
+	price_max = CARGO_CRATE_VALUE * 40
+	stock_min = 2
+	stock_max = 4
+	availability_prob = 5
