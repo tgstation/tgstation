@@ -137,7 +137,7 @@
 /datum/market_item/clothing/old_atmospheric_gas_mask
 	name = "Old atmospheric gas mask"
 	desc = "Back in the day, Nanotrasen used to make their gas masks, different. This one is one of those old gas masks, it has all the benefits as a normal atmospheric gas mask- and you can weld with it."
-	item = /obj/item/clothing/mask/gas/atmos/weldingprotect
+	item = /obj/item/clothing/mask/gas/atmos/welding_protect
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 10
 	stock_max = 1
