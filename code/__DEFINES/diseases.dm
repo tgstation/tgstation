@@ -82,7 +82,7 @@ DEFINE_BITFIELD(spread_flags, list(
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION 120
 /// Nutrition Recovery Bonus
 //// Flat bonus to recovery chance if fed. Scales with nutrition, up to this amount. Raise to make nutrition matter more.
-#define DISEASE_NUTRITION_RECOVERY_BONUS 2
+#define DISEASE_NUTRITION_RECOVERY_BONUS 1.5
 //// Flat penalty to recovery chance if starving. Scales with nutrition, up to this amount. Raise to make nutrition matter more.
 #define DISEASE_NUTRITION_RECOVERY_PENALTY 3
 /// Good Sleeping Recovery Bonus - additive benefits for various types of good sleep (blanket, bed, darkness, pillows.)
