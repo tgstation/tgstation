@@ -239,8 +239,8 @@
 	name = "Small loan needed!"
 	desc = "Hello friend my name is johneethan and I am a Nanotrasen prince, I hav one hundred tousand credit in my bank acount but I need one \
 	one tousand credits to acess my acount if you loan me the cedits I wil give you fifty tousand credits in turn."
-	price_min = CARGO_CRATE_VALUE * 5
-	price_max = CARGO_CRATE_VALUE * 5
+	price_min = CARGO_CRATE_VALUE * 4
+	price_max = CARGO_CRATE_VALUE * 6
 	item = /obj/effect/spawner/random/scam_spawner
 	stock_min = 1
 	stock_max = 1
@@ -320,8 +320,8 @@
 	name = "Uranium Nuke Statue"
 	desc = "We just need to get rid of these as soon as possible, let us throw them at the station and well pay you."
 	item = /obj/structure/statue/uranium/nuke
-	price_min = CARGO_CRATE_VALUE * -0.5
-	price_max = CARGO_CRATE_VALUE * -1
+	price_min = CARGO_CRATE_VALUE * -1
+	price_max = CARGO_CRATE_VALUE * -0.5
 	stock_min = 8
 	stock_max = 12
 	availability_prob = 20
