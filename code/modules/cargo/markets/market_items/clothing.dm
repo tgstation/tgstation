@@ -73,15 +73,6 @@
 	stock_max = 1
 	availability_prob = 40
 
-/datum/market_item/clothing/rocket_gloves
-	name = "Rocket Gloves"
-	desc = "We found a pair of gloves and one of our chuckle heads decided to attach some rockets to them, no refunds."
-	item = /obj/item/clothing/gloves/tackler/rocket
-	price_min = CARGO_CRATE_VALUE * 5
-	price_max = CARGO_CRATE_VALUE * 10
-	stock_max = 1
-	availability_prob = 40
-
 /datum/market_item/clothing/anti_sec_pin
 	name = "Subversive Pin"
 	desc = "Exclusive and fashionable red pin from a limited run, proclaiming your allegiance to enemies of the Nanotrasen corporation. \
