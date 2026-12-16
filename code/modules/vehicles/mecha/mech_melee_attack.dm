@@ -159,8 +159,6 @@
 		return FALSE
 
 	mecha_attacker.do_attack_animation(src)
-	if(mecha_attacker.damtype == BRUTE)
-		step_away(src, mecha_attacker, 15)
 
 	var/attack_damage = rand(mecha_attacker.force * 0.5, mecha_attacker.force)
 	var/def_zone = get_random_valid_zone(user?.zone_selected, even_weights = TRUE)
