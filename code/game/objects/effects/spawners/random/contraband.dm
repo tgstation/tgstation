@@ -294,7 +294,7 @@
 		/obj/item/clothing/shoes/combat/coldres,
 	)
 
-/obj/effect/spawner/random/market_tactical_lite
+/obj/effect/spawner/random/black_market_tactical_lite
 	name = "Tactical item spawner"
 	loot = list(
 		/obj/item/storage/medkit/tactical_lite = 10,
@@ -307,7 +307,7 @@
 		/obj/effect/spawner/random/armory/buckshot/sketchy = 10,
 	)
 
-/obj/effect/spawner/random/market_tactical
+/obj/effect/spawner/random/black_market_tactical
 	name = "Tactical item spawner"
 	loot = list(
 		/obj/item/storage/medkit/tactical/premium = 10,
