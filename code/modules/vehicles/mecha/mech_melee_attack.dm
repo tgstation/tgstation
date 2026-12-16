@@ -175,6 +175,7 @@
 			blocked = run_armor_check(def_zone, MELEE),
 			attacking_item = mecha_attacker,
 			attack_direction = get_dir(mecha_attacker, src),
+			damage_flags = DAMAGE_RETURN_CALCULATED,
 		)
 
 	mecha_attacker.melee_attack_effect(src, attack_damage, def_zone)
