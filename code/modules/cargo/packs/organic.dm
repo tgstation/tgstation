@@ -107,10 +107,10 @@
 		/obj/item/seeds/seedling,
 		/obj/item/seeds/shrub,
 		/obj/item/seeds/lavaland/fonarstolbe,
-    	/obj/item/seeds/lavaland/podsneyzka,
-    	/obj/item/seeds/lavaland/vahrezjia,
-    	/obj/item/seeds/lavaland/inozhakust,
-    	/obj/item/seeds/lavaland/plasma_flower,
+		/obj/item/seeds/lavaland/podsneyzka,
+		/obj/item/seeds/lavaland/vahrezjia,
+		/obj/item/seeds/lavaland/inozhakust,
+		/obj/item/seeds/lavaland/plasma_flower,
 		/obj/item/seeds/random = 2,
 	)
 	crate_name = "exotic seeds crate"
