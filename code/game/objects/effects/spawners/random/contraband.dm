@@ -229,7 +229,7 @@
 // market section begins here
 //consumables
 
-/obj/effect/spawner/random/_market_edible_food
+/obj/effect/spawner/random/black_market_edible_food
 	name = "scam spawner"
 	loot = list(
 		/obj/item/food/cake/birthday/energy,
@@ -250,7 +250,7 @@
 
 //misc
 
-/obj/effect/spawner/random/_market_pirate
+/obj/effect/spawner/random/black_market_pirate
 	name = "Pirate booty spawner"
 	loot = list(
 		/obj/item/clothing/head/costume/pirate/armored = 10,
