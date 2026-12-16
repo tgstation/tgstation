@@ -193,6 +193,11 @@ GLOBAL_LIST_INIT(clown_mask_options, list(
 	fire = 20
 	acid = 10
 
+/obj/item/clothing/mask/gas/atmos/welding_protection
+	name = "Old atmospheric gas mask"
+	desc = "Improved gas mask utilized by atmospheric technicians. It's flameproof! This one is old, very old, back when they used a harmful chemical in the glass to protect your eyes."
+	flash_protect = FLASH_PROTECTION_WELDER
+
 /obj/item/clothing/mask/gas/atmos/plasmaman
 	starting_filter_type = /obj/item/gas_filter/plasmaman
 
