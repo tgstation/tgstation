@@ -956,10 +956,13 @@
 /obj/vehicle/sealed/mecha/proc/melee_attack_effect(mob/living/victim, damage_dealt)
 	switch(damtype)
 		if(BRUTE)
-			if(damage_dealt > 35)
-				victim.Unconscious(2 SECONDS)
-			else if(damage_dealt > 20 && !victim.IsKnockdown())
-				victim.Knockdown(4 SECONDS)
+			if(damage_dealt > 25 && force > 35)
+				if(!victim.IsUnconscious())
+					victim.Unconscious(2 SECONDS)
+
+			else if(damage_dealt > 15 && force > 20)
+				if(!victim.IsKnockdown())
+					victim.Knockdown(4 SECONDS)
 
 		if(TOX)
 			var/bio_armor = (100 - victim.run_armor_check(attack_flag = BIO, silent = TRUE)) / 100
