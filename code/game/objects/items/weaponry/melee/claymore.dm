@@ -51,6 +51,14 @@
 		final_block_chance = 0 //Don't bring a sword to a gunfight, and also you aren't going to really block someone full body tackling you with a sword. Or a road roller, if one happened to hit you.
 	return ..()
 
+//like a claymore but literally unusable
+/obj/item/claymore/scamore
+	name = "claymore"
+	desc = "A cheap plastic imitation of a claymore. At a distance, this could be mistaken for the real thing."
+	force = 5
+	throwforce = 5
+	block_chance = 0
+
 //statistically similar to e-cutlasses
 /obj/item/claymore/cutlass
 	name = "cutlass"
