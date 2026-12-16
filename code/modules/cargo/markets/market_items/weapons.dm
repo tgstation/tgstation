@@ -165,7 +165,7 @@
 	availability_prob = 30
 
 /datum/market_item/weapon/scam_sword
-	name = "Fine hand crafted sword"
+	name = "Fine Hand-Crafted Sword"
 	desc = "Me and my ashkin wife have been hand-crafting these swords for decades and now its time for us to retire after an amazing career. \
 		We thank all of our consistent customers out there and we hope you enjoy these final pieces as we clean out our shop.\
 		There won't be any more, so get them while stocks last!"
