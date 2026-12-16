@@ -191,6 +191,7 @@
 		sharpness = proj.sharpness,
 		attack_direction = get_dir(proj.starting, src),
 		attacking_item = proj,
+		damage_flags = DAMAGE_RETURN_CALCULATED,
 	)
 
 	if(proj.damage_type == BRUTE && damage_dealt >= 10 && proj.speed >= 1 && prob(0.1))
