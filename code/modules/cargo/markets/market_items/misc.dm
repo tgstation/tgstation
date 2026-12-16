@@ -210,7 +210,7 @@
 	stiff us. Don't make the same mistake."
 	price_min = CARGO_CRATE_VALUE * 4
 	price_max = CARGO_CRATE_VALUE * 10
-	item = /obj/effect/spawner/random/blackmarketpirate
+	item = /obj/effect/spawner/random/black_market_pirate
 	stock_min = 3
 	stock_max = 10
 	availability_prob = 40
@@ -220,7 +220,7 @@
 	desc = "A random piece of tactical armor or equipment, perfect for people with money to spend who want to look intimidating."
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 30
-	item = /obj/effect/spawner/random/blackmarkettacticallite
+	item = /obj/effect/spawner/random/blac_market_tactical_lite
 	stock_min = 5
 	stock_max = 10
 	availability_prob = 30
@@ -230,7 +230,7 @@
 	desc = "A random piece of tactical armor or equipment, perfect for people with money to spend who want to look intimidating."
 	price_min = CARGO_CRATE_VALUE * 5
 	price_max = CARGO_CRATE_VALUE * 30
-	item = /obj/effect/spawner/random/blackmarkettactical
+	item = /obj/effect/spawner/random/black_market_tactical
 	stock_min = 5
 	stock_max = 10
 	availability_prob = 2
