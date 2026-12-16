@@ -953,14 +953,16 @@
 		log_combat(user, attacking, "attacked", src, "(COMBAT MODE: [user.combat_mode ? "On" : "Off"] (DAMTYPE: [uppertext(damtype)])")
 	return success
 
-/obj/vehicle/sealed/mecha/proc/melee_attack_effect(mob/living/victim, damage_dealt)
+/obj/vehicle/sealed/mecha/proc/melee_attack_effect(mob/living/victim, damage_dealt, def_zone)
 	switch(damtype)
 		if(BRUTE)
-			if(damage_dealt >= 25 && force >= 35)
+			var/obj/item/bodypart/hit_part = victim.get_bodypart(def_zone)
+			var/damage_capped = hit_part.get_damage() >= hit_part.max_damage
+			if((damage_dealt >= 25 || damage_capped) && force >= 35)
 				if(!victim.IsUnconscious())
 					victim.Unconscious(2 SECONDS)
 
-			else if(damage_dealt >= 15 && force >= 20)
+			else if((damage_dealt >= 15 || damage_capped) && force >= 20)
 				if(!victim.IsKnockdown())
 					victim.Knockdown(4 SECONDS)
 

@@ -163,12 +163,12 @@
 		step_away(src, mecha_attacker, 15)
 
 	var/attack_damage = rand(mecha_attacker.force * 0.5, mecha_attacker.force)
+	var/def_zone = get_random_valid_zone(user?.zone_selected, even_weights = TRUE)
 	if(check_block(mecha_attacker, attack_damage, "the [mecha_attacker.attack_verbs[1]]", attack_type = OVERWHELMING_ATTACK))
 		return TRUE
 
 	if(mecha_attacker.damtype == BRUTE || mecha_attacker.damtype == BURN)
-		var/def_zone = get_random_valid_zone(user?.zone_selected, even_weights = TRUE)
-		apply_damage(
+		attack_damage = apply_damage(
 			damage = attack_damage,
 			damagetype = mecha_attacker.damtype,
 			def_zone = def_zone,
@@ -177,7 +177,7 @@
 			attack_direction = get_dir(mecha_attacker, src),
 		)
 
-	mecha_attacker.melee_attack_effect(src, attack_damage)
+	mecha_attacker.melee_attack_effect(src, attack_damage, def_zone)
 	switch(mecha_attacker.damtype)
 		if(BRUTE)
 			playsound(src, mecha_attacker.brute_attack_sound, 50, TRUE)
