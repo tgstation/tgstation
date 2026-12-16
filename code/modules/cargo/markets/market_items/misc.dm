@@ -248,7 +248,10 @@
 
 /datum/market_item/misc/galatron_prize
 	name = "Galatron Prize!"
-	desc = "Now you too can be hated by everyone!."
+	desc = "We happen to have in our possession this small little box that occasionally spits out some completely random materials in a decent \
+	quantity. It is rumored that this possession is wanted by some of the bigger players in the current known universe. We are of course not \
+	offering to hand over the galatron itself, however some of its material is starting to clog up our cargo hold so we can sell you what it \
+	spits out"
 	price_min = CARGO_CRATE_VALUE * 10
 	price_max = CARGO_CRATE_VALUE * 20
 	item = /obj/effect/spawner/random/galatron_prize
