@@ -193,30 +193,3 @@
 	price_max = CARGO_CRATE_VALUE * 2
 	stock = 1
 	availability_prob = 50
-
-/datum/market_item/weapon/golden_revolver
-	name = "Genuine three five seven revolver"
-	desc = "The genuine article for all of those gunslinging and crime fighting cowboys out there a three five seven revolver or your money back! Not really, we dont do refunds."
-	item = /obj/item/gun/ballistic/revolver/golden
-	price_min = CARGO_CRATE_VALUE * 5
-	price_max = CARGO_CRATE_VALUE * 10
-	stock = 1
-	availability_prob = 10
-
-/datum/market_item/weapon/troll_revolver
-	name = "Genuine three five seven revolver"
-	desc = "The genuine article for all of those gunslinging and crime fighting cowboys out there a three five seven revolver or your money back! Not really, we dont do refunds."
-	item = /obj/item/gun/ballistic/revolver/reverse/mateba
-	price_min = CARGO_CRATE_VALUE * 5
-	price_max = CARGO_CRATE_VALUE * 10
-	stock = 1
-	availability_prob = 10
-
-/datum/market_item/weapon/pea_shooter_revolver
-	name = "Peashooter revolver"
-	desc = "This thing is a peashooter revolver, you could literally use any other weapon these things are less than worthless."
-	item = /obj/item/gun/ballistic/revolver/reverse/mateba
-	price_min = PAYCHECK_CREW * 0.5
-	price_max = PAYCHECK_CREW * 1
-	stock = 20
-	availability_prob = 50
