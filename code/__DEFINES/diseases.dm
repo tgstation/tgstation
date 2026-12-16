@@ -60,12 +60,12 @@ DEFINE_BITFIELD(spread_flags, list(
 // Severity Guaranteed Cycles or how quickly natural recovery ramps up against diseases of each severity.
 /// Positive diseases should not self-cure by themselves, but if they do, they cure fast
 #define DISEASE_CYCLES_POSITIVE 15
-#define DISEASE_CYCLES_NONTHREAT 100
-#define DISEASE_CYCLES_MINOR 90
-#define DISEASE_CYCLES_MEDIUM 80
-#define DISEASE_CYCLES_DANGEROUS 70
-#define DISEASE_CYCLES_HARMFUL 60
-#define DISEASE_CYCLES_BIOHAZARD 50
+#define DISEASE_CYCLES_NONTHREAT 110
+#define DISEASE_CYCLES_MINOR 100
+#define DISEASE_CYCLES_MEDIUM 90
+#define DISEASE_CYCLES_DANGEROUS 80
+#define DISEASE_CYCLES_HARMFUL 70
+#define DISEASE_CYCLES_BIOHAZARD 60
 
 //Natural Immunity/Recovery Balance Levers
 /// Recovery Constant - starting point, 'base' recovery when you get initially infected.
