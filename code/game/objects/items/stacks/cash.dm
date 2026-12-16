@@ -145,3 +145,9 @@
 	singular_name = "ten thousand credit bill"
 	value = 10000
 	merge_type = /obj/item/stack/spacecash/c10000
+
+/obj/item/stack/spacecash/c50000
+	icon_state = "spacecash10000"
+	singular_name = "fifty thousand credit bill"
+	value = 50000
+	merge_type = /obj/item/stack/spacecash/c50000
