@@ -141,10 +141,10 @@
 	price_max = CARGO_CRATE_VALUE * 1
 	availability_prob = 15
 
-/datum/market_item/consumable/edible_food
+/datum/market_item/consumable/black_market_edible_food
 	name = "edible food"
 	desc = "All of food is edible and much liking for fellow human very yum yum."
-	item = /obj/effect/spawner/random/edible_food
+	item = /obj/effect/spawner/random/black_market_edible_food
 	stock_min = 2
 	stock_max = 4
 	price_min = CARGO_CRATE_VALUE * 0.5
