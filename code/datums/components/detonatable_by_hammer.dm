@@ -167,7 +167,7 @@
 		hitter.visible_message(span_danger("[hitter] strikes [casing] with a claw hammer, setting it off!"))
 
 	playsound(launch_turf, discharge_sound, 80, TRUE)
-	if(!casing.fire_casing(target_turf, hitter, null, FALSE, BODY_ZONE_CHEST, 0, launch_turf))
+	if(!casing.fire_casing(target_turf, hitter, params = null, quiet = FALSE, zone_override = BODY_ZONE_CHEST, spread = 0, fired_from = launch_turf))
 		activated = FALSE
 		return FALSE
 
