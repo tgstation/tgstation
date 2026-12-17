@@ -484,8 +484,9 @@ const UnlinkableFloating = (props: {
           {unlinkable.map((name, list_index) => (
             <Stack.Item key={name + list_index}>
               <Button.Confirm
-                icon="link-slash"
+                icon="link"
                 confirmContent="Confirm unlink"
+                confirmIcon="link-slash"
                 style={{ textTransform: 'capitalize' }}
                 disabled={!can_unlink}
                 tooltip={unlink_tooltip}
