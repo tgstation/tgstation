@@ -137,6 +137,7 @@
 		animate(position_indicator, alpha = 255, time = fade_time, flags = ANIMATION_PARALLEL)
 		return
 	position_indicator.alpha = 255
+
 /obj/effect/dummy/phased_mob/proc/set_position_indicator_plane()
 	SIGNAL_HANDLER
 	SET_PLANE_EXPLICIT(position_indicator, ABOVE_LIGHTING_PLANE, src)
