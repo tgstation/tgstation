@@ -65,6 +65,7 @@ type Data = {
   refresh_cooldown: number;
 };
 
+// Determines the color of a slot based on its state
 function getSlotColor(slot: SlotData): string {
   if (slot.empty) return slot.core ? '#5AA6FF' : '#83BFB1';
   if (slot.ioned) return '#DD7973';
@@ -87,6 +88,7 @@ const LawSlotScrew = (props: {
   );
 };
 
+// Used to construct the screwdriver tooltip
 function ScrewdriverTooltip(slot: SlotData, data: Data) {
   if (data.holding_screwdriver) {
     if (slot.security === SlotSecurity.WELDED) {
@@ -110,6 +112,7 @@ function ScrewdriverTooltip(slot: SlotData, data: Data) {
   return undefined;
 }
 
+// Used to construct the welder tooltip
 function WelderTooltip(slot: SlotData, data: Data) {
   if (slot.empty) return undefined;
   if (data.holding_welder) {
@@ -135,6 +138,7 @@ function WelderTooltip(slot: SlotData, data: Data) {
   return undefined;
 }
 
+// Used to construct the law tooltip
 function LawTooltip(slot: SlotData) {
   return (
     <>
@@ -154,6 +158,7 @@ function LawTooltip(slot: SlotData) {
   );
 }
 
+// Used to construct the multitool tooltip
 function MultitoolTooltip(slot: SlotData, data: Data) {
   if (!slot.ioned) return undefined;
 
@@ -177,6 +182,7 @@ function MultitoolTooltip(slot: SlotData, data: Data) {
   return undefined;
 }
 
+// Used to construct the core slot tooltip
 function SlotTooltip(slot: SlotData, data: Data) {
   if (!slot.can_remove_by_hand && !slot.empty) {
     return (
@@ -209,6 +215,8 @@ enum TooltipType {
   SLOT = 1 << 4,
 }
 
+// Used to construct a tooltip based on what information might be pertinent
+// given all the context of the slot and the player's current tools
 function BatchTooltip(slot: SlotData, type: TooltipType, data: Data) {
   const screwTooltip =
     type & TooltipType.SCREW ? ScrewdriverTooltip(slot, data) : undefined;
@@ -246,14 +254,16 @@ function BatchTooltip(slot: SlotData, type: TooltipType, data: Data) {
   );
 }
 
-function CanScrew(data: Data, slot: SlotData) {
+// Determines if screw buttons should be disabled
+function DisableScrew(data: Data, slot: SlotData) {
   return (
-    !!data.holding_screwdriver &&
-    !!slot.can_secure &&
-    slot.security === SlotSecurity.SCREWED
+    !data.holding_screwdriver &&
+    !slot.can_secure &&
+    slot.security !== SlotSecurity.SCREWED
   );
 }
 
+// Determines if the welding element should be shown or hidden
 function ShowWelding(data: Data, slot: SlotData) {
   return (
     (slot.security === SlotSecurity.WELDED || !!data.holding_welder) &&
@@ -261,6 +271,7 @@ function ShowWelding(data: Data, slot: SlotData) {
   );
 }
 
+// Determines if welding element should be disabled
 function DisableWelding(data: Data, slot: SlotData) {
   return (
     !data.holding_welder ||
@@ -269,6 +280,7 @@ function DisableWelding(data: Data, slot: SlotData) {
   );
 }
 
+// Text shown on the welding element
 function WeldingText(data: Data, slot: SlotData) {
   if (slot.security === SlotSecurity.WELDED) {
     return 'Welded';
@@ -279,18 +291,23 @@ function WeldingText(data: Data, slot: SlotData) {
   return 'Weld Module';
 }
 
+// Determines if the multitool element should be shown or hidden
 function ShowMultitool(data: Data, slot: SlotData) {
   return !!data.holding_multitool && slot.security !== SlotSecurity.WELDED;
 }
 
+// Determines if the multitool element should be disabled
 function DisableMultitool(data: Data, slot: SlotData) {
   return !data.holding_multitool || !slot.ioned;
 }
 
+// Determines if the base slot element should be shown
 function ShowSlot(data: Data, slot: SlotData) {
+  // this one's simple, it just shows up if the other ones are not visible
   return !ShowMultitool(data, slot) && !ShowWelding(data, slot);
 }
 
+// Determines if the base slot element should be disabled
 function DisableSlot(data: Data, slot: SlotData) {
   return (
     slot.security !== SlotSecurity.NONE ||
@@ -307,7 +324,7 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
     <LawSlotScrew
       tooltip={BatchTooltip(slot, TooltipType.SCREW, data)}
       noscrew={!slot.can_secure || slot.security === SlotSecurity.NONE}
-      disabled={!CanScrew(data, slot)}
+      disabled={DisableScrew(data, slot)}
       handleScrew={() => act('screw_module', { slot: index + 1 })}
     />
   );
