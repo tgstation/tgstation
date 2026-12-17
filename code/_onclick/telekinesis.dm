@@ -22,6 +22,13 @@
 	user.UnarmedAttack(src, FALSE) // attack_hand, attack_paw, etc
 	return COMPONENT_CANCEL_ATTACK_CHAIN
 
+/atom/proc/attack_tk_secondary(mob/user)
+	if(IS_UNCONSCIOUS_OR_CRIT(user) || !tkMaxRangeCheck(user, src))
+		return
+	new /obj/effect/temp_visual/telekinesis(get_turf(src))
+	add_hiddenprint(user)
+	user.UnarmedAttack(src, FALSE, list(RIGHT_CLICK = TRUE)) // attack_hand, attack_paw, etc
+	return COMPONENT_CANCEL_ATTACK_CHAIN
 
 /obj/attack_tk(mob/user)
 	if(IS_UNCONSCIOUS_OR_CRIT(user))

@@ -20,6 +20,7 @@
 
 	bodycam = new(parent)
 	bodycam.network = list(network)
+	SScameras.restrict_networks(bodycam.network)
 	bodycam.name = camera_name
 	bodycam.c_tag = c_tag
 	if(emp_proof)
