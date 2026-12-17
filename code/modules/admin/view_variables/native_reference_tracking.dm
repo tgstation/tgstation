@@ -122,7 +122,8 @@ GLOBAL_PROTECT(native_refscanner)
 	kind ||= entry["holder_kind"]
 	if(kind == "global_var")
 		return entry["var_name"]
-	var/static/list/kind_names = list(
+	// note: refscanner might internally refer to obj/mob as atom_a/atom_b respectively, let's just... fix that to avoid confusion
+	var/static/alist/kind_names = alist(
 		"atom_a" = "obj",
 		"atom_b" = "mob",
 	)
