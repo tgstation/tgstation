@@ -228,7 +228,7 @@
 	if(direction != UP && direction != DOWN)
 		return
 	var/turf/start_turf = get_turf(src)
-	if(!(start_turf))
+	if(isnull(start_turf))
 		return null
 	var/turf/destination = .
 	if(!(start_turf.zPassOut(direction) && destination.zPassIn(direction)))
