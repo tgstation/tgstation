@@ -42,7 +42,8 @@
 
 /obj/item/gun/ballistic/rifle/examine(mob/user)
 	. = ..()
-	. += "The bolt is [bolt_locked ? "open" : "closed"]."
+	if(bolt_type == BOLT_TYPE_LOCKING || bolt_type == BOLT_TYPE_OPEN)
+		. += "The bolt is [bolt_locked ? "open" : "closed"]."
 
 ///////////////////////
 // BOLT ACTION RIFLE //
@@ -552,12 +553,13 @@
 	desc = "A break-action variant of the anti-materiel sniper rifle. Fires .50 BMG cartridges."
 	sawn_desc = "A sawn-off variant of the break-action varient of the anti-materiel sniper rifle. Might fire .50 BMG cartridges."
 	slot_flags = ITEM_SLOT_BACK
-	bolt_type = BOLT_TYPE_NO_BOLT
-	can_be_sawn_off = TRUE
-	sawoff_bonus_recoil = 1
-	recoil = 2
-	weapon_weight = WEAPON_HEAVY
 	w_class = WEIGHT_CLASS_BULKY
+	weapon_weight = WEAPON_HEAVY
+	bolt_type = BOLT_TYPE_NO_BOLT
+	hidden_ammo_count = TRUE
+	can_be_sawn_off = TRUE
+	recoil = 2
+	sawoff_bonus_recoil = 1
 
 	icon = 'icons/obj/weapons/guns/ballistic.dmi'
 	icon_state = "breakactionrifle"
@@ -573,15 +575,13 @@
 	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
 	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/break_action_sniper
-	can_suppress = TRUE
-	can_unsuppress = TRUE
-	suppressor_x_offset = 3
-	suppressor_y_offset = 3
+	// Maybe when it gets new sprites
+	// can_suppress = TRUE
+	// can_unsuppress = TRUE
+	// suppressor_x_offset = 3
 
 	/// Tracks if the break action mechanism is open
 	VAR_PRIVATE/is_open = FALSE
-	/// Represents our ammo holder, since we can hold rounds on the gun itself
-	VAR_FINAL/obj/effect/abstract/gun_ammo_holder/holder
 
 /obj/item/gun/ballistic/rifle/break_action_sniper/load_gun(obj/item/ammo, mob/living/user)
 	if (!is_open)
@@ -607,57 +607,14 @@
 
 	return ..()
 
-/obj/item/gun/ballistic/rifle/break_action_sniper/proc/init_round_storage(slots = 5, obj/item/ammo_casing/fill_with)
-	holder = new(src)
-	create_storage(
-		max_slots = slots,
-		canhold = list(/obj/item/ammo_casing/p50),
-		rustle_sound = /datum/sound_effect/cig_pack_insert,
-		remove_rustle_sound = /datum/sound_effect/cig_pack_pickup,
-	)
-	atom_storage.set_real_location(holder)
-	if(fill_with)
-		for(var/i in 1 to slots)
-			new fill_with(holder)
-		update_appearance()
-	RegisterSignals(holder, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXITED), TYPE_PROC_REF(/atom, update_appearance))
-
-/obj/item/gun/ballistic/rifle/break_action_sniper/proc/debug_init_round_storage()
-	init_round_storage(5, /obj/item/ammo_casing/p50)
-
-/obj/item/gun/ballistic/rifle/break_action_sniper/Destroy()
-	QDEL_NULL(holder)
-	return ..()
-
 /obj/item/gun/ballistic/rifle/break_action_sniper/update_icon_state()
 	. = ..()
 	icon_state = "[base_icon_state][is_open ? "_open" : ""][sawn_off ? "_sawnoff" : ""]"
 
-/obj/item/gun/ballistic/rifle/break_action_sniper/update_overlays()
-	. = ..()
-	var/num_bullets = min(5, length(holder?.contents)) // 5 is the current sprite limit
-	if(num_bullets >= 1)
-		. += "[base_icon_state]_b[num_bullets]"
-
-/obj/item/gun/ballistic/rifle/boltaction/break_action_sniper/do_sawoff()
+/obj/item/gun/ballistic/rifle/break_action_sniper/do_sawoff()
 	. = ..()
 	spread += 2.5
 	update_appearance()
-
-// Abstract place to serve as ammo storage in a place that isn't the gun itself
-/obj/effect/abstract/gun_ammo_holder
-	name = "ammo holder"
-	density = FALSE
-	invisibility = INVISIBILITY_ABSTRACT
-	anchored = TRUE
-	mouse_opacity = MOUSE_OPACITY_TRANSPARENT
-
-/obj/effect/abstract/gun_ammo_holder/IsContainedAtomAccessible(atom/contained, atom/movable/user)
-	return loc.IsContainedAtomAccessible(contained, user)
-
-// Spawns with less overpowered ammo
-/obj/item/gun/ballistic/rifle/break_action_sniper/surplus
-	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/break_action_sniper/surplus
 
 // SKS semi-automatic rifle //
 
