@@ -1,0 +1,5 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - rscadd: "You can slam fire a riot shotgun by holding down your \"rack\" / \"reload\" hotkey. This costs a small amount of stamina per shot, reduces accuracy, and increases recoil, but significantly increases fire rate."
+  - bugfix: "Maybe made firearm spread less jank? Who knows"
