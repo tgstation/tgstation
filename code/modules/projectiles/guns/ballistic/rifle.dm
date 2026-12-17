@@ -551,7 +551,7 @@
 /obj/item/gun/ballistic/rifle/break_action_sniper
 	name = "break-action anti-materiel rifle"
 	desc = "A break-action variant of the anti-materiel sniper rifle. Fires .50 BMG cartridges."
-	sawn_desc = "A sawn-off variant of the break-action varient of the anti-materiel sniper rifle. Might fire .50 BMG cartridges."
+	sawn_desc = "A sawn-off variant of the break-action variant of the anti-materiel sniper rifle. Might fire .50 BMG cartridges."
 	slot_flags = ITEM_SLOT_BACK
 	w_class = WEIGHT_CLASS_BULKY
 	weapon_weight = WEAPON_HEAVY
