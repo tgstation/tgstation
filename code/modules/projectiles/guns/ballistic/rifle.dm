@@ -42,7 +42,8 @@
 
 /obj/item/gun/ballistic/rifle/examine(mob/user)
 	. = ..()
-	. += "The bolt is [bolt_locked ? "open" : "closed"]."
+	if(bolt_type == BOLT_TYPE_LOCKING || bolt_type == BOLT_TYPE_OPEN)
+		. += "The bolt is [bolt_locked ? "open" : "closed"]."
 
 ///////////////////////
 // BOLT ACTION RIFLE //
@@ -546,6 +547,75 @@
 	desc = parent_type::desc + " This one seems to have a little picture of someone in a Gorlex Marauders blood-red MODsuit stenciled on it, \
 		pointing at a green floppy disk. Who knows what that might mean."
 	pin = /obj/item/firing_pin/implant/pindicate
+
+/obj/item/gun/ballistic/rifle/break_action_sniper
+	name = "break-action anti-materiel rifle"
+	desc = "A break-action variant of the anti-materiel sniper rifle. Fires .50 BMG cartridges."
+	sawn_desc = "A sawn-off variant of the break-action variant of the anti-materiel sniper rifle. Might fire .50 BMG cartridges."
+	slot_flags = ITEM_SLOT_BACK
+	w_class = WEIGHT_CLASS_BULKY
+	weapon_weight = WEAPON_HEAVY
+	bolt_type = BOLT_TYPE_NO_BOLT
+	hidden_ammo_count = TRUE
+	can_be_sawn_off = TRUE
+	recoil = 2
+	sawoff_bonus_recoil = 1
+
+	icon = 'icons/obj/weapons/guns/ballistic.dmi'
+	icon_state = "breakactionrifle"
+	base_icon_state = "breakactionrifle"
+	lefthand_file = 'icons/mob/inhands/weapons/64x_guns_left.dmi'
+	righthand_file = 'icons/mob/inhands/weapons/64x_guns_right.dmi'
+	inhand_x_dimension = 64
+	inhand_y_dimension = 64
+	inhand_icon_state = "breakactionrifle"
+	worn_icon_state = "cshotgun"
+
+	fire_sound_volume = 90
+	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
+	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
+	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/break_action_sniper
+
+	// Maybe when it gets new sprites...
+	// can_suppress = TRUE
+	// can_unsuppress = TRUE
+	// suppressor_x_offset = 3
+
+	/// Tracks if the break action mechanism is open
+	VAR_PRIVATE/is_open = FALSE
+
+/obj/item/gun/ballistic/rifle/break_action_sniper/load_gun(obj/item/ammo, mob/living/user)
+	if (!is_open)
+		balloon_alert(user, "gun is not open!")
+		return FALSE
+
+	return ..()
+
+/obj/item/gun/ballistic/rifle/break_action_sniper/attack_self(mob/living/user)
+	is_open = !is_open
+	playsound(src, 'sound/items/weapons/gun/general/bolt_drop.ogg', 33)
+	update_appearance()
+	return ..()
+
+/obj/item/gun/ballistic/rifle/break_action_sniper/unload_ammo(mob/living/user, forced)
+	if(is_open)
+		return ..()
+
+/obj/item/gun/ballistic/rifle/break_action_sniper/try_fire_gun(atom/target, mob/living/user, params)
+	if(is_open)
+		balloon_alert(user, "gun is open!")
+		return ITEM_INTERACT_BLOCKING
+
+	return ..()
+
+/obj/item/gun/ballistic/rifle/break_action_sniper/update_icon_state()
+	. = ..()
+	// Currently no alternate inhand icon for when it's open, there should probably be one but I couldn't get it to look good
+	icon_state = "[base_icon_state][is_open ? "_open" : ""][sawn_off ? "_sawnoff" : ""]"
+
+/obj/item/gun/ballistic/rifle/break_action_sniper/do_sawoff()
+	. = ..()
+	update_appearance()
 
 // SKS semi-automatic rifle //
 
