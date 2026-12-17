@@ -1,0 +1,12 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - qol: "You can now hack with telekinesis"
+  - bugfix: "Removing security from an airlock with telekinesis no longer teleports it to you"
+  - qol: "You can remove tanks from tank holders with telekinesis"
+  - qol: "You can open an atmos canister's ui with telekinesis"
+  - qol: "You can now tip over chairs with telekinesis"
+  - bugfix: "Righting chairs with telekinesis no longer teleports it to you"
+  - qol: "\"Right click with empty hand\" interactions are now possible with telekinesis, such as resetting fire alarms"
+  - qol: "You can adjust a brick of C4's timer with telekinesis"
+  - qol: "You can dispense objects from smartfridges with telekinesis"
