@@ -90,7 +90,7 @@
 
 /datum/supply_pack/organic/exoticseeds
 	name = "Exotic Seeds Crate"
-	desc = "Any entrepreneuring botanist's dream. Contains twelve different seeds, \
+	desc = "Any entrepreneuring botanist's dream. Contains eighteen different seeds, \
 		including one replica-pod seed and two mystery seeds!"
 	cost = CARGO_CRATE_VALUE * 3
 	access_view = ACCESS_HYDROPONICS
@@ -106,6 +106,11 @@
 		/obj/item/seeds/rainbow_bunch,
 		/obj/item/seeds/seedling,
 		/obj/item/seeds/shrub,
+		/obj/item/seeds/lavaland/fonarstolbe,
+		/obj/item/seeds/lavaland/podsneyzka,
+		/obj/item/seeds/lavaland/vahrezjia,
+		/obj/item/seeds/lavaland/inozhakust,
+		/obj/item/seeds/lavaland/plasma_flower,
 		/obj/item/seeds/random = 2,
 	)
 	crate_name = "exotic seeds crate"
