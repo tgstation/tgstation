@@ -170,11 +170,6 @@
  * Return -1 on failure, or return the point value of the refund on success
  */
 /datum/spellbook_entry/proc/refund_spell(mob/living/carbon/human/user, obj/item/spellbook/book)
-	var/area/centcom/wizard_station/wizard_home = GLOB.areas_by_type[/area/centcom/wizard_station]
-	if(get_area(user) != wizard_home)
-		to_chat(user, span_warning("You can only refund spells at the wizard lair!"))
-		return -1
-
 	for(var/datum/action/cooldown/spell/to_refund in user.actions)
 		if(initial(spell_type.name) != initial(to_refund.name))
 			continue
@@ -206,27 +201,44 @@
 /datum/spellbook_entry/item
 	refundable = FALSE
 	buy_word = "Summon"
+	var/upgradeable = FALSE
 	/// Typepath of what item we create when purchased
 	var/obj/item/item_path
 
 /datum/spellbook_entry/item/buy_spell(mob/living/carbon/human/user, obj/item/spellbook/book, log_buy = TRUE)
-	var/atom/spawned_path = new item_path(user.loc)
+	if(upgradeable)
+		var/obj/item/to_upgrade = locate(item_path) in user.get_all_contents()
+		if(!isnull(to_upgrade) && try_upgrade_item(user, to_upgrade))
+			if(log_buy)
+				log_spellbook("[key_name(user)] upgraded [src] for [cost] points")
+				SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, name)
+				log_purchase(user.key)
+			return to_upgrade
+
 	if(log_buy)
 		log_spellbook("[key_name(user)] bought [src] for [cost] points")
 		SSblackbox.record_feedback("tally", "wizard_spell_learned", 1, name)
 		log_purchase(user.key)
 
-	ADD_TRAIT(spawned_path, TRAIT_CONTRABAND, INNATE_TRAIT)
-	for(var/obj/contained as anything in spawned_path.contents)
+	var/atom/spawned_item = new item_path(user.loc)
+	ADD_TRAIT(spawned_item, TRAIT_CONTRABAND, INNATE_TRAIT)
+	for(var/obj/contained as anything in spawned_item)
 		ADD_TRAIT(contained, TRAIT_CONTRABAND, INNATE_TRAIT)
 
-	try_equip_item(user, spawned_path)
-	return spawned_path
+	try_equip_item(user, spawned_item)
+	return spawned_item
 
 /// Attempts to give the item to the buyer on purchase.
 /datum/spellbook_entry/item/proc/try_equip_item(mob/living/carbon/human/user, obj/item/to_equip)
 	var/was_put_in_hands = user.put_in_hands(to_equip)
 	to_chat(user, span_notice("\A [to_equip.name] has been summoned [was_put_in_hands ? "in your hands" : "at your feet"]."))
+
+/// Attempts to upgrade an existing item.
+/// Returning FALSE fails, and buys a new item instead.
+/// Returning TRUE indicates the upgrade was successful.
+/datum/spellbook_entry/item/proc/try_upgrade_item(mob/living/carbon/human/user, obj/item/to_upgrade)
+	stack_trace("Item denoted as upgradeable but did not implement try_upgrade_item")
+	return FALSE
 
 /datum/spellbook_entry/item/can_refund(mob/living/carbon/human/user, obj/item/spellbook/book, obj/item/refunding_item)
 	if(HAS_TRAIT(user, TRAIT_SPELLS_LOTTERY))

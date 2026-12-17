@@ -151,10 +151,60 @@
 /datum/spellbook_entry/item/armor
 	name = "Mastercrafted Armor Set"
 	desc = "An artefact suit of armor that allows you to cast spells \
-		while providing more protection against attacks and the void of space. \
-		Also grants a battlemage shield."
+		while providing protection from space and (incoming) magic. \
+		Also grants you a powerful battlemage shield, which entirely blocks up to fifteen attacks - \
+		though takes a significant amount of time to recharge after being depleted. \
+		You can spend more spell points to upgrade the suit which both improves the recharge time and grants additional effects."
 	item_path = /obj/item/mod/control/pre_equipped/enchanted
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
+	upgradeable = TRUE
+
+/datum/spellbook_entry/item/armor/try_upgrade_item(mob/living/carbon/human/user, obj/item/to_upgrade)
+	var/obj/item/mod/control/suit = to_upgrade
+	if(!istype(suit))
+		return FALSE
+
+	var/tier = times + 1
+	var/obj/item/mod/module/energy_shield/wizard/shield = locate() in suit.modules
+	if(!isnull(shield))
+		// if the cost of the suit or amount of points available changes, this will scale accordingly
+		var/multiplier = (cost / (/obj/item/spellbook::uses - cost))
+		var/base_recharge = initial(shield.recharge_start_delay)
+		shield.recharge_start_delay = max(10 SECONDS, base_recharge - (base_recharge * multiplier * (tier - 1)))
+
+		// refresh the shield comp
+		if(shield.part_activated)
+			shield.disable_shielding()
+			shield.enable_shielding()
+
+	// same as before, if the cost of the suit or amount of points available changes, this will scale accordingly
+	var/max = floor(/obj/item/spellbook::uses / cost)
+
+	if(tier == ceil(max * 0.4))
+		install_module(user, suit, /obj/item/mod/module/night, "night vision")
+
+	if(tier == ceil(max * 0.6))
+		install_module(user, suit, /obj/item/mod/module/rad_protection, "protection from radiation")
+		install_module(user, suit, /obj/item/mod/module/status_readout, "a status readout")
+
+	if(tier == ceil(max * 0.8))
+		install_module(user, suit, /obj/item/mod/module/visor/thermal, "thermal vision")
+
+	if(tier == max)
+		install_module(user, suit, /obj/item/mod/module/noslip, "improved traction")
+
+	return TRUE
+
+/datum/spellbook_entry/item/armor/proc/install_module(mob/living/carbon/human/user, obj/item/mod/control/suit, module_type, bonus_text = "something")
+	ASSERT(ispath(module_type, /obj/item/mod/module))
+
+	if(locate(module_type) in suit.modules)
+		return FALSE
+	var/obj/item/mod/module/module_instance = new module_type(user.drop_location())
+	if(!suit.install(module_instance))
+		return FALSE
+	to_chat(user, span_green("Your [name] now grants you <b>[bonus_text]</b>."))
+	return TRUE
 
 /datum/spellbook_entry/item/armor/try_equip_item(mob/living/carbon/human/user, obj/item/to_equip)
 	var/obj/item/mod/control/mod = to_equip

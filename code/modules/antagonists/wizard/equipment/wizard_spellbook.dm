@@ -175,6 +175,9 @@
 			var/datum/spellbook_entry/entry = locate(params["spellref"]) in entries
 			if(!istype(entry))
 				CRASH("[type] had an invalid ref to a spell passed in refund.")
+			if(get_area(wizard) != GLOB.areas_by_type[/area/centcom/wizard_station])
+				to_chat(wizard, span_warning("You can only refund spells at the wizard lair!"))
+				return FALSE
 			if(!entry.can_refund(wizard, src))
 				return FALSE
 			var/result = entry.refund_spell(wizard, src)
