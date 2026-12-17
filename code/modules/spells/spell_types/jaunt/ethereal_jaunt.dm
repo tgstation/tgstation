@@ -232,7 +232,7 @@
 		return null
 	var/turf/destination = .
 	if(!(start_turf.zPassOut(direction) && destination.zPassIn(direction)))
-		to_chat(jaunter || src, span_warning("You can't move there!"))
+		to_chat(jaunter, span_warning("You can't move there!"))
 		return null
 
 /// Red coloured variant
