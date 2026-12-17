@@ -138,7 +138,7 @@
 			balloon_alert(user, "can't be wrapped!")
 			return ITEM_INTERACT_BLOCKING
 		if(user.is_holding(item))
-			if(!user.dropItemToGround(item))
+			if(!user.dropItemToGround(item, willing = TRUE))
 				return ITEM_INTERACT_BLOCKING
 		else if(!isturf(item.loc))
 			return ITEM_INTERACT_BLOCKING

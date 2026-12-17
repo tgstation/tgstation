@@ -81,7 +81,7 @@
 	if(!user)
 		return
 	for(var/obj/item/suicide_wrench in user)
-		user.dropItemToGround(suicide_wrench)
+		user.dropItemToGround(suicide_wrench, willing = TRUE)
 	suicider = user.real_name
 	user.dust()
 	return OXYLOSS

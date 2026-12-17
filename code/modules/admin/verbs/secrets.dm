@@ -828,7 +828,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 				antag_datum.give_objectives = keep_generic_objecives
 				for(var/obj/item/item_to_drop in player)
 					if(!istype(item_to_drop, /obj/item/implant)) //avoid removing implanted uplinks
-						player.dropItemToGround(item_to_drop, FALSE)
+						player.dropItemToGround(item_to_drop, FALSE, willing = TRUE)
 				assign_admin_objective_and_antag(player, antag_datum)
 			if(ROLE_WIZARD)
 				var/datum/antagonist/wizard/antag_datum = new
@@ -836,7 +836,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 				antag_datum.move_to_lair = FALSE
 				for(var/obj/item/item_to_drop in player) //avoid deleting player's items
 					if(!istype(item_to_drop, /obj/item/implant))
-						player.dropItemToGround(item_to_drop, FALSE)
+						player.dropItemToGround(item_to_drop, FALSE, willing = TRUE)
 				assign_admin_objective_and_antag(player, antag_datum)
 			if(ROLE_NIGHTMARE)
 				var/datum/antagonist/nightmare/antag_datum = new

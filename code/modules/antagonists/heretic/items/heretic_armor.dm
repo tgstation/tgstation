@@ -544,7 +544,7 @@
 		TRAIT_STUNIMMUNE,
 		TRAIT_NEVER_WOUNDED,
 		TRAIT_PACIFISM,
-		TRAIT_NOHUNGER
+		TRAIT_NOHUNGER,
 	)
 	texture_type = /datum/bodypart_texture/mesh/firesuit
 	hair_mask = /datum/hair_mask/far_low
