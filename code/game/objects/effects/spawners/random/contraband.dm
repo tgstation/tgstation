@@ -305,6 +305,7 @@
 		/obj/item/shield/improvised = 10,
 		/obj/item/gun/ballistic/shotgun/riot = 10,
 		/obj/effect/spawner/random/armory/buckshot/sketchy = 10,
+		/obj/effect/spawner/random/black_market_tactical = 5,
 	)
 
 /obj/effect/spawner/random/black_market_tactical
