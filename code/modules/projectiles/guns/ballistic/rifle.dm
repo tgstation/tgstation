@@ -569,13 +569,14 @@
 	inhand_x_dimension = 64
 	inhand_y_dimension = 64
 	inhand_icon_state = "breakactionrifle"
-	worn_icon_state = null
+	worn_icon_state = "cshotgun"
 
 	fire_sound_volume = 90
 	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
 	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/break_action_sniper
-	// Maybe when it gets new sprites
+
+	// Maybe when it gets new sprites...
 	// can_suppress = TRUE
 	// can_unsuppress = TRUE
 	// suppressor_x_offset = 3
@@ -609,6 +610,7 @@
 
 /obj/item/gun/ballistic/rifle/break_action_sniper/update_icon_state()
 	. = ..()
+	// Currently no alternate inhand icon for when it's open, there should probably be one but I couldn't get it to look good
 	icon_state = "[base_icon_state][is_open ? "_open" : ""][sawn_off ? "_sawnoff" : ""]"
 
 /obj/item/gun/ballistic/rifle/break_action_sniper/do_sawoff()
