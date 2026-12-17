@@ -1,0 +1,5 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - balance: "Increased cyborg flash slowdown by 1.5x, and the slow lasts about 3x as long - putting it roughly on par with the amount of slowdown and duration that a human experiences when hit by a stun baton"
+  - balance: "Increased cyborg damage slowdown by 2x, and the slow lasts about 1.67x as long - being hit with a toolbox or extinguisher is now roughly equivalent to the amount of slowdown a human experiences after taking 40 total damage."
