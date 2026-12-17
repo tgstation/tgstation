@@ -232,9 +232,9 @@ function BatchTooltip(slot: SlotData, type: TooltipType, data: Data) {
   }
   return (
     <Stack vertical>
+      {multitoolTooltip}
       {screwTooltip}
       {welderTooltip}
-      {multitoolTooltip}
       {slotTooltip}
       {(!!screwTooltip ||
         !!welderTooltip ||
