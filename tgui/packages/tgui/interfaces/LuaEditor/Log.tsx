@@ -132,7 +132,7 @@ export const Log = (props: LogProps) => {
                   vvAct={(path) =>
                     act('vvReturnValue', {
                       entryIndex: i + 1,
-                      tableIndices: path,
+                      indices: path,
                     })
                   }
                 />
@@ -178,25 +178,53 @@ export const Log = (props: LogProps) => {
         output = message;
         break;
       }
+      case 'warn': {
+        const { message } = element;
+        output = message;
+        messageColor = 'orange';
+        break;
+      }
       default:
         logger.warn(`unknown log status ${status}`);
     }
     if (output === undefined) {
       return null;
     }
+    const elapsedMs = 'elapsed_ms' in element ? element.elapsed_ms : undefined;
+    const steps = 'steps' in element ? element.steps : undefined;
+    const timing =
+      elapsedMs === undefined
+        ? undefined
+        : `${elapsedMs.toFixed(2)} ms${steps === undefined ? '' : `, ${steps.toLocaleString()} steps`}`;
     const { chunk } = element;
     if (chunk) {
       output = (
         <>
           <Box>{output}</Box>
-          <Button
-            onClick={() => {
-              setViewedChunk(chunk);
-              setModal('viewChunk');
-            }}
-          >
-            View Source
-          </Button>
+          <Stack align="center" mt="0.25rem">
+            <Stack.Item>
+              <Button
+                onClick={() => {
+                  setViewedChunk(chunk);
+                  setModal('viewChunk');
+                }}
+              >
+                View Source
+              </Button>
+            </Stack.Item>
+            {timing !== undefined && (
+              <Stack.Item>
+                <Box color="label">{timing}</Box>
+              </Stack.Item>
+            )}
+          </Stack>
+        </>
+      );
+    } else if (timing !== undefined) {
+      output = (
+        <>
+          <Box>{output}</Box>
+          <Box color="label">{timing}</Box>
         </>
       );
     }
