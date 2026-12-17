@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - bugfix: "Fix vault doors opening 0.2 seconds faster than they should, causing the animation to jump"
