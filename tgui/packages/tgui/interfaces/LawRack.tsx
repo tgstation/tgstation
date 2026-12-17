@@ -1,11 +1,12 @@
 import { capitalize } from 'es-toolkit';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import {
   Box,
   Button,
   DmIcon,
   Flex,
   Floating,
+  Icon,
   Section,
   Stack,
 } from 'tgui-core/components';
@@ -28,6 +29,8 @@ type SlotData = {
   can_secure: BooleanLike;
   can_weld: BooleanLike;
   can_remove_by_hand: BooleanLike;
+  is_law: BooleanLike;
+  law_text: string;
 };
 
 type Linkable = {
@@ -71,7 +74,7 @@ function getSlotColor(slot: SlotData): string {
 const LawSlotScrew = (props: {
   noscrew: BooleanLike;
   disabled: BooleanLike;
-  tooltip?: string;
+  tooltip?: ReactNode | string | undefined;
   handleScrew: () => void;
 }) => {
   return (
@@ -84,16 +87,230 @@ const LawSlotScrew = (props: {
   );
 };
 
+function ScrewdriverTooltip(slot: SlotData, data: Data) {
+  if (data.holding_screwdriver) {
+    if (slot.security === SlotSecurity.WELDED) {
+      return (
+        <Stack.Item color="red">
+          <Icon name="exclamation" />
+          &nbsp; You can't remove the screws without unwelding it first.
+        </Stack.Item>
+      );
+    }
+  } else {
+    if (slot.security !== SlotSecurity.NONE) {
+      return (
+        <Stack.Item>
+          <Icon name="info" />
+          &nbsp; You need a screwdriver to unscrew this module.
+        </Stack.Item>
+      );
+    }
+  }
+  return undefined;
+}
+
+function WelderTooltip(slot: SlotData, data: Data) {
+  if (slot.empty) return undefined;
+  if (data.holding_welder) {
+    if (slot.security === SlotSecurity.NONE) {
+      return (
+        <Stack.Item>
+          <Icon name="info" />
+          &nbsp; Screw the module into place before welding it.
+        </Stack.Item>
+      );
+    }
+  } else {
+    const holding_anything = data.holding_screwdriver || data.holding_multitool;
+    if (slot.security === SlotSecurity.WELDED && !holding_anything) {
+      return (
+        <Stack.Item color="red">
+          <Icon name="exclamation" />
+          &nbsp; You can't remove this module without unwelding it first.
+        </Stack.Item>
+      );
+    }
+  }
+  return undefined;
+}
+
+function LawTooltip(slot: SlotData) {
+  return (
+    <>
+      <Stack.Item align="center">
+        <Box color="green">Programmed law:</Box>
+      </Stack.Item>
+      <Stack.Item>
+        {slot.law_text ? (
+          <Box color="label">{slot.law_text}</Box>
+        ) : (
+          <Box color="grey" italic>
+            No text programmed
+          </Box>
+        )}
+      </Stack.Item>
+    </>
+  );
+}
+
+function MultitoolTooltip(slot: SlotData, data: Data) {
+  if (!slot.ioned) return undefined;
+
+  if (!data.holding_multitool) {
+    return (
+      <Stack.Item>
+        <Icon name="info" />
+        &nbsp; You need a multitool to repair this{' '}
+        {slot.can_remove_by_hand ? 'module' : 'slot'}.
+      </Stack.Item>
+    );
+  }
+  if (slot.security === SlotSecurity.WELDED) {
+    return (
+      <Stack.Item color="red">
+        <Icon name="exclamation" />
+        &nbsp; You can't repair this module while it is welded.
+      </Stack.Item>
+    );
+  }
+  return undefined;
+}
+
+function SlotTooltip(slot: SlotData, data: Data) {
+  if (!slot.can_remove_by_hand && !slot.empty) {
+    return (
+      <Stack.Item>
+        <Icon name="info" />
+        &nbsp; You can't remove this module.
+      </Stack.Item>
+    );
+  }
+
+  const holding_anything =
+    data.holding_screwdriver || data.holding_welder || data.holding_multitool;
+  if (slot.security === SlotSecurity.SCREWED && !holding_anything) {
+    return (
+      <Stack.Item color="red">
+        <Icon name="exclamation" />
+        &nbsp; You can't remove this module without unscrewing it first.
+      </Stack.Item>
+    );
+  }
+
+  return undefined;
+}
+
+enum TooltipType {
+  SCREW = 1 << 0,
+  WELDER = 1 << 1,
+  LAW = 1 << 2,
+  MULTITOOL = 1 << 3,
+  SLOT = 1 << 4,
+}
+
+function BatchTooltip(slot: SlotData, type: TooltipType, data: Data) {
+  const screwTooltip =
+    type & TooltipType.SCREW ? ScrewdriverTooltip(slot, data) : undefined;
+  const welderTooltip =
+    type & TooltipType.WELDER ? WelderTooltip(slot, data) : undefined;
+  const lawTooltip =
+    type & TooltipType.LAW && slot.is_law ? LawTooltip(slot) : undefined;
+  const multitoolTooltip =
+    type & TooltipType.MULTITOOL ? MultitoolTooltip(slot, data) : undefined;
+  const slotTooltip =
+    type & TooltipType.SLOT ? SlotTooltip(slot, data) : undefined;
+
+  if (
+    !screwTooltip &&
+    !welderTooltip &&
+    !lawTooltip &&
+    !multitoolTooltip &&
+    !slotTooltip
+  ) {
+    return undefined;
+  }
+  return (
+    <Stack vertical>
+      {screwTooltip}
+      {welderTooltip}
+      {multitoolTooltip}
+      {slotTooltip}
+      {(!!screwTooltip ||
+        !!welderTooltip ||
+        !!multitoolTooltip ||
+        !!slotTooltip) &&
+        !!lawTooltip && <Stack.Divider />}
+      {lawTooltip}
+    </Stack>
+  );
+}
+
+function CanScrew(data: Data, slot: SlotData) {
+  return (
+    !!data.holding_screwdriver &&
+    !!slot.can_secure &&
+    slot.security === SlotSecurity.SCREWED
+  );
+}
+
+function ShowWelding(data: Data, slot: SlotData) {
+  return (
+    (slot.security === SlotSecurity.WELDED || !!data.holding_welder) &&
+    !!slot.can_weld
+  );
+}
+
+function DisableWelding(data: Data, slot: SlotData) {
+  return (
+    !data.holding_welder ||
+    !slot.can_weld ||
+    slot.security === SlotSecurity.NONE
+  );
+}
+
+function WeldingText(data: Data, slot: SlotData) {
+  if (slot.security === SlotSecurity.WELDED) {
+    return 'Welded';
+  }
+  if (slot.empty) {
+    return slot.name || 'Empty';
+  }
+  return 'Weld Module';
+}
+
+function ShowMultitool(data: Data, slot: SlotData) {
+  return !!data.holding_multitool && slot.security !== SlotSecurity.WELDED;
+}
+
+function DisableMultitool(data: Data, slot: SlotData) {
+  return !data.holding_multitool || !slot.ioned;
+}
+
+function ShowSlot(data: Data, slot: SlotData) {
+  return !ShowMultitool(data, slot) && !ShowWelding(data, slot);
+}
+
+function DisableSlot(data: Data, slot: SlotData) {
+  return (
+    slot.security !== SlotSecurity.NONE ||
+    (data.holding_module ? !slot.empty : slot.empty || !slot.can_remove_by_hand)
+  );
+}
+
 const LawSlot = (props: { slot: SlotData; index: number }) => {
   const { act, data } = useBackend<Data>();
 
   const { slot, index } = props;
-  const {
-    holding_module,
-    holding_screwdriver,
-    holding_welder,
-    holding_multitool,
-  } = data;
+
+  const LawScrewSlotComponent = (
+    <LawSlotScrew
+      tooltip={BatchTooltip(slot, TooltipType.SCREW, data)}
+      noscrew={!slot.can_secure || slot.security === SlotSecurity.NONE}
+      disabled={!CanScrew(data, slot)}
+      handleScrew={() => act('screw_module', { slot: index + 1 })}
+    />
+  );
 
   return (
     <Box
@@ -104,124 +321,73 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
       className="LawRack__Slot"
     >
       <Flex align="center">
-        <Flex.Item mr={1}>
-          <LawSlotScrew
-            tooltip={
-              slot.security === SlotSecurity.SCREWED && !holding_screwdriver
-                ? 'You need a screwdriver to unscrew this module.'
-                : holding_screwdriver && slot.security === SlotSecurity.WELDED
-                  ? `You can't remove the screws before unwelding it.`
-                  : undefined
-            }
-            noscrew={!slot.can_secure || slot.security === SlotSecurity.NONE}
-            disabled={
-              !holding_screwdriver ||
-              slot.security === SlotSecurity.WELDED ||
-              !slot.can_secure
-            }
-            handleScrew={() => act('screw_module', { slot: index + 1 })}
-          />
-        </Flex.Item>
+        <Flex.Item mr={1}>{LawScrewSlotComponent}</Flex.Item>
         <Flex.Item width="85%">
-          {(slot.security === SlotSecurity.WELDED || !!holding_welder) &&
-            !!slot.can_weld && (
-              <Button
-                textAlign="center"
-                verticalAlignContent="middle"
-                fluid
-                tooltip={
-                  slot.security === SlotSecurity.WELDED && !holding_welder
-                    ? `You can't remove this module before unwelding it.`
-                    : holding_welder &&
-                        slot.security === SlotSecurity.NONE &&
-                        !slot.empty
-                      ? 'Screw this module in place before welding.'
-                      : undefined
-                }
-                className={
-                  slot.security === SlotSecurity.WELDED
-                    ? 'LawRack__Welded'
-                    : undefined
-                }
-                disabled={
-                  !holding_welder ||
-                  !slot.can_weld ||
-                  slot.security === SlotSecurity.NONE
-                }
-                onClick={() => act('weld_module', { slot: index + 1 })}
-              >
-                {slot.security === SlotSecurity.WELDED
-                  ? 'Welded'
-                  : slot.empty
-                    ? slot.name || 'Empty'
-                    : 'Weld Module'}
-              </Button>
-            )}
-          {slot.security !== SlotSecurity.WELDED && !!holding_multitool && (
+          {ShowWelding(data, slot) && (
+            <Button
+              textAlign="center"
+              verticalAlignContent="middle"
+              fluid
+              tooltip={BatchTooltip(
+                slot,
+                TooltipType.WELDER | TooltipType.MULTITOOL,
+                data,
+              )}
+              className={
+                slot.security === SlotSecurity.WELDED
+                  ? 'LawRack__Welded'
+                  : undefined
+              }
+              disabled={DisableWelding(data, slot)}
+              onClick={() => act('weld_module', { slot: index + 1 })}
+            >
+              {WeldingText(data, slot)}
+            </Button>
+          )}
+          {ShowMultitool(data, slot) && (
             <Button
               height="100%"
               textAlign="center"
               verticalAlignContent="middle"
               fluid
-              disabled={!slot.ioned}
+              disabled={DisableMultitool(data, slot)}
+              tooltip={BatchTooltip(
+                slot,
+                TooltipType.MULTITOOL | TooltipType.LAW | TooltipType.SLOT,
+                data,
+              )}
               onClick={() => act('multitool_module', { slot: index + 1 })}
             >
               Repair Ion Damage
             </Button>
           )}
-          {slot.security !== SlotSecurity.WELDED &&
-            !holding_multitool &&
-            !holding_welder && (
-              <Button
-                height="100%"
-                textAlign="center"
-                verticalAlignContent="middle"
-                fluid
-                tooltip={
-                  !slot.can_remove_by_hand && !slot.empty
-                    ? `You can't remove this module by hand${slot.ioned ? ' - Repair the damage with a multitool' : ''}.`
-                    : slot.security === SlotSecurity.SCREWED
-                      ? `You can't remove this module before unscrewing it.`
-                      : undefined
-                }
-                disabled={
-                  slot.security !== SlotSecurity.NONE ||
-                  (holding_module
-                    ? !slot.empty
-                    : slot.empty || !slot.can_remove_by_hand)
-                }
-                style={{ textTransform: 'capitalize' }}
-                onClick={() =>
-                  act(
-                    holding_module && slot.empty
-                      ? 'insert_module'
-                      : 'remove_module',
-                    { slot: index + 1 },
-                  )
-                }
-              >
-                {slot.name || 'Empty'}
-              </Button>
-            )}
+          {ShowSlot(data, slot) && (
+            <Button
+              height="100%"
+              textAlign="center"
+              verticalAlignContent="middle"
+              fluid
+              tooltip={BatchTooltip(
+                slot,
+                TooltipType.MULTITOOL | TooltipType.LAW | TooltipType.SLOT,
+                data,
+              )}
+              disabled={DisableSlot(data, slot)}
+              style={{ textTransform: 'capitalize' }}
+              onClick={() =>
+                act(
+                  data.holding_module && slot.empty
+                    ? 'insert_module'
+                    : 'remove_module',
+                  { slot: index + 1 },
+                )
+              }
+            >
+              {slot.name || 'Empty'}
+            </Button>
+          )}
         </Flex.Item>
-        <Flex.Item ml={1}>
-          <LawSlotScrew
-            tooltip={
-              slot.security === SlotSecurity.SCREWED && !holding_screwdriver
-                ? 'You need a screwdriver to unscrew this module.'
-                : holding_screwdriver && slot.security === SlotSecurity.WELDED
-                  ? `You can't remove the screws before unwelding it.`
-                  : undefined
-            }
-            noscrew={!slot.can_secure || slot.security === SlotSecurity.NONE}
-            disabled={
-              !holding_screwdriver ||
-              !slot.can_secure ||
-              slot.security === SlotSecurity.WELDED
-            }
-            handleScrew={() => act('screw_module', { slot: index + 1 })}
-          />
-        </Flex.Item>
+        <Flex.Item ml={1}>{LawScrewSlotComponent}</Flex.Item>
       </Flex>
     </Box>
   );
@@ -317,8 +483,9 @@ const UnlinkableFloating = (props: {
         >
           {unlinkable.map((name, list_index) => (
             <Stack.Item key={name + list_index}>
-              <Button
+              <Button.Confirm
                 icon="link-slash"
+                confirmContent="Confirm unlink"
                 style={{ textTransform: 'capitalize' }}
                 disabled={!can_unlink}
                 tooltip={unlink_tooltip}
@@ -328,7 +495,7 @@ const UnlinkableFloating = (props: {
                 }}
               >
                 <b>{name}</b>
-              </Button>
+              </Button.Confirm>
             </Stack.Item>
           ))}
         </Stack>

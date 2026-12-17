@@ -337,8 +337,10 @@
 			"ioned" = astype(module, /obj/item/ai_module/law)?.ioned || FALSE,
 			"core" = istype(module, /obj/item/ai_module/law/core),
 			"can_secure" = module?.can_secure || FALSE,
-			"can_weld" = module?.can_weld || FALSE,
+			"can_weld" = module?.can_weld || TRUE,
 			"can_remove_by_hand" = module?.can_remove_by_hand || FALSE,
+			"is_law" = istype(module, /obj/item/ai_module/law),
+			"law_text" = astype(module, /obj/item/ai_module/law)?.law || ""
 		)
 
 	return data
