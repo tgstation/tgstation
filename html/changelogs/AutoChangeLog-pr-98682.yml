@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - map: "Nebula lower engineering was pushed out a bit, adding a 4th SMES unit to help stabilize the early round power situation a bit. Maint neraby was adjusted to compensate."
