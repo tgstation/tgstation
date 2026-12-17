@@ -225,7 +225,7 @@
 		to_chat(user, span_warning("Holy energies block your path!"))
 		return null
 
-	if(!(direction == UP || direction == DOWN))
+	if(direction != UP && direction != DOWN)
 		return
 	var/turf/start_turf = get_turf(src)
 	if(!(start_turf))
