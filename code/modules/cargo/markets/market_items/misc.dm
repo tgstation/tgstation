@@ -225,16 +225,6 @@
 	stock_max = 10
 	availability_prob = 30
 
-/datum/market_item/misc/tac_crate
-	name = "Tactical item (NOT SCAM)"
-	desc = "A random piece of tactical armor or equipment, perfect for people with money to spend who want to look intimidating."
-	price_min = CARGO_CRATE_VALUE * 5
-	price_max = CARGO_CRATE_VALUE * 30
-	item = /obj/effect/spawner/random/black_market_tactical
-	stock_min = 5
-	stock_max = 10
-	availability_prob = 2
-
 /datum/market_item/misc/free_money
 	name = "Small loan needed!"
 	desc = "Hello friend my name is johneethan and I am a Nanotrasen prince, I hav one hundred tousand credit in my bank acount but I need one \
