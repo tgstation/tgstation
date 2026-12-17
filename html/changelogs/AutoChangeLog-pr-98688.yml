@@ -1,0 +1,4 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - bugfix: "Fix some attack messages mistakenly showing as blocking (orange) text instead (and visa versa)"
