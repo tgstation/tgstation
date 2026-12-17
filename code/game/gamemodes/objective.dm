@@ -717,31 +717,24 @@ GLOBAL_LIST_EMPTY(possible_items)
 
 /datum/objective/capture/check_completion()//Basically runs through all the mobs in the area to determine how much they are worth.
 	var/captured_amount = 0
-	var/area/centcom/central_command_areas/holding/area = GLOB.areas_by_type[/area/centcom/central_command_areas/holding]
-	for(var/mob/living/carbon/human/mob in area)//Humans.
-		if(HAS_TRAIT(mob, TRAIT_LESSER_HUMANOID))
-			captured_amount+=0.1
+	var/area/centcom/central_command_areas/holding/capture_zone = GLOB.areas_by_type[/area/centcom/central_command_areas/holding]
+	for(var/mob/living/carbon/captured as anything in GLOB.carbon_list)
+		if(get_area(captured) != capture_zone)
 			continue
-		if(mob.stat == DEAD)//Dead folks are worth less.
-			captured_amount+=0.5
-			continue
-		captured_amount+=1
-	for(var/mob/living/carbon/alien/larva/mob in area)//Larva are important for research.
-		if(mob.stat == DEAD)
-			captured_amount+=0.5
-			continue
-		captured_amount+=1
-	for(var/mob/living/carbon/alien/adult/mob in area)//Aliens are worth twice as much as humans.
-		if(isalienqueen(mob))//Queens are worth three times as much as humans.
-			if(mob.stat == DEAD)
-				captured_amount+=1.5
-			else
-				captured_amount+=3
-			continue
-		if(mob.stat == DEAD)
-			captured_amount+=1
-			continue
-		captured_amount+=2
+
+		var/value = 1
+		if(HAS_TRAIT(captured, TRAIT_LESSER_HUMANOID))
+			value *= 0.1
+		if(captured.stat == DEAD)
+			value *= 0.5
+
+		if(isalienqueen(captured))
+			value *= 3
+		else if(isalienadult(captured))
+			value *= 2
+
+		captured_amount += value
+
 	return captured_amount >= target_amount
 
 /datum/objective/capture/admin_edit(mob/admin)

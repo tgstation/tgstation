@@ -151,13 +151,17 @@
 /obj/effect/spawner/random/contraband/landmine
 	name = "landmine spawner"
 	loot = list(
-		/obj/effect/mine/explosive/light = 10,
-		/obj/effect/mine/explosive/flame = 10,
-		/obj/effect/mine/explosive/flash = 15,
-		/obj/effect/mine/explosive = 2,
+		/obj/item/mine/explosive/light = 10,
+		/obj/item/mine/explosive/flame = 10,
+		/obj/item/mine/explosive/flash = 15,
+		/obj/item/mine/explosive = 2,
 		/obj/item/restraints/legcuffs/beartrap/prearmed = 5, //not really a landmine, but still a good threat
-		/obj/effect/mine/shrapnel = 5,
+		/obj/item/mine/shrapnel = 5,
 	)
+
+/obj/effect/spawner/random/contraband/landmine/make_item(spawn_loc, type_path_to_make)
+	. = ..()
+	astype(., /obj/item/mine)?.set_armed(TRUE)
 
 /obj/effect/spawner/random/contraband/qm_rocket
 	name = "QMs dud rocket spawner"

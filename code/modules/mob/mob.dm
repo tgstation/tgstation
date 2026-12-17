@@ -403,6 +403,47 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 	if(self_runechat && (audible_message_flags & EMOTE_MESSAGE) && runechat_prefs_check(src, audible_message_flags))
 		create_chat_message(src, raw_message = raw_self_message, runechat_flags = audible_message_flags)
 
+/**
+ * Used for generating a message about a combat encounter
+ *
+ * * attacker: Whoever incited the combat encounter.
+ * * defender: The target of the combat encounter.
+ * * to_attacker: Message sent to the attacker.
+ * * to_defender: Message sent to the defender.
+ * * to_blind_attacker (optional): Message sent to the attacker if they are blind.
+ * If null, to_attacker is used - if "", the attacker sees no message.
+ * * to_blind_defender (optional): Message sent to the defender if they are blind.
+ * If null, to_defender is used - if "", the defender sees no message.
+ * * to_viewers: Message visible to any other spectator
+ * * to_blind_viewers (optional): Message visible to other viewers if they are blind.
+ * If null or "", blind viewers do not see any message.
+ * * dangerous (optional): Whether the attack is considered dangerous.
+ * * blocked (optional): Whether the attack was blocked.
+ */
+/proc/combat_message(atom/attacker, atom/defender, to_attacker, to_defender, to_blind_attacker = to_attacker, to_blind_defender = to_defender, to_viewers, to_blind_viewers, dangerous = FALSE, blocked = FALSE)
+	ASSERT(istype(attacker), "combat_message: attacker must be an atom")
+	ASSERT(istype(defender), "combat_message: defender must be an atom")
+	ASSERT(istext(to_attacker), "combat_message: to_attacker must be a string")
+	ASSERT(istext(to_defender), "combat_message: to_defender must be a string")
+	ASSERT(istext(to_viewers), "combat_message: to_viewers must be a string")
+
+	var/gen_span = blocked ? "attack_blocked" : "attack_other"
+	attacker.visible_message(
+		message = "<span class='[gen_span]'>[to_viewers]</span>",
+		blind_message = to_blind_viewers ? span_hear(to_blind_viewers) : null,
+		vision_distance = COMBAT_MESSAGE_RANGE,
+		ignored_mobs = list(attacker, defender),
+	)
+	var/attacker_is_blind = astype(attacker, /mob)?.is_blind()
+	if(!attacker_is_blind || to_blind_attacker)
+		to_chat(attacker, "<span class='[gen_span]'>[attacker_is_blind ? to_blind_attacker : to_attacker]</span>")
+
+	if(attacker != defender)
+		var/defender_is_blind = astype(defender, /mob)?.is_blind()
+		if(!defender_is_blind || to_blind_defender)
+			var/self_span = dangerous ? (blocked ? "attack_self_major" : "attack_blocked_major") : (blocked ? "attack_blocked" : "attack_self")
+			to_chat(defender, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
+
 /// Gets a linked mob, letting atoms act as proxies for actions that rely on hearing sensitivity.
 /// For example, AIs hearing around their holopads, and dullahans hearing around their heads.
 /// Normal say messages are handled by Hear(), this is for other visible/audible messages
@@ -910,35 +951,36 @@ GAME_VERB_NATIVE(/mob, DisDblClick, ".dblclick", null, argu = null as anything, 
 	var/step = ((cycle_dir & NORTHWEST) != 0) ? 1 : -1
 	var/by_row = cycle_dir & (NORTH|SOUTH)
 
-	var/hand_count = held_items.len
-	var/num_rows = floor(hand_count / 2)
-	var/row = floor((initial_index - 1) / 2)
-	var/column = (initial_index - 1) % 2
+	var/hand_count = get_num_hand_slots()
+	var/num_columns = hands_per_handset
+	var/num_rows = floor(hand_count / num_columns)
+	var/row = floor((initial_index - 1) / num_columns)
+	var/column = (initial_index - 1) % num_columns
 
 	var/max_iterations // worst case, we iterate this many times up to our initial_index
 	if(climb)
 		max_iterations = hand_count
 	else if(!by_row)
-		max_iterations = 2
+		max_iterations = num_columns
 	else
 		max_iterations = num_rows
 	for(var/i in 1 to max_iterations)
 		if(by_row) // vertically
 			row += step
 			if(row < 0 || row >= num_rows)
-				row = ((row % num_rows) + num_rows) % num_rows
+				row = WRAP0(row, num_rows)
 				if(climb)
-					column = abs(column + step) % 2
+					column = WRAP0(column + step, num_columns)
 		else // horizontally
 			column += step
-			if(column < 0 || column >= 2)
-				column = abs(column) % 2
+			if(column < 0 || column >= num_columns)
+				column = WRAP0(column, num_columns)
 				if(climb)
-					row = (((row + step) % num_rows) + num_rows) % num_rows
+					row = WRAP0(row + step, num_rows)
 
-		var/desired_index = (row * 2 + column) + 1
+		var/desired_index = (row * num_columns + column) + 1
 
-		var/sigresult = SEND_SIGNAL(src, COMSIG_MOB_CYCLE_HAND_INDEX(desired_index), cycle_dir, climb, silent)
+		var/sigresult = can_cycle_to_hand(desired_index, cycle_dir, climb, silent)
 		if(sigresult & COMPONENT_BLOCK_CYCLE)
 			return FALSE
 		if(sigresult & COMPONENT_CONTINUE_CYCLE)
@@ -947,12 +989,18 @@ GAME_VERB_NATIVE(/mob, DisDblClick, ".dblclick", null, argu = null as anything, 
 		return swap_hand(desired_index, silent = silent)
 	return FALSE
 
+/// If a mob can cycle to this hand index while doing cycles.
+/// Returns COMPONENT_BLOCK_CYCLE if hand cycling should be explicitly forbidden.
+/// Returns COMPONENT_CONTINUE_CYCLE if hand cycling is not allowed in this case but is not forbidden.
+/mob/proc/can_cycle_to_hand(hand_index, cycle_dir, climb, silent) as num
+	return SEND_SIGNAL(src, COMSIG_MOB_CYCLE_HAND_INDEX(hand_index), cycle_dir, climb, silent)
+
 /// Swaps the mob's active hand to the specified held_index.
 /// If intending to swap to the "next" hand, use [/mob/proc/cycle_hand] instead.
 /mob/proc/swap_hand(held_index, silent = FALSE)
 	SHOULD_NOT_OVERRIDE(TRUE) // Override perform_hand_swap instead
 
-	if(!held_items.len)
+	if(!get_num_hand_slots())
 		return FALSE
 
 	if(!isnum(held_index))
