@@ -1,0 +1,4 @@
+author: "UwUMacaroniTime"
+delete-after: True
+changes:
+  - bugfix: "fix dish drives failing to dispose of shards if the sum of their stock parts was >8"
