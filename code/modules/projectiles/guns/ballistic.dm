@@ -743,7 +743,7 @@
 /obj/item/gun/ballistic/examine(mob/user)
 	. = ..()
 	if(!hidden_ammo_count)
-		var/count_chambered = !(bolt_type == BOLT_TYPE_NO_BOLT || bolt_type == BOLT_TYPE_OPEN)
+		var/count_chambered = bolt_type != BOLT_TYPE_NO_BOLT && bolt_type != BOLT_TYPE_OPEN
 		. += "It has <b>[get_ammo(count_chambered)]</b> round\s remaining."
 
 	if (!chambered && !hidden_chambered)

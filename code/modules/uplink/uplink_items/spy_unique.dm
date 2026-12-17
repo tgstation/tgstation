@@ -266,6 +266,7 @@
 	sniper.AddComponent(/datum/component/gun_ammo_holder, \
 		slots = 5, \
 		overlay_limit = 5, \
+		base_overlay = TRUE, \
 		can_hold = list(/obj/item/ammo_casing/p50), \
 		pre_fill_type = /obj/item/ammo_casing/p50/surplus, \
 	)

@@ -4,6 +4,8 @@
 	VAR_PRIVATE/obj/effect/abstract/gun_ammo_holder/holder
 	/// The max number of bullets that contribute to overlay visuals - if set to 0, no overlays will be shown
 	VAR_PRIVATE/overlay_limit = 0
+	/// Whether the ammo holder should display a base overlay even when empty
+	VAR_PRIVATE/base_overlay = FALSE
 
 /**
  * Init args:
@@ -12,7 +14,7 @@
  * * overlay_limit - The maximum number of bullets to show in the overlay - if set to 0, no overlays will be shown
  * * pre_fill_type - Optional, if supplied the ammo holder will be filled with this type of ammo
  */
-/datum/component/gun_ammo_holder/Initialize(slots = 5, list/can_hold, overlay_limit = 0, pre_fill_type)
+/datum/component/gun_ammo_holder/Initialize(slots = 5, list/can_hold, overlay_limit = 0, base_overlay = FALSE, pre_fill_type)
 	if(!isatom(parent))
 		return COMPONENT_INCOMPATIBLE
 
@@ -27,6 +29,7 @@
 	parent_atom.atom_storage.set_real_location(holder)
 
 	src.overlay_limit = overlay_limit
+	src.base_overlay = base_overlay
 	RegisterSignals(holder, list(COMSIG_ATOM_ENTERED, COMSIG_ATOM_EXITED), PROC_REF(update_parent))
 	RegisterSignal(parent, COMSIG_ATOM_UPDATE_OVERLAYS, PROC_REF(add_ammo_overlay))
 	RegisterSignal(parent, COMSIG_OBJ_DECONSTRUCT, PROC_REF(parent_deconstructed))
@@ -50,9 +53,12 @@
 /datum/component/gun_ammo_holder/proc/add_ammo_overlay(datum/source, list/overlays)
 	SIGNAL_HANDLER
 
+	if(base_overlay)
+		overlays += "[astype(parent, /atom).base_icon_state]_ammobase"
+
 	var/num_bullets = min(overlay_limit, length(holder?.contents))
 	if(num_bullets >= 1)
-		overlays += "[astype(parent, /atom).base_icon_state]_b[num_bullets]"
+		overlays += "[astype(parent, /atom).base_icon_state]_ammo[num_bullets]"
 
 /datum/component/gun_ammo_holder/proc/parent_deconstructed(...)
 	SIGNAL_HANDLER
