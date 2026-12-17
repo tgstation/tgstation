@@ -8,6 +8,7 @@ import './styles/main.scss';
 import './styles/themes/light.scss';
 
 import { createRoot } from 'react-dom/client';
+import { createStackAugmentor, reportUncaughtError } from 'tgui/stack';
 import { setupGlobalEvents } from 'tgui-core/events';
 import { captureExternalLinks } from 'tgui-core/links';
 import { setupHotReloading } from 'tgui-dev-server/link/client';
@@ -16,7 +17,9 @@ import { bus } from './events/listeners';
 import { setupPanelFocusHacks } from './panelFocus';
 import { wsSend } from './websocket/helpers';
 
-const root = createRoot(document.getElementById('react-root')!);
+const root = createRoot(document.getElementById('react-root')!, {
+  onUncaughtError: reportUncaughtError,
+});
 
 function render(component: React.ReactElement) {
   root.render(component);
@@ -28,6 +31,7 @@ function setupApp() {
     document.addEventListener('DOMContentLoaded', setupApp);
     return;
   }
+  window.__augmentStack__ = createStackAugmentor();
 
   setupGlobalEvents({
     ignoreWindowFocus: true,

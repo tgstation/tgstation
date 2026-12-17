@@ -7,6 +7,7 @@
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { createLogger } from 'tgui/logging';
+import { reportUncaughtError } from 'tgui/stack';
 import { Tooltip } from 'tgui-core/components';
 import { EventEmitter } from 'tgui-core/events';
 import { classes } from 'tgui-core/react';
@@ -567,7 +568,9 @@ class ChatRenderer {
             childNode.removeChild(childNode.firstChild);
           }
 
-          const reactRoot = createRoot(childNode);
+          const reactRoot = createRoot(childNode, {
+            onUncaughtError: reportUncaughtError,
+          });
 
           // `flushSync()` because of a chat scroll issue where whether or not
           // the line wraps was being decided before the name loaded

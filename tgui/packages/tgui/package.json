@@ -2,6 +2,7 @@
 	"name": "tgui",
 	"version": "6.0.0",
 	"dependencies": {
+		"@jridgewell/trace-mapping": "^0.3.31",
 		"common": "workspace:*",
 		"color-blend": "4.0.0",
 		"dateformat": "^5.0.3",
