@@ -327,7 +327,7 @@
 				span_danger("[src] throws up all over [p_them()]self!"),
 				span_userdanger("You throw up all over yourself!"),
 			)
-			add_mood_event("vomit", /datum/mood_event/vomitself)
+			add_mood_event("vomit", /datum/mood_event/vomit/self)
 		distance = 0
 	else if(message)
 		visible_message(
@@ -1227,7 +1227,7 @@
 
 /mob/living/carbon/dropItemToGround(obj/item/to_drop, force = FALSE, silent = FALSE, invdrop = TRUE, turf/newloc = null)
 	if(to_drop && (organs.Find(to_drop) || bodyparts.Find(to_drop))) //let's not do this, aight?
-		return FALSE
+		return null
 	return ..()
 
 /// Helper to cleanly trigger tail wagging

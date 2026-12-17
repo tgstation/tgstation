@@ -36,6 +36,8 @@ jobs:
   check_navmap_bakes:
     name: Check generated navmaps
     needs: start_gate
+    permissions:
+      contents: read
     uses: ./.github/workflows/check_navmap_bakes.yml
 
   collect_data:

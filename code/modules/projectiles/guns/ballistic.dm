@@ -626,7 +626,7 @@
 /obj/item/gun/ballistic/calculate_recoil(mob/living/user, recoil_amount)
 	if(sawn_off)
 		recoil_amount += sawoff_bonus_recoil
-	. = ..()
+	return ..()
 
 /obj/item/gun/ballistic/shoot_live_shot(mob/living/user, pointblank = 0, atom/pbtarget = null, message = 1)
 	if(isnull(chambered))

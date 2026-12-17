@@ -283,7 +283,7 @@
 /turf/open/indestructible/stone,
 /area/deathmatch)
 "zQ" = (
-/obj/effect/mine/stun,
+/obj/item/mine/stun,
 /turf/open/indestructible/rockyground,
 /area/deathmatch)
 "AZ" = (
@@ -407,7 +407,7 @@
 	pixel_y = 5;
 	pixel_x = -4
 	},
-/obj/effect/mine/shrapnel,
+/obj/item/mine/shrapnel,
 /turf/open/indestructible/plating,
 /area/deathmatch)
 "IR" = (
@@ -469,7 +469,7 @@
 /turf/open/indestructible/rockyground,
 /area/deathmatch)
 "Oc" = (
-/obj/effect/mine/explosive,
+/obj/item/mine/explosive,
 /turf/open/indestructible/plating,
 /area/deathmatch)
 "Ol" = (

@@ -35,6 +35,7 @@
 	SET_PLANE_EXPLICIT(position_indicator, ABOVE_LIGHTING_PLANE, src)
 	RegisterSignal(mob_jaunter, COMSIG_MOB_LOGIN, PROC_REF(show_client_image))
 	RegisterSignal(mob_jaunter, COMSIG_MOB_STATCHANGE, PROC_REF(on_stat_change))
+	RegisterSignal(mob_jaunter, COMSIG_MOVABLE_Z_CHANGED, PROC_REF(set_position_indicator_plane))
 	mob_jaunter.reset_perspective(src)
 	show_client_image(mob_jaunter)
 
@@ -136,3 +137,6 @@
 		animate(position_indicator, alpha = 255, time = fade_time, flags = ANIMATION_PARALLEL)
 		return
 	position_indicator.alpha = 255
+/obj/effect/dummy/phased_mob/proc/set_position_indicator_plane()
+	SIGNAL_HANDLER
+	SET_PLANE_EXPLICIT(position_indicator, ABOVE_LIGHTING_PLANE, src)

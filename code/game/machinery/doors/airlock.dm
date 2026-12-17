@@ -987,7 +987,7 @@
 	user.visible_message(span_notice("[user] removes [src]'s shielding."),
 							span_notice("You remove [src]'s [layer_flavor]."))
 	security_level = next_level
-	spawn_atom_to_turf(/obj/item/stack/sheet/plasteel, user.loc, 1)
+	spawn_atom_to_turf(/obj/item/stack/sheet/plasteel, get_step(src, user.dir), 1)
 	if(next_level == AIRLOCK_SECURITY_NONE)
 		modify_max_integrity(max_integrity / AIRLOCK_INTEGRITY_MULTIPLIER)
 		damage_deflection = AIRLOCK_DAMAGE_DEFLECTION_N
@@ -1060,7 +1060,7 @@
 	security_level = next_level
 
 	if(material_to_spawn)
-		spawn_atom_to_turf(material_to_spawn, user.loc, amount_to_spawn)
+		spawn_atom_to_turf(material_to_spawn, get_step(src, user.dir), amount_to_spawn)
 
 	if(security_level == AIRLOCK_SECURITY_NONE)
 		update_appearance()
@@ -2414,6 +2414,28 @@
 	normal_integrity = 500
 	security_level = 1
 	damage_deflection = 30
+
+/obj/machinery/door/airlock/highsecurity/animation_length(animation)
+	switch(animation)
+		if(DOOR_OPENING_ANIMATION)
+			return 0.8 SECONDS
+		if(DOOR_CLOSING_ANIMATION)
+			return 0.8 SECONDS
+
+/obj/machinery/door/airlock/highsecurity/animation_segment_delay(animation)
+	switch(animation)
+		if(AIRLOCK_OPENING_TRANSPARENT)
+			return 0.2 SECONDS
+		if(AIRLOCK_OPENING_PASSABLE)
+			return 0.6 SECONDS
+		if(AIRLOCK_OPENING_FINISHED)
+			return 0.8 SECONDS
+		if(AIRLOCK_CLOSING_OPAQUE)
+			return 0.6 SECONDS
+		if(AIRLOCK_CLOSING_UNPASSABLE)
+			return 0.6 SECONDS
+		if(AIRLOCK_CLOSING_FINISHED)
+			return 0.8 SECONDS
 
 /obj/machinery/door/airlock/highsecurity/syndicate
 	icon = 'icons/obj/doors/airlocks/syndicate/highsec.dmi'
