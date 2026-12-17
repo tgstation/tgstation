@@ -49,7 +49,7 @@
 		return null // because we technically didn't drop it
 	return ..()
 
-/mob/living/silicon/robot/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop, silent)
+/mob/living/silicon/robot/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop, silent, willing)
 	//borgs can drop items that aren't part of the module (used for apparatus modules, the stored item isn't a module).
 	if(isnull(model) || !(item_dropping in model.modules))
 		return ..()
