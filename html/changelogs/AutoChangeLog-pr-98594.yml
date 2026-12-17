@@ -1,0 +1,6 @@
+author: "DeliciousPlushie"
+delete-after: True
+changes:
+  - qol: "Some forms of jaunt - such as voidwalker's or blood crawl - now ignore obstacles when traveling vertically across z-levels. Wizards and heretics are unaffected."
+  - balance: "Nightmares also ignore obstacles when jaunting vertically - but traveling vertically into a bright room ejects you from jaunt."
+  - image: "Nightmares now have a visual effect when changing z-levels in jaunt."
