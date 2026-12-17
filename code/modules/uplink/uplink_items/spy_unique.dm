@@ -250,8 +250,8 @@
 	item = /obj/item/mine/gas/plasma
 
 /datum/uplink_item/spy_unique/break_action_sniper
-	name = "Break-Action Sniper Rifle"
-	desc = "A high-powered break-action sniper rifle. Comes with an ammo holder for ease of use."
+	name = "Break-Action Anti-Materiel Rifle"
+	desc = "A very-neat high-powered break-action anti-materiel rifle. Comes with an ammo holder for ease of use, but no scope."
 	item = /obj/item/gun/ballistic/rifle/break_action_sniper
 	cost = SPY_UPPER_COST_THRESHOLD
 	relevant_child_items = list(
