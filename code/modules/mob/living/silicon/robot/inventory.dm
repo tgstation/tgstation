@@ -43,7 +43,7 @@
 	return ..() || ..(item?.loc)
 
 // Minor variation since we have some items we should never truly drop
-/mob/living/silicon/robot/dropItemToGround(obj/item/to_drop, force, silent, invdrop, willing = TRUE) // Cyborgs aren't really ever forced to drop things.
+/mob/living/silicon/robot/dropItemToGround(obj/item/to_drop, force, silent, invdrop, willing)
 	if(to_drop in model.modules)
 		deactivate_module(to_drop)
 		return null // because we technically didn't drop it
