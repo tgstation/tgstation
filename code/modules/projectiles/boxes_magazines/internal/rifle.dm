@@ -80,3 +80,12 @@
 
 /obj/item/ammo_box/magazine/internal/sks/empty
 	start_empty = TRUE
+
+/obj/item/ammo_box/magazine/internal/break_action_sniper
+	name = "break-action anti-materiel rifle internal magazine"
+	ammo_type = /obj/item/ammo_casing/p50
+	caliber = CALIBER_50BMG
+	max_ammo = 1
+
+/obj/item/ammo_box/magazine/internal/break_action_sniper/surplus
+	ammo_type = /obj/item/ammo_casing/p50/surplus
