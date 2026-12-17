@@ -98,10 +98,7 @@
 	if(loc == oldloc)
 		return
 
-	var/will_eject = FALSE
-	if(check_light_level(loc))
-		will_eject = TRUE
-
+	var/will_eject = check_light_level(loc)
 	var/zMoved = FALSE
 	if(direction == UP)
 		new /obj/effect/temp_visual/dir_setting/shadow_shift_up(oldloc, direction)
