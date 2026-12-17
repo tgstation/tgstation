@@ -73,6 +73,21 @@
 #define DREAMLUAU_CLEAR_STATE_MEMORY_LIMIT(state) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_clear_state_memory_limit, "byond:clear_state_memory_limit")(state) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_clear_state_memory_limit
 
+/// Clear a state's step budget override, falling back to the global step budget.
+///
+/// Arguments:
+/// * state - handle to the state
+///
+/// Rust: `fn clear_state_step_budget(state: usize) -> ByondResult<()>`
+#define DREAMLUAU_CLEAR_STATE_STEP_BUDGET(state) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_clear_state_step_budget, "byond:clear_state_step_budget")(state) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_clear_state_step_budget
+
+/// Clear the global step budget.
+///
+/// Rust: `fn clear_step_budget()`
+#define DREAMLUAU_CLEAR_STEP_BUDGET(...) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_clear_step_budget, "byond:clear_step_budget")() : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_clear_step_budget
+
 /// Clear the shared game-tick deadline set by `DREAMLUAU_SET_TICK_DEADLINE_MILLIS`.
 ///
 /// Rust: `fn clear_tick_deadline()`
@@ -87,6 +102,19 @@
 /// Rust: `fn collect_garbage(state: usize) -> ByondResult<()>`
 #define DREAMLUAU_COLLECT_GARBAGE(state) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_collect_garbage, "byond:collect_garbage")(state) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_collect_garbage
+
+/// Compile Luau source to bytecode, returned as a base64 string, without running it.
+///
+/// Uses the state's compiler settings (optimization level, mutable globals, loaded constants), which end up
+/// baked into the bytecode, so load the result into a state set up the same way.
+///
+/// Arguments:
+/// * state - handle to the state
+/// * code - Luau source code to compile
+///
+/// Rust: `fn compile(state: usize, code: String) -> ByondResult<String>`
+#define DREAMLUAU_COMPILE(state, code) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_compile, "byond:compile")(state, code) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_compile
 
 /// Define (or replace) a named reusable API template of functions and nested read-only tables.
 /// Pass null as `spec` to remove an existing template.
@@ -162,7 +190,7 @@
 ///
 /// Returns an associative list with `"state"`, `"isolated"`, `"memory_bytes"`,
 /// `"peak_memory_bytes"`, `"memory_limit"`, `"total_exec_ms"`, `"max_exec_ms"`,
-/// `"run_count"`, `"sleep_count"`, `"yield_count"`, `"error_count"`,
+/// `"total_steps"`, `"max_steps"`, `"run_count"`, `"sleep_count"`, `"yield_count"`, `"error_count"`,
 /// `"sleeping_threads"`, and `"yielded_threads"`.
 ///
 /// Arguments:
@@ -231,8 +259,13 @@
 
 /// Load and execute a Luau script in the state.
 ///
+/// Compilation and loading count toward the time limit and `"elapsed_ms"`.
+/// Field lookups during loading can run Luau callbacks, which also count toward the step budget.
+/// A preemptive state can return `"sleep"` before the first line runs.
+/// Syntax errors still raise a DM runtime error and do not count as runs.
+///
 /// Returns an associative list with `"status"` (`"finished"`, `"sleep"`, `"yield"`,
-/// or `"error"`), `"name"`, `"elapsed_ms"`, and status-specific fields (`"return_values"`,
+/// or `"error"`), `"name"`, `"elapsed_ms"`, `"steps"`, and status-specific fields (`"return_values"`,
 /// `"variants"`, `"index"`, or `"message"`).
 ///
 /// Arguments:
@@ -253,6 +286,24 @@
 /// Rust: `fn load_api(state: usize, name: String) -> ByondResult<()>`
 #define DREAMLUAU_LOAD_API(state, name) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_load_api, "byond:load_api")(state, name) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_load_api
+
+/// Load and execute bytecode produced by `DREAMLUAU_COMPILE` or `DREAMLUAU_TRY_COMPILE`, skipping
+/// the parse and compile.
+///
+/// Only pass strings returned by those two from the same dreamluau build. Luau does
+/// not verify bytecode, so altered or hand-made input can crash Dream Daemon.
+///
+/// Loading and any callbacks it invokes share the script's time and step limits.
+/// Returns the same associative list as `DREAMLUAU_LOAD`.
+///
+/// Arguments:
+/// * state - handle to the state
+/// * bytecode - base64 string returned by `DREAMLUAU_COMPILE`
+/// * name - (optional) chunk name shown in debug info and tracebacks
+///
+/// Rust: `fn load_bytecode(state: usize, bytecode: String, name: Option<String>) -> ByondResult<ByondValue>`
+#define DREAMLUAU_LOAD_BYTECODE(state, bytecode, name...) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_load_bytecode, "byond:load_bytecode")(state, bytecode, name) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_load_bytecode
 
 /// Attach a previously defined constant library to a state.
 ///
@@ -411,6 +462,25 @@
 #define DREAMLUAU_SET_STATE_EXECUTION_LIMIT_SECS(state, limit) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_state_execution_limit_secs, "byond:set_state_execution_limit_secs")(state, limit) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_set_state_execution_limit_secs
 
+/// Forbid a state from ever parking a thread, for callers that need the result right away.
+///
+/// While set, `sleep()` and any `coroutine.yield` that would return control to DM raise a
+/// Luau error instead. No new threads are parked. Previously parked threads stay in their
+/// queues and follow this rule when resumed. `coroutine.isyieldable()` returns false on the
+/// host thread. Script-created coroutines can still yield to the script. Scripts can catch
+/// these errors with `pcall`, so a run may still finish normally.
+///
+/// Cannot be enabled while preemptive yielding is on (preemption parks threads), and cannot
+/// be changed while the state is running.
+///
+/// Arguments:
+/// * state - handle to the state
+/// * forbid - if truthy, sleeping and yielding to DM raise errors
+///
+/// Rust: `fn set_state_forbid_yield(state: usize, forbid: bool) -> ByondResult<()>`
+#define DREAMLUAU_SET_STATE_FORBID_YIELD(state, forbid) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_state_forbid_yield, "byond:set_state_forbid_yield")(state, forbid) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_set_state_forbid_yield
+
 /// Set a state's memory limit in bytes. Pass 0 to remove the limit.
 ///
 /// Arguments:
@@ -420,6 +490,19 @@
 /// Rust: `fn set_state_memory_limit(state: usize, limit: usize) -> ByondResult<()>`
 #define DREAMLUAU_SET_STATE_MEMORY_LIMIT(state, limit) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_state_memory_limit, "byond:set_state_memory_limit")(state, limit) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_set_state_memory_limit
+
+/// Replace the host's mutable global names for future compilations in this state.
+/// Pass `list()` to restore the built-in defaults.
+/// Set this before `DREAMLUAU_COMPILE`, even when another state will load the bytecode.
+/// This keeps field reads like `memory.x` live, but the table itself can still be cached.
+///
+/// Arguments:
+/// * state - handle to the compiler state
+/// * globals - list of global names, e.g. list("memory", "server_memory")
+///
+/// Rust: `fn set_state_mutable_globals(state: usize, globals: Vec<String>) -> ByondResult<()>`
+#define DREAMLUAU_SET_STATE_MUTABLE_GLOBALS(state, globals) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_state_mutable_globals, "byond:set_state_mutable_globals")(state, globals) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_set_state_mutable_globals
 
 /// Set a state's Luau compiler optimization level for subsequently loaded chunks (`0`, `1`, or `2`).
 ///
@@ -439,8 +522,12 @@
 ///
 /// When enabled, hitting the execution limit pauses the thread and queues it as a sleeping
 /// thread (`"status" = "sleep"`) to be resumed with `DREAMLUAU_AWAKEN` on a later tick,
-/// instead of terminating with an error. Non-yieldable C-call/metamethod frames still abort
-/// with an error after a short grace window so Dream Daemon cannot hang.
+/// instead of terminating with an error. Script-created coroutines and non-yieldable callbacks
+/// get a short grace period to return before raising an error.
+/// If loading finishes over budget within that grace period, the thread sleeps before
+/// the first line. Awakening it continues without loading the script again.
+///
+/// Errors when enabling it on a state that forbids yields (`DREAMLUAU_SET_STATE_FORBID_YIELD`).
 ///
 /// Arguments:
 /// * state - handle to the state
@@ -449,6 +536,32 @@
 /// Rust: `fn set_state_preemptive(state: usize, enabled: bool) -> ByondResult<()>`
 #define DREAMLUAU_SET_STATE_PREEMPTIVE(state, enabled) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_state_preemptive, "byond:set_state_preemptive")(state, enabled) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_set_state_preemptive
+
+/// Override the global step budget for this state. Each Luau interrupt check costs one step.
+///
+/// With preemptive yielding enabled, the host thread pauses as `"sleep"` at a yieldable
+/// point once over budget. `DREAMLUAU_AWAKEN` gives it a fresh budget. Time limits still apply.
+///
+/// Arguments:
+/// * state - handle to the state
+/// * steps - maximum steps per run (at least 1)
+///
+/// Rust: `fn set_state_step_budget(state: usize, steps: u32) -> ByondResult<()>`
+#define DREAMLUAU_SET_STATE_STEP_BUDGET(state, steps) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_state_step_budget, "byond:set_state_step_budget")(state, steps) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_set_state_step_budget
+
+/// Set the global step budget per run. Per-state budgets override it.
+///
+/// One step is one Luau interrupt check. Optimizations can skip checks at calls and loops.
+/// The first check past the budget raises an error or, with preemptive yielding enabled,
+/// pauses the host thread as `"sleep"` at a yieldable point. Time limits still apply.
+///
+/// Arguments:
+/// * steps - maximum steps per run (at least 1)
+///
+/// Rust: `fn set_step_budget(steps: u32) -> ByondResult<()>`
+#define DREAMLUAU_SET_STEP_BUDGET(steps) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_set_step_budget, "byond:set_step_budget")(steps) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_set_step_budget
 
 /// Set a shared wall-clock deadline for the current game tick, in milliseconds from now.
 ///
@@ -522,5 +635,19 @@
 /// Rust: `fn step_garbage(state: usize) -> ByondResult<bool>`
 #define DREAMLUAU_STEP_GARBAGE(state) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_step_garbage, "byond:step_garbage")(state) : null)
 /* This comment bypasses grep checks */ var/static/__dreamluau_step_garbage
+
+/// Like `DREAMLUAU_COMPILE`, but a compile error comes back as a list instead of a runtime error.
+///
+/// Returns `list("status" = "ok", "bytecode" = <base64 string>)` on success, or
+/// `list("status" = "error", "line" = <number>, "message" = <text>)` on a compile error.
+/// Luau only reports the first error and gives no column, so there is no `"column"` key.
+///
+/// Arguments:
+/// * state - handle to the state
+/// * code - Luau source code to compile
+///
+/// Rust: `fn try_compile(state: usize, code: String) -> ByondResult<ByondValue>`
+#define DREAMLUAU_TRY_COMPILE(state, code) (DREAMLUAU_EXISTS ? __DREAMLUAU_EXT(__dreamluau_try_compile, "byond:try_compile")(state, code) : null)
+/* This comment bypasses grep checks */ var/static/__dreamluau_try_compile
 
 #endif

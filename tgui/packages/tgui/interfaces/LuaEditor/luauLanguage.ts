@@ -78,6 +78,7 @@ const BUILTINS = new Set([
   'stat',
   'string',
   'table',
+  'table_hash',
   'time',
   'tonumber',
   'tostring',

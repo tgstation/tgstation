@@ -83,3 +83,43 @@ declare HandlerGroup: {
 	--- Registers a signal that invokes `func` (if given) and then clears this group.
 	clear_on: (self: any, datum: ByondObject, signal: string, func: ((...any) -> any)?) -> (),
 }
+
+--- Compile-time direction constants registered by SSlua.
+declare dir: {
+	NORTH: number,
+	SOUTH: number,
+	EAST: number,
+	WEST: number,
+	NORTHEAST: number,
+	NORTHWEST: number,
+	SOUTHEAST: number,
+	SOUTHWEST: number,
+	UP: number,
+	DOWN: number,
+}
+
+--- Compile-time mob health stat constants registered by SSlua.
+declare stat: {
+	STABLE: number,
+	SOFT_CRIT: number,
+	HARD_CRIT: number,
+	DEAD: number,
+}
+
+--- Compile-time damage type constants registered by SSlua.
+declare damage: {
+	BRUTE: string,
+	BURN: string,
+	TOX: string,
+	OXY: string,
+	STAMINA: string,
+	BRAIN: string,
+}
+
+--- Compile-time BYOND decisecond multipliers registered by SSlua.
+declare time: {
+	DECISECONDS: number,
+	SECONDS: number,
+	MINUTES: number,
+	HOURS: number,
+}

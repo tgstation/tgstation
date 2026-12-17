@@ -87,6 +87,10 @@ Raises an error if no warn wrapper is set, as that means there is nothing to war
 
 Evaluates `value` using DM truthiness rules (`nil`, `false`, `0`, and `""` are false; `"0"`, tables, and live DM objects are true; wrapped DM objects delegate to BYOND's `ByondValue_IsTrue`). Available in both normal and isolated states.
 
+### table_hash(t: table): string
+
+Returns a 16-digit hexadecimal fingerprint of `t` for order-independent change detection, walking nested tables and skipping DM userdata. Checks up to 4,096 entries per call.
+
 ### \_state_id: integer
 
 The handle to the underlying luau state in the dreamluau binary.
@@ -111,6 +115,14 @@ The length of successive time luau code has been executed, including recursive c
 ### tick_remaining: integer?
 
 If DM set a shared tick deadline via `DREAMLUAU_SET_TICK_DEADLINE_MILLIS`, the remaining milliseconds before that deadline expires (clamped to `0`), or `nil` when no tick deadline is active.
+
+### step_budget: integer?
+
+If set, the step budget for this state (per-state override or global). One step is one Luau interrupt check.
+
+### steps_used: integer?
+
+The number of interrupt checks so far in this run, including callbacks during loading.
 
 ## dm
 

@@ -131,6 +131,9 @@ GLOBAL_PROTECT(lua_state_stack)
 				entry["repeats"] = 0
 			index_of_log = index
 			entry["repeats"]++
+			if(isnum(result["steps"]))
+				entry["steps"] = result["steps"]
+				entry["elapsed_ms"] = result["elapsed_ms"]
 			append_to_log = FALSE
 			break
 	if(append_to_log)
@@ -153,7 +156,11 @@ GLOBAL_PROTECT(lua_state_stack)
 	GLOB.lua_usr = usr
 	DREAMLUAU_SET_USR
 	GLOB.lua_state_stack += WEAKREF(src)
-	var/result = DREAMLUAU_LOAD(internal_id, script, chunk_name)
+	var/result
+	try // syntax errors runtime, to be clear
+		result = DREAMLUAU_LOAD(internal_id, script, chunk_name)
+	catch(var/exception/error)
+		result = parse_error(error.name, chunk_name)
 	SSlua.needs_gc_cycle |= src
 	pop(GLOB.lua_state_stack)
 	GLOB.lua_usr = tmp_usr
@@ -323,6 +330,24 @@ GLOBAL_PROTECT(lua_state_stack)
 		CRASH(result)
 	preemptive = flag
 
+/// Sets the maximum number of Luau interrupt checks per run (at least 1).
+/datum/lua_state/proc/set_step_budget(steps)
+	var/result = DREAMLUAU_SET_STATE_STEP_BUDGET(internal_id, steps)
+	if(!isnull(result))
+		CRASH(result)
+
+/// Clears this state's step budget so it falls back to the global one.
+/datum/lua_state/proc/clear_step_budget()
+	var/result = DREAMLUAU_CLEAR_STATE_STEP_BUDGET(internal_id)
+	if(!isnull(result))
+		CRASH(result)
+
+/// Makes sleep() and yielding to DM raise a Luau error instead. Can't be combined with preemptive yielding.
+/datum/lua_state/proc/set_forbid_yield(forbid)
+	var/result = DREAMLUAU_SET_STATE_FORBID_YIELD(internal_id, !!forbid)
+	if(!isnull(result))
+		CRASH(result)
+
 /// Sets this state's memory limit in bytes (pass 0 to remove the limit).
 /datum/lua_state/proc/set_memory_limit(limit_bytes)
 	var/result = DREAMLUAU_SET_STATE_MEMORY_LIMIT(internal_id, limit_bytes)
@@ -352,6 +377,23 @@ GLOBAL_PROTECT(lua_state_stack)
 	if(!isnull(result))
 		CRASH(result)
 	optimization_level = level
+
+/// Keeps field reads on the named global tables live in chunks compiled after this (pass list() for the defaults).
+/datum/lua_state/proc/set_mutable_globals(list/names)
+	var/result = DREAMLUAU_SET_STATE_MUTABLE_GLOBALS(internal_id, names)
+	if(!isnull(result))
+		CRASH(result)
+
+/// Compiles without running and returns the bytecode as a base64 string. Syntax errors runtime.
+/datum/lua_state/proc/compile_script(script)
+	return DREAMLUAU_COMPILE(internal_id, script)
+
+/// Compiles without running. Returns list("status" = "ok", "bytecode" = ...) or list("status" = "error", "line" = ..., "message" = ...).
+/datum/lua_state/proc/try_compile_script(script)
+	var/result = DREAMLUAU_TRY_COMPILE(internal_id, script)
+	if(istext(result))
+		CRASH(result)
+	return result
 
 /// Mounts a named API template defined with DREAMLUAU_DEFINE_API onto this state's globals.
 /datum/lua_state/proc/load_api(api_name)

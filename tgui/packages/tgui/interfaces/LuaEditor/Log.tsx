@@ -191,6 +191,11 @@ export const Log = (props: LogProps) => {
       return null;
     }
     const elapsedMs = 'elapsed_ms' in element ? element.elapsed_ms : undefined;
+    const steps = 'steps' in element ? element.steps : undefined;
+    const timing =
+      elapsedMs === undefined
+        ? undefined
+        : `${elapsedMs.toFixed(2)} ms${steps === undefined ? '' : `, ${steps.toLocaleString()} steps`}`;
     const { chunk } = element;
     if (chunk) {
       output = (
@@ -207,19 +212,19 @@ export const Log = (props: LogProps) => {
                 View Source
               </Button>
             </Stack.Item>
-            {elapsedMs !== undefined && (
+            {timing !== undefined && (
               <Stack.Item>
-                <Box color="label">{elapsedMs.toFixed(2)} ms</Box>
+                <Box color="label">{timing}</Box>
               </Stack.Item>
             )}
           </Stack>
         </>
       );
-    } else if (elapsedMs !== undefined) {
+    } else if (timing !== undefined) {
       output = (
         <>
           <Box>{output}</Box>
-          <Box color="label">{elapsedMs.toFixed(2)} ms</Box>
+          <Box color="label">{timing}</Box>
         </>
       );
     }

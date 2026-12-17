@@ -15,8 +15,9 @@ export type ByondList = ByondObject
 --- A BYOND pointer (`&var`) userdata.
 export type ByondPointer = ByondObject
 
---- Yields the active thread and places it at the back of the state's sleep queue.
+--- Yields the active thread. Only the thread started by DM enters the state's sleep queue.
 --- DM resumes queued threads in FIFO order via `DREAMLUAU_AWAKEN`.
+--- Raises an error on states where `DREAMLUAU_SET_STATE_FORBID_YIELD` is set.
 declare function sleep(): ()
 
 --- Compiles Luau source text into a callable function.
@@ -35,6 +36,10 @@ declare function warn(...: any): ()
 --- Wrapped DM objects delegate to BYOND's `ByondValue_IsTrue`. Available in both normal and isolated states.
 declare function is_true(value: any): boolean
 
+--- Returns a 16-digit hexadecimal fingerprint of a Luau table. Skips BYOND userdata.
+--- Checks the deadline between tables and cannot yield during the walk.
+declare function table_hash(t: { [any]: any }): string
+
 --- Numeric handle to this Luau state in dreamluau.
 declare _state_id: number
 
@@ -44,10 +49,14 @@ declare _exec: {
 	next_yield_index: number,
 	--- The active execution time limit in milliseconds (per-state override or global), or `nil` if unset.
 	limit: number?,
-	--- Elapsed execution time in milliseconds for the current top-level call, including re-entrant DM calls.
+	--- Elapsed milliseconds for the top-level call, including compilation, loading and re-entrant DM calls.
 	time: number,
 	--- Remaining milliseconds before DM's shared tick deadline expires (`DREAMLUAU_SET_TICK_DEADLINE_MILLIS`), or `nil` if unset.
 	tick_remaining: number?,
+	--- The step budget for this state (per-state override or global), or `nil` if unset.
+	step_budget: number?,
+	--- Luau interrupt checks so far, including callbacks during loading, even without a budget.
+	steps_used: number?,
 }
 
 --- Helpers for interacting with DM globals, objects, and procs. Omitted in isolated states.
@@ -120,44 +129,4 @@ declare package: {
 	loaders: { (modname: string) -> (((string, any) -> any) | string | nil, any?) },
 	--- Semicolon-separated search path read from `LUAU_PATH` or `LUA_PATH` (defaults to `"?.luau;?.lua"`).
 	path: string,
-}
-
---- Compile-time direction constants registered by SSlua.
-declare dir: {
-	NORTH: number,
-	SOUTH: number,
-	EAST: number,
-	WEST: number,
-	NORTHEAST: number,
-	NORTHWEST: number,
-	SOUTHEAST: number,
-	SOUTHWEST: number,
-	UP: number,
-	DOWN: number,
-}
-
---- Compile-time mob health stat constants registered by SSlua.
-declare stat: {
-	STABLE: number,
-	SOFT_CRIT: number,
-	HARD_CRIT: number,
-	DEAD: number,
-}
-
---- Compile-time damage type constants registered by SSlua.
-declare damage: {
-	BRUTE: string,
-	BURN: string,
-	TOX: string,
-	OXY: string,
-	STAMINA: string,
-	BRAIN: string,
-}
-
---- Compile-time BYOND decisecond multipliers registered by SSlua.
-declare time: {
-	DECISECONDS: number,
-	SECONDS: number,
-	MINUTES: number,
-	HOURS: number,
 }

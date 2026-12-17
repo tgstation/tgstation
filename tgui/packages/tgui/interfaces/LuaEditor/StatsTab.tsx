@@ -84,6 +84,10 @@ export const StatsTab = () => {
               {stateStats.total_exec_ms.toFixed(2)} ms total /{' '}
               {stateStats.max_exec_ms.toFixed(2)} ms max
             </LabeledList.Item>
+            <LabeledList.Item label="Steps">
+              {stateStats.total_steps.toLocaleString()} total /{' '}
+              {stateStats.max_steps.toLocaleString()} max
+            </LabeledList.Item>
             <LabeledList.Item label="Runs">
               {stateStats.run_count} runs, {stateStats.sleep_count} sleeps,{' '}
               {stateStats.yield_count} yields, {stateStats.error_count} errors

@@ -41,7 +41,7 @@ export type CallInfo = {
 };
 
 type HasName = { name: string };
-type HasTiming = { elapsed_ms?: number };
+type HasTiming = { elapsed_ms?: number; steps?: number };
 type HasReturnValues = {
   return_values: ListElement[];
   variants: VariantList;
@@ -103,6 +103,8 @@ export type LuaStateStats = {
   memory_limit: number;
   total_exec_ms: number;
   max_exec_ms: number;
+  total_steps: number;
+  max_steps: number;
   run_count: number;
   sleep_count: number;
   yield_count: number;
