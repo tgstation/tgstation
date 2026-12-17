@@ -140,7 +140,7 @@
 	cost = PAYCHECK_CREW * 8
 	access_view = ACCESS_WEAPONS
 	contains = list(/obj/item/gun/energy/laser/hellgun)
-	order_flags = ORDER_CONTRABAND
+	order_flags = ORDER_GOODY | ORDER_CONTRABAND
 
 /datum/supply_pack/goody/thermal_single
 	name = "Thermal Pistol Holster Single-Pack"

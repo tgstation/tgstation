@@ -1164,7 +1164,7 @@
 /area/virtual_domain)
 "kc" = (
 /obj/effect/mapping_helpers/broken_floor,
-/obj/effect/mine/gas/plasma,
+/obj/item/mine/gas/plasma,
 /turf/open/floor/wood,
 /area/virtual_domain)
 "kd" = (
@@ -2185,7 +2185,7 @@
 /turf/open/floor/iron/dark,
 /area/virtual_domain)
 "se" = (
-/obj/effect/mine/explosive/flame,
+/obj/item/mine/explosive/flame,
 /turf/open/floor/carpet,
 /area/virtual_domain)
 "sf" = (
@@ -2424,7 +2424,7 @@
 "ub" = (
 /obj/effect/mapping_helpers/broken_floor,
 /obj/effect/decal/cleanable/glass,
-/obj/effect/mine/explosive/flame,
+/obj/item/mine/explosive/flame,
 /turf/open/floor/plating,
 /area/virtual_domain)
 "ud" = (
@@ -2904,7 +2904,7 @@
 /obj/structure/grille/broken,
 /obj/effect/mapping_helpers/broken_floor,
 /obj/effect/decal/cleanable/glass,
-/obj/effect/mine/explosive/flame,
+/obj/item/mine/explosive/flame,
 /turf/open/floor/plating,
 /area/virtual_domain)
 "yy" = (
@@ -5427,7 +5427,7 @@
 /obj/structure/grille/broken,
 /obj/effect/decal/cleanable/glass,
 /obj/item/stack/rods,
-/obj/effect/mine/explosive/flame,
+/obj/item/mine/explosive/flame,
 /turf/open/floor/plating,
 /area/virtual_domain)
 "Ty" = (
@@ -5844,7 +5844,7 @@
 /area/virtual_domain)
 "Xs" = (
 /obj/effect/mapping_helpers/broken_floor,
-/obj/effect/mine/explosive,
+/obj/item/mine/explosive,
 /turf/open/floor/plating,
 /area/virtual_domain)
 "Xw" = (
