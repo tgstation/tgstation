@@ -1,0 +1,4 @@
+author: "Arturlang"
+delete-after: True
+changes:
+  - rscadd: "you can now multitool camera console boards to change what camera networks the console itself can see"
