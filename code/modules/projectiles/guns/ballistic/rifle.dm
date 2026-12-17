@@ -615,7 +615,6 @@
 
 /obj/item/gun/ballistic/rifle/break_action_sniper/do_sawoff()
 	. = ..()
-	spread += 2.5
 	update_appearance()
 
 // SKS semi-automatic rifle //
