@@ -287,4 +287,71 @@
 	if(gone in law_modules)
 		law_modules[law_modules.Find(gone)] = null
 
+/obj/item/ai_lawset/ui_status(mob/user, datum/ui_state/state)
+	if(issilicon(user))
+		stack_trace("Silicon using ai lawset item, somehow")
+		return UI_CLOSE
+
+	return ..()
+
+/obj/item/ai_lawset/atom_deconstruct(disassembled)
+	. = ..()
+	for(var/obj/item/ai_module/module in law_modules)
+		module.forceMove(drop_location())
+
+/obj/item/ai_lawset/ui_interact(mob/user, datum/tgui/ui)
+	ui = SStgui.try_update_ui(user, src, ui)
+	if(!ui)
+		ui = new(user, src, "LawHolder")
+		ui.open()
+
+/obj/item/ai_lawset/ui_data(mob/user)
+	var/list/data = list()
+	data["modules"] = list()
+	for(var/obj/item/ai_module/module as anything in law_modules)
+		data["modules"] += list(
+			"name" = module?.name || "Empty slot",
+			"law" = astype(module, /obj/item/ai_module/law)?.law || "",
+			"is_law" = istype(module, /obj/item/ai_module/law),
+		)
+	data["holding_module"] = user.is_holding_item_of_type(/obj/item/ai_module)
+	return data
+
+/obj/item/ai_lawset/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
+	. = ..()
+	if(.)
+		return
+
+	var/mob/user = ui.user
+	switch(action)
+		if("insert_module")
+			var/obj/item/ai_module/inserting = user.is_holding_item_of_type(/obj/item/ai_module)
+			if(!istype(inserting))
+				return FALSE
+
+			var/index = clamp(params["index"], 1, module_cap)
+			var/obj/item/ai_module/in_the_way = law_modules[index]
+			if(!isnull(in_the_way) && (!IsReachableBy(user) || !user.put_in_hands(in_the_way)))
+				in_the_way.forceMove(drop_location())
+
+			if(!user.transferItemToLoc(inserting, src))
+				return FALSE
+
+			law_modules[index] = inserting
+			balloon_alert(user, "[isnull(in_the_way) ? "inserted" : "replaced"] slot [index]")
+			playsound(src, 'sound/items/deconstruct.ogg', 33, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+			return TRUE
+
+		if("remove_module")
+			var/index = clamp(params["index"], 1, module_cap)
+			var/obj/item/ai_module/removed = law_modules[index]
+			if(!istype(removed))
+				return FALSE
+
+			if(!IsReachableBy(user) || !user.put_in_hands(removed))
+				removed.forceMove(drop_location())
+			balloon_alert(user, "removed slot [index]")
+			playsound(src, 'sound/items/deconstruct.ogg', 33, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
+			return TRUE
+
 #undef SHOULD_QDEL_MODULE
