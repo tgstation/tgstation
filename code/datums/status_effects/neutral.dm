@@ -551,8 +551,6 @@
 
 		//phase 4
 		if(EIGENSTASIUM_PHASE_3_END to INFINITY)
-			//clean up and remove status
-			SSblackbox.record_feedback("tally", "chemical_reaction", 1, "Eigenstasium wild rides ridden")
 			do_sparks(5, FALSE, owner)
 			do_teleport(owner, get_turf(owner), 2, no_effects=TRUE) //teleports clone so it's hard to find the real one!
 			do_sparks(5, FALSE, owner)
