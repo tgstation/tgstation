@@ -60,3 +60,8 @@
 #define SPOKEN_LANGUAGE (1<<0)
 /// This language can be understood.
 #define UNDERSTOOD_LANGUAGE (1<<1)
+
+// Lizard draconic dialects
+#define DRACONIC_DIALECT "draconic_dialect"
+	#define DIALECT_SPACER "Spacer Draconic"
+	#define DIALECT_IMPERIAL "Imperial Draconic"

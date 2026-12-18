@@ -120,3 +120,20 @@
 	savefile_identifier = PREFERENCE_CHARACTER
 	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
 	relevant_organ = /obj/item/organ/tail/lizard
+
+/datum/preference/choiced/lizard_dialect
+	savefile_key = "feature_lizard_dialect"
+	savefile_identifier = PREFERENCE_CHARACTER
+	category = PREFERENCE_CATEGORY_SECONDARY_FEATURES
+
+/datum/preference/choiced/lizard_dialect/is_accessible(datum/preferences/preferences)
+	return ..() && ispath(preferences.read_preference(/datum/preference/choiced/species), /datum/species/lizard)
+
+/datum/preference/choiced/lizard_dialect/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
+	target.dna.features[DRACONIC_DIALECT] = value
+
+/datum/preference/choiced/lizard_dialect/init_possible_values()
+	return list(DIALECT_SPACER, DIALECT_IMPERIAL)
+
+/datum/preference/choiced/lizard_dialect/create_default_value()
+	return DIALECT_SPACER
