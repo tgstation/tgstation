@@ -19,7 +19,9 @@
 	severity = 5
 	base_message_chance = 20
 	symptom_delay = 47.5
-	symptom_cure = /datum/reagent/medicine/leporazine // See, this one's tricky. You gotta convince them you don't have fever or chills in the same virus.
+	symptom_cure = /datum/reagent/medicine/pyroxadone
+	cure_color = "orange"
+
 	var/infective = FALSE
 	threshold_descs = list(
 		"Stage Speed 4" = "Increases the intensity of the flames.",
@@ -102,7 +104,7 @@ Bonus
 	severity = 6
 	base_message_chance = 100
 	symptom_delay = 60
-	symptom_cure = /datum/reagent/consumable/frostoil
+	symptom_cure = /datum/reagent/inverse/atropine
 	cure_color = "red"
 	var/chems = FALSE
 	var/explosion_power = 1

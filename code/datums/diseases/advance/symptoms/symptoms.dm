@@ -122,6 +122,7 @@
 	data["resistance"] = resistance
 	data["stage_speed"] = stage_speed
 	data["transmission"] = transmittable
+	data["severity"] = severity
 	data["level"] = level
 	data["neutered"] = neutered
 	data["threshold_desc"] = threshold_descs
