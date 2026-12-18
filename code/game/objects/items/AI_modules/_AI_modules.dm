@@ -299,6 +299,13 @@
 	for(var/obj/item/ai_module/module in law_modules)
 		module.forceMove(drop_location())
 
+/obj/item/ai_lawset/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/ai_module))
+		ui_interact(user)
+		return ITEM_INTERACT_SUCCESS
+
+	return NONE
+
 /obj/item/ai_lawset/ui_interact(mob/user, datum/tgui/ui)
 	ui = SStgui.try_update_ui(user, src, ui)
 	if(!ui)
@@ -314,7 +321,7 @@
 			"law" = astype(module, /obj/item/ai_module/law)?.law || "",
 			"is_law" = istype(module, /obj/item/ai_module/law),
 		)
-	data["holding_module"] = user.is_holding_item_of_type(/obj/item/ai_module)
+	data["holding_module"] = user.is_holding_item_of_type(/obj/item/ai_module) || user.is_tk_focused_item_of_type(/obj/item/ai_module)
 	return data
 
 /obj/item/ai_lawset/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -325,7 +332,7 @@
 	var/mob/user = ui.user
 	switch(action)
 		if("insert_module")
-			var/obj/item/ai_module/inserting = user.is_holding_item_of_type(/obj/item/ai_module)
+			var/obj/item/ai_module/inserting = user.is_holding_item_of_type(/obj/item/ai_module) || user.is_tk_focused_item_of_type(/obj/item/ai_module)
 			if(!istype(inserting))
 				return FALSE
 
@@ -334,8 +341,11 @@
 			if(!isnull(in_the_way) && (!IsReachableBy(user) || !user.put_in_hands(in_the_way)))
 				in_the_way.forceMove(drop_location())
 
-			if(!user.transferItemToLoc(inserting, src))
-				return FALSE
+			if(user.is_holding(inserting))
+				if(!user.transferItemToLoc(inserting, src))
+					return FALSE
+			else
+				inserting.forceMove(src)
 
 			law_modules[index] = inserting
 			balloon_alert(user, "[isnull(in_the_way) ? "inserted" : "replaced"] slot [index]")

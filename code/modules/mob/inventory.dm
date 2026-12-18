@@ -187,6 +187,12 @@
 		if(ret_item)
 			return ret_item
 
+/mob/proc/is_tk_focused_item_of_type(typepath)
+	for(var/obj/item/tk_grab/tk in held_items)
+		if(istype(tk.focus, typepath))
+			return tk.focus
+	return null
+
 /// Checks if we're holding a tool that has given quality
 /// Returns the tool that has the best version of this quality
 /mob/proc/is_holding_tool_quality(quality)
