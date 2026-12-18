@@ -329,6 +329,7 @@
 			else
 				assembly.airlock_type = airlock_type
 			assembly.electronics = the_rcd.airlock_electronics.create_copy(assembly)
+			assembly.icon = airlock_type.icon
 			assembly.finish_door()
 			return TRUE
 		if(RCD_STRUCTURE)

@@ -100,7 +100,7 @@
 		/datum/design/wiremod_shell/bot,
 		/datum/design/wiremod_shell/controller,
 		/datum/design/wiremod_shell/dispenser,
-		/datum/design/wiremod_shell/airlock,
+		// /datum/design/wiremod_shell/airlock,
 		/datum/design/wiremod_shell/gun,
 		/datum/design/wiremod_shell/implant,
 		/datum/design/wiremod_shell/keyboard,
