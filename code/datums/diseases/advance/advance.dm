@@ -214,7 +214,7 @@
 		properties["severity"] = round((properties["severity"] / 2), 1)
 		properties["severity"] *= (symptoms.len / VIRUS_SYMPTOM_LIMIT) //fewer symptoms, less severity
 		properties["severity"] = round(clamp(properties["severity"], 1, 7), 1)
-	properties["hidden_stages"] = floor(clamp(properties["stealth"] / properties["severity"] * max_stages, 0, max_stages))
+	properties["hidden_stages"] = floor(clamp((properties["stealth"] / properties["severity"]) * max_stages, 0, max_stages))
 
 
 // Assign the properties that are in the list.
