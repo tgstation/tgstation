@@ -35,8 +35,6 @@
 	var/processing = FALSE
 	/// Set to FALSE to prevent most in-game methods of altering the disease via virology
 	var/mutable = TRUE
-	/// Hidden from scans until we pass this many stages. If this is equal to max stages or higher the virus will never be revealed.
-	var/hidden_stages = 0
 
 /*
 
@@ -100,7 +98,7 @@
 // Tell symptoms stage changed
 /datum/disease/advance/update_stage(new_stage)
 	..()
-	if(new_stage > hidden_stages && (visibility_flags & HIDDEN_SCANNER))
+	if(stage > properties["hidden_stages"] && (visibility_flags & HIDDEN_SCANNER))
 		make_visible()
 	for(var/datum/symptom/S in symptoms)
 		S.on_stage_change(src)
@@ -117,15 +115,17 @@
 
 // Returns the advance disease with a different reference memory.
 /datum/disease/advance/Copy()
-	var/datum/disease/advance/A = ..()
-	QDEL_LIST(A.symptoms)
-	for(var/datum/symptom/S in symptoms)
-		A.symptoms += S.Copy()
-	A.properties = properties.Copy()
-	A.id = id
-	A.mutable = mutable
+	var/datum/disease/advance/new_disease = ..()
+	QDEL_LIST(new_disease.symptoms)
+	for(var/datum/symptom/each_symptom in symptoms)
+		new_disease.symptoms += each_symptom.Copy()
+	new_disease.properties = properties.Copy()
+	new_disease.id = id
+	new_disease.mutable = mutable
+	if(!(new_disease.visibility_flags & HIDDEN_SCANNER) && new_disease.stage <= properties["hidden_stages"])
+		new_disease.visibility_flags |= HIDDEN_SCANNER
 	//this is a new disease starting over at stage 1, so processing is not copied
-	return A
+	return new_disease
 
 /datum/disease/advance/has_cure()
 	if(!(disease_flags & (CURABLE | CHRONIC)))
@@ -205,7 +205,6 @@
 		properties["stealth"] += S.stealth
 		properties["stage_rate"] += S.stage_speed
 		properties["transmittable"] += S.transmittable
-		properties["hidden_stages"] = hidden_stages
 		if(!S.neutered)
 			properties["severity"] += S.severity // severity is based on the sum of all non-neutered symptoms' severity
 	if(properties["severity"] > 0)
@@ -215,14 +214,14 @@
 		properties["severity"] = round((properties["severity"] / 2), 1)
 		properties["severity"] *= (symptoms.len / VIRUS_SYMPTOM_LIMIT) //fewer symptoms, less severity
 		properties["severity"] = round(clamp(properties["severity"], 1, 7), 1)
-		hidden_stages = floor(clamp(properties["stealth"] / properties["severity"] * max_stages, 0, max_stages))
-	properties["hidden_stages"] = hidden_stages
+	properties["hidden_stages"] = floor(clamp(properties["stealth"] / properties["severity"] * max_stages, 0, max_stages))
+
 
 // Assign the properties that are in the list.
 /datum/disease/advance/proc/assign_properties()
 
 	if(properties?.len)
-		if(hidden_stages >= 1)
+		if(properties["hidden_stages"] >= 1)
 			visibility_flags |= HIDDEN_SCANNER
 		else
 			visibility_flags &= ~HIDDEN_SCANNER
