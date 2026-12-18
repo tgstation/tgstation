@@ -60,8 +60,7 @@
 				mecha.internal_damage &= ~MECHA_INT_SHORT_CIRCUIT
 			else
 				mecha.internal_damage |= MECHA_INT_SHORT_CIRCUIT
-				if(isliving(source))
-					mecha.shock(source, 50)
+				wire_shock(usr, 50)
 		if(WIRE_LIGHT)
 			mecha.set_light_on(!mend)
 		if(WIRE_OVERCLOCK)
@@ -101,7 +100,7 @@
 		return
 	var/mob/user = ui.user
 	var/obj/vehicle/sealed/mecha/mecha = holder
-	if(!HAS_SILICON_ACCESS(user) && mecha.internal_damage & MECHA_INT_SHORT_CIRCUIT && mecha.shock(usr))
+	if(!HAS_SILICON_ACCESS(user) && mecha.internal_damage & MECHA_INT_SHORT_CIRCUIT && wire_shock(usr))
 		return FALSE
 
 /datum/wires/mecha/can_reveal_wires(mob/user)

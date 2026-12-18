@@ -103,7 +103,7 @@
 /area/ruin/space)
 "aB" = (
 /obj/structure/fluff/bus/passable,
-/obj/effect/mine/sound/bwoink,
+/obj/item/mine/sound/bwoink,
 /turf/open/floor/iron/dark/bus/airless,
 /area/ruin/space)
 "aC" = (

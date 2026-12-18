@@ -136,7 +136,7 @@
 			var/obj/item/card/id/advanced/advancedID = id
 			id_job = advancedID.trim_assignment_override || id_job
 
-		var/id_examine = span_slightly_larger(separator_hr("This is <em>[src]'s ID card</em>."))
+		var/id_examine = ""
 		id_examine += "<div class='img_by_text_container'>"
 		id_examine += "[id_icon]"
 		id_examine += "<div class='img_text'>"
@@ -151,7 +151,7 @@
 		id_examine += "</div>" // container
 		id_examine += "</div>" // text
 
-		to_chat(viewer, boxed_message(span_info(id_examine)))
+		to_chat(viewer, fieldset_block("This is <em>[src]'s ID card</em>.", span_info(id_examine), "boxed_message"))
 
 ///////HUDs///////
 	if(href_list["hud"])

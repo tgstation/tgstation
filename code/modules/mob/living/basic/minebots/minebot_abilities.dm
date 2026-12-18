@@ -121,8 +121,7 @@
 	var/turf/my_turf = get_turf(owner)
 	if(isgroundlessturf(my_turf))
 		return FALSE
-	var/obj/effect/mine/minebot/my_mine = new(my_turf)
-	my_mine.ignore_list = owner.get_faction()
+	new /obj/item/mine/minebot(my_turf, TRUE, owner.get_faction())
 	playsound(my_turf, 'sound/items/weapons/armbomb.ogg', 20)
 	StartCooldown()
 	return TRUE
@@ -165,21 +164,25 @@
 			continue
 		living_target.apply_damage(explosion_damage)
 
-/obj/effect/mine/minebot
+/obj/item/mine/minebot
 	name = "Landmine"
 	///we dont detonate if any of these people step on us
-	var/list/ignore_list = list()
+	var/list/ignore_list
 	///the damage we apply to whoever steps on us
 	var/damage_to_apply = 50
 
-/obj/effect/mine/minebot/mineEffect(mob/living/victim)
+/obj/item/mine/minebot/Initialize(mapload, spawn_armed = FALSE, list/new_ignore_list)
+	. = ..()
+	src.ignore_list = new_ignore_list
+
+/obj/item/mine/minebot/mine_effect(mob/living/victim)
 	if(!istype(victim))
 		return
 	do_smoke(0, src, loc)
 	playsound(src, 'sound/effects/explosion/explosion3.ogg', 100)
 	victim.apply_damage(damage_to_apply)
 
-/obj/effect/mine/minebot/can_trigger(atom/movable/on_who)
+/obj/item/mine/minebot/can_trigger(atom/movable/on_who)
 	if(REF(on_who) in ignore_list)
 		return FALSE
 	if(!isliving(on_who))

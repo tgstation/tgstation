@@ -12,6 +12,8 @@
 	var/turf/open/start_turf = get_turf(owner)
 	if(!istype(start_turf) || !HAS_TRAIT(start_turf, TRAIT_RUSTY))
 		return FALSE
+	if(!target_atom || target_atom == owner)
+		return FALSE
 	StartCooldown(135 SECONDS, 135 SECONDS)
 	var/mob/living/living = owner
 	living.damage_resistance += 100

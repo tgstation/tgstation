@@ -129,7 +129,7 @@
 	if (!istype(cyborg))
 		return
 	var/list/held_modules = cyborg.get_held_items()
-	var/active_module = cyborg.module_active
+	var/active_module = cyborg.get_active_held_item()
 	//move everything out of the model's inventory
 	for(var/obj/item/module as anything in modules)
 		module.forceMove(robot)
@@ -144,7 +144,7 @@
 	for(var/obj/item/module as anything in held_modules & modules)
 		cyborg.put_in_hand(module, held_modules.Find(module))
 	if(active_module)
-		cyborg.select_module(held_modules.Find(active_module))
+		cyborg.swap_hand(held_modules.Find(active_module))
 	atom_storage.refresh_views()
 
 ///Restocks things that don't take mats, generally at a power cost. Returns True if anything was restocked/replaced, and False otherwise.
@@ -1067,14 +1067,14 @@
 	robot.radio = new /obj/item/radio/borg/syndicate(robot)
 	robot.scrambledcodes = TRUE
 	robot.maxHealth = 50 //DIE IN THREE HITS, LIKE A REAL SCOT
-	robot.break_cyborg_slot(3) //YOU ONLY HAVE TWO ITEMS ANYWAY
 	var/obj/item/pinpointer/nuke/diskyfinder = locate(/obj/item/pinpointer/nuke) in basic_modules
 	diskyfinder.attack_self(robot)
+	robot.change_number_of_hands(2) //YOU ONLY HAVE TWO ITEMS ANYWAYS
 
 /obj/item/robot_model/syndicate/kiltborg/do_transform_delay() //AUTO-EQUIPPING THESE TOOLS ANY EARLIER CAUSES RUNTIMES OH YEAH
 	. = ..()
-	robot.equip_to_slot(locate(/obj/item/claymore/highlander/robot) in basic_modules, 1)
-	robot.equip_to_slot(locate(/obj/item/pinpointer/nuke) in basic_modules, 2)
+	robot.put_in_hand(locate(/obj/item/claymore/highlander/robot) in basic_modules, 1, forced = TRUE)
+	robot.put_in_hand(locate(/obj/item/pinpointer/nuke) in basic_modules, 2, forced = TRUE)
 	robot.place_on_head(new /obj/item/clothing/head/beret/highlander(robot)) //THE ONLY PART MORE IMPORTANT THAN THE SWORD IS THE HAT
 	ADD_TRAIT(robot.hat, TRAIT_NODROP, HIGHLANDER_TRAIT)
 

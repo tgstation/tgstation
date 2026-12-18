@@ -155,6 +155,12 @@ SUBSYSTEM_DEF(ticker)
 			timeLeft -= wait
 
 			if(timeLeft <= 300 && !tipped)
+				for(var/mob/dead/new_player/player as anything in GLOB.new_player_list)
+					if(player.ready == PLAYER_NOT_READY)
+						window_flash(player, ignorepref = TRUE)
+						to_chat(player, separator_hr_custom("The game will start soon - double check your ready status.", "boldannounce"))
+
+				SEND_SOUND(world, sound('sound/misc/server-ready.ogg', volume = 50))
 				send_tip_of_the_round(world, selected_tip)
 				tipped = TRUE
 
@@ -215,7 +221,7 @@ SUBSYSTEM_DEF(ticker)
 	return player_states
 
 /datum/controller/subsystem/ticker/proc/setup()
-	to_chat(world, span_boldannounce("Starting game..."))
+	to_chat(world, separator_hr_custom("Starting game...", "boldannounce slightly_larger"))
 	var/init_start = world.timeofday
 
 	var/list/players_and_readiness = get_player_ready_states()

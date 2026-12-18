@@ -2359,7 +2359,7 @@
 /turf/open/floor/iron,
 /area/awaymission/museum)
 "sN" = (
-/obj/effect/mine/explosive,
+/obj/item/mine/explosive,
 /obj/item/food/cake/berry_chocolate_cake,
 /obj/structure/table,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -3683,7 +3683,7 @@
 /turf/open/indestructible/plating,
 /area/awaymission/museum)
 "Dx" = (
-/obj/effect/mine/sound,
+/obj/item/mine/sound,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/indestructible/plating,
 /area/awaymission/museum)

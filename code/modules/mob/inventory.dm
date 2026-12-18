@@ -187,8 +187,8 @@
 		if(ret_item)
 			return ret_item
 
-//Checks if we're holding a tool that has given quality
-//Returns the tool that has the best version of this quality
+/// Checks if we're holding a tool that has given quality
+/// Returns the tool that has the best version of this quality
 /mob/proc/is_holding_tool_quality(quality)
 	var/obj/item/best_item
 	var/best_quality = INFINITY
@@ -200,6 +200,21 @@
 
 	return best_item
 
+/// Checks if we're holding a tool via telekinesis that has the given quality
+/// Returns the tool that has the best version of this quality
+/mob/proc/is_tk_focused_tool_quality(quality)
+	var/obj/item/best_item
+	var/best_quality = INFINITY
+
+	for(var/obj/item/tk_grab/tk in held_items)
+		if(!isitem(tk.focus))
+			continue
+		var/obj/item/tk_focused = tk.focus
+		if(tk_focused.tool_behaviour == quality && tk_focused.toolspeed < best_quality)
+			best_item = tk_focused
+			best_quality = tk_focused.toolspeed
+
+	return best_item
 
 //To appropriately fluff things like "they are holding [I] in their [get_held_index_name(get_held_index_of_item(I))]"
 //Can be overridden to pass off the fluff to something else (eg: science allowing people to add extra robotic limbs, and having this proc react to that

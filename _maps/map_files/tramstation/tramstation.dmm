@@ -302,16 +302,16 @@
 /turf/open/floor/plating,
 /area/station/escapepodbay)
 "abs" = (
-/obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 1
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/closet{
+	name = "Beekeeper Uniform"
 	},
-/obj/structure/closet/crate/hydroponics{
-	name = "Beekeeper Starter Kit"
-	},
-/obj/item/queen_bee/bought,
-/obj/item/honey_frame,
-/obj/item/honey_frame,
-/turf/open/floor/iron/dark,
+/obj/item/clothing/head/utility/beekeeper_head,
+/obj/item/clothing/suit/utility/beekeeper_suit,
+/obj/item/melee/flyswatter,
+/obj/item/clothing/head/utility/beekeeper_head,
+/obj/item/clothing/suit/utility/beekeeper_suit,
+/turf/open/floor/grass,
 /area/station/service/hydroponics)
 "abu" = (
 /obj/effect/turf_decal/sand/plating,
@@ -897,18 +897,13 @@
 /turf/open/floor/plating,
 /area/station/asteroid)
 "adg" = (
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 8
+/obj/effect/decal/cleanable/dirt,
+/obj/machinery/hydroponics/soil{
+	pixel_y = 8
 	},
-/obj/effect/turf_decal/trimline/green/corner,
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 4
-	},
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 1
-	},
-/turf/open/floor/iron/dark,
-/area/station/service/hydroponics)
+/obj/effect/spawner/random/food_or_drink/seed,
+/turf/open/floor/iron/smooth,
+/area/station/maintenance/central/greater)
 "adh" = (
 /obj/effect/turf_decal/trimline/green/corner{
 	dir = 8
@@ -924,6 +919,12 @@
 	},
 /obj/effect/turf_decal/trimline/green/filled/corner,
 /obj/structure/cable,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "adj" = (
@@ -2500,13 +2501,12 @@
 /turf/open/floor/plating,
 /area/station/hallway/secondary/entry)
 "ale" = (
-/obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 1
+/obj/effect/turf_decal/trimline/green/filled/corner{
+	dir = 4
 	},
-/obj/effect/spawner/random/engineering/tracking_beacon,
-/obj/effect/landmark/event_spawn,
-/obj/machinery/holopad,
-/obj/effect/turf_decal/bot,
+/obj/effect/landmark/start/botanist,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "alf" = (
@@ -6725,11 +6725,11 @@
 /turf/open/floor/iron/smooth,
 /area/station/engineering/atmos)
 "bmp" = (
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 1
-	},
 /obj/effect/turf_decal/trimline/green/filled/line,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/line{
 	dir = 1
 	},
 /turf/open/floor/iron/dark,
@@ -9645,6 +9645,33 @@
 /obj/machinery/portable_atmospherics/canister,
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/room)
+"chC" = (
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 1
+	},
+/obj/structure/table,
+/obj/item/grenade/chem_grenade/antiweed{
+	pixel_x = 0;
+	pixel_y = 9
+	},
+/obj/item/grenade/chem_grenade/antiweed{
+	pixel_x = -8;
+	pixel_y = 9
+	},
+/obj/item/reagent_containers/spray/plantbgone{
+	pixel_x = 10;
+	pixel_y = 8
+	},
+/obj/item/reagent_containers/spray/plantbgone{
+	pixel_x = 9;
+	pixel_y = 3
+	},
+/obj/item/watertank{
+	pixel_x = -4;
+	pixel_y = 0
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "chE" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/general/hidden,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
@@ -11321,6 +11348,10 @@
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "cNs" = (
@@ -12330,6 +12361,13 @@
 "ddt" = (
 /turf/closed/wall/r_wall,
 /area/station/science/genetics)
+"ddy" = (
+/obj/machinery/door/airlock{
+	name = "Hydroponics Backroom"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/service/hydroponics,
+/turf/open/floor/plating,
+/area/station/service/hydroponics)
 "ddB" = (
 /obj/effect/turf_decal/trimline/neutral/filled/corner{
 	dir = 1
@@ -13500,9 +13538,6 @@
 /turf/open/floor/iron/white,
 /area/station/medical/surgery/fore)
 "dyC" = (
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 1
-	},
 /obj/effect/turf_decal/trimline/green/corner{
 	dir = 4
 	},
@@ -14708,6 +14743,9 @@
 	dir = 1
 	},
 /obj/item/radio/intercom/directional/south,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "dSP" = (
@@ -16674,6 +16712,10 @@
 	},
 /turf/open/floor/iron,
 /area/station/cargo/office)
+"eCG" = (
+/obj/structure/flora/bush/lavendergrass/style_random,
+/turf/open/floor/grass,
+/area/station/service/hydroponics)
 "eCR" = (
 /obj/machinery/door/airlock{
 	name = "Private Quarters H";
@@ -17199,6 +17241,12 @@
 "eOk" = (
 /turf/open/floor/glass,
 /area/station/cargo/storage)
+"eOo" = (
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/spawner/random/structure/closet_maintenance,
+/obj/effect/spawner/random/maintenance/two,
+/turf/open/floor/iron/smooth,
+/area/station/maintenance/central/greater)
 "eOs" = (
 /obj/effect/turf_decal/trimline/neutral/filled/corner,
 /obj/effect/turf_decal/trimline/neutral/filled/corner{
@@ -18780,6 +18828,11 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron,
 /area/station/security/brig)
+"fpv" = (
+/obj/machinery/light/warm/directional/north,
+/obj/structure/flora/bush/fullgrass/style_random,
+/turf/open/floor/grass,
+/area/station/service/hydroponics)
 "fpE" = (
 /obj/machinery/portable_atmospherics/canister/nitrous_oxide,
 /turf/open/floor/engine/n2o,
@@ -19041,6 +19094,14 @@
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /turf/open/floor/iron/dark,
 /area/station/medical/morgue)
+"fuq" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "fuB" = (
 /obj/machinery/duct,
 /obj/structure/disposalpipe/segment,
@@ -20391,6 +20452,16 @@
 	},
 /turf/closed/wall/r_wall,
 /area/station/science/xenobiology)
+"fUI" = (
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 6
+	},
+/obj/structure/extinguisher_cabinet/directional/east,
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "fUP" = (
 /obj/effect/turf_decal/trimline/yellow/filled/line{
 	dir = 8
@@ -20864,12 +20935,24 @@
 /area/station/science/auxlab/firing_range)
 "gcE" = (
 /obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 5
+	dir = 1
 	},
-/obj/machinery/camera/directional/north{
-	c_tag = "Service - Hydroponics Backroom"
+/obj/structure/sign/clock/directional/north,
+/obj/structure/cable,
+/obj/machinery/light/directional/north,
+/obj/structure/table,
+/obj/item/food/grown/citrus/lime{
+	pixel_x = 5;
+	pixel_y = 0
 	},
-/obj/item/radio/intercom/directional/north,
+/obj/item/food/grown/citrus/lemon{
+	pixel_x = 1;
+	pixel_y = 9
+	},
+/obj/item/food/grown/citrus/orange{
+	pixel_x = -7;
+	pixel_y = 0
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "gcG" = (
@@ -21010,6 +21093,11 @@
 	},
 /turf/open/floor/iron,
 /area/station/hallway/primary/tram/center)
+"gfB" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/flora/bush/flowers_br/style_random,
+/turf/open/floor/grass,
+/area/station/service/hydroponics)
 "gfK" = (
 /turf/closed/wall/r_wall,
 /area/station/security/execution/education)
@@ -21788,6 +21876,11 @@
 "gub" = (
 /turf/open/floor/engine,
 /area/station/engineering/supermatter/engine)
+"gug" = (
+/obj/machinery/smartfridge,
+/obj/machinery/door/firedoor,
+/turf/open/floor/plating,
+/area/station/service/hydroponics)
 "gui" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -23547,6 +23640,23 @@
 	},
 /turf/open/floor/iron,
 /area/station/commons/fitness)
+"haI" = (
+/obj/machinery/chem_master/condimaster{
+	name = "SapMaster XP";
+	desc = "Used to separate out liquids - useful for purifying botanical extracts. Also dispenses condiments."
+	},
+/obj/machinery/requests_console/directional/north{
+	name = "Hydroponics Requests Console";
+	department = "Hydroponics"
+	},
+/obj/effect/mapping_helpers/requests_console/supplies,
+/obj/effect/turf_decal/tile/green/fourcorners,
+/obj/item/toy/figure/botanist{
+	pixel_x = 8;
+	pixel_y = 16
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "haN" = (
 /obj/effect/turf_decal/loading_area{
 	dir = 8
@@ -24519,6 +24629,27 @@
 	},
 /turf/open/floor/plating,
 /area/station/maintenance/tram/left)
+"htM" = (
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 1
+	},
+/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
+/obj/machinery/light/directional/north,
+/obj/structure/table,
+/obj/item/food/grown/flower/poppy{
+	pixel_x = -2;
+	pixel_y = 11
+	},
+/obj/item/food/grown/flower/rainbow_flower{
+	pixel_x = 8;
+	pixel_y = 5
+	},
+/obj/item/food/grown/flower/poppy/lily{
+	pixel_x = -4;
+	pixel_y = -2
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "huz" = (
 /obj/effect/turf_decal/trimline/yellow/filled/line{
 	dir = 4
@@ -24715,6 +24846,13 @@
 	},
 /turf/open/floor/glass,
 /area/station/command/meeting_room)
+"hyI" = (
+/obj/machinery/holopad,
+/obj/effect/spawner/random/engineering/tracking_beacon,
+/obj/effect/landmark/event_spawn,
+/obj/effect/turf_decal/bot,
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "hyK" = (
 /obj/structure/window/reinforced/spawner/directional/north,
 /obj/machinery/door/window/left/directional/west{
@@ -24914,9 +25052,11 @@
 /turf/open/floor/iron/white,
 /area/station/science/xenobiology)
 "hDZ" = (
-/obj/effect/turf_decal/sand/plating,
-/obj/effect/turf_decal/box,
-/turf/open/floor/plating,
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 4
+	},
+/obj/machinery/duct,
+/turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "hEb" = (
 /obj/effect/mapping_helpers/airlock/cyclelink_helper{
@@ -26353,9 +26493,12 @@
 /turf/open/floor/iron,
 /area/station/engineering/atmos/office)
 "idz" = (
-/obj/effect/turf_decal/trimline/green/corner,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/hydroponics/constructable,
+/obj/effect/turf_decal/trimline/green/line{
+	dir = 1
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "idF" = (
@@ -27976,8 +28119,13 @@
 /turf/open/floor/grass,
 /area/station/service/hydroponics)
 "iJM" = (
-/obj/machinery/light/warm/directional/north,
-/turf/open/floor/grass,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "iJY" = (
 /obj/structure/table,
@@ -28702,12 +28850,14 @@
 /turf/open/floor/plating,
 /area/station/cargo/storage)
 "iWI" = (
-/obj/effect/turf_decal/trimline/green/filled/corner{
-	dir = 4
-	},
-/obj/effect/landmark/start/botanist,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "iWL" = (
@@ -28780,6 +28930,9 @@
 	},
 /turf/open/floor/circuit,
 /area/station/ai/satellite/chamber)
+"iYL" = (
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "iYO" = (
 /obj/effect/turf_decal/trimline/purple/filled/line{
 	dir = 1
@@ -31431,6 +31584,12 @@
 /obj/effect/turf_decal/trimline/green/filled/line{
 	dir = 4
 	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "jRa" = (
@@ -32511,8 +32670,14 @@
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage/tech)
 "kia" = (
-/obj/effect/turf_decal/sand/plating,
-/turf/open/floor/plating,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
+/obj/effect/landmark/start/botanist,
+/turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "kil" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
@@ -34887,17 +35052,13 @@
 /turf/open/floor/iron/dark/telecomms,
 /area/station/tcommsat/server)
 "kTR" = (
-/obj/structure/closet{
-	name = "Beekeeper Uniform"
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
 	},
-/obj/item/clothing/head/utility/beekeeper_head,
-/obj/item/melee/flyswatter,
-/obj/effect/turf_decal/trimline/green/filled/line,
-/obj/item/clothing/suit/utility/beekeeper_suit,
-/obj/item/clothing/head/utility/beekeeper_head,
-/obj/structure/cable,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/light/dim/directional/south,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "kTS" = (
@@ -36759,6 +36920,11 @@
 	},
 /turf/open/openspace,
 /area/station/hallway/primary/tram/center)
+"lxF" = (
+/obj/machinery/door/window/left/directional/south,
+/obj/structure/flora/bush/fullgrass/style_random,
+/turf/open/floor/grass,
+/area/station/service/hydroponics)
 "lxH" = (
 /obj/structure/table,
 /obj/item/book/manual/wiki/engineering_hacking{
@@ -36925,8 +37091,16 @@
 /turf/open/floor/iron,
 /area/station/maintenance/tram/left)
 "lzo" = (
-/obj/machinery/door/window/left/directional/south,
-/turf/open/floor/grass,
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 1
+	},
+/obj/item/wrench,
+/obj/structure/closet/crate/hydroponics,
+/obj/item/wirecutters,
+/obj/item/reagent_containers/cup/watering_can,
+/obj/item/cultivator,
+/obj/item/storage/bag/plants,
+/turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "lzJ" = (
 /obj/structure/sign/warning/pods/directional/west,
@@ -39603,6 +39777,12 @@
 	},
 /turf/open/floor/engine,
 /area/station/science/xenobiology)
+"muy" = (
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "muK" = (
 /obj/machinery/telecomms/server/presets/science,
 /turf/open/floor/iron/dark/telecomms,
@@ -39999,9 +40179,6 @@
 /obj/effect/turf_decal/trimline/green/corner{
 	dir = 1
 	},
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 4
-	},
 /obj/effect/turf_decal/trimline/green/filled/line,
 /obj/structure/railing/corner{
 	dir = 8
@@ -40045,18 +40222,10 @@
 /turf/open/floor/plating,
 /area/station/maintenance/tram/mid)
 "mDy" = (
-/obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 6
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
 	},
-/obj/structure/extinguisher_cabinet/directional/east,
-/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
-	dir = 8
-	},
-/obj/machinery/conveyor_switch/oneway{
-	name = "Shipment Delivery Chute Activator";
-	pixel_x = 10;
-	id = "hydrodropoff"
-	},
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "mDC" = (
@@ -40310,6 +40479,24 @@
 	},
 /turf/open/floor/iron,
 /area/station/security/prison)
+"mHB" = (
+/obj/structure/table,
+/obj/machinery/reagentgrinder{
+	pixel_x = 3;
+	pixel_y = 10
+	},
+/obj/machinery/firealarm/directional/north,
+/obj/effect/turf_decal/tile/green/fourcorners,
+/obj/item/clothing/accessory/armband/hydro{
+	pixel_x = -11;
+	pixel_y = 6
+	},
+/obj/item/clothing/accessory/armband/hydro{
+	pixel_x = -11;
+	pixel_y = -2
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "mHO" = (
 /obj/effect/decal/cleanable/dirt,
 /obj/effect/turf_decal/stripes/white/line{
@@ -43926,7 +44113,7 @@
 "nWT" = (
 /obj/effect/turf_decal/trimline/green/corner,
 /obj/effect/turf_decal/trimline/green/corner{
-	dir = 8
+	dir = 4
 	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
@@ -46614,6 +46801,10 @@
 	},
 /turf/open/floor/iron,
 /area/station/security/brig)
+"pah" = (
+/obj/machinery/smartfridge,
+/turf/open/floor/plating,
+/area/station/service/hydroponics)
 "pal" = (
 /obj/structure/disposalpipe/segment{
 	dir = 10
@@ -47235,6 +47426,9 @@
 	dir = 4
 	},
 /obj/structure/extinguisher_cabinet/directional/south,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "pmt" = (
@@ -47295,6 +47489,14 @@
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
 /area/station/command/vault)
+"pnz" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/machinery/hydroponics/constructable,
+/obj/effect/turf_decal/trimline/green/line{
+	dir = 1
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "pnD" = (
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2{
 	dir = 4
@@ -48693,6 +48895,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/wood,
 /area/station/commons/dorms)
+"pJi" = (
+/obj/effect/turf_decal/trimline/green/filled/line,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "pJE" = (
 /obj/structure/chair/comfy/beige{
 	dir = 1
@@ -48765,6 +48974,10 @@
 	dir = 8
 	},
 /obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "pKW" = (
@@ -49124,10 +49337,7 @@
 /turf/open/floor/iron,
 /area/station/science/explab)
 "pQF" = (
-/obj/structure/table,
-/obj/machinery/reagentgrinder,
-/obj/machinery/firealarm/directional/north,
-/obj/effect/turf_decal/tile/green/fourcorners,
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "pQL" = (
@@ -49781,6 +49991,16 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/kitchen_coldroom/freezerfloor,
 /area/station/medical/coldroom)
+"qco" = (
+/obj/structure/window/reinforced/spawner/directional/south,
+/obj/structure/closet/crate/hydroponics{
+	name = "Beekeeper Starter Kit"
+	},
+/obj/item/honey_frame,
+/obj/item/honey_frame,
+/obj/item/queen_bee/bought,
+/turf/open/floor/grass,
+/area/station/service/hydroponics)
 "qcu" = (
 /obj/effect/turf_decal/trimline/red/filled/line{
 	dir = 8
@@ -50557,6 +50777,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/iron,
 /area/station/commons/fitness/recreation)
+"qqf" = (
+/obj/structure/sign/warning/directional/north{
+	name = "FALLING HAZARD sign";
+	desc = "A sign warning you to be cautious of falling packages."
+	},
+/turf/closed/wall,
+/area/station/service/hydroponics)
 "qqi" = (
 /obj/effect/spawner/structure/window,
 /turf/open/floor/plating,
@@ -51701,6 +51928,12 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/siding/thinplating/corner,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "qLL" = (
@@ -51733,17 +51966,11 @@
 /turf/open/floor/iron,
 /area/station/cargo/drone_bay)
 "qMf" = (
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 8
-	},
-/obj/effect/turf_decal/trimline/green/corner,
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 1
-	},
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /obj/effect/turf_decal/trimline/green/corner{
 	dir = 4
 	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "qMo" = (
@@ -52304,6 +52531,10 @@
 /obj/structure/disposalpipe/segment,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "qWf" = (
@@ -54516,6 +54747,10 @@
 /obj/structure/disposalpipe/segment{
 	dir = 9
 	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "rHC" = (
@@ -55173,11 +55408,10 @@
 /turf/open/floor/iron,
 /area/station/engineering/atmos)
 "rRH" = (
+/obj/structure/disposalpipe/segment,
 /obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 1
+	dir = 8
 	},
-/obj/machinery/atmospherics/components/unary/vent_pump/on/layer4,
-/obj/machinery/light/directional/north,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "rRK" = (
@@ -55391,14 +55625,12 @@
 /turf/open/floor/iron/cafeteria,
 /area/station/commons/dorms/laundry)
 "rVD" = (
-/obj/effect/turf_decal/trimline/green/corner,
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 4
-	},
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
-/turf/open/floor/iron/dark,
-/area/station/service/hydroponics)
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/spawner/random/structure/closet_maintenance,
+/obj/item/cultivator,
+/obj/item/reagent_containers/cup/watering_can,
+/turf/open/floor/iron/smooth,
+/area/station/maintenance/central/greater)
 "rWa" = (
 /obj/structure/lattice/catwalk,
 /obj/structure/cable,
@@ -55656,6 +55888,12 @@
 /obj/effect/turf_decal/trimline/green/filled/corner,
 /obj/effect/turf_decal/siding/thinplating{
 	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
 	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
@@ -56539,13 +56777,11 @@
 /turf/open/floor/iron,
 /area/station/security/courtroom)
 "sqF" = (
-/obj/effect/turf_decal/trimline/green/corner{
+/obj/structure/disposalpipe/segment,
+/obj/effect/turf_decal/trimline/green/filled/line{
 	dir = 8
 	},
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 1
-	},
-/obj/structure/cable,
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "sqI" = (
@@ -58172,19 +58408,9 @@
 /turf/open/floor/iron,
 /area/station/security/prison/garden)
 "sTz" = (
-/obj/effect/decal/cleanable/dirt,
-/obj/structure/sign/warning/directional/north{
-	name = "FALLING HAZARD sign";
-	desc = "A sign warning you to be cautious of falling packages."
-	},
-/obj/machinery/door/window/left/directional/west{
-	name = "Hydroponics Delivery Chute"
-	},
-/obj/effect/turf_decal/caution/stand_clear{
-	dir = 8
-	},
-/turf/open/floor/plating,
-/area/station/service/hydroponics)
+/obj/effect/mapping_helpers/broken_floor,
+/turf/open/floor/iron/smooth,
+/area/station/maintenance/central/greater)
 "sTE" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
@@ -60284,18 +60510,12 @@
 /turf/open/floor/iron,
 /area/station/security/brig)
 "tFP" = (
-/obj/machinery/chem_master/condimaster{
-	name = "SapMaster XP";
-	desc = "Used to separate out liquids - useful for purifying botanical extracts. Also dispenses condiments."
+/obj/effect/decal/cleanable/dirt,
+/obj/effect/spawner/random/trash/garbage{
+	spawn_scatter_radius = 1
 	},
-/obj/machinery/requests_console/directional/north{
-	name = "Hydroponics Requests Console";
-	department = "Hydroponics"
-	},
-/obj/effect/mapping_helpers/requests_console/supplies,
-/obj/effect/turf_decal/tile/green/fourcorners,
-/turf/open/floor/iron/dark,
-/area/station/service/hydroponics)
+/turf/open/floor/iron/smooth,
+/area/station/maintenance/central/greater)
 "tFQ" = (
 /obj/machinery/door/firedoor,
 /obj/machinery/door/airlock/public/glass{
@@ -63832,10 +64052,11 @@
 /turf/open/floor/glass/reinforced,
 /area/station/science/xenobiology)
 "uLD" = (
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 8
-	},
 /obj/structure/cable,
+/obj/machinery/hydroponics/constructable,
+/obj/effect/turf_decal/trimline/green/line{
+	dir = 1
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "uLN" = (
@@ -64158,6 +64379,13 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
 /turf/open/floor/iron/dark,
 /area/station/ai/satellite/interior)
+"uQU" = (
+/obj/effect/turf_decal/trimline/green/filled/line,
+/obj/structure/cable,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/light/dim/directional/south,
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "uRi" = (
 /obj/machinery/suit_storage_unit/standard_unit,
 /obj/structure/window/reinforced/spawner/directional/south,
@@ -65441,10 +65669,10 @@
 /turf/open/floor/iron,
 /area/station/engineering/engine_smes)
 "voF" = (
-/obj/effect/turf_decal/trimline/green/line{
-	dir = 1
-	},
 /obj/effect/turf_decal/trimline/green/filled/line,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "voS" = (
@@ -66214,6 +66442,12 @@
 	},
 /obj/effect/turf_decal/trimline/green/filled/corner,
 /obj/machinery/duct,
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 1
+	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "vCv" = (
@@ -67511,10 +67745,10 @@
 /turf/open/floor/iron,
 /area/station/security/office)
 "wbK" = (
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 4
-	},
 /obj/effect/turf_decal/trimline/green/filled/line,
+/obj/effect/turf_decal/trimline/green/line{
+	dir = 1
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "wbS" = (
@@ -68462,12 +68696,8 @@
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage/tech)
 "wsq" = (
-/obj/effect/turf_decal/trimline/green/filled/line{
-	dir = 1
-	},
-/obj/structure/sign/clock/directional/north,
 /obj/structure/cable,
-/obj/machinery/light/directional/north,
+/obj/machinery/hydroponics/constructable,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "wsr" = (
@@ -69846,6 +70076,14 @@
 /obj/structure/flora/bush/jungle/b/style_random,
 /turf/open/misc/grass/jungle/station,
 /area/station/science/explab)
+"wSD" = (
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner,
+/obj/effect/landmark/start/botanist,
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "wSS" = (
 /obj/structure/weightmachine,
 /turf/open/floor/iron,
@@ -71130,6 +71368,10 @@
 /obj/effect/turf_decal/siding/thinplating{
 	dir = 8
 	},
+/obj/effect/turf_decal/trimline/green/corner{
+	dir = 4
+	},
+/obj/effect/turf_decal/trimline/green/corner,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "xti" = (
@@ -72581,6 +72823,17 @@
 /obj/effect/turf_decal/tile/blue/opposingcorners,
 /turf/open/floor/iron/kitchen_coldroom,
 /area/station/medical/coldroom)
+"xUq" = (
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 5
+	},
+/obj/machinery/camera/directional/north{
+	c_tag = "Service - Hydroponics Backroom"
+	},
+/obj/item/radio/intercom/directional/north,
+/obj/structure/closet/secure_closet/hydroponics,
+/turf/open/floor/iron/dark,
+/area/station/service/hydroponics)
 "xUC" = (
 /obj/machinery/atmospherics/components/unary/portables_connector/visible{
 	dir = 4
@@ -73540,17 +73793,13 @@
 /turf/open/floor/iron,
 /area/station/security/courtroom)
 "ykN" = (
+/obj/effect/turf_decal/trimline/green/filled/line{
+	dir = 4
+	},
+/obj/machinery/duct,
 /obj/effect/turf_decal/trimline/green/corner{
 	dir = 8
 	},
-/obj/effect/turf_decal/trimline/green/corner,
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 1
-	},
-/obj/effect/turf_decal/trimline/green/corner{
-	dir = 4
-	},
-/obj/effect/landmark/start/botanist,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "ykP" = (
@@ -103539,7 +103788,7 @@ hFr
 hFr
 hFr
 hFr
-hFr
+nMu
 hFr
 lUw
 lUw
@@ -103792,13 +104041,13 @@ aac
 aac
 aac
 aac
-aac
-aac
-aac
-aaa
-aaa
-aaa
-aaa
+hFr
+adg
+nMu
+nMu
+sTz
+nMu
+eOo
 dJJ
 rDY
 sbx
@@ -104049,13 +104298,13 @@ aac
 aac
 aac
 aac
-aac
-aac
-aac
-aaa
-aaa
-aaa
-aaa
+hFr
+adg
+sTz
+tFP
+nMu
+nMu
+adg
 dJJ
 pwF
 jvk
@@ -104303,15 +104552,15 @@ aac
 aac
 aac
 aac
-aac
-aac
-aax
-aac
 aap
 aap
 aaa
-aaa
-aaa
+hFr
+rVD
+nMu
+nUP
+nUP
+nUP
 nUP
 nUP
 auh
@@ -104559,18 +104808,18 @@ aac
 aac
 aac
 aac
-aac
-aac
-aaa
 aaa
 aaa
 aaa
 aaa
 nUP
 nUP
-nUP
+ddy
 nUP
 meA
+rRH
+rRH
+sqF
 cNr
 pKI
 qVV
@@ -104817,9 +105066,6 @@ aac
 aac
 aaa
 aaa
-aaa
-aaa
-aaa
 nUP
 nUP
 nUP
@@ -104827,12 +105073,15 @@ nUP
 pyQ
 fFG
 nUP
-rRH
-sTE
+htM
+iYL
+iYL
+moV
 idz
-rVD
-iig
-iig
+idz
+idz
+pnz
+pnz
 wbK
 omn
 nUP
@@ -105072,25 +105321,25 @@ vXM
 vXM
 aac
 aac
-aac
-aaa
-aaa
 aaa
 aaa
 nUP
 nSi
 xet
-iJn
 abs
+lzo
 ajs
 xmE
 sko
+ale
+sTE
+fuq
 iWI
-moV
-tto
-tto
-feC
-voF
+iJM
+iJM
+kia
+kTR
+pJi
 sST
 nUP
 fgH
@@ -105328,25 +105577,25 @@ vXM
 vXM
 aac
 aac
-aac
-aac
-aac
 aaa
 aaa
 aaa
 nUP
 eVz
-eVz
+eCG
 iJn
-wHX
+chC
 mYg
 nUP
-pQF
+mHB
 wHX
+iYL
+pQF
 nWT
-adg
-ykN
-qMf
+nWT
+nWT
+nWT
+iig
 dyC
 kUg
 nUP
@@ -105585,22 +105834,22 @@ vXM
 vXM
 aac
 aac
-aac
-aac
-aac
 aaa
 aaa
 aaa
 nUP
-iJM
+fpv
 ugC
-lzo
+lxF
 bKb
-kTR
+uQU
 nUP
-tFP
-ale
+haI
+wHX
+hyI
 moV
+tto
+tto
 tto
 flP
 feC
@@ -105842,25 +106091,25 @@ vXM
 vXM
 aac
 aac
-aac
-aac
-aac
 aaa
 aaa
 aaa
 nUP
 eVz
 eVz
-iJn
+gfB
 gzP
 uQb
 nUP
 cAc
 wHX
-nWT
-adg
-ykN
-qMf
+iYL
+muy
+adh
+adh
+adh
+adh
+iVG
 mCR
 vcs
 nUP
@@ -106099,25 +106348,25 @@ vXM
 vXM
 aac
 aac
-aac
-aac
-aaa
 aaa
 aaa
 aaa
 nUP
 nSi
 xet
-iJn
+qco
 gzP
 uQd
 dvi
 smF
 jsz
-moV
-tto
-tto
-feC
+iYL
+pQF
+mDy
+mDy
+mDy
+wSD
+qMf
 voF
 jFC
 nUP
@@ -106356,25 +106605,25 @@ vXM
 vXM
 aac
 aac
-aac
-aaa
-aaa
 aaa
 aaa
 aaa
 nUP
 nUP
 nUP
+nUP
+xUq
+fUI
 nUP
 gcE
-mDy
-nUP
-wsq
 dXA
+dXA
+wsq
 uLD
-sqF
-adh
-iVG
+uLD
+uLD
+tto
+pnz
 bmp
 xMl
 nUP
@@ -106613,9 +106862,6 @@ vXM
 vXM
 aac
 aac
-aac
-aaa
-aaa
 aaa
 aaa
 aaa
@@ -106623,10 +106869,13 @@ aaa
 aaa
 aaa
 nUP
-sTz
+qqf
 nUP
 nUP
 eRH
+hDZ
+hDZ
+ykN
 vCt
 jQS
 adi
@@ -106870,7 +107119,7 @@ vXM
 vXM
 aac
 aac
-aac
+aaa
 aaa
 aaa
 aaa
@@ -106880,16 +107129,16 @@ aaa
 aaa
 aaa
 nUP
-hDZ
-kia
 nUP
+nUP
+pah
 nUP
 riu
 meD
 adj
 meD
 xcp
-meD
+gug
 nUP
 pjC
 sbx
@@ -107136,10 +107385,10 @@ aaa
 aaa
 aaa
 aaa
-nUP
-nUP
-nUP
-nUP
+aaa
+aaa
+aaa
+aap
 dJJ
 ucs
 sPo
@@ -170096,8 +170345,8 @@ pMW
 pMW
 pMW
 pMW
-pMW
-pMW
+aac
+aac
 aac
 aac
 aac
@@ -170353,8 +170602,8 @@ pMW
 pMW
 pMW
 pMW
-pMW
-pMW
+aac
+aac
 aac
 aac
 aac
@@ -170609,9 +170858,9 @@ pMW
 pMW
 pMW
 pMW
-pMW
-pMW
-pMW
+aac
+aac
+aac
 aac
 aac
 aac
@@ -170866,8 +171115,8 @@ pMW
 pMW
 pMW
 pMW
-pMW
-pMW
+aac
+aac
 aac
 aac
 aac
@@ -171123,8 +171372,8 @@ pMW
 pMW
 pMW
 pMW
-pMW
-pMW
+aac
+aac
 aac
 aac
 aac
@@ -171380,8 +171629,8 @@ pMW
 pMW
 pMW
 pMW
-pMW
-pMW
+aac
+aac
 aac
 aac
 aac
@@ -171637,7 +171886,7 @@ pMW
 pMW
 pMW
 pMW
-pMW
+aac
 aac
 aac
 aac
@@ -171894,7 +172143,7 @@ pMW
 pMW
 pMW
 pMW
-pMW
+aac
 aac
 aac
 aac
@@ -172151,7 +172400,7 @@ pMW
 pMW
 pMW
 pMW
-pMW
+aac
 aac
 aac
 aac
