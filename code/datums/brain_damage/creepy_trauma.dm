@@ -224,10 +224,11 @@
 			continue
 
 		var/job = crewmember.assigned_role.title
-		if (trait_obsessions[job] && HAS_MIND_TRAIT(owner, trait_obsessions[job]) && prob(75))
-			special_pool += crewmember.current
-		else if (is_station_level(crewmember.current.z))
-			generic_pool += crewmember.current
+		if (is_station_level(crewmember.current.z))
+			if (trait_obsessions[job] && HAS_MIND_TRAIT(owner, trait_obsessions[job]) && prob(75))
+				special_pool += crewmember.current
+			else
+				generic_pool += crewmember.current
 		backup_pool += crewmember.current
 
 	if(length(special_pool))
