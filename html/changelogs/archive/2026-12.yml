@@ -96,3 +96,81 @@
   kyunkyunkyun:
   - qol: You can now drag&drop PDA and handheld crew monitor while being prone, instead
       of getting told that you lack mobility
+2026-12-13:
+  DeliciousPlushie:
+  - bugfix: fixed position_indicators' plane didn't changed after z-level changed
+  Glamyrio:
+  - bugfix: Ghosts can't more picking up the launchpad briefcases
+  PapaMichael:
+  - bugfix: Admins removing antag status from players cleans up its effects more robustly
+  - admin: Added a button to the traitor panel to reassign a player's antag status
+      to a random eligible player.
+  - bugfix: Rust Charge no longer makes you immune to all damage forever if you use
+      it a certain way
+  Thunder12345:
+  - bugfix: 'Metastation: Trash ejected from the disposals mass driver and xenobio
+      will no longer be blocked by grilles.'
+2026-12-14:
+  Melbert:
+  - rscadd: Traitors can buy landmines
+  - rscadd: Landmines are now items; they can be picked up, stored, thrown, attacked...
+      but be careful doing any of the above while they're armed.
+  - qol: ERTs members now have full names, and gain their titles through their ID
+      card's honorifics
+  Onlinegirlfriend, Vect0r:
+  - rscadd: turkeys (gobble gobble)
+  trexter5555:
+  - map: expanded botany on tramstation a little bit and added some missing stuff
+2026-12-15:
+  tontyGH:
+  - refactor: Cyborg inventories got refactored. Report any issues to the GitHub.
+  - bugfix: Cyborgs can cycle through their modules with Swap Left/Right keybinds
+  - rscdel: Cyborg no longer has a bespoke "drop item" keybind.
+2026-12-17:
+  Arturlang:
+  - rscadd: you can now multitool camera console boards to change what camera networks
+      the console itself can see
+  Melbert:
+  - rscadd: You can slam fire a riot shotgun by holding down your "rack" / "reload"
+      hotkey. This costs a small amount of stamina per shot, reduces accuracy, and
+      increases recoil, but significantly increases fire rate.
+  - bugfix: Maybe made firearm spread less jank? Who knows
+  - bugfix: Fix some attack messages mistakenly showing as blocking (orange) text
+      instead (and visa versa)
+  - qol: You can now hack with telekinesis
+  - bugfix: Removing security from an airlock with telekinesis no longer teleports
+      it to you
+  - qol: You can remove tanks from tank holders with telekinesis
+  - qol: You can open an atmos canister's ui with telekinesis
+  - qol: You can now tip over chairs with telekinesis
+  - bugfix: Righting chairs with telekinesis no longer teleports it to you
+  - qol: '"Right click with empty hand" interactions are now possible with telekinesis,
+      such as resetting fire alarms'
+  - qol: You can adjust a brick of C4's timer with telekinesis
+  - qol: You can dispense objects from smartfridges with telekinesis
+  - balance: Increased cyborg flash slowdown by 1.5x, and the slow lasts about 3x
+      as long - putting it roughly on par with the amount of slowdown and duration
+      that a human experiences when hit by a stun baton
+  - balance: Increased cyborg damage slowdown by 2x, and the slow lasts about 1.67x
+      as long - being hit with a toolbox or extinguisher is now roughly equivalent
+      to the amount of slowdown a human experiences after taking 40 total damage.
+  - bugfix: Fix vault doors opening 0.2 seconds faster than they should, causing the
+      animation to jump
+  UwUMacaroniTime:
+  - bugfix: fix dish drives failing to dispose of shards if the sum of their stock
+      parts was >8
+  exdal:
+  - bugfix: fixed hellfire crate discarding all cargo orders
+2026-12-18:
+  DeliciousPlushie:
+  - qol: Some forms of jaunt - such as voidwalker's or blood crawl - now ignore obstacles
+      when traveling vertically across z-levels. Wizards and heretics are unaffected.
+  - balance: Nightmares also ignore obstacles when jaunting vertically - but traveling
+      vertically into a bright room ejects you from jaunt.
+  - image: Nightmares now have a visual effect when changing z-levels in jaunt.
+  Melbert:
+  - map: Nebula lower engineering was pushed out a bit, adding a 4th SMES unit to
+      help stabilize the early round power situation a bit. Maint neraby was adjusted
+      to compensate.
+  trexter5555:
+  - bugfix: moved the destructive analyzer on nebula so it doesn't break the light
