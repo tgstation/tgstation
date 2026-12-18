@@ -211,6 +211,7 @@
 /datum/brain_trauma/special/obsessed/proc/find_obsession()
 	var/list/generic_pool = list()
 	var/list/special_pool = list()
+	var/list/backup_pool = list()
 
 	var/list/trait_obsessions = list(
 		JOB_MIME = TRAIT_MIME_FAN,
@@ -223,15 +224,19 @@
 			continue
 
 		var/job = crewmember.assigned_role.title
-		if (trait_obsessions[job] && HAS_MIND_TRAIT(owner, trait_obsessions[job]))
+		if (trait_obsessions[job] && HAS_MIND_TRAIT(owner, trait_obsessions[job]) && prob(75))
 			special_pool += crewmember.current
-
-		generic_pool += crewmember.current
+		else if (is_station_level(crewmember.current.z))
+			generic_pool += crewmember.current
+		backup_pool += crewmember.current
 
 	if(length(special_pool))
 		return pick(special_pool)
 
 	if(length(generic_pool))
 		return pick(generic_pool)
+
+	if(length(backup_pool))
+		return pick(backup_pool)
 
 	return null
