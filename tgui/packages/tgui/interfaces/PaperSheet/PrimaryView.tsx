@@ -46,6 +46,7 @@ export class PrimaryView extends Component {
       paper_color,
       held_item_details,
       max_length,
+      multiline_fields_count,
     } = data;
 
     const useFont = held_item_details?.font || default_pen_font;
@@ -57,20 +58,33 @@ export class PrimaryView extends Component {
       {},
     );
 
+    const [multilineFieldData, setMultilineFieldData] = useLocalState(
+      'multilineFieldData',
+      {} as Record<string, string>,
+    );
+
     const [textAreaText, setTextAreaText] = useLocalState('textAreaText', '');
 
     const interactMode =
       held_item_details?.interaction_mode || InteractionType.reading;
 
     const savableData =
-      textAreaText.length || Object.keys(inputFieldData).length;
+      textAreaText.length ||
+      Object.keys(inputFieldData).length ||
+      Object.keys(multilineFieldData).length;
 
     const dmCharacters =
       raw_text_input?.reduce((lhs: number, rhs: PaperInput) => {
         return lhs + rhs.raw_text.length;
       }, 0) || 0;
 
-    const usedCharacters = dmCharacters + textAreaText.length;
+    const multilineFieldCharacters =
+      Object.values(multilineFieldData).reduce((pv: number, cv: string) => {
+        return pv + cv.length;
+      }, 0) || 0;
+
+    const usedCharacters =
+      dmCharacters + multilineFieldCharacters + textAreaText.length;
 
     const tooManyCharacters = usedCharacters > max_length;
 
@@ -82,9 +96,11 @@ export class PrimaryView extends Component {
         <Flex direction="column" fillPositionedParent>
           <Flex.Item grow={3} basis={1}>
             <PreviewView
-              key={`${raw_field_input?.length || 0}_${
-                raw_text_input?.length || 0
-              }`}
+              key={`
+                ${raw_field_input?.length || 0}_
+                ${raw_text_input?.length || 0}_
+                ${multiline_fields_count}
+              `}
               scrollableRef={this.scrollableRef}
               handleOnScroll={this.onScrollHandler}
               textArea={textAreaText}
@@ -119,6 +135,19 @@ export class PrimaryView extends Component {
                             field_data: inputFieldData,
                           });
                           setInputFieldData({});
+                        }
+                        if (Object.keys(multilineFieldData).length) {
+                          Object.entries(multilineFieldData).forEach(
+                            ([multilineFieldIndex, text]) => {
+                              // might be better to add a dedicated act for
+                              // this, but that requires too much code reuse
+                              act('add_text', {
+                                multiline_field_index: multilineFieldIndex,
+                                text: text,
+                              });
+                            },
+                          );
+                          setMultilineFieldData({});
                         }
                       }}
                     >

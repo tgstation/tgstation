@@ -39,6 +39,7 @@ const fieldRegex: RegExp = /\[((?:_+))\]/gi;
 export class PreviewView extends Component<PreviewViewProps> {
   // Array containing cache of HTMLInputElements that are enabled.
   enabledInputFieldCache: Record<string, HTMLInputElement> = {};
+  enableMultilineFieldCache: Record<string, HTMLTextAreaElement> = {};
 
   // State checking variables. Used to determine whether or not to use cache.
   lastReadOnly: boolean = true;
@@ -119,6 +120,33 @@ export class PreviewView extends Component<PreviewViewProps> {
     // clear the text box cache if we've had new input.
     if (input.nodeName !== 'INPUT') {
       this.parsedTextBoxCache = '';
+
+      // handle multiline fields
+      if (
+        input.nodeName === 'TEXTAREA' &&
+        input.id.startsWith('multilinefield_')
+      ) {
+        const multilineFieldElement = ev.target as HTMLTextAreaElement;
+        const [multilineFieldData, setMultilineFieldData] = useLocalState(
+          'multilineFieldData',
+          {} as Record<string, string>,
+        );
+        const multilineFieldID = multilineFieldElement.id;
+        const newData = { ...multilineFieldData };
+
+        const textareaValue = multilineFieldElement.value;
+        if (textareaValue.length) {
+          newData[multilineFieldID] = textareaValue;
+        } else {
+          delete newData[multilineFieldID];
+        }
+        setMultilineFieldData(newData);
+
+        multilineFieldElement.defaultValue = textareaValue;
+        this.enableMultilineFieldCache[multilineFieldID] =
+          multilineFieldElement;
+      }
+
       return;
     }
 
@@ -186,9 +214,9 @@ export class PreviewView extends Component<PreviewViewProps> {
 
     this.lastReadOnly = readOnly;
 
-    raw_text_input?.forEach((value) => {
+    raw_text_input?.forEach((value, index) => {
       const rawText = value.raw_text.trim();
-      if (!rawText.length) {
+      if (!rawText.length && !value.is_multiline_field) {
         return;
       }
 
@@ -196,6 +224,20 @@ export class PreviewView extends Component<PreviewViewProps> {
       const fontFace = value.font || default_pen_font;
       const fontBold = value.bold || false;
       const advancedHtml = value.advanced_html || false;
+
+      if (value.is_multiline_field) {
+        const multilineFieldId = `multilinefield_${index}`;
+        const multilineField = this.createMultilineField(
+          multilineFieldId,
+          fontFace,
+          fontColor,
+          paper_color,
+          fontBold,
+          readOnly,
+        );
+        output += multilineField;
+        return;
+      }
 
       const processingOutput = this.formatAndProcessRawText(
         rawText,
@@ -497,7 +539,55 @@ export class PreviewView extends Component<PreviewViewProps> {
     input.defaultValue = fieldData.raw_text;
     input.disabled = true;
 
-    return `[${input.outerHTML}]`;
+    return `${input.outerHTML}`;
+  };
+
+  // almost an exact copy of createInputField, but it creates a <textarea> element
+  createMultilineField = (
+    id: string,
+    font: string,
+    color: string,
+    paperColor: string,
+    bold: boolean,
+    readOnly: boolean,
+  ): string => {
+    const { data } = useBackend<PaperContext>();
+    const { held_item_details, max_length } = data;
+
+    const fontColor = held_item_details?.color || color;
+    const fontFace = held_item_details?.font || font;
+
+    let multilineField = this.enableMultilineFieldCache[id];
+
+    if (multilineField) {
+      if (readOnly) {
+        delete this.enableMultilineFieldCache[id];
+      }
+    } else {
+      multilineField = document.createElement('textarea');
+      multilineField.className = 'Paper__MulilineField';
+      multilineField.id = id;
+      multilineField.maxLength = max_length;
+      if (!readOnly) {
+        this.enableMultilineFieldCache[id] = multilineField;
+      }
+    }
+
+    multilineField.disabled = readOnly;
+    multilineField.placeholder = readOnly ? '' : 'Write something...';
+
+    multilineField.style.backgroundColor = paperColor;
+    multilineField.style.fontFamily = fontFace;
+    multilineField.style.color = fontColor;
+    multilineField.style.border = readOnly
+      ? '1px solid rgba(0, 0, 0, 0.3)'
+      : '1px dashed rgba(0, 0, 0, 0.7)';
+
+    if (bold) {
+      multilineField.style.fontWeight = 'bold';
+    }
+
+    return multilineField.outerHTML;
   };
 
   render() {
