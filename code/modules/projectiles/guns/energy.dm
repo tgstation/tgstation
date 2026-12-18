@@ -110,6 +110,8 @@
 		START_PROCESSING(SSobj, src)
 	update_appearance()
 	RegisterSignal(src, COMSIG_ITEM_RECHARGED, PROC_REF(instant_recharge))
+	RegisterSignal(src, COMSIG_ITEM_CAN_INSERT_WEAPON_CHARGER, PROC_REF(can_insert_charger))
+	RegisterSignal(src, COMSIG_ITEM_CHARGE_FROM_WEAPON_CHARGER, PROC_REF(charge_from_charger))
 	AddElement(/datum/element/update_icon_updates_onmob)
 
 /obj/item/gun/energy/add_weapon_description()
@@ -373,3 +375,19 @@
 	cell.charge = cell.maxcharge
 	recharge_newshot(no_cyborg_drain = TRUE)
 	update_appearance()
+
+/obj/item/gun/energy/proc/can_insert_charger(obj/charger, mob/user)
+	if(!can_charge)
+		if(!isnull(user))
+			to_chat(user, span_notice("Your gun has no external power connector."))
+		return FALSE
+	return TRUE
+
+/obj/item/gun/energy/proc/charge_from_charger(obj/charge_source, recharge_coeff, seconds_per_tick, available_energy)
+	var/obj/item/stock_parts/power_store/charging_cell = get_cell()
+	if(charging_cell && can_charge)
+		if(charging_cell.charge < charging_cell.maxcharge)
+			charge_cell(charging_cell.chargerate * recharge_coeff * seconds_per_tick, charging_cell)
+			if(charging_cell.charge >= charging_cell.maxcharge) //Inserted thing is at max charge/ammo, notify those around us
+				return WEAPON_CHARGER_ITEM_FULLY_CHARGED
+	return  WEAPON_CHARGER_ITEM_NOT_CHARGED_YET

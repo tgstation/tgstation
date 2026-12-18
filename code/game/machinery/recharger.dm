@@ -12,14 +12,6 @@
 	var/recharge_coeff = 1
 	/// Did we put power into "charging" last process()?
 	var/using_power = FALSE
-	/// List of items that can be recharged
-	var/static/list/allowed_devices = typecacheof(list(
-		/obj/item/gun/energy,
-		/obj/item/melee/baton/security,
-		/obj/item/ammo_box/magazine/recharge,
-		/obj/item/modular_computer,
-		/obj/item/gun/ballistic/automatic/battle_rifle,
-	))
 
 /obj/machinery/recharger/RefreshParts()
 	. = ..()
@@ -65,7 +57,7 @@
 	. += span_notice("- \The [charging] is not reporting a power level.")
 
 /obj/machinery/recharger/Entered(atom/movable/arrived, atom/old_loc, list/atom/old_locs)
-	if(is_type_in_typecache(arrived, allowed_devices))
+	if(SEND_SIGNAL(arrived, COMSIG_ITEM_CAN_INSERT_WEAPON_CHARGER, src, null))
 		charging = arrived
 		START_PROCESSING(SSmachines, src)
 		update_use_power(ACTIVE_POWER_USE)
@@ -84,7 +76,7 @@
 	return ..()
 
 /obj/machinery/recharger/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(!is_type_in_typecache(tool, allowed_devices))
+	if(!SEND_SIGNAL(arrived, COMSIG_ITEM_CAN_INSERT_WEAPON_CHARGER, src, user))
 		return NONE
 
 	if(!anchored)
@@ -98,11 +90,6 @@
 		to_chat(user, span_notice("[src] blinks red as you try to insert [tool]."))
 		return ITEM_INTERACT_BLOCKING
 
-	if(istype(tool, /obj/item/gun/energy))
-		var/obj/item/gun/energy/energy_gun = tool
-		if(!energy_gun.can_charge)
-			to_chat(user, span_notice("Your gun has no external power connector."))
-			return ITEM_INTERACT_BLOCKING
 	user.transferItemToLoc(tool, src)
 	return ITEM_INTERACT_SUCCESS
 
@@ -148,55 +135,24 @@
 	using_power = FALSE
 	if(isnull(charging))
 		return PROCESS_KILL
-	var/obj/item/stock_parts/power_store/charging_cell = charging.get_cell()
-	if(charging_cell)
-		if(charging_cell.charge < charging_cell.maxcharge)
-			charge_cell(charging_cell.chargerate * recharge_coeff * seconds_per_tick, charging_cell)
-			if(charging_cell.charge >= charging_cell.maxcharge) //Inserted thing is at max charge/ammo, notify those around us
-				playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
-				say("[charging] has finished recharging!")
-				// Modular computers (mainly PDAs) can remain on and drain their cell while charging.
-				// Unless we stop, the computer will constantly spam the finished recharging message.
-				if(istype(charging, /obj/item/modular_computer))
-					update_appearance()
-					return PROCESS_KILL
-			else
-				using_power = TRUE
-		update_appearance()
-		return
 
-	if(istype(charging, /obj/item/ammo_box/magazine/recharge)) //if you add any more snowflake ones, make sure to update the examine messages too.
-		var/obj/item/ammo_box/magazine/recharge/power_pack = charging
-		for(var/charge_iterations in 1 to recharge_coeff)
-			if(power_pack.stored_ammo.len < power_pack.max_ammo)
-				power_pack.stored_ammo += new power_pack.ammo_type(power_pack)
-				use_energy(active_power_usage * seconds_per_tick)
-				if(power_pack.stored_ammo.len >= power_pack.max_ammo)
-					playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
-					say("[charging] has finished recharging!")
-				else
-					using_power = TRUE
-		update_appearance()
-		return
-
-	if(istype(charging, /obj/item/gun/ballistic/automatic/battle_rifle))
-		var/obj/item/gun/ballistic/automatic/battle_rifle/recalibrating_gun = charging
-
-		if(recalibrating_gun.degradation_stage)
-			recalibrating_gun.attempt_recalibration(FALSE)
-			use_energy(active_power_usage * recharge_coeff * seconds_per_tick)
-			using_power = TRUE
-
-		else if(recalibrating_gun.shots_before_degradation < recalibrating_gun.max_shots_before_degradation)
-			recalibrating_gun.attempt_recalibration(TRUE, recharge_coeff)
-			use_energy(active_power_usage * recharge_coeff * seconds_per_tick)
-			if(recalibrating_gun.shots_before_degradation == recalibrating_gun.max_shots_before_degradation)
-				playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
+	var/signal_result = SEND_SIGNAL(charging, COMSIG_ITEM_CHARGE_FROM_WEAPON_CHARGER, src, recharge_coeff, seconds_per_tick, available_energy())
+	switch(signal_result)
+		if(WEAPON_CHARGER_INCOMPLETE_ENERGY)
+		if(WEAPON_CHARGER_INSUFFICIENT_ENERGY)
+		if(WEAPON_CHARGER_ITEM_FULLY_CHARGED)
+			playsound(src, 'sound/machines/ping.ogg', 30, TRUE)
+			if(istype(charging, /obj/item/gun/ballistic/automatic/battle_rifle))
 				say("[charging] has finished recalibrating!")
 			else
-				using_power = TRUE
-		update_appearance()
-		return
+				say("[charging] has finished recharging!")
+			update_appearance()
+		if(WEAPON_CHARGER_ITEM_NOT_CHARGED_YET)
+			using_power = TRUE
+		else
+			stack_trace("[charging] didn't return a correct result when trying to charge it!")
+		return PROCESS_KILL
+	else
 
 /obj/machinery/recharger/emp_act(severity)
 	. = ..()

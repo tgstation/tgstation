@@ -407,6 +407,8 @@
 		Nanotrasen's weapons R&D teams are still working on this issue, while also trying to work out why the weapon's onboard computation systems \
 		suffer from so many calculation errors, before moving onto a full commercial rollout." \
 	)
+	RegisterSignal(src, COMSIG_ITEM_CAN_INSERT_WEAPON_CHARGER, PROC_REF(can_insert_charger))
+	RegisterSignal(src, COMSIG_ITEM_CHARGE_FROM_WEAPON_CHARGER, PROC_REF(charge_from_charger))
 	register_context()
 
 /obj/item/gun/ballistic/automatic/battle_rifle/add_context(atom/source, list/context, obj/item/held_item, mob/user)
@@ -545,3 +547,19 @@
 		light_overlay = "flight", \
 		overlay_x = 28, \
 		overlay_y = 12)
+
+/obj/item/gun/ballistic/automatic/battle_rifle/proc/can_insert_charger(obj/charger, mob/user)
+	return TRUE
+
+/obj/item/gun/ballistic/automatic/battle_rifle/proc/charge_from_charger(obj/charge_source, recharge_coeff, seconds_per_tick, available_energy)
+
+	if(degradation_stage)
+		attempt_recalibration(FALSE)
+		charge_source.use_energy(charge_source.active_power_usage * recharge_coeff * seconds_per_tick)
+	else if(shots_before_degradation < max_shots_before_degradation)
+		attempt_recalibration(TRUE, recharge_coeff)
+		charge_source.use_energy(charge_source.active_power_usage * recharge_coeff * seconds_per_tick)
+
+	if(shots_before_degradation >= max_shots_before_degradation)
+		return WEAPON_CHARGER_ITEM_FULLY_CHARGED
+	return WEAPON_CHARGER_ITEM_NOT_CHARGED_YET
