@@ -1,5 +1,5 @@
 /// Gates on whether the haunted item pawn is currently inside a mob's inventory.
-/datum/bt_node/decaorator/item_being_held
+/datum/bt_node/decorator/item_being_held
 
 /datum/bt_node/decorator/item_being_held/check_condition(datum/ai_controller/controller)
 	return ismob(controller.pawn.loc)
