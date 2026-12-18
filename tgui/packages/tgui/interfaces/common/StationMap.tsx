@@ -66,7 +66,7 @@ export const StationMap = (props: StationMapProps) => {
   const [dragStart, setDragStart] = useState({ x: 0, y: 0 });
   const [panStart, setPanStart] = useState({ x: 0, y: 0 });
   const [shownMap, setShownMap] = useState(
-    possibleMaps[possibleMaps.length - 1],
+    possibleMaps[targetZ ?? possibleMaps.length - 1],
   );
   const viewportRef = useRef<HTMLDivElement>(null);
   const mapRef = useRef<HTMLDivElement>(null);

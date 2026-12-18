@@ -31,6 +31,7 @@ type Data = {
   mapRef: string;
   network: string[];
   mapData?: MultizMapData;
+  default_z?: number;
 };
 
 type Camera = {
@@ -108,7 +109,7 @@ export const CameraConsole = () => {
 export const CameraContent = () => {
   const { act, data } = useBackend<Data>();
   const [searchText, setSearchText] = useState('');
-  const { mapData, cameras, activeCamera, mobileCameras } = data;
+  const { mapData, cameras, activeCamera, mobileCameras, default_z } = data;
   return (
     <Stack fill>
       <Stack.Item grow width={mapData ? '33%' : undefined}>
@@ -124,7 +125,7 @@ export const CameraContent = () => {
               activeCamera?.position?.y,
               mapData[activeCamera?.position?.z ?? 0],
             )}
-            targetZ={activeCamera?.position?.z ?? undefined}
+            targetZ={activeCamera?.position?.z ?? default_z}
             buttonsInStack
             preStackChildren={
               <NoticeBox>Click any dot to view that camera.</NoticeBox>

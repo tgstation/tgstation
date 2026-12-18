@@ -242,7 +242,7 @@
 #define COMSIG_TOOL_START_USE "tool_start_use"
 /// From /obj/item/multitool/remove_buffer(): (buffer)
 #define COMSIG_MULTITOOL_REMOVE_BUFFER "multitool_remove_buffer"
-///from [/obj/effect/mine/proc/triggermine]:
+///from [/obj/item/mine/proc/triggermine]:
 #define COMSIG_MINE_TRIGGERED "minegoboom"
 ///from [/obj/structure/closet/supplypod/proc/handleReturnAfterDeparting]:
 #define COMSIG_SUPPLYPOD_RETURNING "supplypodgohome"
