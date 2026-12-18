@@ -161,3 +161,16 @@
       parts was >8
   exdal:
   - bugfix: fixed hellfire crate discarding all cargo orders
+2026-12-18:
+  DeliciousPlushie:
+  - qol: Some forms of jaunt - such as voidwalker's or blood crawl - now ignore obstacles
+      when traveling vertically across z-levels. Wizards and heretics are unaffected.
+  - balance: Nightmares also ignore obstacles when jaunting vertically - but traveling
+      vertically into a bright room ejects you from jaunt.
+  - image: Nightmares now have a visual effect when changing z-levels in jaunt.
+  Melbert:
+  - map: Nebula lower engineering was pushed out a bit, adding a 4th SMES unit to
+      help stabilize the early round power situation a bit. Maint neraby was adjusted
+      to compensate.
+  trexter5555:
+  - bugfix: moved the destructive analyzer on nebula so it doesn't break the light
