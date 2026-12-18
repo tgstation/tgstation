@@ -48,6 +48,11 @@
 		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/lizard,
 	)
 
+/datum/species/lizard/on_species_gain(mob/living/carbon/human/human_who_gained_species, datum/species/old_species, pref_load, regenerate_icons, replace_missing)
+	if(human_who_gained_species.dna.features[DRACONIC_DIALECT] == DIALECT_IMPERIAL)
+		species_language_holder = /datum/language_holder/lizard/imperial
+	return ..()
+
 /datum/species/lizard/randomize_features()
 	var/list/features = ..()
 	features[FEATURE_LIZARD_MARKINGS] = pick(SSaccessories.feature_list[FEATURE_LIZARD_MARKINGS])

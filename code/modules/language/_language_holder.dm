@@ -59,9 +59,6 @@ Key procs
 	VAR_PROTECTED/list/mutual_understanding
 	/// Cached form of the mutual language list which only contains the best understanding available to each language
 	VAR_FINAL/list/best_mutual_languages
-	/// Used by the foreigner quirk to indicate a language other than GalUncom that is considered foreign to this holder.
-	/// Only applicable to species subtypes.
-	var/foreign_language
 
 /// Initializes, and copies in the languages from the current atom if available.
 /datum/language_holder/New(atom/new_owner)
@@ -411,7 +408,16 @@ GLOBAL_LIST_INIT(prototype_language_holders, init_language_holder_prototypes())
 		/datum/language/common = list(LANGUAGE_ATOM),
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 	)
-	foreign_language = /datum/language/draconic/imperial
+
+/datum/language_holder/lizard/imperial
+	understood_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
+		/datum/language/draconic/imperial = list(LANGUAGE_ATOM),
+	)
+	spoken_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
+		/datum/language/draconic/imperial = list(LANGUAGE_ATOM),
+	)
 
 /datum/language_holder/lizard/ash
 	selected_language = /datum/language/draconic

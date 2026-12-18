@@ -50,7 +50,7 @@
 /datum/language/draconic/imperial
 	name = "High Draconic"
 	desc = "The common language of Lizardfolk, composed of sibilant hisses and rattles. \
-		Also known as 'The Emperor's Draconic', this particular dialect is spoken by Lizardfolk native to Tizira."
+		Also known as 'The Emperor's Draconic' or 'Imperial Draconic', this particular dialect is spoken by Lizardfolk native to Tizira."
 	key = "l"
 	syllables = list(
 		"ta", "te", "ti", "to", "tu", "ez", "la", "ro", "fe", "ss", "es", "me", "da",
