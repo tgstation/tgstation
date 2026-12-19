@@ -458,8 +458,9 @@ GLOBAL_PROTECT(href_token)
 	// workaround for stupid profiler bug where u need to reconnect once after readminning, it forces the server to re-send the flags to the client that tell it "you can use the profiler btw"
 	// ifdef'd because this is an undocumented var but it actually compiles in DM lmao
 #if !defined(SPACEMAN_DMM) && !defined(OPENDREAM)
-	owner.show_banner = !owner.show_banner
-	owner.show_banner = !owner.show_banner
+	if(owner)
+		owner.show_banner = !owner.show_banner
+		owner.show_banner = !owner.show_banner
 #endif
 
 /datum/admins/vv_edit_var(var_name, var_value)
