@@ -435,6 +435,8 @@
 					var/obj/item/ai_module/module = ai_modules[i]
 					if(module?.can_remove_by_hand && ai_modules[module] == MODULE_UNSECURED)
 						to_transfer[i] = module
+						module.pre_user_uninstall_from_rack(user, src)
+						module.log_uninstall(user, src)
 						module.moveToNullspace()
 					else
 						to_transfer[i] = null
