@@ -316,11 +316,12 @@
 	var/list/data = list()
 	data["modules"] = list()
 	for(var/obj/item/ai_module/module as anything in law_modules)
-		data["modules"] += list(
+		data["modules"] += list(list(
 			"name" = module?.name || "Empty slot",
+			"empty" = isnull(module),
 			"law" = astype(module, /obj/item/ai_module/law)?.law || "",
 			"is_law" = istype(module, /obj/item/ai_module/law),
-		)
+		))
 	data["holding_module"] = user.is_holding_item_of_type(/obj/item/ai_module) || user.is_tk_focused_item_of_type(/obj/item/ai_module)
 	return data
 

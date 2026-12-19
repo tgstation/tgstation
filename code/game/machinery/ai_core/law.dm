@@ -319,7 +319,8 @@
 	var/list/data = list()
 
 	var/obj/item/holding = user.get_active_held_item()
-	data["holding_module"] = istype(holding, /obj/item/ai_module) || istype(holding, /obj/item/ai_lawset)
+	data["holding_module"] = istype(holding, /obj/item/ai_module)
+	data["holding_lawset"] = istype(holding, /obj/item/ai_lawset)
 	data["holding_screwdriver"] = holding?.tool_behaviour == TOOL_SCREWDRIVER
 	data["holding_welder"] = holding?.tool_behaviour == TOOL_WELDER
 	data["holding_multitool"] = holding?.tool_behaviour == TOOL_MULTITOOL
@@ -370,24 +371,37 @@
 				return add_ai_module(module, index)
 
 			if(istype(held, /obj/item/ai_lawset))
+				var/obj/item/ai_lawset/lawset = held
+				if(!(locate(/obj/item/ai_module) in lawset.law_modules))
+					balloon_alert(user, "no AI modules loaded!")
+					return TRUE
+
 				var/success_tracker = FALSE
 				var/drop_tracker = FALSE
 				var/start_index = index
-				var/obj/item/ai_lawset/lawset = held
-				for(var/obj/item/ai_module/module in lawset.law_modules)
-					if(!module.can_install_to_rack(user, src))
+				var/lawset_module = 1
+				// insert in as many free slots as possible
+				while(lawset_module <= length(lawset.law_modules) && index <= length(ai_modules))
+					var/obj/item/ai_module/module = lawset.law_modules[lawset_module]
+					if(isnull(module) || !module.can_install_to_rack(user, src))
+						lawset_module += 1
 						continue
-					if(index > length(ai_modules))
+					if(!ai_modules[index])
+						success_tracker = TRUE
+						module.forceMove(src)
+						module.pre_user_install_to_rack(user, src)
+						module.log_install(user, src)
+						add_ai_module(module, index)
+						lawset_module += 1
+					index += 1
+
+				// drop leftovers
+				while(lawset_module <= length(lawset.law_modules))
+					var/obj/item/ai_module/module = lawset.law_modules[lawset_module]
+					if(!isnull(module))
 						module.forceMove(drop_location())
 						drop_tracker = TRUE
-						continue
-
-					success_tracker = TRUE
-					module.forceMove(src)
-					module.pre_user_install_to_rack(user, src)
-					module.log_install(user, src)
-					add_ai_module(module, index)
-					index += 1
+					lawset_module += 1
 
 				if(success_tracker)
 					if(drop_tracker)
@@ -410,6 +424,40 @@
 
 		if("remove_module")
 			var/index = clamp(text2num(params["slot"]), 1, length(ai_modules))
+			var/obj/item/ai_lawset/held_lawset = user.get_active_held_item()
+			if(istype(held_lawset))
+				// grabs as many ai modules in the rack from index to length(held_lawset.law_modules)
+				// stores them in nullspace temporarily
+				// puts ai modules in the lawset into the rack, if possible
+				// transfers the nullspaced modules to the lawset
+				var/alist/to_transfer = alist()
+				for(var/i in index to min(length(held_lawset.law_modules) + index - 1, length(ai_modules)))
+					var/obj/item/ai_module/module = ai_modules[i]
+					if(module?.can_remove_by_hand && ai_modules[module] == MODULE_UNSECURED)
+						to_transfer[i] = module
+						module.moveToNullspace()
+					else
+						to_transfer[i] = null
+
+				var/corresponding_index = 1
+				var/replaced_slots = FALSE
+				for(var/transfer_slot, transfer_module in to_transfer)
+					var/obj/item/ai_module/installing = held_lawset.law_modules[corresponding_index]
+					if(!isnull(installing))
+						installing.forceMove(src)
+						installing.pre_user_install_to_rack(user, src)
+						installing.log_install(user, src)
+						add_ai_module(installing, transfer_slot)
+						replaced_slots = TRUE
+
+					held_lawset.law_modules[corresponding_index] = transfer_module
+					astype(transfer_module, /obj/item)?.forceMove(held_lawset)
+					corresponding_index += 1
+
+				balloon_alert_to_viewers("[replaced_slots ? "replaced" : "removed"] slots [index] to [index + corresponding_index - 2]")
+				playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
+				return TRUE
+
 			var/obj/item/ai_module/module = ai_modules[index]
 			if(isnull(module) || ai_modules[module] || !module.can_remove_by_hand)
 				// These have feedback in the UI, the checks are only for sanity

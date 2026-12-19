@@ -43,6 +43,8 @@ type Data = {
   slots: SlotData[];
   // If the ui viewer is holding a module
   holding_module: BooleanLike;
+  // If the ui viewer is holding a lawset
+  holding_lawset: BooleanLike;
   // If the ui viewer is holding a screwdriver
   holding_screwdriver: BooleanLike;
   // If the ui viewer is holding a welder
@@ -311,7 +313,10 @@ function ShowSlot(data: Data, slot: SlotData) {
 function DisableSlot(data: Data, slot: SlotData) {
   return (
     slot.security !== SlotSecurity.NONE ||
-    (data.holding_module ? !slot.empty : slot.empty || !slot.can_remove_by_hand)
+    (!data.holding_lawset &&
+      (data.holding_module
+        ? !slot.empty
+        : slot.empty || !slot.can_remove_by_hand))
   );
 }
 
@@ -393,7 +398,7 @@ const LawSlot = (props: { slot: SlotData; index: number }) => {
               style={{ textTransform: 'capitalize' }}
               onClick={() =>
                 act(
-                  data.holding_module && slot.empty
+                  (data.holding_module || data.holding_lawset) && slot.empty
                     ? 'insert_module'
                     : 'remove_module',
                   { slot: index + 1 },

@@ -5,6 +5,7 @@ import { Window } from '../layouts';
 
 type LawModule = {
   name: string;
+  empty: BooleanLike;
   law: string;
   is_law: BooleanLike;
 };
@@ -16,7 +17,7 @@ type Data = {
 
 const LawTooltip = (slot: LawModule) => {
   return (
-    <Stack>
+    <Stack vertical>
       <Stack.Item align="center">
         <Box color="green">Programmed law:</Box>
       </Stack.Item>
@@ -38,23 +39,35 @@ export const LawHolder = () => {
   const { modules, holding_module } = data;
 
   return (
-    <Window width={400} height={modules.length * 50}>
+    <Window width={400} height={modules.length * 40}>
       <Window.Content>
         <Section fill>
           <Stack vertical fill>
             {modules.map((slot, index) => (
               <Stack.Item key={index} grow>
-                <Button
-                  fluid
-                  tooltip={slot.is_law ? <LawTooltip {...slot} /> : undefined}
-                  onClick={() =>
-                    act(holding_module ? 'insert_module' : 'remove_module', {
-                      index: index + 1,
-                    })
-                  }
-                >
-                  {slot.name}
-                </Button>
+                <Stack fill>
+                  <Stack.Item>{index + 1}.</Stack.Item>
+                  <Stack.Item grow>
+                    <Button
+                      fluid
+                      align="center"
+                      disabled={slot.empty && !holding_module}
+                      tooltip={
+                        slot.is_law ? <LawTooltip {...slot} /> : undefined
+                      }
+                      onClick={() =>
+                        act(
+                          holding_module ? 'insert_module' : 'remove_module',
+                          {
+                            index: index + 1,
+                          },
+                        )
+                      }
+                    >
+                      {slot.name}
+                    </Button>
+                  </Stack.Item>
+                </Stack>
               </Stack.Item>
             ))}
           </Stack>
