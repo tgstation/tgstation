@@ -3,6 +3,7 @@
 #define CAN_HEAR_RECORD_MODE (1<<2)
 #define CAN_HEAR_HOLOCALL_USER (1<<3)
 #define CAN_HEAR_ALL_FLAGS (CAN_HEAR_MASTERS|CAN_HEAR_ACTIVE_HOLOCALLS|CAN_HEAR_RECORD_MODE|CAN_HEAR_HOLOCALL_USER)
+#define TURRET_TRANSFORMATION_ANIM_TIME 11
 
 /* Holograms!
  * Contains:
@@ -927,6 +928,15 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	if(disk?.record)
 		QDEL_NULL(disk.record)
 
+/obj/machinery/holopad/proc/turret_transformation()
+	flick("holopad_turret_intro",src)
+	playsound(src, 'sound/items/weapons/ring.ogg', 100)
+	addtimer(CALLBACK(src, PROC_REF(turret_resolve)), TURRET_TRANSFORMATION_ANIM_TIME)
+
+/obj/machinery/holopad/proc/turret_resolve()
+	new /obj/machinery/porta_turret/holopad(loc)
+	qdel(src)
+
 /obj/effect/overlay/holo_pad_hologram
 	// Adds KEEP_TOGETHER to ensure we render overlays right
 	appearance_flags = TILE_BOUND|PIXEL_SCALE|LONG_GLIDE|KEEP_TOGETHER
@@ -982,6 +992,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	. = ..()
 	QDEL_NULL(glow)
 
+#undef TURRET_TRANSFORMATION_ANIM_TIME
 #undef CAN_HEAR_ACTIVE_HOLOCALLS
 #undef CAN_HEAR_ALL_FLAGS
 #undef CAN_HEAR_HOLOCALL_USER

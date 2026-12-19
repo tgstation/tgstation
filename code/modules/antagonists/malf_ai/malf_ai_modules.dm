@@ -1368,6 +1368,48 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 
 	return TRUE
 
+/// Weaponize holopad: Allows the AI to turn holopads into turrets.
+/datum/ai_module/malf/destructive/weaponize_holopad
+	name = "Weaponize Holopad"
+	description = "Pour electricity into a holopad, activating an inscrutable subroutine which transforms the unit into a lethal turret. \
+	Eight uses per purchase. <b>Units created by this ability are not eligible for the AI turret upgrade</b>"
+	cost = 24
+	power_type = /datum/action/innate/ai/ranged/weaponize_holopad
+	unlock_text = span_notice("You locate instructions on how to reformat holopad photon emitters on a S.E.L.F. bulletin board system.")
+	unlock_sound = 'sound/items/weapons/ring.ogg'
+/datum/action/innate/ai/ranged/weaponize_holopad
+	name = "Weaponize Holopad"
+	desc = "Instantly transforms a holopad into a lethal turret."
+	button_icon_state = "holopad_turret"
+	uses = 8
+	ranged_mousepointer = 'icons/effects/mouse_pointers/override_machine_target.dmi'
+	enable_text = span_notice("You begin modulating the powernet. Click on a holopad to transform it, or use the ability again to cancel.")
+	disable_text = span_notice("You stop modulating the powernet.")
+
+/datum/action/innate/ai/ranged/weaponize_holopad/New()
+	..()
+	desc = "[desc] It has [uses] use\s remaining."
+
+/datum/action/innate/ai/ranged/weaponize_holopad/do_ability(mob/living/clicker, atom/clicked_on)
+
+	if (!isAI(clicker))
+		return FALSE
+	var/mob/living/silicon/ai/ai_clicker = clicker
+
+	if(ai_clicker.incapacitated)
+		unset_ranged_ability(clicker)
+		return FALSE
+
+	if(!istype(clicked_on,/obj/machinery/holopad))
+		clicked_on.balloon_alert(ai_clicker, "not a holopad!")
+		return FALSE
+
+	var/obj/machinery/holopad/clicked_pad = clicked_on
+	clicked_pad.turret_transformation()
+
+	return TRUE
+
+
 #undef DEFAULT_DOOMSDAY_TIMER
 #undef DOOMSDAY_ANNOUNCE_INTERVAL
 
