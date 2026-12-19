@@ -630,7 +630,6 @@ GLOBAL_LIST_INIT(unrecommended_builds, list(
 
 	log_access("Logout: [key_name(src)]")
 	GLOB.ahelp_tickets.ClientLogout(src)
-	GLOB.interviews.client_logout(src)
 	GLOB.requests.client_logout(src)
 	SSserver_maint.UpdateHubStatus()
 	if(credits)
@@ -643,6 +642,9 @@ GLOBAL_LIST_INIT(unrecommended_builds, list(
 	QDEL_LIST_ASSOC_VAL(char_render_holders)
 
 	SSambience.remove_ambience_client(src)
+	if(SSserver_maint.currentrun)
+		SSserver_maint.currentrun -= src
+	SSstatpanels.currentrun -= src
 	SSmouse_entered.hovers -= src
 	SSping.currentrun -= src
 	SSsound_tokens.clients_needing_update -= src
@@ -654,6 +656,9 @@ GLOBAL_LIST_INIT(unrecommended_builds, list(
 	QDEL_LIST(parallax_instances)
 	eye_parallax = null
 	seen_messages = null
+	clear_tgui_references()
+	if(prefs?.parent == src)
+		prefs.parent = null
 	Master.UpdateTickRate()
 	..() //Even though we're going to be hard deleted there are still some things that want to know the destroy is happening
 	return QDEL_HINT_HARDDEL_NOW
