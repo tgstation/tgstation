@@ -881,6 +881,8 @@
 
 /// Checks if the lungs are breathing.
 /obj/item/organ/lungs/proc/is_breathing()
+	if(isnull(owner))
+		return FALSE
 	if(owner.stat == DEAD)
 		return FALSE
 	if(HAS_TRAIT(owner, TRAIT_FAKEDEATH) || HAS_TRAIT_NOT_FROM(owner, TRAIT_NOBREATH, BLOOD_WORM_HOST_TRAIT))
