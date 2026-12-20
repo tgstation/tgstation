@@ -201,29 +201,32 @@ def perform(args: argparse.Namespace) -> int:
             index[fingerprint] = f"build/navmaps/{filename}"
             staged[OUTPUT_DIR / filename] = canonical_json(cache)
             print(f"Generated {name}: {len(cache['layers'])} station layer(s)")
+        mismatches = []
         if args.changed_since:
-            index = {}
             for name, config_path in all_configs:
                 output_path = OUTPUT_DIR / f"{name}.navmap.json"
-                contents = staged.get(output_path)
-                if contents is None:
-                    try:
-                        contents = output_path.read_bytes()
-                    except FileNotFoundError:
-                        continue
+                if output_path in staged:
+                    continue
+                try:
+                    contents = output_path.read_bytes()
+                except FileNotFoundError:
+                    continue
+                relative_path = output_path.relative_to(ROOT).as_posix()
                 try:
                     cache = json.loads(contents)
-                except json.JSONDecodeError as error:
-                    raise RuntimeError(f"Couldn't read {output_path.name}: {error}") from error
-                cache = validate_generated_cache(cache, expected_rules_version, config_path)
-                fingerprint = cache["map_fingerprint"]
-                if fingerprint in index:
-                    raise RuntimeError(f"{name} has a duplicate map ID")
-                index[fingerprint] = output_path.relative_to(ROOT).as_posix()
+                    cache = validate_generated_cache(cache, expected_rules_version, config_path)
+                    fingerprint = cache["map_fingerprint"]
+                    if fingerprint in index:
+                        raise RuntimeError(f"{name} has a duplicate map ID")
+                except (UnicodeDecodeError, json.JSONDecodeError, RuntimeError) as error:
+                    if not args.allow_stale:
+                        raise RuntimeError(f"Couldn't use {relative_path}: {error}") from error
+                    mismatches.append(relative_path)
+                    continue
+                index[fingerprint] = relative_path
         staged[OUTPUT_DIR / INDEX_NAME] = canonical_json(index)
 
         if args.check:
-            mismatches = []
             if not args.map:
                 expected_names = {f"{name}.navmap.json" for name, _ in all_configs}
                 present_names = {path.name for path in OUTPUT_DIR.glob("*.navmap.json")}
@@ -246,7 +249,11 @@ def perform(args: argparse.Namespace) -> int:
                 mismatch_dir.mkdir(parents=True, exist_ok=True)
                 for output_path, expected in staged.items():
                     (mismatch_dir / output_path.name).write_bytes(expected)
-                raise RuntimeError("These navmaps need rebuilding: " + ", ".join(mismatches))
+                message = "These navmaps need rebuilding: " + ", ".join(mismatches)
+                if not args.allow_stale:
+                    raise RuntimeError(message)
+                print(f"Warning: {message}", file=sys.stderr)
+                return 0
             print("Generated navmaps are up to date")
             return 0
 
@@ -272,7 +279,10 @@ def main() -> int:
     selection.add_argument("--changed-since", help="check only station maps affected by changes since a Git revision")
     parser.add_argument("--list-maps", action="store_true", help="list selected map names as JSON without baking")
     parser.add_argument("--check", action="store_true", help="verify tracked outputs without writing them")
+    parser.add_argument("--allow-stale", action="store_true", help="warn about stale tracked outputs in check mode")
     args = parser.parse_args()
+    if args.allow_stale and (not args.check or args.list_maps):
+        parser.error("--allow-stale requires --check without --list-maps")
     if args.changed_since and not (args.check or args.list_maps):
         parser.error("--changed-since requires --check or --list-maps")
     try:

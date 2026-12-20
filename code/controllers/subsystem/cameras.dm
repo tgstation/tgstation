@@ -24,11 +24,16 @@ SUBSYSTEM_DEF(cameras)
 	var/disable_camera_updates = FALSE
 	/// Tracks current subsystem run
 	var/list/current_run = list()
+	/// Non-public networks, usually mapped in, not made by players
+	var/list/restricted_networks = list()
 
 /datum/controller/subsystem/cameras/Initialize()
 	update_offsets(SSmapping.max_plane_offset)
 	RegisterSignal(SSmapping, COMSIG_PLANE_OFFSET_INCREASE, PROC_REF(on_offset_growth))
 	return SS_INIT_SUCCESS
+
+/datum/controller/subsystem/cameras/proc/restrict_networks(list/networks)
+	restricted_networks |= (networks - GLOB.public_camera_networks)
 
 /datum/controller/subsystem/cameras/fire(resumed = FALSE)
 	if(!resumed)

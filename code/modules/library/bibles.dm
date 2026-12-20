@@ -75,6 +75,7 @@ GLOBAL_LIST_INIT(bibleitemstates, list(
 	righthand_file = 'icons/mob/inhands/items/books_righthand.dmi'
 	force_string = "holy"
 	unique = TRUE
+	w_class = WEIGHT_CLASS_SMALL  //can only hold small items, so it's small
 	carved_storage_type = /datum/storage/carved_book/bible
 
 	/// Deity this bible is related to
