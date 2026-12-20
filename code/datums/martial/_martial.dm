@@ -292,8 +292,6 @@
 	var/obj/item/bodypart/arm/active_hand = martial_artist.get_active_hand()
 	// The bodypart we will be actively using in our unarmed attack.
 	var/obj/item/bodypart/active_bodypart
-	// Ceruleans don't HAVE legs, so that can mean they can't do a significant amount of our martial arts. So we will allow them to use their fishy tail for kicks.
-	var/obj/item/organ/tail/fish/cerulean/cool_tail = martial_artist.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL)
 
 	// Damage vars, our limbs will change these!
 	// Upper damage, augmented by the presence of the strength trait.
@@ -312,8 +310,8 @@
 		if(MARTIAL_ART_MOVE_REQUIRES_HEAD)
 			active_bodypart = martial_artist.get_bodypart(BODY_ZONE_HEAD)
 
-	// Our cerulean fallback just uses default stats for kicks.
-	if(istype(cool_tail, /obj/item/organ/tail/fish/cerulean) && martial_art_requirement == MARTIAL_ART_MOVE_REQUIRES_LEG && !active_bodypart)
+	// If we have some other fallback option for our unarmed attack, check that to instead use default values as a fallback
+	if(SEND_SIGNAL(martial_artist, COMSIG_LIVING_MARTIAL_ARTS_DAMAGE, active_bodypart) & USE_DEFAULT_DAMAGE)
 		upper_unarmed_damage = LIMB_DEFAULT_UNARMED_DAMAGE_UPPER_KICK
 		lower_unarmed_damage = LIMB_DEFAULT_UNARMED_DAMAGE_LOWER_KICK
 		pummel_bonus = LIMB_DEFAULT_UNARMED_PUMMELING_MULTIPLIER_NO_INCREASE
@@ -324,7 +322,7 @@
 		pummel_bonus = active_bodypart.unarmed_pummeling_bonus
 
 	else //Absolutely nothing? Return null.
-		return null
+		return 0
 
 	// We then determine some modifiers to our damage.
 

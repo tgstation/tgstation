@@ -168,6 +168,9 @@
 #define COMSIG_LIVING_EARLY_UNARMED_ATTACK "human_pre_attack_hand"
 /// from mob/living/*/UnarmedAttack(): (mob/living/source, atom/target, proximity, modifiers)
 #define COMSIG_LIVING_UNARMED_ATTACK "living_unarmed_attack"
+/// from datum/martial_art/*/determine_limb_damage(): (mob/living/martial_artist, mob/living/target, martial_art_requirement)
+#define COMSIG_LIVING_MARTIAL_ARTS_DAMAGE "martial_arts_damage"
+	#define USE_DEFAULT_DAMAGE "use_default_damage"
 ///From base of mob/living/MobBump(): (mob/bumped, mob/living/bumper)
 #define COMSIG_LIVING_PRE_MOB_BUMP "movable_pre_bump"
 	#define COMPONENT_LIVING_BLOCK_PRE_MOB_BUMP (1<<0)
