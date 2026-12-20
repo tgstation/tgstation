@@ -148,6 +148,7 @@
 /obj/item/clothing/head/hooded/winterhood/centcom
 	icon_state = "hood_centcom"
 	armor_type = /datum/armor/winterhood_centcom
+	hair_mask = /datum/hair_mask/winterhood_alt
 
 // Captain
 /datum/armor/winterhood_centcom
@@ -185,6 +186,7 @@
 /obj/item/clothing/head/hooded/winterhood/captain
 	icon_state = "hood_captain"
 	armor_type = /datum/armor/winterhood_captain
+	hair_mask = /datum/hair_mask/winterhood_alt
 
 // Head of Personnel
 /datum/armor/winterhood_captain
@@ -283,6 +285,7 @@
 	desc = "A red, armour-padded winter hood. Definitely not bulletproof, especially not the part where your face goes."
 	icon_state = "hood_security"
 	armor_type = /datum/armor/winterhood_security
+	hair_mask = /datum/hair_mask/winterhood_alt
 
 // Medical Doctor
 /datum/armor/winterhood_security
