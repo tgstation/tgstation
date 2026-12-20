@@ -1079,14 +1079,11 @@ DEFINE_BITFIELD(turret_flags, list(
 	desc = "Though micro-nanite reconstruction or firmware virus injection could be plausible explanations for the changes in form and function, \
 	the puzzling case is that any holopad will readily develop lethal turret capability if enough excess current is pumped into it."
 	max_integrity = 140 // effectively 70 hp
-	uses_stored = FALSE
-	controllock = FALSE
-	lethal_projectile = /obj/projectile/beam/laser
-	mode = TURRET_LETHAL
-	faction = list(FACTION_NEUTRAL,FACTION_SILICON,FACTION_TURRET)
 	armor_type = /datum/armor/machinery_porta_turret/holopad
 	cover_base_icon_state = "holo"
 	turret_flags = TURRET_FLAG_SHOOT_CRIMINALS | TURRET_FLAG_SHOOT_ANOMALOUS | TURRET_FLAG_SHOOT_HEADS
+	mode = TURRET_LETHAL
+	req_access = list(ACCESS_INACCESSIBLE) //Stops crew from unlocking without blocking the AI
 
 //holopad turrets are more susceptible to percussive damage since they can be protected behind windows and bolted doors
 /datum/armor/machinery_porta_turret/holopad
