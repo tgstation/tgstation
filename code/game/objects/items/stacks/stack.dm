@@ -196,9 +196,7 @@
 	if(available_amount <= 0)
 		return FALSE
 
-	//Now transfer the grind results scaled by available_amount
-	for(var/reagent in grind_reagents)
-		grind_reagents[reagent] *= available_amount
+	//Now transfer the grind results.
 	target_holder.add_reagent_list(grind_reagents)
 
 	/**
