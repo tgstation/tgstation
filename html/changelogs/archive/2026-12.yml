@@ -174,3 +174,6 @@
       to compensate.
   trexter5555:
   - bugfix: moved the destructive analyzer on nebula so it doesn't break the light
+2026-12-20:
+  Thunder12345:
+  - rscadd: Added a respawn button to the ghost UI
