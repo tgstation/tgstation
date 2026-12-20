@@ -14,7 +14,7 @@
 
 /datum/martial_art/psychotic_brawling/proc/psycho_attack(mob/living/attacker, mob/living/defender, grab_attack)
 	var/atk_verb
-	var/attack_Damage
+	var/attack_damage
 	switch(rand(1,8))
 		if(1)
 			if(iscarbon(defender) && iscarbon(attacker))
