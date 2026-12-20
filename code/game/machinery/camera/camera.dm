@@ -119,6 +119,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera/xray, 0)
 		network -= network_name
 		network += LOWER_TEXT(network_name)
 
+	SScameras.restrict_networks(network)
 	SScameras.cameras += src
 
 	myarea = get_room_area()
@@ -160,6 +161,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera/xray, 0)
 	for(var/i in network)
 		network -= i
 		network += "[port.shuttle_id]_[i]"
+	SScameras.restrict_networks(network)
 
 /obj/machinery/camera/Exited(atom/movable/gone, direction)
 	. = ..()
