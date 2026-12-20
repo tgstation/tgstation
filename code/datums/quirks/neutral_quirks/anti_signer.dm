@@ -7,7 +7,6 @@
 
 /datum/quirk/anti_signer/add(client/client_source)
 	quirk_holder.add_blocked_language(valid_typesof(/datum/language/sign_language), ALL, LANGUAGE_QUIRK)
-	quirk_holder.get_language_holder().selected_language = /datum/language/sign_language/common
 
 /datum/quirk/anti_signer/remove()
 	quirk_holder.remove_blocked_language(valid_typesof(/datum/language/sign_language), ALL, LANGUAGE_QUIRK)
