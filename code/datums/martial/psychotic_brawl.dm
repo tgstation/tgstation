@@ -14,7 +14,7 @@
 
 /datum/martial_art/psychotic_brawling/proc/psycho_attack(mob/living/attacker, mob/living/defender, grab_attack)
 	var/atk_verb
-	var/attack_damage
+	var/F
 	switch(rand(1,8))
 		if(1)
 			if(iscarbon(defender) && iscarbon(attacker))
@@ -60,13 +60,13 @@
 
 		if(4)
 			atk_verb = "headbutt"
-			defender_damage = determine_limb_damage(attacker, defender, MARTIAL_ART_MOVE_REQUIRES_HEAD)
+			attack_damage = determine_limb_damage(attacker, defender, MARTIAL_ART_MOVE_REQUIRES_HEAD)
 
 			if(!attack_damage)
 				attacker.balloon_alert(attacker, "no head!")
 				return MARTIAL_ATTACK_FAIL
 
-			if(defender.check_block(attacker, defender_damage, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
+			if(defender.check_block(attacker, attack_damage, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
 				return MARTIAL_ATTACK_FAIL
 
 			atk_verb = "headbutt"
