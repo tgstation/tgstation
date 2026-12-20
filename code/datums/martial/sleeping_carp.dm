@@ -191,9 +191,7 @@
 		grab_log_description = "grabbed and nerve pinched"
 		defender.Unconscious(10 SECONDS)
 
-	var/attack_damage = determine_limb_damage(attacker, defender)
-	if(!attack_damage) //False safe, since determine_limb_damage() can return a null value.
-		attack_damage = 10
+	var/attack_damage = determine_limb_damage(attacker, defender) || 10
 	defender.apply_damage(attack_damage*2, STAMINA)
 	log_combat(attacker, defender, "[grab_log_description] (Sleeping Carp)")
 	return MARTIAL_ATTACK_INVALID // normal grab
@@ -243,9 +241,7 @@
 	attacker.do_attack_animation(defender, ATTACK_EFFECT_PUNCH)
 	playsound(defender, 'sound/items/weapons/punch1.ogg', 25, TRUE, -1)
 
-	var/attack_damage = determine_limb_damage(attacker, defender)
-	if(!attack_damage) //False safe, since determine_limb_damage() can return a null value.
-		attack_damage = 10
+	var/attack_damage = determine_limb_damage(attacker, defender) || 10
 	defender.apply_damage(attack_damage*2, STAMINA)
 	log_combat(attacker, defender, "disarmed (Sleeping Carp)")
 	return MARTIAL_ATTACK_INVALID // normal disarm

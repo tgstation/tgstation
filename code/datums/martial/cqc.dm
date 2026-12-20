@@ -381,9 +381,7 @@
 		playsound(defender, 'sound/items/weapons/cqchit1.ogg', 50, TRUE, -1)
 		defender.set_jitter_if_lower(4 SECONDS)
 
-		var/attack_damage = determine_limb_damage(attacker, defender)
-		if(!attack_damage) //False safe, since determine_limb_damage() can return a null value.
-			attack_damage = 10
+		var/attack_damage = determine_limb_damage(attacker, defender) || 10
 		defender.apply_damage(attack_damage * 0.5, attacker.get_attack_type())
 		log_combat(attacker, defender, "disarmed (CQC)", addition = disarmed_item ? "(disarmed of [disarmed_item])" : null)
 		return MARTIAL_ATTACK_SUCCESS

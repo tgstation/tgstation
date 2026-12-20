@@ -137,11 +137,12 @@
 			sweeping_language = "tail"
 
 	var/attack_damage = determine_limb_damage(attacker, defender, MARTIAL_ART_MOVE_REQUIRES_LEG)
-	if(!attack_damage && tail_sweeping) //no legs, but we are tailsweeping instead? We'll make up some numbers.
-		attack_damage = 10
-	else if(!attack_damage && !tail_sweeping) //If we got nothing, don't worry about it
-		attacker.balloon_alert(attacker, "no leg or tail!")
-		return MARTIAL_ATTACK_FAIL
+	if(!attack_damage)
+		if(tail_sweeping) //no legs, but we are tailsweeping instead? We'll make up some numbers.
+			attack_damage = 10
+		else //If we got nothing, don't worry about it
+			attacker.balloon_alert(attacker, "no leg or tail!")
+			return MARTIAL_ATTACK_FAIL
 
 	defender.visible_message(
 		span_warning("[attacker] [sweeping_language] sweeps [defender]!"),
