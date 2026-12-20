@@ -403,19 +403,18 @@
 			check_for_boosts() //Handles the mineral boosting, as well as creating waste. Must have reagents in the machine.
 
 		//here we loop through the boulder's ores
-		var/list/rejected_mats
+		var/list/rejected_mats = list()
 		for(var/datum/material/possible_mat as anything in chosen_boulder.custom_materials)
 			var/quantity = chosen_boulder.custom_materials[possible_mat] * refining_efficiency
 			if(!can_process_material(possible_mat))
-				LAZYSET(rejected_mats, possible_mat, quantity)
+				rejected_mats[possible_mat], = quantity
 				continue
 			points_held += round(quantity * possible_mat.points_per_boulder_unit) // put point total here into machine
 			if(isnull(silo_materials.silo) || !silo_materials.mat_container.insert_amount_mat(quantity, possible_mat))
 				new possible_mat.sheet_type(drop_location(), floor(quantity / SHEET_MATERIAL_AMOUNT))
 
 		//puts back materials that couldn't be processed
-		if(LAZYLEN(rejected_mats))
-			chosen_boulder.set_custom_materials(rejected_mats, 1)
+		chosen_boulder.set_custom_materials(rejected_mats, 1)
 
 		//break the boulder down if we have processed all its materials
 		if(!length(chosen_boulder.custom_materials))
