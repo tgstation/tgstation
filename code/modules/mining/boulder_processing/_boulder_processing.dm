@@ -407,7 +407,7 @@
 		for(var/datum/material/possible_mat as anything in chosen_boulder.custom_materials)
 			var/quantity = chosen_boulder.custom_materials[possible_mat] * refining_efficiency
 			if(!can_process_material(possible_mat))
-				rejected_mats[possible_mat], = quantity
+				rejected_mats[possible_mat] = quantity
 				continue
 			points_held += round(quantity * possible_mat.points_per_boulder_unit) // put point total here into machine
 			if(isnull(silo_materials.silo) || !silo_materials.mat_container.insert_amount_mat(quantity, possible_mat))
