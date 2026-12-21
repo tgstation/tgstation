@@ -439,6 +439,10 @@
 			mod.selected_module.used_signal = COMSIG_MOB_MIDDLECLICKON
 		if(ALT_CLICK)
 			mod.selected_module.used_signal = COMSIG_MOB_ALTCLICKON
+		if(BUTTON4)
+			mod.selected_module.used_signal = COMSIG_MOB_BUTTON4ON
+		if(BUTTON5)
+			mod.selected_module.used_signal = COMSIG_MOB_BUTTON5ON
 	RegisterSignal(mod.wearer, mod.selected_module.used_signal, TYPE_PROC_REF(/obj/item/mod/module, on_special_click))
 
 /// Pins the module to the user's action buttons
