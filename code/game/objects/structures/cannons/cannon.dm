@@ -83,7 +83,7 @@
 			var/obj/item/stack/loading = tool
 			loaded_item = loading.split_stack(1)
 			balloon_alert(user, "loaded a [loading.singular_name]")
-		else if(user.transferItemToLoc(src))
+		else if(user.transferItemToLoc(tool, src))
 			loaded_item = tool
 			balloon_alert(user, "loaded a [tool]")
 		else
