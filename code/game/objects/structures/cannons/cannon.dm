@@ -148,7 +148,7 @@
 	var/fires_before_deconstruction = 5
 
 /obj/structure/cannon/trash/fire()
-	var/explode_chance = 10
+	var/explode_chance = istype(loaded_item, /obj/item/ammo_casing) ? 80 : 10
 	var/used_alt_fuel = reagents.has_reagent(/datum/reagent/fuel, charge_size)
 	if(used_alt_fuel)
 		explode_chance += BAD_FUEL_EXPLODE_PROBABILTY
