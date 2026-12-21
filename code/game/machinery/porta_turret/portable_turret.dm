@@ -192,7 +192,7 @@ DEFINE_BITFIELD(turret_flags, list(
 
 /obj/machinery/porta_turret/update_icon_state()
 	if(!anchored)
-		icon_state = "turretCover"
+		icon_state = "[base_icon_state]_turretCover"
 		return ..()
 	if(machine_stat & BROKEN)
 		icon_state = "[base_icon_state]_broken"
