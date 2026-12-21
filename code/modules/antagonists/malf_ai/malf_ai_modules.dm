@@ -1372,7 +1372,7 @@ GLOBAL_LIST_INIT(malf_modules, subtypesof(/datum/ai_module/malf))
 /datum/ai_module/malf/destructive/overclock_holopad
 	name = "Overclock Holopad"
 	description = "Pour electricity into a holopad, activating an inscrutable subroutine which transforms the unit into a lethal turret. \
-	Eight uses per purchase. <b>Units created by this ability are not eligible for the AI turret upgrade</b>"
+	Eight uses per purchase. <b>Units created by this ability are not eligible for the AI turret upgrade.</b>"
 	cost = 24
 	power_type = /datum/action/innate/ai/ranged/overclock_holopad
 	unlock_text = span_notice("You locate instructions on how to reformat holopad photon emitters on a S.E.L.F. bulletin board system.")
