@@ -179,7 +179,7 @@
 	. = ..()
 	icon_state = "falconet_patina"
 	reagents.add_reagent(/datum/reagent/gunpowder, charge_size)
-	loaded_cannonball = new(src)
+	loaded_item = new /obj/item/stack/cannonball(src, 1)
 
 #undef BAD_FUEL_DAMAGE_TAX
 #undef BAD_FUEL_EXPLODE_PROBABILTY
