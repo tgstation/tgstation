@@ -27,7 +27,7 @@ DEFINE_BITFIELD(turret_flags, list(
 /obj/machinery/porta_turret
 	name = "turret"
 	icon = 'icons/obj/weapons/turrets.dmi'
-	icon_state = "turretCover"
+	icon_state = "standard_turretCover"
 	layer = OBJ_LAYER
 	invisibility = INVISIBILITY_OBSERVER //the turret is invisible if it's inside its cover
 	density = TRUE
@@ -1078,6 +1078,7 @@ DEFINE_BITFIELD(turret_flags, list(
 	name = "overclocked holopad"
 	desc = "Though micro-nanite reconstruction or firmware virus injection could be plausible explanations for the changes in form and function, \
 	the puzzling case is that any holopad will readily develop lethal turret capability if enough excess current is pumped into it."
+	icon_state = "holo_turretCover"
 	max_integrity = 140 // effectively 70 hp
 	armor_type = /datum/armor/machinery_porta_turret/holopad
 	cover_base_icon_state = "holo"
