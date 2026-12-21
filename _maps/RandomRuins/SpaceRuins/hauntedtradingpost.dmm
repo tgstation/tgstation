@@ -1094,7 +1094,7 @@
 /turf/open/floor/carpet/orange,
 /area/ruin/space/has_grav/hauntedtradingpost/public/corridor)
 "je" = (
-/obj/effect/mine/shrapnel/sting,
+/obj/item/mine/shrapnel/sting,
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/hauntedtradingpost/aicore)
 "jk" = (
@@ -1849,7 +1849,7 @@
 /area/ruin/space/has_grav/hauntedtradingpost/employees)
 "qp" = (
 /obj/effect/decal/cleanable/blood/splatter,
-/obj/effect/mine/shrapnel/sting,
+/obj/item/mine/shrapnel/sting,
 /turf/open/floor/carpet/donk,
 /area/ruin/space/has_grav/hauntedtradingpost/employees/workstation)
 "qB" = (
@@ -2196,7 +2196,7 @@
 /turf/open/floor/catwalk_floor/iron_dark,
 /area/ruin/space/has_grav/hauntedtradingpost/employees/corridor)
 "sT" = (
-/obj/effect/mine/shrapnel/sting,
+/obj/item/mine/shrapnel/sting,
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/mineral/plastitanium,
 /area/ruin/space/has_grav/hauntedtradingpost/aicore)

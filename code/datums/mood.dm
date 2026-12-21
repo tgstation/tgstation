@@ -145,30 +145,32 @@
 		clear_mood_event(MOOD_CATEGORY_NUTRITION)
 		return FALSE
 
+	var/datum/mood_event/nutrition_event
 	if(HAS_TRAIT(mob_parent, TRAIT_GLUTTON))
-		add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/hungry) //you'll never get enough
-		return TRUE
+		nutrition_event = /datum/mood_event/hungry //you'll never get enough
+	else if(HAS_TRAIT(mob_parent, TRAIT_FAT) && !HAS_TRAIT(mob_parent, TRAIT_VORACIOUS))
+		nutrition_event = /datum/mood_event/fat
+	else
+		switch(mob_parent.nutrition)
+			if(NUTRITION_LEVEL_FULL to INFINITY)
+				nutrition_event = HAS_TRAIT(mob_parent, TRAIT_VORACIOUS) ? /datum/mood_event/wellfed : /datum/mood_event/too_wellfed
+			if(NUTRITION_LEVEL_WELL_FED to NUTRITION_LEVEL_FULL)
+				nutrition_event = /datum/mood_event/wellfed
+			if( NUTRITION_LEVEL_FED to NUTRITION_LEVEL_WELL_FED)
+				nutrition_event = /datum/mood_event/fed
+			if(NUTRITION_LEVEL_HUNGRY to NUTRITION_LEVEL_FED)
+				clear_mood_event(MOOD_CATEGORY_NUTRITION)
+				return TRUE
+			if(NUTRITION_LEVEL_VERY_HUNGRY to NUTRITION_LEVEL_HUNGRY)
+				nutrition_event = /datum/mood_event/hungry
+			if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_VERY_HUNGRY)
+				nutrition_event = /datum/mood_event/hungry_very
+			if(0 to NUTRITION_LEVEL_STARVING)
+				nutrition_event = /datum/mood_event/starving
 
-	if(HAS_TRAIT(mob_parent, TRAIT_FAT) && !HAS_TRAIT(mob_parent, TRAIT_VORACIOUS))
-		add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/fat)
-		return TRUE
-
-	switch(mob_parent.nutrition)
-		if(NUTRITION_LEVEL_FULL to INFINITY)
-			add_mood_event(MOOD_CATEGORY_NUTRITION, HAS_TRAIT(mob_parent, TRAIT_VORACIOUS) ? /datum/mood_event/wellfed : /datum/mood_event/too_wellfed)
-		if(NUTRITION_LEVEL_WELL_FED to NUTRITION_LEVEL_FULL)
-			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/wellfed)
-		if( NUTRITION_LEVEL_FED to NUTRITION_LEVEL_WELL_FED)
-			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/fed)
-		if(NUTRITION_LEVEL_HUNGRY to NUTRITION_LEVEL_FED)
-			clear_mood_event(MOOD_CATEGORY_NUTRITION)
-		if(NUTRITION_LEVEL_VERY_HUNGRY to NUTRITION_LEVEL_HUNGRY)
-			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/hungry)
-		if(NUTRITION_LEVEL_STARVING to NUTRITION_LEVEL_VERY_HUNGRY)
-			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/hungry_very)
-		if(0 to NUTRITION_LEVEL_STARVING)
-			add_mood_event(MOOD_CATEGORY_NUTRITION, /datum/mood_event/starving)
-
+	var/datum/mood_event/current_event = mood_events[MOOD_CATEGORY_NUTRITION]
+	if(current_event?.type != nutrition_event)
+		add_mood_event(MOOD_CATEGORY_NUTRITION, nutrition_event)
 	return TRUE
 
 /**
