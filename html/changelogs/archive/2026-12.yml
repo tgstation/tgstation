@@ -183,3 +183,6 @@
   - qol: Hovering over job icon shows job name
   - qol: '"Follow" button is hidden if map is hidden'
   - qol: Scroll bar is now positioned correctly
+  SyncIt21:
+  - bugfix: rejected materials inside boulders from boulder machines now have correct
+      values

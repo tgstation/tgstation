@@ -1,4 +1,0 @@
-author: "SyncIt21"
-delete-after: True
-changes:
-  - bugfix: "rejected materials inside boulders from boulder machines now have correct values"
