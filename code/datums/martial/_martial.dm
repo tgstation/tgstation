@@ -321,7 +321,7 @@
 		lower_unarmed_damage = active_bodypart.unarmed_damage_low
 		pummel_bonus = active_bodypart.unarmed_pummeling_bonus
 
-	else //Absolutely nothing? Return null.
+	else //Absolutely nothing? Return 0.
 		return 0
 
 	// We then determine some modifiers to our damage.
