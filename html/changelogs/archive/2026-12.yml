@@ -177,3 +177,12 @@
 2026-12-20:
   Thunder12345:
   - rscadd: Added a respawn button to the ghost UI
+2026-12-21:
+  Melbert:
+  - qol: Crew console how hides job name if job name matches sechud icon
+  - qol: Hovering over job icon shows job name
+  - qol: '"Follow" button is hidden if map is hidden'
+  - qol: Scroll bar is now positioned correctly
+  SyncIt21:
+  - bugfix: rejected materials inside boulders from boulder machines now have correct
+      values
