@@ -10,7 +10,7 @@
 	mail_goodies = list(/obj/item/weldingtool/mini, /obj/item/stack/cable_coil/five)
 
 /datum/quirk/augmented/is_species_appropriate(datum/species/mob_species)
-	if(ispath(mob_species, /datum/species/plasmaman) || ispath(mob_species, /datum/species/ethereal))
+	if(ispath(mob_species, /datum/species/plasmaman) || ispath(mob_species, /datum/species/ethereal) || ispath(mob_species, /datum/species/jelly))
 		return FALSE
 	return ..()
 
