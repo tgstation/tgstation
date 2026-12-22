@@ -3,7 +3,7 @@
 	desc = "By your own wishes or by a tragic accident, your body and all organs but your brain are fully robotic. Be careful of EMPs."
 	icon = FA_ICON_GEAR
 	quirk_flags = QUIRK_HUMAN_ONLY|QUIRK_CHANGES_APPEARANCE
-	value = 8
+	value = 16
 	medical_record_text = "Patient, for whatever reason, has fully robotic limbs and organs."
 	hardcore_value = 0
 
