@@ -86,9 +86,6 @@
 	. = ..()
 	if(.)
 		return
-	if(malfunctioning && prob(MOD_MALFUNCTION_PROB))
-		balloon_alert(ui.user, "button malfunctions!")
-		return
 	switch(action)
 		if("lock")
 			if(!locked || allowed(ui.user))
@@ -108,7 +105,7 @@
 			var/obj/item/mod/module/module = locate(params["ref"]) in modules
 			if(!module)
 				return
-			module.on_select(ui.user) // We can now 
+			module.on_select(ui.user) // We can now
 		if("configure")
 			var/obj/item/mod/module/module = locate(params["ref"]) in modules
 			if(!module)

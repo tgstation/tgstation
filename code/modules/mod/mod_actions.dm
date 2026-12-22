@@ -31,10 +31,6 @@
 	return ..()
 
 /datum/action/item_action/mod/do_effect(trigger_flags)
-	var/obj/item/mod/control/mod = target
-	if(mod.malfunctioning && prob(MOD_MALFUNCTION_PROB))
-		mod.balloon_alert(usr, "button malfunctions!")
-		return FALSE
 	return TRUE
 
 /datum/action/item_action/mod/deploy

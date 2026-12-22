@@ -383,6 +383,8 @@
 	to_chat(wearer, span_notice("[severity > 1 ? "Light" : "Strong"] electromagnetic pulse detected!"))
 	if(. & EMP_PROTECT_CONTENTS)
 		return
+	for(var/obj/item/mod/module/module as anything in modules)
+		module.emp_act(severity)
 	selected_module?.deactivate(display_message = TRUE)
 	wearer.apply_damage(5 / severity, BURN, damage_flags = DAMAGE_SPREAD)
 	to_chat(wearer, span_danger("You feel [src] heat up from the EMP, burning you slightly."))
