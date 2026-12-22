@@ -39,6 +39,7 @@
 
 /obj/machinery/smartfridge/Initialize(mapload)
 	. = ..()
+	AddComponent(/datum/component/leanable)
 	create_reagents(100, NO_REACT)
 	air_update_turf(TRUE, TRUE)
 	register_context()
