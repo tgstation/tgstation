@@ -131,7 +131,7 @@ SUBSYSTEM_DEF(lua)
 	if(!istype(state))
 		return
 	if(is_sleep)
-		var/state_index = 1
+		var/state_index = 0
 
 		// Get the nth sleep in the sleep list corresponding to the target state
 		for(var/i in 1 to length(sleeps))

@@ -16,7 +16,7 @@
 	if(usr)
 		ret = WrapAdminProcCall(GLOBAL_PROC, "_new", list(type, arguments))
 	else
-		ret = HandleUserlessProcCall(GLOBAL_PROC, "_new", list(type, arguments))
+		ret = HandleUserlessProcCall("lua", GLOBAL_PROC, "_new", list(type, arguments))
 	return ret
 
 /proc/wrap_lua_set_var(datum/thing_to_set, var_name, value)

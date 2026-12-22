@@ -22,6 +22,15 @@ GLOBAL_PROTECT(lua_state_stack)
 	/// Ckey of the last user who ran a script on this lua state.
 	var/ckey_last_runner = ""
 
+	/// Ckey of the user currently running code in this state, used to tag timers and suspended tasks.
+	var/active_runner_ckey
+
+	/// FIFO queue of runner ckeys matching dreamluau's sleeping thread queue.
+	var/list/sleep_runner_ckeys = list()
+
+	/// Assoc list mapping "[yield_index]" to the runner ckey for each yielded thread.
+	var/list/yield_runner_ckeys = list()
+
 	/// Whether the timer.lua script has been included into this lua context state.
 	var/timer_enabled = FALSE
 
@@ -50,7 +59,13 @@ GLOBAL_PROTECT(lua_state_stack)
 	var/draft_code = ""
 
 /datum/lua_state/vv_edit_var(var_name, var_value)
-	if(var_name == NAMEOF(src, internal_id) || var_name == NAMEOF(src, isolated))
+	if( \
+		var_name == NAMEOF(src, internal_id) \
+		|| var_name == NAMEOF(src, isolated) \
+		|| var_name == NAMEOF(src, active_runner_ckey) \
+		|| var_name == NAMEOF(src, sleep_runner_ckeys) \
+		|| var_name == NAMEOF(src, yield_runner_ckeys) \
+	)
 		return FALSE
 	return ..()
 
@@ -106,11 +121,33 @@ GLOBAL_PROTECT(lua_state_stack)
 		internal_id = null
 		if(!isnull(result))
 			stack_trace("Failed to kill lua state: [result]")
+	sleep_runner_ckeys.Cut()
+	yield_runner_ckeys.Cut()
 	return ..()
 
-/datum/lua_state/proc/check_if_slept(result)
+/// Resolves a saved runner ckey to their live mob if they are still connected with R_DEBUG.
+/datum/lua_state/proc/resolve_usr_from_ckey(ckey)
+	if(!ckey)
+		return null
+	var/client/runner_client = GLOB.directory[ckey]
+	if(!runner_client?.mob || !check_rights_for(runner_client, R_DEBUG))
+		return null
+	return runner_client.mob
+
+/// Records a newly sleeping or yielded thread so its runner ckey can be restored on resume.
+/datum/lua_state/proc/record_suspended_thread(result, runner_ckey)
+	if(!islist(result))
+		return
 	if(result["status"] == "sleep")
 		SSlua.sleeps += src
+		sleep_runner_ckeys.len++
+		sleep_runner_ckeys[sleep_runner_ckeys.len] = runner_ckey
+	else if(result["status"] == "yield" && isnum(result["index"]))
+		var/index_key = "[result["index"]]"
+		if(runner_ckey)
+			yield_runner_ckeys[index_key] = runner_ckey
+		else
+			yield_runner_ckeys -= index_key
 
 /datum/lua_state/proc/log_result(result, verbose = TRUE)
 	if(!islist(result))
@@ -152,9 +189,13 @@ GLOBAL_PROTECT(lua_state_stack)
 		return list("status" = "error", "message" = message, "name" = name)
 
 /datum/lua_state/proc/load_script(script, chunk_name = "input")
+	var/client/user_client = usr ? GET_CLIENT(usr) : null
+	var/runner_ckey = user_client?.ckey
 	var/tmp_usr = GLOB.lua_usr
+	var/tmp_runner_ckey = active_runner_ckey
 	GLOB.lua_usr = usr
-	DREAMLUAU_SET_USR
+	active_runner_ckey = runner_ckey
+	DREAMLUAU_SET_USR_TO(usr)
 	GLOB.lua_state_stack += WEAKREF(src)
 	var/result
 	try // syntax errors runtime, to be clear
@@ -163,6 +204,7 @@ GLOBAL_PROTECT(lua_state_stack)
 		result = parse_error(error.name, chunk_name)
 	SSlua.needs_gc_cycle |= src
 	pop(GLOB.lua_state_stack)
+	active_runner_ckey = tmp_runner_ckey
 	GLOB.lua_usr = tmp_usr
 
 	// Internal errors unrelated to the code being executed are returned as text rather than lists
@@ -171,7 +213,7 @@ GLOBAL_PROTECT(lua_state_stack)
 	if(istext(result))
 		result = parse_error(result, chunk_name)
 	result["chunk"] = script
-	check_if_slept(result)
+	record_suspended_thread(result, runner_ckey)
 
 	log_lua("[key_name(usr)] executed the following lua code:\n<code>[script]</code>")
 
@@ -181,10 +223,14 @@ GLOBAL_PROTECT(lua_state_stack)
 	if(timer_enabled)
 		var/result = call_function("__Timer_timer_process", seconds_per_tick)
 		log_result(result, verbose = FALSE)
-		for(var/function in functions_to_execute)
-			result = call_function(list("__Timer_callbacks", function))
-			log_result(result, verbose = FALSE)
+		var/list/pending_functions = functions_to_execute.Copy()
 		functions_to_execute.Cut()
+		for(var/function, runner_ckey in pending_functions)
+			var/prev_usr = usr
+			usr = resolve_usr_from_ckey(runner_ckey)
+			result = call_function(list("__Timer_callbacks", function))
+			usr = prev_usr
+			log_result(result, verbose = FALSE)
 
 /datum/lua_state/proc/call_function(function, ...)
 	var/call_args = length(args) > 1 ? args.Copy(2) : list()
@@ -203,20 +249,25 @@ GLOBAL_PROTECT(lua_state_stack)
 	else
 		function = list(function)
 
+	var/client/user_client = usr ? GET_CLIENT(usr) : null
+	var/runner_ckey = user_client?.ckey
 	var/tmp_usr = GLOB.lua_usr
+	var/tmp_runner_ckey = active_runner_ckey
 	GLOB.lua_usr = usr
-	DREAMLUAU_SET_USR
+	active_runner_ckey = runner_ckey
+	DREAMLUAU_SET_USR_TO(usr)
 	GLOB.lua_state_stack += WEAKREF(src)
 	var/result = DREAMLUAU_CALL_FUNCTION(internal_id, function, call_args)
 	SSlua.needs_gc_cycle |= src
 	pop(GLOB.lua_state_stack)
+	active_runner_ckey = tmp_runner_ckey
 	GLOB.lua_usr = tmp_usr
 
 	if(isnull(result))
 		result = list("status" = "error", "message" = "call_function returned null (it may have runtimed - check the runtime logs)", "name" = jointext(function, "."))
 	if(istext(result))
 		result = parse_error(result, jointext(function, "."))
-	check_if_slept(result)
+	record_suspended_thread(result, runner_ckey)
 	return result
 
 /datum/lua_state/proc/call_function_return_first(function, ...)
@@ -232,34 +283,59 @@ GLOBAL_PROTECT(lua_state_stack)
 			return return_value
 
 /datum/lua_state/proc/awaken()
-	DREAMLUAU_SET_USR
+	var/runner_ckey = length(sleep_runner_ckeys) ? popleft(sleep_runner_ckeys) : null
+	var/mob/active_usr = runner_ckey ? resolve_usr_from_ckey(runner_ckey) : usr
+	if(!runner_ckey && active_usr)
+		var/client/user_client = GET_CLIENT(active_usr)
+		runner_ckey = user_client?.ckey
+
+	var/tmp_usr = GLOB.lua_usr
+	var/tmp_runner_ckey = active_runner_ckey
+	GLOB.lua_usr = active_usr
+	active_runner_ckey = runner_ckey
+	DREAMLUAU_SET_USR_TO(active_usr)
 	GLOB.lua_state_stack += WEAKREF(src)
 	var/result = DREAMLUAU_AWAKEN(internal_id)
 	SSlua.needs_gc_cycle |= src
 	pop(GLOB.lua_state_stack)
+	active_runner_ckey = tmp_runner_ckey
+	GLOB.lua_usr = tmp_usr
 
 	if(isnull(result))
 		result = list("status" = "error", "message" = "awaken returned null (it may have runtimed - check the runtime logs)", "name" = "An attempted awaken")
 	if(istext(result))
 		result = parse_error(result, "An attempted awaken")
-	check_if_slept(result)
+	record_suspended_thread(result, runner_ckey)
 	return result
 
 /// Prefer calling SSlua.queue_resume over directly calling this
 /datum/lua_state/proc/resume(index, ...)
 	var/call_args = length(args) > 1 ? args.Copy(2) : list()
+	var/index_key = "[index]"
+	var/runner_ckey = yield_runner_ckeys[index_key]
+	yield_runner_ckeys -= index_key
+	var/mob/active_usr = runner_ckey ? resolve_usr_from_ckey(runner_ckey) : usr
+	if(!runner_ckey && active_usr)
+		var/client/user_client = GET_CLIENT(active_usr)
+		runner_ckey = user_client?.ckey
 
-	DREAMLUAU_SET_USR
+	var/tmp_usr = GLOB.lua_usr
+	var/tmp_runner_ckey = active_runner_ckey
+	GLOB.lua_usr = active_usr
+	active_runner_ckey = runner_ckey
+	DREAMLUAU_SET_USR_TO(active_usr)
 	GLOB.lua_state_stack += WEAKREF(src)
 	var/result = DREAMLUAU_RESUME(internal_id, index, call_args)
 	SSlua.needs_gc_cycle |= src
 	pop(GLOB.lua_state_stack)
+	active_runner_ckey = tmp_runner_ckey
+	GLOB.lua_usr = tmp_usr
 
 	if(isnull(result))
 		result = list("status" = "error", "param" = "resume returned null (it may have runtimed - check the runtime logs)", "name" = "An attempted resume")
 	if(istext(result))
 		result = parse_error(result, "An attempted resumt")
-	check_if_slept(result)
+	record_suspended_thread(result, runner_ckey)
 	return result
 
 /datum/lua_state/proc/get_globals()
@@ -284,6 +360,12 @@ GLOBAL_PROTECT(lua_state_stack)
 
 /datum/lua_state/proc/kill_task(is_sleep, index)
 	var/result = is_sleep ? DREAMLUAU_KILL_SLEEPING_THREAD(internal_id, index) : DREAMLUAU_KILL_YIELDED_THREAD(internal_id, index)
+	if(isnull(result))
+		if(is_sleep)
+			if(isnum(index) && index >= 0 && index < length(sleep_runner_ckeys))
+				sleep_runner_ckeys.Cut(index + 1, index + 2)
+		else
+			yield_runner_ckeys -= "[index]"
 	SSlua.needs_gc_cycle |= src
 	return result
 

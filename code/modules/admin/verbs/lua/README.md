@@ -157,7 +157,7 @@ Returns true if the value passed in corresponds to a valid reference-counted DM 
 
 ### usr: userdata?
 
-Corresponds to the DM var `usr`.
+Corresponds to the DM var `usr`. Preserved across `sleep()`, `coroutine.yield()`, `SS13.wait()`, `SS13.await()`, `SS13.set_timeout()`, and `SS13.start_loop()` by resolving the starting runner's ckey to their current `client.mob` as long as they remain connected with `R_DEBUG` rights.
 
 ## list
 
