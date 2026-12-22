@@ -186,3 +186,7 @@
   SyncIt21:
   - bugfix: rejected materials inside boulders from boulder machines now have correct
       values
+2026-12-22:
+  SyncIt21:
+  - bugfix: plumbing acclimator no longer gets stuck on heating/cooling after instant
+      reactions
