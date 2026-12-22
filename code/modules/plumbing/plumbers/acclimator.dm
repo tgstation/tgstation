@@ -55,7 +55,12 @@
 		update_appearance(UPDATE_ICON_STATE)
 
 /obj/machinery/plumbing/acclimator/process(seconds_per_tick)
-	if(!is_operational || !reagents.total_volume || acclimate_state == AC_FILLING || acclimate_state == AC_EMPTYING)
+	if(!is_operational || acclimate_state == AC_FILLING || acclimate_state == AC_EMPTYING)
+		return
+
+	if(!reagents.total_volume)
+		acclimate_state = AC_FILLING
+		update_appearance(UPDATE_ICON_STATE)
 		return
 
 	var/new_state = reagents.chem_temp > target_temperature ? AC_COOLING : AC_HEATING
