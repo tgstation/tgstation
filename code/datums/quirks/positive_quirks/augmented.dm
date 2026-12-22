@@ -10,7 +10,7 @@
 	mail_goodies = list(/obj/item/weldingtool/mini, /obj/item/stack/cable_coil/five)
 
 /datum/quirk/augmented/is_species_appropriate(datum/species/mob_species)
-	if(ispath(mob_species, /datum/species/plasmaman) || ispath(mob_species, /datum/species/ethereal) || ispath(mob_species, /datum/species/jelly))
+	if(ispath(mob_species, /datum/species/plasmaman) || ispath(mob_species, /datum/species/ethereal) || ispath(mob_species, /datum/species/jelly) || ispath(mob_species, /datum/species/ceruleans))
 		return FALSE
 	return ..()
 
@@ -56,11 +56,10 @@
 		human_holder.del_and_replace_bodypart(new /obj/item/bodypart/arm/left/robot, special = TRUE)
 	if(human_holder.get_bodypart(BODY_ZONE_R_ARM))
 		human_holder.del_and_replace_bodypart(new /obj/item/bodypart/arm/right/robot, special = TRUE)
-	if(!iscerulean(human_holder)) // don't try to mess with legs on ceruleans
-		if(human_holder.get_bodypart(BODY_ZONE_L_LEG))
-			human_holder.del_and_replace_bodypart(new /obj/item/bodypart/leg/left/robot, special = TRUE)
-		if(human_holder.get_bodypart(BODY_ZONE_R_LEG))
-			human_holder.del_and_replace_bodypart(new /obj/item/bodypart/leg/right/robot, special = TRUE)
+	if(human_holder.get_bodypart(BODY_ZONE_L_LEG))
+		human_holder.del_and_replace_bodypart(new /obj/item/bodypart/leg/left/robot, special = TRUE)
+	if(human_holder.get_bodypart(BODY_ZONE_R_LEG))
+		human_holder.del_and_replace_bodypart(new /obj/item/bodypart/leg/right/robot, special = TRUE)
 	if(human_holder.get_bodypart(BODY_ZONE_CHEST))
 		human_holder.del_and_replace_bodypart(new /obj/item/bodypart/chest/robot, special = TRUE)
 	if(human_holder.get_bodypart(BODY_ZONE_HEAD))
@@ -77,8 +76,7 @@
 	var/mob/living/carbon/human/human_holder = quirk_holder
 	human_holder.reset_to_original_bodypart(BODY_ZONE_L_ARM)
 	human_holder.reset_to_original_bodypart(BODY_ZONE_R_ARM)
-	if(!iscerulean(human_holder))
-		human_holder.reset_to_original_bodypart(BODY_ZONE_L_LEG)
-		human_holder.reset_to_original_bodypart(BODY_ZONE_R_LEG)
+	human_holder.reset_to_original_bodypart(BODY_ZONE_L_LEG)
+	human_holder.reset_to_original_bodypart(BODY_ZONE_R_LEG)
 	human_holder.reset_to_original_bodypart(BODY_ZONE_CHEST)
 	human_holder.reset_to_original_bodypart(BODY_ZONE_HEAD)
