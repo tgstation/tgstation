@@ -221,7 +221,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		message_mods[SHOUT_MODE] = length_char(shout_regex.group[1]) > 1 ? MODE_YELL : MODE_SHOUT
 
 	//Get which verb is prefixed to the message before radio but after most modifications
-	message_mods[SAY_MOD_VERB] ||= say_mod(message, language, message_mods)
+	message_mods[SAY_MOD_VERB] ||= say_mod(message, original_message, language, message_mods)
 
 	if(SStts.tts_enabled && voice && !message_mods[MODE_CUSTOM_SAY_ERASE_INPUT] && !(spoken_lang.flags & LANGUAGE_VISUAL) && !HAS_TRAIT(src, TRAIT_UNKNOWN_VOICE))
 		var/list/filter = list()
@@ -250,7 +250,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		message_range = 1
 		if(!message_mods[WHISPER_MODE])
 			message_mods[WHISPER_MODE] = MODE_WHISPER
-			message_mods[SAY_MOD_VERB] = say_mod(message, language, message_mods)
+			message_mods[SAY_MOD_VERB] = say_mod(message, original_message, language, message_mods)
 
 	//No screams in space, unless you're next to someone.
 	var/turf/T = get_turf(src)

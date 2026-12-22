@@ -61,7 +61,7 @@
 	stack_trace("[type] didn't implement apply_speech.")
 	return original_word
 
-/datum/status_effect/speech/proc/handle_saymod(datum/source, datum/saymod_selector/selector, datum/language/language_path)
+/datum/status_effect/speech/proc/handle_saymod(datum/source, datum/saymod_selector/selector)
 	SIGNAL_HANDLER
 	return
 
@@ -107,8 +107,8 @@
 
 	return some_char
 
-/datum/status_effect/speech/stutter/handle_saymod(datum/source, datum/saymod_selector/selector, datum/language/language_path)
-	selector.add_saymod(SAY_MOD_DEFAULT, (language_path::flags & LANGUAGE_VISUAL) ? "shakily signs" : "stammers", SAY_MOD_PRIORITY_MEDIUM)
+/datum/status_effect/speech/stutter/handle_saymod(datum/source, datum/saymod_selector/selector)
+	selector.add_saymod(SAY_MOD_DEFAULT, (selector.language_typepath::flags & LANGUAGE_VISUAL) ? "shakily signs" : "stammers", SAY_MOD_PRIORITY_MEDIUM)
 
 /datum/status_effect/speech/stutter/anxiety
 	id = "anxiety_stutter"
@@ -127,7 +127,7 @@
 		stutter_prob = clamp(host_quirk?.calculate_mood_mod() * 0.5, 5, 50)
 	return ..()
 
-/datum/status_effect/speech/stutter/anxiety/handle_saymod(datum/source, datum/saymod_selector/selector, datum/language/language_path)
+/datum/status_effect/speech/stutter/anxiety/handle_saymod(datum/source, datum/saymod_selector/selector)
 	return
 
 /datum/status_effect/speech/stutter/obsession
@@ -215,8 +215,8 @@
 	// Otherwise just return and don't call parent, we already modified our speech
 	return
 
-/datum/status_effect/speech/stutter/derpspeech/handle_saymod(datum/source, datum/saymod_selector/selector, datum/language/language_path)
-	selector.add_saymod(SAY_MOD_DEFAULT, (language_path::flags & LANGUAGE_VISUAL) ? "incoherently signs" : "gibbers", SAY_MOD_PRIORITY_MEDIUM + 1)
+/datum/status_effect/speech/stutter/derpspeech/handle_saymod(datum/source, datum/saymod_selector/selector)
+	selector.add_saymod(SAY_MOD_DEFAULT, (selector.language_typepath::flags & LANGUAGE_VISUAL) ? "incoherently signs" : "gibbers", SAY_MOD_PRIORITY_MEDIUM + 1)
 
 /datum/status_effect/speech/slurring
 	/// The chance that any given character in a message will be replaced with a common character
@@ -314,8 +314,8 @@
 
 	return modified_char
 
-/datum/status_effect/speech/slurring/handle_saymod(datum/source, datum/saymod_selector/selector, datum/language/language_path)
-	selector.add_saymod(SAY_MOD_DEFAULT, (language_path::flags & LANGUAGE_VISUAL) ? "loosely signs" : "slurs", SAY_MOD_PRIORITY_MEDIUM)
+/datum/status_effect/speech/slurring/handle_saymod(datum/source, datum/saymod_selector/selector)
+	selector.add_saymod(SAY_MOD_DEFAULT, (selector.language_typepath::flags & LANGUAGE_VISUAL) ? "loosely signs" : "slurs", SAY_MOD_PRIORITY_MEDIUM)
 
 /datum/status_effect/speech/slurring/generic
 	id = "generic_slurring"

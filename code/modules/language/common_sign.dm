@@ -10,6 +10,7 @@
 	. = ..()
 	for(var/sign_language_type in valid_typesof(/datum/language/sign_language))
 		if(sign_language_type != type)
+			mutual_understanding ||= list()
 			mutual_understanding[sign_language_type] = mutual_sign_language_understanding
 
 // Defines to determine the tone of the signer's message.
@@ -19,8 +20,6 @@
 #define TONE_INQUISITIVE_EMPHATIC 3 //! both a question and an exclamation (interrobang)
 
 /datum/language/sign_language/modify_message(mob/living/speaker, message)
-	speaker.bubble_icon = "signlang" // melbert todo..
-
 	var/exclamation_found = findtext(message, "!")
 	var/question_found = findtext(message, "?")
 
@@ -58,14 +57,14 @@
 	return message
 
 /datum/language/sign_language/add_saymods(datum/saymod_selector/selector)
-	// melbert todo : these break from us stripping ! and ?
-	selector.add_saymod(SAY_MOD_DEFAULT, "signs", SAY_MOD_PRIORITY_DEFAULT + 1)
-	selector.add_saymod(SAY_MOD_ASK, "signs", SAY_MOD_PRIORITY_DEFAULT + 1)
-	selector.add_saymod(SAY_MOD_EXCLAIM, "signs", SAY_MOD_PRIORITY_DEFAULT + 1)
 	selector.add_saymod(SAY_MOD_SING, "rythmically signs", SAY_MOD_PRIORITY_DEFAULT + 1)
 	selector.add_saymod(SAY_MOD_WHISPER, "subtly signs", SAY_MOD_PRIORITY_DEFAULT + 1)
-	selector.add_saymod(SAY_MOD_WHISPER_YELL, "signs", SAY_MOD_PRIORITY_DEFAULT + 1)
-	selector.add_saymod(SAY_MOD_YELL, "emphatically signs", SAY_MOD_PRIORITY_DEFAULT + 1)
+	// we need a small amount of snowflake handling here
+	// if the original message ended with an exclamation mark we change the "default" to "emphatically signs"
+	// this is because signers cannot ever achieve the "yell" or "exclaim" saymods (due to omitting exclamation marks)
+	// i'd like to not need this (...so we could just write add_saymod(SAY_MOD_YELL, "emphatically signs") here)
+	// but i fear we'd need a fair bit of say() untangling to make it happen
+	selector.add_saymod(SAY_MOD_DEFAULT, "[copytext(selector.original_message, -1) == "!" ? "emphatically " : ""]signs", SAY_MOD_PRIORITY_DEFAULT + 1)
 
 /datum/language/sign_language/scramble_paragraph(input, list/mutual_languages)
 	if(length(mutual_languages))

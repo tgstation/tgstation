@@ -45,7 +45,8 @@
 
 /datum/component/bubble_icon_override/proc/unregister_owner(mob/living/owner)
 	UnregisterSignal(owner, COMSIG_LIVING_UPDATE_BUBBLE_ICON)
-	owner.update_bubble_icon()
+	if(!QDELING(owner))
+		owner.update_bubble_icon()
 
 ///Returns the potential wearer/owner of the object when the component is un/registered to/from it
 /datum/component/bubble_icon_override/proc/get_bubble_icon_target()

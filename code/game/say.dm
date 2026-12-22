@@ -62,7 +62,7 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	if(!message || message == "")
 		return
 	spans |= speech_span
-	message_mods[SAY_MOD_VERB] ||= say_mod(message, language, message_mods)
+	message_mods[SAY_MOD_VERB] ||= say_mod(message, message, language, message_mods)
 	send_speech(message, message_range, src, bubble_type, spans, language, message_mods, forced = forced)
 
 /// Called when this movable hears a message from a source.
@@ -212,8 +212,8 @@ GLOBAL_LIST_INIT(freqtospan, list(
  * input - The message for which we want the verb.
  * message_mods - A list of message modifiers, i.e. whispering/singing.
  */
-/atom/movable/proc/say_mod(input, language = /datum/language/common, list/message_mods = list())
-	var/datum/saymod_selector/selector = new()
+/atom/movable/proc/say_mod(input, original_input, language = /datum/language/common, list/message_mods = list())
+	var/datum/saymod_selector/selector = new(input, original_input, language)
 	SEND_SIGNAL(src, COMSIG_MOVABLE_SAY_MOD, selector, language)
 
 	var/datum/language/language_instance = GLOB.language_datum_instances[language]
@@ -254,7 +254,16 @@ GLOBAL_LIST_INIT(freqtospan, list(
 
 /// Holder for managing saymod priorities and selection
 /datum/saymod_selector
+	var/message
+	var/original_message
+	var/datum/language/language_typepath
 	var/list/say_mods
+
+/datum/saymod_selector/New(message, original_message, language_typepath = /datum/language/common)
+	. = ..()
+	src.message = message
+	src.original_message = original_message || message
+	src.language_typepath = language_typepath
 
 /**
  * Add a saymod to the selection pool
