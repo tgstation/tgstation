@@ -952,7 +952,7 @@
 	else
 		victim.Knockdown(4 SECONDS)
 
-/// Attempts to push the passed mob. returns
+/// Attempts to push the passed mob. returns TRUE if successful, FALSE otherwise.
 /obj/vehicle/sealed/mecha/proc/try_push(mob/living/victim, mob/living/user)
 	if(victim.move_resist >= MOVE_FORCE_OVERPOWERING || !step_away(victim, src))
 		visible_message(span_warning("[src] tries to push [victim], but [victim.p_they()] [victim.p_do()]n't budge."), \
