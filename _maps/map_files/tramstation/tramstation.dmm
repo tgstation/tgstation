@@ -68079,6 +68079,7 @@
 /obj/machinery/processor{
 	pixel_y = 12
 	},
+/obj/machinery/duct,
 /turf/open/floor/iron/white/side{
 	dir = 8
 	},
