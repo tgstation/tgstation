@@ -3,15 +3,6 @@
 	flags = LANGUAGE_HIDE_ICON_IF_UNDERSTOOD | LANGUAGE_VISUAL
 	/// Any symbols to sanitize from signed messages.
 	var/static/regex/omissions = new ("\[!?\]", "g")
-	/// Other sign languages intrinsically know about how each other works, to a degree
-	var/mutual_sign_language_understanding = 80
-
-/datum/language/sign_language/New()
-	. = ..()
-	for(var/sign_language_type in valid_typesof(/datum/language/sign_language))
-		if(sign_language_type != type)
-			mutual_understanding ||= list()
-			mutual_understanding[sign_language_type] = mutual_sign_language_understanding
 
 // Defines to determine the tone of the signer's message.
 #define TONE_NEUTRAL 0 //! a statement
@@ -128,11 +119,33 @@
 /datum/language/sign_language/common
 	name = "Galactic Sign Language"
 	desc = "A universal sign language used for non-verbal communication across the galaxy."
+	mutual_understanding = list(
+		/datum/language/sign_language/lizard = 80,
+		/datum/language/sign_language/moth = 80,
+		/datum/language/sign_language/uncommon = 50,
+		/datum/language/sign_language/spacer = 20,
+	)
+
+/datum/language/sign_language/uncommon
+	name = "Uncommon Sign Language"
+	desc = "A more archaic form of sign language that shares more characteristics with Uncommon."
+	mutual_understanding = list(
+		/datum/language/sign_language/common = 50,
+		/datum/language/sign_language/lizard = 33,
+		/datum/language/sign_language/moth = 33,
+		/datum/language/sign_language/spacer = 20,
+	)
 
 /datum/language/sign_language/lizard
 	name = "Draconic Sign Language"
-	desc = "A sign language used by Lizardfolk for non-verbal communication. \
-		Unlike Galactic Sign Language, Draconic Sign Language makes heavy use of tail movement."
+	desc = "A sign language used by Lizardfolk for non-verbal communication. Uses Galactic Sign Language heavily, but \
+		unlike Galactic Sign Language, Draconic Sign Language makes heavy use of tail movement."
+	mutual_understanding = list(
+		/datum/language/sign_language/common = 80,
+		/datum/language/sign_language/moth = 80,
+		/datum/language/sign_language/uncommon = 33,
+		/datum/language/sign_language/spacer = 20,
+	)
 
 /datum/language/sign_language/lizard/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL))
@@ -142,8 +155,14 @@
 
 /datum/language/sign_language/moth
 	name = "Mothic Sign Language"
-	desc = "A sign language used by Mothpeople for non-verbal communication. \
-		Unlike Galactic Sign Language, Mothic Sign Language makes heavy use of wing and antennae movement."
+	desc = "A sign language used by Mothpeople for non-verbal communication. Uses Galactic Sign Language heavily, but \
+		unlike Galactic Sign Language, Mothic Sign Language makes heavy use of wing and antennae movement."
+	mutual_understanding = list(
+		/datum/language/sign_language/common = 80,
+		/datum/language/sign_language/lizard = 80,
+		/datum/language/sign_language/uncommon = 33,
+		/datum/language/sign_language/spacer = 20,
+	)
 
 /datum/language/sign_language/moth/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS) && carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_ANTENNAE))
@@ -154,7 +173,12 @@
 /datum/language/sign_language/spacer
 	name = "Spacer Sign Language"
 	desc = "A sign language used by Spacers for emergency communication in the event of communications failure during EVA."
-	mutual_sign_language_understanding = 50
+	mutual_understanding = list(
+		/datum/language/sign_language/common = 20,
+		/datum/language/sign_language/lizard = 20,
+		/datum/language/sign_language/moth = 20,
+		/datum/language/sign_language/uncommon = 20,
+	)
 
 // Handles the tonal indicator overlay
 /datum/status_effect/tonal_indicator
