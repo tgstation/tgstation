@@ -120,6 +120,7 @@
 		/datum/language/sign_language/uncommon = 50,
 		/datum/language/sign_language/spacer = 20,
 	)
+	radio_language = /datum/language/common
 
 /datum/language/sign_language/uncommon
 	name = "Uncommon Sign Language"
@@ -130,6 +131,7 @@
 		/datum/language/sign_language/moth = 33,
 		/datum/language/sign_language/spacer = 20,
 	)
+	radio_language = /datum/language/uncommon
 
 /datum/language/sign_language/lizard
 	name = "Draconic Sign Language"
@@ -141,6 +143,7 @@
 		/datum/language/sign_language/uncommon = 33,
 		/datum/language/sign_language/spacer = 20,
 	)
+	radio_language = /datum/language/draconic
 
 /datum/language/sign_language/lizard/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL))
@@ -158,6 +161,7 @@
 		/datum/language/sign_language/uncommon = 33,
 		/datum/language/sign_language/spacer = 20,
 	)
+	radio_language = /datum/language/moth
 
 /datum/language/sign_language/moth/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS) && carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_ANTENNAE))
@@ -174,6 +178,7 @@
 		/datum/language/sign_language/moth = 20,
 		/datum/language/sign_language/uncommon = 20,
 	)
+	radio_language = /datum/language/codewords // maybe temporary
 
 // Handles the tonal indicator overlay
 /datum/status_effect/tonal_indicator

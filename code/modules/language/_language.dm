@@ -93,6 +93,9 @@
 	 */
 	var/list/mutual_understanding
 
+	/// If set, and we speak over radio with this language, we instead redirect to use this language
+	var/datum/language/radio_language
+
 // Primarily for debugging, allows for easy iteration and testing of languages.
 /datum/language/vv_edit_var(var_name, var_value)
 	. = ..()
