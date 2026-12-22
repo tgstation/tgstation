@@ -219,7 +219,7 @@
 	orb_visual = new(get_step(owner, owner.dir))
 	var/beam_timer = addtimer(CALLBACK(src, PROC_REF(open_laser), owner, targets), 2.2 SECONDS, TIMER_STOPPABLE)
 	playsound(owner, 'sound/mobs/non-humanoids/stargazer/beam_open.ogg', 50, FALSE)
-	if(!do_after(owner, 3 SECONDS, owner))
+	if(!do_after(owner, 3 SECONDS, owner, timed_action_flags = HIDE_INTERACTION))
 		cooldown_time = 1 SECONDS
 		deltimer(beam_timer)
 		QDEL_NULL(orb_visual)
