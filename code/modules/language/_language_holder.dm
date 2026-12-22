@@ -103,7 +103,7 @@ Key procs
 	for(var/language in mutual_understanding)
 		for(var/source in mutual_understanding[language])
 			// if this mutual understanding comes from a language, and that language is blocked, skip it
-			if(LAZYACCESS(blocked_understanding, source))
+			if(LAZYACCESS(blocked_understanding, source) || LAZYACCESS(blocked_understanding, language))
 				continue
 			if(!best_mutual_languages[language] || best_mutual_languages[language] < mutual_understanding[language][source])
 				best_mutual_languages[language] = mutual_understanding[language][source]

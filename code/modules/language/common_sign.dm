@@ -60,7 +60,7 @@
 /datum/language/sign_language/scramble_paragraph(input, list/mutual_languages)
 	if(length(mutual_languages))
 		return ..()
-	return "makes a series of [pick("unknown", "strange", "foreign", "exaggerated", "eccentric")] gestures"
+	return "...A series of [pick("unknown", "strange", "foreign", "exaggerated", "eccentric")] gestures..."
 
 /datum/language/sign_language/scramble_word(input)
 	return "??"
