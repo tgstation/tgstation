@@ -404,6 +404,7 @@ GLOBAL_DATUM_INIT(crewmonitor, /datum/crewmonitor, new)
 		var/static/alist/cached_base64_icons = alist()
 		cached_base64_icons[related_job.type] ||= icon2base64(get_job_hud_icon(related_job))
 		entry["sechud_icon"] = cached_base64_icons[related_job.type]
+		entry["shown_job"] = related_job.title
 
 		// Broken sensors show garbage data
 		if (uniform.has_sensor == BROKEN_SENSORS)
