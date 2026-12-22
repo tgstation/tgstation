@@ -23,6 +23,7 @@
 	mutual_understanding = list(
 		/datum/language/sign_language/uncommon = 100,
 		/datum/language/sign_language/common = 20,
+		/datum/language/sign_language/spacer = 10,
 		/datum/language/common = 20,
 		/datum/language/beachbum = 20,
 	)
