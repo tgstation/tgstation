@@ -170,8 +170,9 @@
 	SIGNAL_HANDLER
 	set_current(null)
 
-/datum/mind/proc/transfer_to(mob/new_character, force_key_move = 0)
-	set_original_character(null)
+/datum/mind/proc/transfer_to(mob/new_character, force_key_move = FALSE, keep_original_character = FALSE)
+	if(!keep_original_character)
+		set_original_character(null)
 	if(current) // remove ourself from our old body's mind variable
 		current.mind = null
 		UnregisterSignal(current, COMSIG_LIVING_DEATH)
@@ -248,6 +249,13 @@
 			to_chat(usr,span_warning("Invalid antagonist ref to be removed."))
 			return
 		A.admin_remove(usr)
+
+	if(href_list["reassign_antag"])
+		var/datum/antagonist/to_reassign = locate(href_list["reassign_antag"]) in antag_datums
+		if(!istype(to_reassign))
+			to_chat(usr, span_warning("Invalid antagonist ref to be reassigned."))
+			return
+		to_reassign.admin_reassign(usr)
 
 	if(href_list["open_antag_vv"])
 		var/datum/antagonist/to_vv = locate(href_list["open_antag_vv"]) in antag_datums

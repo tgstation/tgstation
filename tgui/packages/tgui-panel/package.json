@@ -3,7 +3,7 @@
 	"version": "6.0.0",
 	"dependencies": {
 		"common": "workspace:*",
-		"dompurify": "^3.2.5",
+		"dompurify": "^3.5.0",
 		"es-toolkit": "^1.43.0",
 		"jotai": "^2.16.0",
 		"react": "^19.1.0",
