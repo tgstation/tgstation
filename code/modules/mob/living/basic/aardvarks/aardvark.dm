@@ -31,13 +31,22 @@
 	)
 	//can this mob breed?
 	var/can_breed = TRUE
-#warn REVISIT LINE 37
-/mob/living/basic/aardvark/Initialize(mapload)
-	. = ..()
+
 	var/static/list/eatable_food = list(
 		/obj/item/food/ant_candy,
 		/obj/item/food/pizzaslice/ants,
 	)
+	var/static/list/sniffables = list(
+		/obj/item/food/ant_candy,
+		/obj/item/food/pizzaslice/ants,
+		/obj/effect/decal/cleanable/ants,
+		/obj/machinery/hydroponics,
+		/mob/living/carbon/human,
+		/mob/living/basic/ant,
+	)
+
+/mob/living/basic/aardvark/Initialize(mapload)
+	. = ..()
 	AddComponent(/datum/component/tameable, food_types = eatable_food, tame_chance = 70, bonus_tame_chance = 0)
 	ai_controller.set_blackboard_key(BB_BASIC_FOODS, typecacheof(eatable_food))
 	AddElement(/datum/element/wears_collar)
@@ -49,7 +58,7 @@
 
 	var/static/list/display_emote = list(
 		BB_EMOTE_SAY = list("Chirp chirp chirp!"),
-		BB_EMOTE_SEE = list("sweeps its tail!", "jumps around!", "licks its fur!"),
+		BB_EMOTE_SEE = list("sweeps its tail!", "jumps around!", "licks its fur!", "sniffs the air!"),
 		BB_SPEAK_CHANCE = 2,
 //		BB_EMOTE_SOUND = list('sound/mobs/non-humanoids/aardvark/aardvark_sounds.ogg'), // TODO: get aardvark grunts
 	)
@@ -66,6 +75,31 @@
 		baby_paths = baby_paths,\
 	)
 
+/mob/living/basic/aardvark/proc/on_pre_attack(datum/source, atom/target)
+	if(combat_mode)
+		return NONE
+
+	if(is_type_in_list(target, sniffables))
+		sniff(target)
+		return COMPONENT_HOSTILE_NO_ATTACK
+
+	else if(has_reagent())
+#warn ts not done
+	living_target.adjust_brute_loss(20)
+	playsound(src, 'sound/items/eatfood.ogg', rand(30, 50), TRUE)
+	var/obj/item/bodypart/edible_bodypart
+
+	if(ishuman(living_target))
+		var/mob/living/carbon/human/plant_man = target
+		edible_bodypart = pick(plant_man.get_bodyparts())
+		edible_bodypart.dismember()
+
+	living_target.visible_message(
+		span_warning("[src] takes a big chomp out of [living_target]!"),
+		span_userdanger("[src] takes a big chomp out of your [edible_bodypart || "body"]!"),
+	)
+
+	return COMPONENT_HOSTILE_NO_ATTACK
 /mob/living/basic/aardvark/calf
 	name = "\improper aardvark calf"
 	real_name = "aardvark"

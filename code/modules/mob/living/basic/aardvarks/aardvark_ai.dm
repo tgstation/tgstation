@@ -34,3 +34,15 @@
 		BB_FUCKS = FALSE
 	)
 	ai_movement = /datum/ai_movement/basic_avoidance
+
+/// Finds something sniffable, eating it if it's bugs
+/datum/bt_node/ai_behavior/hunt_target/aardvark_sniff
+	always_reset_target = TRUE
+
+/datum/bt_node/ai_behavior/hunt_target/find_hive/target_caught(mob/living/hunter, /obj/hive_target)
+	if(!length(hive.honeycombs))
+		return
+	var/obj/item/food/honeycomb/honey_food = pick_n_take(hive.honeycombs)
+	if(isnull(honey_food))
+		return
+	honey_food.forceMove(get_turf(src))
