@@ -175,6 +175,8 @@
 	var/list/turf/targets
 	/// The laser beam we generate
 	var/datum/beam/giga_laser
+	/// The dir of owner upon initial casting
+	var/beam_dir
 	/// Timer that handles the damage ticking
 	var/damage_timer
 	/// Reference to our summoner so that we don't disintegrate them by accident
@@ -213,13 +215,13 @@
 	if(!LAZYLEN(targets))
 		return
 
-	RegisterSignals(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_DIR_CHANGE), PROC_REF(stop_beaming))
 	beam_fillings = list()
 	cycle_tracker = 0
 	orb_visual = new(get_step(owner, owner.dir))
 	var/beam_timer = addtimer(CALLBACK(src, PROC_REF(open_laser), owner, targets), 2.2 SECONDS, TIMER_STOPPABLE)
 	playsound(owner, 'sound/mobs/non-humanoids/stargazer/beam_open.ogg', 50, FALSE)
-	if(!do_after(owner, 3 SECONDS, owner, timed_action_flags = HIDE_INTERACTION))
+	beam_dir = owner.dir
+	if(!do_after(owner, 3 SECONDS, owner, timed_action_flags = HIDE_INTERACTION, extra_checks = CALLBACK(src, PROC_REF(is_owner_facing_beam))))
 		cooldown_time = 1 SECONDS
 		deltimer(beam_timer)
 		QDEL_NULL(orb_visual)
@@ -228,8 +230,10 @@
 		for(var/atom/to_delete as anything in beam_fillings)
 			QDEL_NULL(to_delete)
 		targets = null
+		beam_dir = null
 		return
 
+	RegisterSignals(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_DIR_CHANGE), PROC_REF(stop_beaming))
 	sound_loop.start(owner)
 	QDEL_NULL(orb_visual)
 	beam_visual.icon_state = "gazer_beam_active"
@@ -239,6 +243,9 @@
 	targets += targets_left
 	targets += targets_right
 	process_beam()
+
+/datum/action/cooldown/spell/stargazer_laser/proc/is_owner_facing_beam()
+	return owner.dir == beam_dir
 
 /datum/action/cooldown/spell/stargazer_laser/Destroy()
 	QDEL_NULL(sound_loop)
@@ -393,6 +400,7 @@
 	deltimer(damage_timer)
 	damage_timer = null
 	targets = null
+	beam_dir = null
 
 /datum/ai_controller/basic_controller/star_gazer
 	blackboard = list(
