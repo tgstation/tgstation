@@ -57,11 +57,6 @@
 	// but i fear we'd need a fair bit of say() untangling to make it happen
 	selector.add_saymod(SAY_MOD_DEFAULT, "[copytext(selector.original_message, -1) == "!" ? "emphatically " : ""]signs", SAY_MOD_PRIORITY_DEFAULT + 1)
 
-/datum/language/sign_language/scramble_paragraph(input, list/mutual_languages)
-	if(length(mutual_languages))
-		return ..()
-	return "...A series of [pick("unknown", "strange", "foreign", "exaggerated", "eccentric")] gestures..."
-
 /datum/language/sign_language/scramble_word(input)
 	return "??"
 
