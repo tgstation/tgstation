@@ -233,7 +233,8 @@
 		beam_dir = null
 		return
 
-	RegisterSignals(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_DIR_CHANGE), PROC_REF(stop_beaming))
+	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(stop_beaming))
+	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
 	sound_loop.start(owner)
 	QDEL_NULL(orb_visual)
 	beam_visual.icon_state = "gazer_beam_active"
@@ -246,6 +247,10 @@
 
 /datum/action/cooldown/spell/stargazer_laser/proc/is_owner_facing_beam()
 	return owner.dir == beam_dir
+
+/datum/action/cooldown/spell/stargazer_laser/proc/on_dir_change(datum/source, old_dir, new_dir)
+	if(old_dir != new_dir)
+		stop_beaming()
 
 /datum/action/cooldown/spell/stargazer_laser/Destroy()
 	QDEL_NULL(sound_loop)
