@@ -107,8 +107,8 @@
 
 /mob/living/mech_melee_attack(obj/vehicle/sealed/mecha/mecha_attacker, mob/living/user)
 	if(istype(user) && !user.combat_mode)
-		step_away(src, mecha_attacker)
-		log_combat(user, src, "pushed", mecha_attacker)
+		if(!mecha_attacker.try_push(src, user))
+			return
 		visible_message(span_warning("[mecha_attacker] pushes [src] out of the way."), \
 						span_warning("[mecha_attacker] pushes you out of the way."), span_hear("You hear aggressive shuffling!"), 5, list(mecha_attacker))
 		to_chat(mecha_attacker, span_danger("You push [src] out of the way."))
