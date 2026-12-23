@@ -72,6 +72,7 @@
 	var/obj/structure/closet/supplypod/extractionpod/empty_pod = new()
 
 	RegisterSignal(empty_pod, COMSIG_ATOM_ENTERED, PROC_REF(enter_check))
+	RegisterSignal(empty_pod, COMSIG_QDELETING, PROC_REF(on_pod_destroyed))
 
 	empty_pod.stay_after_drop = TRUE
 	empty_pod.reversing = TRUE
@@ -79,6 +80,13 @@
 	empty_pod.leavingSound = 'sound/effects/podwoosh.ogg'
 
 	new /obj/effect/pod_landingzone(empty_pod_turf, empty_pod)
+
+/// If the pod is destroyed before the target was sent, let the contractor call another one
+/datum/syndicate_contract/proc/on_pod_destroyed(datum/source)
+	SIGNAL_HANDLER
+
+	if(status == CONTRACT_STATUS_EXTRACTING)
+		status = CONTRACT_STATUS_ACTIVE
 
 /datum/syndicate_contract/proc/enter_check(datum/source, sent_mob)
 	SIGNAL_HANDLER
