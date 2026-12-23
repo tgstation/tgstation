@@ -940,13 +940,8 @@
 /proc/counterlist_scale(list/L, scalar)
 	var/list/out = list()
 	for(var/key, value in L)
-		out[key] = value * scalar
-	. = out
-
-/proc/counterlist_sum(list/L)
-	. = 0
-	for(var/key in L)
-		. += L[key]
+		out[key] *= scalar
+	return out
 
 /proc/counterlist_normalise(list/L)
 	var/avg = values_sum(L)

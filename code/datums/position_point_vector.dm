@@ -15,6 +15,8 @@
 	var/pixel_x = 0
 	var/pixel_y = 0
 
+/pixloc
+
 /datum/position/proc/valid()
 	return x && y && z && !isnull(pixel_x) && !isnull(pixel_y)
 
