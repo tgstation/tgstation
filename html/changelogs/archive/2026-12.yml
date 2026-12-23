@@ -190,3 +190,5 @@
   SyncIt21:
   - bugfix: plumbing acclimator no longer gets stuck on heating/cooling after instant
       reactions
+  oguzzzok123:
+  - balance: chemical bottler can now hold and fill up to 300 units
