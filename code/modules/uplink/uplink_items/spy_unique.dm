@@ -242,3 +242,9 @@
 	desc = "A scroll teaching you the basics of the Spider Bite martial art."
 	item = /obj/item/book/granter/martial/spider_bite
 	cost = SPY_UPPER_COST_THRESHOLD // While SCarp is firmly in the upper threshold, Spider Bite can be in either middle or upper.
+
+/datum/uplink_item/spy_unique/landmine_plasma
+	name = /datum/uplink_item/explosives/landmine/plasma::name
+	desc = /datum/uplink_item/explosives/landmine/plasma::desc
+	cost = SPY_UPPER_COST_THRESHOLD - 1
+	item = /obj/item/mine/gas/plasma

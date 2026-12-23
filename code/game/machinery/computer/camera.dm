@@ -1,5 +1,26 @@
 #define DEFAULT_MAP_SIZE 15
 
+/// Networks that are generally considered valid for station camera consoles.
+GLOBAL_LIST_INIT(public_camera_networks, list(
+	CAMERANET_NETWORK_SS13,
+	CAMERANET_NETWORK_MINE,
+	CAMERANET_NETWORK_RD,
+	CAMERANET_NETWORK_LABOR,
+	CAMERANET_NETWORK_ORDNANCE,
+	CAMERANET_NETWORK_AUXBASE,
+	CAMERANET_NETWORK_XENOBIOLOGY,
+	CAMERANET_NETWORK_TEST_CHAMBER,
+	CAMERANET_NETWORK_PRISON,
+	CAMERANET_NETWORK_ISOLATION,
+	CAMERANET_NETWORK_MEDBAY,
+	CAMERANET_NETWORK_ENGINE,
+	CAMERANET_NETWORK_WASTE,
+	CAMERANET_NETWORK_TELECOMMS,
+	CAMERANET_NETWORK_TURBINE,
+	CAMERANET_NETWORK_BAR,
+	CAMERA_NETWORK_CARGO,
+))
+
 /obj/machinery/computer/security
 	name = "security camera console"
 	desc = "Used to access the various cameras on the station."
@@ -11,6 +32,8 @@
 	interaction_flags_machine = INTERACT_MACHINE_ALLOW_SILICON|INTERACT_MACHINE_REQUIRES_SIGHT
 
 	var/list/network = list(CAMERANET_NETWORK_SS13)
+	/// Setting a custom list of networks locks us out of restricted camera networks
+	var/player_configured = FALSE
 	var/obj/machinery/camera/active_camera
 	/// The turf where the camera was last updated.
 	var/turf/last_camera_turf
@@ -41,6 +64,23 @@
 	for(var/i in network)
 		network -= i
 		network += "[port.shuttle_id]_[i]"
+
+/obj/machinery/computer/security/on_construction(mob/user)
+	. = ..()
+	circuit?.configure_machine(src)
+
+/// Applies player-configured networks
+/obj/machinery/computer/security/proc/set_networks(list/requested)
+	network = requested.Copy()
+	player_configured = TRUE
+
+/// Returns a list of networks we are actually permitted to view
+/obj/machinery/computer/security/proc/get_viewable_networks()
+	return player_configured ? network - SScameras.restricted_networks : network
+
+/// Are we actually allowed to view this camera?
+/obj/machinery/computer/security/proc/can_view_camera(obj/machinery/camera/camera)
+	return length(camera.network & get_viewable_networks()) > 0
 
 /obj/machinery/computer/security/ui_interact(mob/user, datum/tgui/ui)
 	. = ..()
@@ -90,7 +130,7 @@
 	var/list/data = list()
 	data["network"] = network
 	data["mapRef"] = cam_screen.assigned_map
-	data["cameras"] = SScameras.get_available_cameras_data(network)
+	data["cameras"] = SScameras.get_available_cameras_data(get_viewable_networks())
 	return data
 
 /obj/machinery/computer/security/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -101,6 +141,8 @@
 	if(action == "switch_camera")
 		active_camera?.on_stop_watching(src)
 		var/obj/machinery/camera/selected_camera = locate(params["camera"]) in SScameras.cameras
+		if(selected_camera && !can_view_camera(selected_camera))
+			selected_camera = null
 		active_camera = selected_camera
 		cam_screen.set_display(active_camera)
 
