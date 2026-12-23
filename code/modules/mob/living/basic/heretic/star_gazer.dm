@@ -158,6 +158,8 @@
 	StartCooldown()
 	return TRUE
 
+#define STARGAZER_BEAM_WINDUP_INTERACTION "stargazer_beam_windup_interaction"
+
 /datum/action/cooldown/spell/stargazer_laser
 	name = "Star Gaze"
 	desc = "Generates a massive death beam that eradicates everything in it's path. \
@@ -194,6 +196,17 @@
 	/// Tracks how many times the beam has processed, after the maximum amount of cycles it will forcibly end the beam
 	var/cycle_tracker = 0
 
+/datum/action/cooldown/spell/stargazer_laser/can_cast_spell(feedback)
+	. = ..()
+	if(!.)
+		return FALSE
+
+	if(DOING_INTERACTION(owner, STARGAZER_BEAM_WINDUP_INTERACTION))
+		owner.balloon_alert(owner, "already charging!")
+		return FALSE
+
+	return TRUE
+
 /datum/action/cooldown/spell/stargazer_laser/cast(atom/target)
 	. = ..()
 
@@ -221,7 +234,7 @@
 	var/beam_timer = addtimer(CALLBACK(src, PROC_REF(open_laser), owner, targets), 2.2 SECONDS, TIMER_STOPPABLE)
 	playsound(owner, 'sound/mobs/non-humanoids/stargazer/beam_open.ogg', 50, FALSE)
 	beam_dir = owner.dir
-	if(!do_after(owner, 3 SECONDS, owner, timed_action_flags = HIDE_INTERACTION, extra_checks = CALLBACK(src, PROC_REF(is_owner_facing_beam))))
+	if(!do_after(owner, 3 SECONDS, owner, timed_action_flags = HIDE_INTERACTION, extra_checks = CALLBACK(src, PROC_REF(is_owner_facing_beam)), interaction_key = STARGAZER_BEAM_WINDUP_INTERACTION))
 		cooldown_time = 1 SECONDS
 		deltimer(beam_timer)
 		QDEL_NULL(orb_visual)
@@ -406,6 +419,8 @@
 	damage_timer = null
 	targets = null
 	beam_dir = null
+
+#undef STARGAZER_BEAM_WINDUP_INTERACTION
 
 /datum/ai_controller/basic_controller/star_gazer
 	blackboard = list(
