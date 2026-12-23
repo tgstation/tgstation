@@ -40,7 +40,7 @@
 	else
 		// For regular input default value is MAX_MESSAGE_LEN
 		max_length ||= MAX_MESSAGE_LEN
-		log_tgui(user, message = "Using: Standard text input")
+		log_tgui(user, context = "DefaultTextInput", message = "Using: Standard text input")
 		if(encode)
 			if(multiline)
 				. = stripped_multiline_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
@@ -51,7 +51,7 @@
 				. = trim(input(user, message, title, default) as message|null, max_length)
 			else
 				. = trim(input(user, message, title, default) as text|null, max_length)
-		log_tgui(user, message = "Entered value: [.]")
+		log_tgui(user, context = "DefaultTextInput", message = "Entered value: [.]")
 
 /**
  * tgui_input_text

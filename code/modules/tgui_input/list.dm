@@ -40,9 +40,9 @@
 				qdel(input)
 
 	else
-		log_tgui(user, message = "Using: Standard list input")
+		log_tgui(user, context = "DefaultListInput", message = "Using: Standard list input")
 		. = input(user, message, title, default) as null|anything in items
-		log_tgui(user, message = "Entered value: [.]")
+		log_tgui(user, context = "DefaultListInput", message = "Entered value: [.]")
 
 /**
  * # tgui_list_input

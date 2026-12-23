@@ -34,9 +34,9 @@
 			qdel(input)
 
 	else
-		log_tgui(user, message = "Using: Standard checkbox input")
+		log_tgui(user, context = "DefaultCheckboxInput", message = "Using: Standard checkbox input")
 		. = input(user, message, title) as null|anything in items
-		log_tgui(user, message = "Entered value: [english_list(.)]")
+		log_tgui(user, context = "DefaultCheckboxInput", message = "Entered value: [english_list(.)]")
 
 /// Window for tgui_input_checkboxes
 /datum/tgui_checkbox_input

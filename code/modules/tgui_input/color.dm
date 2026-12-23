@@ -26,9 +26,9 @@
 			. = picker.choice
 			qdel(picker)
 	else
-		log_tgui(user, message = "Using: Standard color input")
+		log_tgui(user, context = "DefaultColorPicker", message = "Using: Standard color input")
 		. = input(user, message, title, default) as color|null
-		log_tgui(user, message = "Entered value: [.]")
+		log_tgui(user, context = "DefaultColorPicker", message = "Entered value: [.]")
 
 
 /**

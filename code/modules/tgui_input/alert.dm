@@ -27,6 +27,7 @@
 	if(length(buttons) > 3)
 		log_tgui(user, "Error: TGUI Alert initiated with too many buttons. Use a list.", "TguiAlert")
 		return tgui_input_list(user, message, title, buttons, timeout=timeout)
+
 	// Client does NOT have tgui_input on: Returns regular input
 	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
 		var/datum/tgui_alert/alert = new(user, message, title, buttons, timeout, autofocus, ui_state)
@@ -37,13 +38,15 @@
 			qdel(alert)
 
 	else
-		log_tgui(user, message = "Using: Standard alert input")
+		log_tgui(user, context = "DefaultAlert", message = "Using: Standard alert input")
 		switch(length(buttons))
+			if(1)
+				. = alert(user, message, title, buttons[1])
 			if(2)
 				. = alert(user, message, title, buttons[1], buttons[2])
 			if(3)
 				. = alert(user, message, title, buttons[1], buttons[2], buttons[3])
-		log_tgui(user, message = "Entered value: [.]")
+		log_tgui(user, context = "DefaultAlert", message = "Entered value: [.]")
 
 
 /**

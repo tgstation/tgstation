@@ -38,10 +38,10 @@
 			qdel(number_input)
 
 	else
-		log_tgui(user, message = "Using: Standard number input")
+		log_tgui(user, context = "DefaultNumberInput", message = "Using: Standard number input")
 		var/input_number = input(user, message, title, default) as null|num
 		. = clamp(round_value ? round(input_number) : input_number, min_value, max_value)
-		log_tgui(user, message = "Entered value: [input_number] (clamped/rounded to: [.])")
+		log_tgui(user, context = "DefaultNumberInput", message = "Entered value: [input_number] (clamped/rounded to: [.])")
 
 
 /**

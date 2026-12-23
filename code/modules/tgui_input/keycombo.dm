@@ -31,10 +31,10 @@
 			qdel(key_input)
 
 	else
-		log_tgui(user, message = "Using: Standard key input")
+		log_tgui(user, context = "DefaultKeyCombo", message = "Using: Standard key input")
 		var/input_key = input(user, message, title + "(Modifiers are TGUI only, sorry!)", default) as null|text
 		. = input_key[1]
-		log_tgui(user, message = "Entered value: [.]")
+		log_tgui(user, context = "DefaultKeyCombo", message = "Entered value: [.]")
 
 /**
  * # tgui_input_keycombo
