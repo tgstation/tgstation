@@ -25,14 +25,18 @@
 	if(isnull(user.client))
 		return null
 
-	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
-		return input(user, message, title) as null|anything in items
-	var/datum/tgui_checkbox_input/input = new(user, message, title, items, min_checked, max_checked, timeout, ui_state)
-	input.ui_interact(user)
-	input.wait(user)
-	if (input)
-		. = input.choices
-		qdel(input)
+	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+		var/datum/tgui_checkbox_input/input = new(user, message, title, items, min_checked, max_checked, timeout, ui_state)
+		input.ui_interact(user)
+		input.wait(user)
+		if (input)
+			. = input.choices
+			qdel(input)
+
+	else
+		log_tgui(user, message = "Using: Standard checkbox input")
+		. = input(user, message, title) as null|anything in items
+		log_tgui(user, message = "Entered value: [english_list(.)]")
 
 /// Window for tgui_input_checkboxes
 /datum/tgui_checkbox_input

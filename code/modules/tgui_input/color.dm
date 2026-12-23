@@ -18,14 +18,18 @@
 		else
 			return
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
-		return input(user, message, title, default) as color|null
-	var/datum/tgui_color_picker/picker = new(user, message, title, default, timeout, autofocus)
-	picker.ui_interact(user)
-	picker.wait(user)
-	if (picker)
-		. = picker.choice
-		qdel(picker)
+	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+		var/datum/tgui_color_picker/picker = new(user, message, title, default, timeout, autofocus)
+		picker.ui_interact(user)
+		picker.wait(user)
+		if (picker)
+			. = picker.choice
+			qdel(picker)
+	else
+		log_tgui(user, message = "Using: Standard color input")
+		. = input(user, message, title, default) as color|null
+		log_tgui(user, message = "Entered value: [.]")
+
 
 /**
  * # tgui_color_picker

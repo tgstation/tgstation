@@ -26,17 +26,23 @@
 		return null
 
 	/// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
-		return input(user, message, title, default) as null|anything in items
-	var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state)
-	if(input.invalid)
-		qdel(input)
-		return
-	input.ui_interact(user)
-	input.wait(user)
-	if (input)
-		. = input.choice
-		qdel(input)
+	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+		var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state)
+		if(input.invalid)
+			log_tgui(user, message = "List input auto-closed: invalid")
+			qdel(input)
+
+		else
+			input.ui_interact(user)
+			input.wait(user)
+			if (input)
+				. = input.choice
+				qdel(input)
+
+	else
+		log_tgui(user, message = "Using: Standard list input")
+		. = input(user, message, title, default) as null|anything in items
+		log_tgui(user, message = "Entered value: [.]")
 
 /**
  * # tgui_list_input
