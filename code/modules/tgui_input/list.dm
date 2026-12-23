@@ -29,7 +29,7 @@
 	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
 		var/datum/tgui_list_input/input = new(user, message, title, items, default, timeout, ui_state)
 		if(input.invalid)
-			log_tgui(user, message = "List input auto-closed: invalid")
+			log_tgui(user, window = input, message = "List input auto-closed: invalid")
 			qdel(input)
 
 		else
