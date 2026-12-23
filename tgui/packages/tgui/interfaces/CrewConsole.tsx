@@ -33,6 +33,21 @@ const STAT_DEAD = 4;
 const jobIsHead = (jobId: number) => jobId % 10 === 0;
 
 const SORT_OPTIONS = [
+    {
+    name: 'Vitals',
+    sort: (a: CrewSensor, b: CrewSensor) => {
+      if (a.life_status > b.life_status) return -1;
+      if (a.life_status < b.life_status) return 1;
+
+      if (b.oxydam === undefined) return -1;
+      if (a.oxydam === undefined) return 1;
+
+      if (a.health < b.health) return -1;
+      if (a.health > b.health) return 1;
+
+      return 0;
+    },
+  },
   {
     name: 'Job',
     sort: (a: CrewSensor, b: CrewSensor) => {
@@ -54,21 +69,6 @@ const SORT_OPTIONS = [
       if (b.area === undefined) return -1;
       if (a.area > b.area) return 1;
       if (a.area < b.area) return -1;
-      return 0;
-    },
-  },
-  {
-    name: 'Vitals',
-    sort: (a: CrewSensor, b: CrewSensor) => {
-      if (a.life_status > b.life_status) return -1;
-      if (a.life_status < b.life_status) return 1;
-
-      if (b.oxydam === undefined) return -1;
-      if (a.oxydam === undefined) return 1;
-
-      if (a.health < b.health) return -1;
-      if (a.health > b.health) return 1;
-
       return 0;
     },
   },
