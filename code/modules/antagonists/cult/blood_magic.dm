@@ -15,10 +15,9 @@
 	/// If the magic has been enhanced somehow, likely due to a crimson medallion.
 	var/magic_enhanced = FALSE
 
-/datum/action/innate/cult/blood_magic/Remove()
-	for(var/X in spells)
-		qdel(X)
-	..()
+/datum/action/innate/cult/blood_magic/Remove(mob/removed_from)
+	QDEL_LIST(spells)
+	return ..()
 
 /datum/action/innate/cult/blood_magic/IsAvailable(feedback = FALSE)
 	if(!IS_CULTIST(owner))
