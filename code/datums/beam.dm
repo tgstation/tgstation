@@ -430,6 +430,7 @@
 	override_target_pixel_y = null,
 	beam_layer = ABOVE_ALL_MOB_LAYER,
 	alpha = 255,
+	icon_state_variants = 1,
 )
 	. = ..()
 
