@@ -41,7 +41,7 @@
 		log_tgui(user, message = "Using: Standard number input")
 		var/input_number = input(user, message, title, default) as null|num
 		. = clamp(round_value ? round(input_number) : input_number, min_value, max_value)
-		log_tgui(user, message = "Entered value: [.]")
+		log_tgui(user, message = "Entered value: [input_number] (clamped/rounded to: [.])")
 
 
 /**
