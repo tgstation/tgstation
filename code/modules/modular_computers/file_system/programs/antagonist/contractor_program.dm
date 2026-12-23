@@ -70,14 +70,12 @@
 					error = "Either both you or your target aren't at the dropoff location, or the pod hasn't got a valid place to land. Clear space, or make sure you're both inside."
 			else
 				user.playsound_local(user, 'sound/machines/uplink/uplinkerror.ogg', 50)
-				error = "Already extracting... Place the target into the pod."
+				error = "Already extracting... Place the target into the pod. If the pod was destroyed, this contract is no longer possible."
 
 			return TRUE
 		if("PRG_contract_abort")
-			var/contract_id = traitor_data.uplink_handler.contractor_hub.current_contract.id
-
-			traitor_data.uplink_handler.contractor_hub.current_contract = null
-			traitor_data.uplink_handler.contractor_hub.assigned_contracts[contract_id].status = CONTRACT_STATUS_ABORTED
+			var/datum/contractor_hub/hub = traitor_data.uplink_handler.contractor_hub
+			hub.abort_contract(hub.current_contract)
 
 			program_open_overlay = "contractor-contractlist"
 

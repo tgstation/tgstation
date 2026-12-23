@@ -81,12 +81,13 @@
 
 	new /obj/effect/pod_landingzone(empty_pod_turf, empty_pod)
 
-/// If the pod is destroyed before the target was sent, let the contractor call another one
+/// If the pod is destroyed before the target was sent, the contract is lost
 /datum/syndicate_contract/proc/on_pod_destroyed(datum/source)
 	SIGNAL_HANDLER
 
 	if(status == CONTRACT_STATUS_EXTRACTING)
-		status = CONTRACT_STATUS_ACTIVE
+		var/datum/antagonist/traitor/traitor_data = contract.owner.has_antag_datum(/datum/antagonist/traitor)
+		traitor_data.uplink_handler.contractor_hub.abort_contract(src)
 
 /datum/syndicate_contract/proc/enter_check(datum/source, sent_mob)
 	SIGNAL_HANDLER
@@ -102,13 +103,9 @@
 		traitor_data.uplink_handler.contractor_hub.contracts_completed++
 		if(person_sent.stat != DEAD)
 			traitor_data.uplink_handler.contractor_hub.contract_TC_to_redeem += contract.payout_bonus
-		status = CONTRACT_STATUS_COMPLETE
-		if(traitor_data.uplink_handler.contractor_hub.current_contract == src)
-			traitor_data.uplink_handler.contractor_hub.current_contract = null
+		traitor_data.uplink_handler.contractor_hub.complete_contract(src)
 	else
-		status = CONTRACT_STATUS_ABORTED // Sending a target that wasn't even yours is as good as just aborting it
-		if(traitor_data.uplink_handler.contractor_hub.current_contract == src)
-			traitor_data.uplink_handler.contractor_hub.current_contract = null
+		traitor_data.uplink_handler.contractor_hub.abort_contract(src) // Sending a target that wasn't even yours is as good as just aborting it
 
 	for(var/obj/item/person_contents as anything in person_sent.gather_belongings(FALSE, FALSE))
 		if(ishuman(person_sent))
