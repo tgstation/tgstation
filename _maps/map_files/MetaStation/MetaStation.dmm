@@ -175,13 +175,21 @@
 "aav" = (
 /turf/closed/wall/r_wall,
 /area/station/engineering/storage)
-"aax" = (
+"aaw" = (
 /obj/effect/turf_decal/stripes/line{
-	dir = 9
+	dir = 8
 	},
-/obj/machinery/light/directional/west,
+/obj/structure/cable,
+/obj/structure/cable/layer1,
 /turf/open/floor/iron,
 /area/station/engineering/main)
+"aax" = (
+/obj/structure/reflector/box/anchored{
+	dir = 8
+	},
+/obj/machinery/camera/directional/east,
+/turf/open/floor/iron/dark,
+/area/station/engineering/supermatter/room)
 "aay" = (
 /obj/structure/closet/crate/engineering,
 /obj/item/stack/sheet/glass/fifty,
@@ -317,9 +325,10 @@
 /turf/open/floor/iron,
 /area/station/engineering/main)
 "aaO" = (
-/obj/machinery/holopad,
-/obj/effect/spawner/random/engineering/tracking_beacon,
-/obj/structure/cable/layer1,
+/obj/effect/turf_decal/stripes/line{
+	dir = 10
+	},
+/obj/machinery/light/directional/west,
 /turf/open/floor/iron,
 /area/station/engineering/main)
 "aaP" = (
@@ -373,6 +382,11 @@
 	},
 /turf/open/floor/iron/dark,
 /area/station/engineering/storage)
+"aaU" = (
+/obj/effect/landmark/event_spawn,
+/obj/structure/cable/layer1,
+/turf/open/floor/iron,
+/area/station/engineering/main)
 "aaV" = (
 /obj/effect/decal/cleanable/dirt/dust,
 /obj/effect/mapping_helpers/broken_floor,
@@ -409,6 +423,13 @@
 	},
 /turf/open/floor/iron,
 /area/station/engineering/storage)
+"aaY" = (
+/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
+/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/structure/disposalpipe/segment,
+/obj/structure/cable/layer1,
+/turf/open/floor/iron,
+/area/station/engineering/main)
 "aaZ" = (
 /obj/structure/table,
 /obj/item/wrench,
@@ -455,9 +476,29 @@
 /turf/open/floor/iron,
 /area/station/engineering/main)
 "abe" = (
-/obj/effect/landmark/event_spawn,
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/camera/directional/south{
+	c_tag = "Engineering Supermatter Aft";
+	network = list("ss13","engine")
+	},
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
+"abf" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 4
+	},
+/obj/structure/cable/layer1,
 /turf/open/floor/iron,
 /area/station/engineering/main)
+"abg" = (
+/obj/machinery/door/firedoor,
+/obj/machinery/door/airlock/engineering/glass{
+	name = "Supermatter Engine Room"
+	},
+/obj/effect/mapping_helpers/airlock/access/all/engineering/general,
+/obj/structure/cable/layer1,
+/turf/open/floor/plating,
+/area/station/engineering/supermatter/room)
 "abh" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /obj/effect/landmark/event_spawn,
@@ -496,12 +537,17 @@
 /turf/open/floor/iron,
 /area/station/engineering/storage)
 "abm" = (
-/obj/structure/disposalpipe/segment,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
-/obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/hidden/layer2,
+/obj/effect/turf_decal/stripes/line,
+/obj/machinery/light/directional/south,
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
+"abn" = (
+/obj/effect/turf_decal/stripes/line{
+	dir = 8
+	},
 /obj/structure/cable/multilayer/connected,
-/turf/open/floor/iron,
-/area/station/engineering/main)
+/turf/open/floor/engine,
+/area/station/engineering/supermatter/room)
 "abo" = (
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/visible,
 /obj/structure/lattice,
@@ -666,11 +712,6 @@
 /obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/plating,
 /area/station/engineering/main)
-"abK" = (
-/obj/structure/closet/firecloset,
-/obj/effect/decal/cleanable/dirt/dust,
-/turf/open/floor/plating,
-/area/station/engineering/main)
 "abL" = (
 /obj/machinery/field/generator,
 /obj/effect/decal/cleanable/cobweb,
@@ -739,6 +780,11 @@
 	},
 /turf/open/floor/iron,
 /area/station/engineering/storage)
+"abV" = (
+/obj/machinery/holopad,
+/obj/effect/spawner/random/engineering/tracking_beacon,
+/turf/open/floor/iron,
+/area/station/engineering/main)
 "abW" = (
 /obj/machinery/power/emitter,
 /obj/effect/decal/cleanable/dirt/dust,
@@ -873,6 +919,19 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/scrubbers/visible,
 /turf/open/floor/plating,
 /area/station/engineering/supermatter/room)
+"acn" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/structure/closet/firecloset,
+/turf/open/floor/plating,
+/area/station/engineering/main)
+"aco" = (
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/machinery/door/poddoor{
+	id = "Secure Storage";
+	name = "Secure Storage"
+	},
+/turf/open/floor/plating,
+/area/station/engineering/main)
 "acp" = (
 /obj/effect/spawner/structure/window/reinforced,
 /turf/open/floor/plating,
@@ -7619,12 +7678,6 @@
 "cur" = (
 /turf/open/floor/plating,
 /area/station/maintenance/fore)
-"cuB" = (
-/obj/structure/reflector/box/anchored{
-	dir = 8
-	},
-/turf/open/floor/iron/dark,
-/area/station/engineering/supermatter/room)
 "cuO" = (
 /obj/effect/turf_decal/stripes/corner{
 	dir = 1
@@ -17692,13 +17745,6 @@
 	},
 /turf/open/floor/iron/white,
 /area/station/medical/treatment_center)
-"fTL" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 4
-	},
-/obj/structure/cable,
-/turf/open/floor/iron,
-/area/station/engineering/main)
 "fTT" = (
 /obj/effect/decal/cleanable/cobweb,
 /obj/effect/spawner/random/engineering/atmospherics_portable,
@@ -22816,15 +22862,6 @@
 /obj/effect/turf_decal/stripes/line,
 /turf/open/floor/plating,
 /area/station/maintenance/starboard/aft)
-"hJi" = (
-/obj/effect/turf_decal/stripes/line,
-/obj/machinery/light/directional/south,
-/obj/machinery/camera/directional/south{
-	c_tag = "Engineering Supermatter Aft";
-	network = list("ss13","engine")
-	},
-/turf/open/floor/engine,
-/area/station/engineering/supermatter/room)
 "hJv" = (
 /obj/structure/chair/stool/directional/south,
 /obj/structure/disposalpipe/segment{
@@ -45134,12 +45171,6 @@
 /obj/effect/turf_decal/tile/neutral/fourcorners,
 /turf/open/floor/iron/dark,
 /area/station/hallway/primary/central)
-"poc" = (
-/obj/effect/turf_decal/stripes/line{
-	dir = 10
-	},
-/turf/open/floor/iron,
-/area/station/engineering/main)
 "pof" = (
 /obj/structure/table/reinforced,
 /obj/effect/spawner/random/entertainment/lighter,
@@ -66919,15 +66950,6 @@
 	},
 /turf/open/floor/iron,
 /area/station/cargo/storage)
-"wBM" = (
-/obj/machinery/door/firedoor,
-/obj/structure/cable,
-/obj/machinery/door/airlock/engineering/glass{
-	name = "Supermatter Engine Room"
-	},
-/obj/effect/mapping_helpers/airlock/access/all/engineering/general,
-/turf/open/floor/plating,
-/area/station/engineering/supermatter/room)
 "wBT" = (
 /obj/structure/cable,
 /turf/open/floor/carpet,
@@ -110685,7 +110707,7 @@ aaA
 aav
 abL
 abC
-abv
+acn
 abs
 uXd
 fDL
@@ -111198,7 +111220,7 @@ aaJ
 aaE
 aav
 abO
-abK
+abv
 abx
 abu
 uXd
@@ -111455,7 +111477,7 @@ aaQ
 aaf
 aav
 uXd
-uXd
+aco
 aam
 uXd
 uXd
@@ -111712,9 +111734,9 @@ aaR
 aaS
 aav
 wOB
-aax
+dPy
 loA
-poc
+aaO
 jLo
 nwC
 nLz
@@ -112222,7 +112244,7 @@ erh
 abd
 aai
 aaN
-abd
+aaw
 aaC
 blG
 tBz
@@ -112478,8 +112500,8 @@ uiv
 sSo
 mfh
 ncx
-aaO
-abe
+abV
+aaU
 ncx
 mfh
 ncx
@@ -112735,8 +112757,8 @@ fbf
 fbf
 fbf
 rPe
-abm
-aaI
+rPe
+aaY
 rPe
 aae
 aae
@@ -112993,7 +113015,7 @@ lSD
 djk
 yaF
 qaA
-fTL
+abf
 qaA
 wgf
 mMH
@@ -113250,7 +113272,7 @@ sGC
 kYG
 kYG
 sGC
-wBM
+abg
 sGC
 dOs
 kYG
@@ -113507,7 +113529,7 @@ vyZ
 vyZ
 vyZ
 vyZ
-eGC
+abn
 vyZ
 fmX
 vyZ
@@ -114798,7 +114820,7 @@ uie
 mID
 ebn
 uLp
-lLu
+abe
 fJy
 oUh
 nWl
@@ -115312,7 +115334,7 @@ uie
 pRj
 ebn
 mBo
-hJi
+abm
 fJy
 fJy
 gHI
@@ -117105,7 +117127,7 @@ irY
 gIa
 cZp
 onF
-cuB
+aax
 sux
 cZp
 tWz
