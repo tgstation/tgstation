@@ -195,3 +195,5 @@
 2026-12-24:
   EnterTheJake:
   - bugfix: Knit Flesh can now actually insert organs.
+  Melbert:
+  - bugfix: Fixes some potential NaN issues
