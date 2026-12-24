@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Destroying a contractor's extraction pod no longer locks up their tablet, they can call another pod or abort the contract."
+  - refactor: "Contracts are now completed and aborted through shared procs on the contractor hub."
