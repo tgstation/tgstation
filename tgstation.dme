@@ -1017,7 +1017,6 @@
 #include "code\datums\ai\basic_mobs\basic_subtrees\run_away_from_target.dm"
 #include "code\datums\ai\basic_mobs\basic_subtrees\skittish_brawler_combat.dm"
 #include "code\datums\ai\basic_mobs\pet_commands\pet_command_bt.dm"
-#include "code\datums\ai\basic_mobs\pet_commands\pet_use_targeted_ability.dm"
 #include "code\datums\ai\basic_mobs\target_priority_strategies\_target_priority_strategy.dm"
 #include "code\datums\ai\basic_mobs\target_priority_strategies\mining_strategies.dm"
 #include "code\datums\ai\basic_mobs\target_sources\_target_source.dm"
