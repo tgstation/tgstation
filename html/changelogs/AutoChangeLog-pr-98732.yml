@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - bugfix: "Bola victims now get their own warning message when they're ensnared."
+  - bugfix: "People nearby can now see when a cult bola ensnares someone who picked it up."
