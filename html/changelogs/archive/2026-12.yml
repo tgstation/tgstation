@@ -192,3 +192,6 @@
       reactions
   oguzzzok123:
   - balance: chemical bottler can now hold and fill up to 300 units
+2026-12-24:
+  EnterTheJake:
+  - bugfix: Knit Flesh can now actually insert organs.
