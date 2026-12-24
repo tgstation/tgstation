@@ -694,7 +694,7 @@
 	timeout = 30 SECONDS
 
 /datum/mood_event/cement
-	description = span_warning("I was forced to eat cement...")
+	description = "I was forced to eat cement..."
 	mood_change = -6
 	timeout = 4 MINUTES
 
