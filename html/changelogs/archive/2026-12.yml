@@ -199,3 +199,5 @@
   Melbert:
   - bugfix: Fixes some potential NaN issues
   - bugfix: Fixed tesla cannon projectiles being almost invisible
+  trexter5555:
+  - rscadd: added some icebox-specific seeds to the exotic seeds crate
