@@ -29,6 +29,7 @@
 
 /obj/structure/bookcase/Initialize(mapload)
 	. = ..()
+	AddComponent(/datum/component/leanable)
 	obj_flags |= UNIQUE_RENAME | RENAME_NO_DESC
 	if(!mapload || QDELETED(src))
 		return
