@@ -196,6 +196,14 @@
   EnterTheJake:
   - bugfix: Knit Flesh can now actually insert organs.
   - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
+  - bugfix: Destroying a contractor's extraction pod no longer locks up their tablet,
+      they can call another pod or abort the contract.
+  - refactor: Contracts are now completed and aborted through shared procs on the
+      contractor hub.
+  - bugfix: Reverse bear trap victims no longer suffer from active psychosis.
+  - bugfix: Bola victims now get their own warning message when they're ensnared.
+  - bugfix: People nearby can now see when a cult bola ensnares someone who picked
+      it up.
   Melbert:
   - bugfix: Fixes some potential NaN issues
   - bugfix: Fixed tesla cannon projectiles being almost invisible
