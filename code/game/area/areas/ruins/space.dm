@@ -562,8 +562,7 @@
 
 /area/ruin/space/tcommsat_oldaisat // Since tcommsat was moved to /area/station/, this turf doesn't inhereit its properties anymore
 	name = "\improper Abandoned Satellite"
-	ambientsounds = list('sound/ambience/engineering/ambisin2.ogg', 'sound/ambience/misc/signal.ogg', 'sound/ambience/misc/signal.ogg', 'sound/ambience/general/ambigen9.ogg', 'sound/ambience/engineering/ambitech.ogg',\
-											'sound/ambience/engineering/ambitech2.ogg', 'sound/ambience/engineering/ambitech3.ogg', 'sound/ambience/misc/ambimystery.ogg')
+	ambience_index = AMBIENCE_TELECOMMS
 	airlock_wires = /datum/wires/airlock/engineering
 
 // CRASHED PRISON SHUTTLE
@@ -813,17 +812,6 @@
 	name = "\improper Syndicate Outpost"
 	icon_state = "syndicate_outpost"
 	area_flags = HIDDEN_AREA | EVENT_PROTECTED
-	ambience_index = AMBIENCE_GENERIC
-	// Same as tcommsat
-	ambientsounds = list(
-		'sound/ambience/engineering/ambisin2.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/general/ambigen9.ogg',
-		'sound/ambience/engineering/ambitech.ogg',
-		'sound/ambience/engineering/ambitech2.ogg',
-		'sound/ambience/engineering/ambitech3.ogg',
-		'sound/ambience/misc/ambimystery.ogg',
-		)
+	ambience_index = AMBIENCE_TELECOMMS
 	flags_1 = NONE // Not dirty
 	skip_minimap_rendering = FALSE
