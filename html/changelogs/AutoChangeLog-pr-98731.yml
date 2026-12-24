@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Getting flashed now shows you who did it, and people nearby can see it."

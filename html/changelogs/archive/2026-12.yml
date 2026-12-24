@@ -195,5 +195,7 @@
 2026-12-24:
   EnterTheJake:
   - bugfix: Knit Flesh can now actually insert organs.
+  - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
   Melbert:
   - bugfix: Fixes some potential NaN issues
+  - bugfix: Fixed tesla cannon projectiles being almost invisible
