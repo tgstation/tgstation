@@ -190,6 +190,15 @@ GLOBAL_LIST_INIT(creepy_ambience,list(
 	'sound/effects/hallucinations/wail.ogg',
 ))
 
+GLOBAL_LIST_INIT(phone_booth_ambience,list(
+	'sound/ambience/misc/signal.ogg',
+	'sound/ambience/misc/signal.ogg',
+	'sound/ambience/general/ambigen9.ogg',
+	'sound/ambience/engineering/ambisin4.ogg',
+	'sound/ambience/engineering/ambitech.ogg',
+	'sound/ambience/engineering/ambitech3.ogg',
+))
+
 GLOBAL_LIST_INIT(ambience_assoc,list(
 	AMBIENCE_AWAY = GLOB.away_ambience,
 	AMBIENCE_CREEPY = GLOB.creepy_ambience,
@@ -206,4 +215,5 @@ GLOBAL_LIST_INIT(ambience_assoc,list(
 	AMBIENCE_RUINS = GLOB.ruins_ambience,
 	AMBIENCE_SPACE = GLOB.space_ambience,
 	AMBIENCE_SPOOKY = GLOB.spooky_ambience,
+	AMBIENCE_PHONE_BOOTH = GLOB.phone_booth_ambience,
 ))
