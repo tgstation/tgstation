@@ -1,76 +1,90 @@
 //MAP CONVERTED BY dmm2tgm.py THIS HEADER COMMENT PREVENTS RECONVERSION, DO NOT REMOVE
 "a" = (
 /obj/machinery/holopad,
+/obj/structure/cable,
 /turf/open/floor/iron/dark,
-/area/ruin/powered/lavaland_phone_booth)
+/area/ruin/lavaland_phone_booth)
 "c" = (
 /obj/machinery/door/window/left/directional/north,
 /obj/machinery/door/window/left/directional/south,
+/obj/structure/fans/tiny,
+/obj/effect/decal/cleanable/dirt/dust,
+/obj/effect/mapping_helpers/burnt_floor,
 /turf/open/floor/iron/dark/smooth_edge,
-/area/ruin/powered/lavaland_phone_booth)
+/area/ruin/lavaland_phone_booth)
 "e" = (
+/obj/structure/lattice,
 /turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
-/area/ruin/powered/lavaland_phone_booth)
+/area/lavaland/surface/outdoors)
 "k" = (
 /obj/machinery/vending/snack/green{
 	all_products_free = 0
 	},
 /obj/structure/window/reinforced/spawner/directional/east,
+/obj/machinery/light/small/red/directional/north,
 /turf/open/floor/plating/lavaland_atmos,
-/area/ruin/powered/lavaland_phone_booth)
+/area/ruin/lavaland_phone_booth)
 "q" = (
 /obj/machinery/airalarm/directional/south,
-/obj/effect/turf_decal/tile/yellow/half/contrasted{
-	dir = 4
-	},
 /obj/machinery/atmospherics/components/tank/air/layer4{
 	dir = 8
 	},
 /obj/structure/window/reinforced/spawner/directional/west,
-/turf/open/floor/plating/lavaland_atmos,
-/area/ruin/powered/lavaland_phone_booth)
+/obj/effect/mapping_helpers/airalarm/tlv_no_checks,
+/obj/effect/mapping_helpers/airalarm/all_access,
+/turf/open/floor/catwalk_floor/lavaland,
+/area/ruin/lavaland_phone_booth)
 "v" = (
-/obj/structure/lattice,
+/obj/structure/lattice/catwalk,
 /obj/structure/billboard/Phone_booth,
+/obj/structure/marker_beacon/burgundy,
 /turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
-/area/ruin/powered/lavaland_phone_booth)
+/area/lavaland/surface/outdoors)
 "z" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 4
 	},
+/obj/item/gps/spaceruin{
+	gpstag = "Public Holophone";
+	pixel_x = -8;
+	pixel_y = -2
+	},
+/obj/effect/decal/cleanable/dirt/dust,
 /turf/open/floor/iron/dark,
-/area/ruin/powered/lavaland_phone_booth)
+/area/ruin/lavaland_phone_booth)
 "J" = (
 /obj/effect/turf_decal/tile/yellow/half/contrasted{
 	dir = 4
 	},
-/obj/item/gps/spaceruin{
-	gpstag = "Public Holophone"
-	},
-/obj/machinery/light/small{
-	dir = 1
-	},
 /obj/structure/window/reinforced/spawner/directional/west,
-/turf/open/floor/plating/lavaland_atmos,
-/area/ruin/powered/lavaland_phone_booth)
+/obj/machinery/power/rtg,
+/obj/machinery/power/apc/auto_name/directional/north,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/apc/full_charge,
+/turf/open/floor/catwalk_floor/lavaland,
+/area/ruin/lavaland_phone_booth)
 "M" = (
-/turf/closed/wall,
-/area/ruin/powered/lavaland_phone_booth)
+/turf/closed/wall/r_wall,
+/area/ruin/lavaland_phone_booth)
 "R" = (
-/obj/effect/spawner/structure/window/hollow/reinforced,
+/obj/effect/spawner/structure/window/reinforced,
+/obj/effect/mapping_helpers/damaged_window,
+/obj/structure/cable,
 /turf/open/floor/plating/lavaland_atmos,
-/area/ruin/powered/lavaland_phone_booth)
+/area/ruin/lavaland_phone_booth)
 "V" = (
-/obj/structure/lattice,
+/obj/structure/marker_beacon/burgundy,
+/obj/structure/lattice/catwalk,
 /turf/open/misc/asteroid/basalt/lava_land_surface/biome_replace,
-/area/ruin/powered/lavaland_phone_booth)
+/area/lavaland/surface/outdoors)
 "W" = (
 /obj/machinery/vending/cigarette{
 	all_products_free = 0
 	},
 /obj/structure/window/reinforced/spawner/directional/east,
+/obj/effect/mapping_helpers/burnt_floor,
 /turf/open/floor/plating/lavaland_atmos,
-/area/ruin/powered/lavaland_phone_booth)
+/area/ruin/lavaland_phone_booth)
 
 (1,1,1) = {"
 v

@@ -3,8 +3,21 @@
 
 /area/ruin/powered/beach
 
-/area/ruin/powered/lavaland_phone_booth
+/area/ruin/lavaland_phone_booth
 	name = "\improper Phone Booth"
+	icon_state = "lavaland_phone_booth"
+	sound_environment = SOUND_AREA_SMALL_ENCLOSED
+	mood_bonus = 5
+	mood_message = "This reinforced booth is a small hold against the ash."
+	// Similar to tcommsat but less mildly ominous and large
+	ambientsounds = list(
+		'sound/ambience/misc/signal.ogg',
+		'sound/ambience/misc/signal.ogg',
+		'sound/ambience/general/ambigen9.ogg',
+		'sound/ambience/engineering/ambisin4.ogg',
+		'sound/ambience/engineering/ambitech.ogg',
+		'sound/ambience/engineering/ambitech3.ogg',
+		)
 
 /area/ruin/powered/clownplanet
 	name = "\improper Clown Biodome"
