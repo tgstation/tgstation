@@ -47,13 +47,13 @@
 
 /datum/uplink_item/weapon_kits/core
 	name = "Core Equipment Box (Essential)"
-	desc = "This box contains an airlock authentification override card, a MODsuit energy shield module, a C-4 explosive charge, a freedom implant and a stimpack injector. \
+	desc = "This box contains a cryptographic sequencer, a MODsuit energy shield module, a C-4 explosive charge, a freedom implant and a stimpack injector. \
 		The most important support items for most operatives to succeed in their mission, bundled together. It is highly recommend you buy this kit. \
 		Note: This bundle is not at a discount. You can purchase all of these items separately. You do not NEED these items, but most operatives fail WITHOUT at \
 		least SOME of these items. More experienced operatives can do without."
 	item = /obj/item/storage/box/syndie_kit/core_gear
 	//The cost for the core kit is always equivalent to the combined costs of the included items
-	cost = (/datum/uplink_item/device_tools/doorjack::cost + /datum/uplink_item/implants/freedom::cost + /datum/uplink_item/explosives/c4::cost + /datum/uplink_item/device_tools/stimpack::cost +	/datum/uplink_item/suits/energy_shield::cost)
+	cost = (/datum/uplink_item/device_tools/emag::cost + /datum/uplink_item/implants/freedom::cost + /datum/uplink_item/explosives/c4::cost + /datum/uplink_item/device_tools/stimpack::cost +	/datum/uplink_item/suits/energy_shield::cost)
 	limited_stock = 1
 	cant_discount = TRUE
 	purchasable_from = UPLINK_SERIOUS_OPS

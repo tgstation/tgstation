@@ -1,6 +1,6 @@
 /* Emags
  * Contains:
- * EMAGS AND DOORMAGS
+ * EMAGS
  */
 
 
@@ -8,14 +8,21 @@
  * EMAG AND SUBTYPES
  */
 /obj/item/card/emag
-	desc = "It's a card with a magnetic strip attached to some circuitry."
+	desc = "It's a card with a magnetic strip attached to some circuitry. Hacking airlocks drains self-refilling charges."
 	name = "cryptographic sequencer"
 	icon_state = "emag"
 	item_flags = NO_MAT_REDEMPTION | NOBLUDGEON
 	slot_flags = ITEM_SLOT_ID
 	worn_icon_state = "emag"
 	var/prox_check = TRUE //If the emag requires you to be in range
-	var/type_blacklist //List of types that require a specialized emag
+	/// Door hacks we can do right now
+	var/charges = 3
+	/// Most charges we can hold
+	var/max_charges = 3
+	/// Timer ids for the charges currently refilling, oldest first
+	var/list/charge_timers = list()
+	/// How long one charge takes to come back
+	var/charge_time = 3 MINUTES
 
 /obj/item/card/emag/get_displayed_name(honorifics = FALSE)
 	return name // That's Grey Tider (as "cryptographic sequencer")
@@ -112,6 +119,11 @@
 		user.visible_message(span_notice("[user] shows you: [icon2html(src, viewers(user))] [name]."), span_notice("You show [src]."))
 	add_fingerprint(user)
 
+/obj/item/card/emagfake/examine(mob/user)
+	. = ..()
+	// Real emags show their charges, so fake it or examining gives it away
+	. += span_notice("It has [/obj/item/card/emag::max_charges] charges remaining.")
+
 /obj/item/card/emagfake/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(exploding)
 		playsound(src, 'sound/items/bikehorn.ogg', 50, TRUE, frequency = 2)
@@ -141,10 +153,6 @@
 		log_bomber(user, "rigged to blow", src, "(emagging)")
 	return TRUE
 
-/obj/item/card/emag/Initialize(mapload)
-	. = ..()
-	type_blacklist = list(typesof(/obj/machinery/door/airlock) + typesof(/obj/machinery/door/window/) +  typesof(/obj/machinery/door/firedoor) - typesof(/obj/machinery/door/airlock/tram)) //list of all typepaths that require a specialized emag to hack.
-
 /obj/item/card/emag/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
 	if(SHOULD_SKIP_INTERACTION(interacting_with, src, user))
 		return NONE // lets us put things in bags without trying to emag them
@@ -160,65 +168,35 @@
 	return prox_check ? NONE : interact_with_atom(interacting_with, user)
 
 /obj/item/card/emag/proc/can_emag(atom/target, mob/user)
-	for (var/subtypelist in type_blacklist)
-		if (target.type in subtypelist)
-			to_chat(user, span_warning("The [target] cannot be affected by the [src]! A more specialized hacking device is required."))
-			return FALSE
+	if(charges > 0)
+		return TRUE
+	if(istype(target, /obj/machinery/door/airlock) || istype(target, /obj/machinery/door/window) || istype(target, /obj/machinery/door/firedoor))
+		to_chat(user, span_warning("[src] is recharging!"))
+		return FALSE
 	return TRUE
 
-/*
- * DOORMAG
- */
-/obj/item/card/emag/doorjack
-	desc = "Commonly known as a \"doorjack\", this device is a specialized cryptographic sequencer specifically designed to override station airlock access codes. Uses self-refilling charges to hack airlocks."
-	name = "airlock authentication override card"
-	icon_state = "doorjack"
-	worn_icon_state = "doorjack"
-	var/type_whitelist //List of types
-	var/charges = 3
-	var/max_charges = 3
-	var/list/charge_timers = list()
-	var/charge_time = 1800 //three minutes
-
-/obj/item/card/emag/doorjack/Initialize(mapload)
-	. = ..()
-	type_whitelist = list(typesof(/obj/machinery/door/airlock), typesof(/obj/machinery/door/window/), typesof(/obj/machinery/door/firedoor)) //list of all acceptable typepaths that this device can affect
-
-/obj/item/card/emag/doorjack/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)
-	// only for doorjacks since regular emags still need to be able to break locks on storage items
-	if(interacting_with.atom_storage)
-		return NONE
-	. = ..()
-
-/obj/item/card/emag/doorjack/proc/use_charge(mob/user)
-	charges --
+/// Spends a door-hack charge. Only doors call this
+/obj/item/card/emag/proc/use_charge(mob/user)
+	charges--
 	to_chat(user, span_notice("You use [src]. It now has [charges] charge[charges == 1 ? "" : "s"] remaining."))
-	charge_timers.Add(addtimer(CALLBACK(src, PROC_REF(recharge)), charge_time, TIMER_STOPPABLE))
+	charge_timers += addtimer(CALLBACK(src, PROC_REF(recharge)), charge_time, TIMER_STOPPABLE)
 
-/obj/item/card/emag/doorjack/proc/recharge(mob/user)
-	charges = min(charges+1, max_charges)
-	playsound(src,'sound/machines/beep/twobeep.ogg',10,TRUE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
-	charge_timers.Remove(charge_timers[1])
+/obj/item/card/emag/proc/recharge()
+	charges = min(charges + 1, max_charges)
+	playsound(src, 'sound/machines/beep/twobeep.ogg', 10, TRUE, extrarange = SILENCED_SOUND_EXTRARANGE, falloff_distance = 0)
+	charge_timers.Cut(1, 2)
 
-/obj/item/card/emag/doorjack/examine(mob/user)
+/obj/item/card/emag/examine(mob/user)
 	. = ..()
+	if(!max_charges)
+		return
 	. += span_notice("It has [charges] charges remaining.")
-	if (length(charge_timers))
+	if(length(charge_timers))
 		. += "[span_notice("<b>A small display on the back reads:")]</b>"
-	for (var/i in 1 to length(charge_timers))
+	for(var/i in 1 to length(charge_timers))
 		var/timeleft = timeleft(charge_timers[i])
 		var/loadingbar = num2loadingbar(timeleft/charge_time)
 		. += span_notice("<b>CHARGE #[i]: [loadingbar] ([DisplayTimeText(timeleft)])</b>")
-
-/obj/item/card/emag/doorjack/can_emag(atom/target, mob/user)
-	if (charges <= 0)
-		to_chat(user, span_warning("[src] is recharging!"))
-		return FALSE
-	for (var/list/subtypelist in type_whitelist)
-		if (target.type in subtypelist)
-			return TRUE
-	to_chat(user, span_warning("[src] is unable to interface with this. It only seems to fit into airlock electronics."))
-	return FALSE
 
 /*
  * Battlecruiser Access
@@ -229,12 +207,13 @@
 	the ability to long-distance contact the Syndicate fleet."
 	icon_state = "battlecruisercaller"
 	worn_icon_state = "emag"
+	max_charges = 0
 	///whether we have called the battlecruiser
 	var/used = FALSE
 	/// The battlecruiser team that the battlecruiser will get added to
 	var/datum/team/battlecruiser/team
 
-/obj/item/card/emag/battlecruiser/proc/use_charge(mob/user)
+/obj/item/card/emag/battlecruiser/use_charge(mob/user)
 	used = TRUE
 	to_chat(user, span_boldwarning("You use [src], and it interfaces with the communication console. No going back..."))
 
