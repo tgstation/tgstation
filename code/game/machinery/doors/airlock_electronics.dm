@@ -21,6 +21,7 @@
 /obj/item/electronics/airlock/examine(mob/user)
 	. = ..()
 	. += span_notice("Has a neat <i>selection menu</i> for modifying airlock access levels.")
+	. += span_notice("You could use it on another [name] circuit to copy its access over.")
 
 /**
  * Copies settings from the current airlock electronics onto another.
