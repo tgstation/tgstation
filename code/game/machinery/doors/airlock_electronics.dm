@@ -18,6 +18,16 @@
 	/// Whether this airlock can have an integrated circuit inside of it or not
 	var/shell = FALSE
 
+/obj/item/electronics/airlock/Initialize(mapload)
+	. = ..()
+	register_item_context()
+
+/obj/item/electronics/airlock/add_item_context(obj/item/source, list/context, atom/target, mob/living/user)
+	. = ..()
+	if(istype(target, /obj/item/electronics/airlock))
+		context[SCREENTIP_CONTEXT_LMB] = "Copy"
+		return CONTEXTUAL_SCREENTIP_SET
+
 /obj/item/electronics/airlock/examine(mob/user)
 	. = ..()
 	. += span_notice("Has a neat <i>selection menu</i> for modifying airlock access levels.")
