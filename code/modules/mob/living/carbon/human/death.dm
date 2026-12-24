@@ -1,4 +1,3 @@
-GLOBAL_LIST_EMPTY(dead_players_during_shift)
 /mob/living/carbon/human/gib_animation()
 	new /obj/effect/temp_visual/gib_animation(loc, dna.species.gib_anim)
 
@@ -25,9 +24,6 @@ GLOBAL_LIST_EMPTY(dead_players_during_shift)
 	force_say(list(""), immediate = TRUE)
 
 	. = ..()
-
-	if(client && !HAS_TRAIT(src, TRAIT_SUICIDED) && !(client in GLOB.dead_players_during_shift))
-		GLOB.dead_players_during_shift += client
 
 	if(SSticker.HasRoundStarted())
 		SSblackbox.ReportDeath(src)
