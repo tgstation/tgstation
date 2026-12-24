@@ -378,10 +378,7 @@
 	return ..()
 
 /datum/pet_command/sniff/execute_action(datum/ai_controller/controller)
-	if(!controller.blackboard_key_exists(BB_CURRENT_PET_TARGET))
-		controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, /datum/bt_node/subtree/pet_command/stay)
-		return
-//	controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, /datum/bt_node/subtree/pet_command/sniff)
+	controller.set_behavior_tree_override(SUBPLAN_ID_PET_COMMAND, /datum/bt_node/subtree/pet_command/sniff)
 
 /datum/pet_command/sniff/retrieve_command_text(atom/living_pet, atom/target)
 	return "signals [living_pet] to sniff [target]!"

@@ -27,7 +27,7 @@
 		/datum/pet_command/move,
 		/datum/pet_command/free,
 		/datum/pet_command/follow,
-//		/datum/pet_command/sniff, // TODO: write a pet command for sneefing
+		/datum/pet_command/sniff,
 	)
 	//can this mob breed?
 	var/can_breed = TRUE
@@ -40,15 +40,16 @@
 		/obj/item/food/ant_candy,
 		/obj/item/food/pizzaslice/ants,
 		/obj/effect/decal/cleanable/ants,
+		// /mob/living/basic/ant,
 		/obj/machinery/hydroponics,
-		/mob/living/carbon/human,
-		/mob/living/basic/ant,
+		// /mob/living/carbon/human,
+		/obj/item/food/grown/pumpkin, // It is perhaps filled with yogurt.
 	)
 
 /mob/living/basic/aardvark/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/tameable, food_types = eatable_food, tame_chance = 70, bonus_tame_chance = 0)
-	ai_controller.set_blackboard_key(BB_BASIC_FOODS, typecacheof(eatable_food))
+	ai_controller.set_blackboard_key(BB_BASIC_FOODS, typecacheof(sniffables))
 	AddElement(/datum/element/wears_collar)
 	AddElement(/datum/element/can_be_held) // TODO: make these THINGS 2-handed when held
 	AddComponent(/datum/component/obeys_commands, pet_commands)
@@ -63,6 +64,8 @@
 //		BB_EMOTE_SOUND = list('sound/mobs/non-humanoids/aardvark/aardvark_sounds.ogg'), // TODO: get aardvark grunts
 	)
 	ai_controller.set_blackboard_key(BB_BASIC_MOB_SPEAK_LINES, display_emote)
+
+	RegisterSignal(src, COMSIG_HOSTILE_PRE_ATTACKINGTARGET, PROC_REF(on_pre_attack))
 
 /mob/living/basic/aardvark/proc/add_breeding_component()
 	var/static/list/partner_paths = typecacheof(list(/mob/living/basic/aardvark))
@@ -79,27 +82,36 @@
 	if(combat_mode)
 		return NONE
 
-	if(is_type_in_list(target, sniffables))
-		sniff(target)
-		return COMPONENT_HOSTILE_NO_ATTACK
+	if(!is_type_in_list(target, sniffables))
+		if(target.reagents)
+			return reagent_sense(target)
+		return NONE
 
-	else if(has_reagent())
-#warn ts not done
-	living_target.adjust_brute_loss(20)
-	playsound(src, 'sound/items/eatfood.ogg', rand(30, 50), TRUE)
-	var/obj/item/bodypart/edible_bodypart
+	manual_emote("sniffs.")
 
-	if(ishuman(living_target))
-		var/mob/living/carbon/human/plant_man = target
-		edible_bodypart = pick(plant_man.get_bodyparts())
-		edible_bodypart.dismember()
+	if(istype(target, /obj/effect/decal/cleanable/ants))
+		qdel(target)
 
-	living_target.visible_message(
-		span_warning("[src] takes a big chomp out of [living_target]!"),
-		span_userdanger("[src] takes a big chomp out of your [edible_bodypart || "body"]!"),
-	)
+	if(istype(target, /obj/machinery/hydroponics))
+		var/obj/machinery/hydroponics/tray = target
+		// Eat one whole ant
+		tray.adjust_pestlevel(-1)
+
+	if(target.reagents?.has_reagent(/datum/reagent/ants, check_subtypes = TRUE))
+		target.reagents.remove_reagent(/datum/reagent/ants, 1, include_subtypes = TRUE)
 
 	return COMPONENT_HOSTILE_NO_ATTACK
+
+/mob/living/basic/aardvark/proc/reagent_sense(atom/target)
+	if(target.reagents.has_reagent(/datum/reagent/toxin, check_subtypes = TRUE)) // Bad chems
+		manual_emote("wrinkles its nose as it sniffs.")
+	else if(length(target.reagents.reagent_list)) // Good/netural chems
+		manual_emote("sniffs interestedly.")
+	else // no chems/empty
+		manual_emote("sniffs with little intrest.")
+
+	return COMPONENT_HOSTILE_NO_ATTACK
+
 /mob/living/basic/aardvark/calf
 	name = "\improper aardvark calf"
 	real_name = "aardvark"
@@ -124,3 +136,9 @@
 		upper_growth_value = 1,\
 		signals_to_kill_on = list(COMSIG_MOB_CLIENT_LOGIN),\
 	)
+
+/mob/living/basic/aardvark/tilli
+	name = "Tilli"
+	real_name = "Tilli"
+	desc = "A particularly pretty aardvark."
+	gold_core_spawnable = NO_SPAWN

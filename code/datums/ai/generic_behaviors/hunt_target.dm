@@ -182,3 +182,24 @@
 	var/list/interactions_list = hunter.ai_controller.blackboard[BB_INTERACTIONS_WITH_OWNER]
 	var/interaction_message = length(interactions_list) ? pick(interactions_list) : "Plays with"
 	hunter.manual_emote("[interaction_message] [hunted]!")
+
+
+// Add found objects to a list to not re-engage with for a given time.
+/datum/bt_node/ai_behavior/hunt_target/interact_with_target/interact_cooldown
+	var/ignore_list = BB_TEMPORARY_IGNORE_TARGETS
+	var/interact_cooldown = 1 MINUTES
+
+/datum/bt_node/ai_behavior/hunt_target/interact_with_target/interact_cooldown/target_caught(mob/living/hunter, atom/hunted)
+	. = ..()
+	add_to_blacklist(hunter.ai_controller, hunted, interact_cooldown)
+
+/datum/bt_node/ai_behavior/hunt_target/interact_with_target/interact_cooldown/proc/add_to_blacklist(datum/ai_controller/controller, atom/target, duration)
+	if(QDELETED(target))
+		return
+	controller.set_blackboard_key_assoc_lazylist(ignore_list, target, TRUE)
+	addtimer(CALLBACK(src, PROC_REF(remove_from_blacklist), target), duration)
+
+/datum/bt_node/ai_behavior/hunt_target/interact_with_target/interact_cooldown/proc/remove_from_blacklist(atom/target)
+	if(QDELETED(target))
+		return
+	owning_controller?.remove_from_blackboard_lazylist_key(ignore_list, target)
