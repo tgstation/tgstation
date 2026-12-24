@@ -1,5 +1,5 @@
 {
-	"dm_type": "/datum/bt_node/subtree/pet_command/fetch",
+	"dm_type": "/datum/bt_node/subtree/pet_command/sniff",
 	"type": "decorator",
 	"decorator": "/datum/bt_node/decorator/bb_key_set",
 	"vars": {
