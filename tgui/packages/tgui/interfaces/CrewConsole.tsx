@@ -8,6 +8,7 @@ import {
   Section,
   Stack,
   Table,
+  Tooltip,
 } from 'tgui-core/components';
 import type { BooleanLike } from 'tgui-core/react';
 import { createSearch } from 'tgui-core/string';
@@ -141,6 +142,7 @@ type CrewSensor = {
   name: string;
   assignment: string | undefined;
   ijob: number;
+  shown_job: string;
   life_status: number;
   oxydam: number;
   toxdam: number;
@@ -178,13 +180,10 @@ export const CrewConsole = () => {
   return (
     <Window title="Crew Monitor" width={mapVisible ? 1100 : 720} height={720}>
       <Window.Content>
-        <Flex height="100%" gap={2}>
-          <Flex.Item
+        <Stack fill>
+          <Stack.Item
             width={mapVisible ? '500px' : '100%'}
             grow={mapVisible ? 0 : 1}
-            shrink={0}
-            height="100%"
-            style={{ overflowY: 'auto' }}
           >
             <CrewTable
               hoveredRef={hoveredRef}
@@ -199,10 +198,10 @@ export const CrewConsole = () => {
               setShowMap={setShowMap}
               trackedTarget={trackedTarget}
             />
-          </Flex.Item>
+          </Stack.Item>
 
           {mapVisible && map_data ? (
-            <Flex.Item grow={1} shrink={1} height="100%">
+            <Stack.Item grow={1} shrink={1} height="100%">
               <StationMap
                 title="&nbsp;"
                 allMapData={map_data}
@@ -266,9 +265,9 @@ export const CrewConsole = () => {
                     })
                 }
               </StationMap>
-            </Flex.Item>
+            </Stack.Item>
           ) : null}
-        </Flex>
+        </Stack>
       </Window.Content>
     </Window>
   );
@@ -305,7 +304,10 @@ const CrewTable = (props: CrewTableProps) => {
     setIndexOfSortingOption((indexOfSortingOption + 1) % SORT_OPTIONS.length);
   };
 
-  const nameSearch = createSearch(searchQuery, (crew: CrewSensor) => crew.name);
+  const nameSearch = createSearch(
+    searchQuery,
+    (crew: CrewSensor) => crew.name + ' ' + crew.assignment,
+  );
 
   const sorted = sensors
     .filter(nameSearch)
@@ -315,11 +317,15 @@ const CrewTable = (props: CrewTableProps) => {
         : SORT_OPTIONS[indexOfSortingOption].sort(b, a),
     );
 
-  const trackingEnabled = Boolean(link_allowed && hasMap);
+  const trackingEnabled = Boolean(
+    link_allowed && (is_ai || (hasMap && showMap)),
+  );
 
   return (
     <Section
+      fill
       title="&nbsp;"
+      scrollable
       buttons={
         <Stack width="100%" align="left">
           <Stack.Item>
@@ -335,7 +341,7 @@ const CrewTable = (props: CrewTableProps) => {
           <Stack.Item width="167px">
             <Input
               fluid
-              placeholder="Search for name..."
+              placeholder="Search for name or job..."
               onChange={setSearchQuery}
               value={searchQuery}
             />
@@ -354,33 +360,40 @@ const CrewTable = (props: CrewTableProps) => {
         </Stack>
       }
     >
-      <Table>
-        <Table.Row>
-          <Table.Cell bold>Name</Table.Cell>
-          <Table.Cell bold collapsing />
-          <Table.Cell bold collapsing textAlign="center">
-            Vitals
-          </Table.Cell>
-          <Table.Cell bold textAlign="center">
-            Position
-          </Table.Cell>
-          {trackingEnabled ? (
-            <Table.Cell bold collapsing textAlign="center" />
-          ) : null}
-        </Table.Row>
-        {sorted.map((sensor) => (
-          <CrewTableEntry
-            sensor_data={sensor}
-            key={sensor.ref}
-            isHovered={hoveredRef === sensor.ref}
-            onMouseEnter={() => setHoveredRef(sensor.ref)}
-            onMouseLeave={() => setHoveredRef(null)}
-            onTrack={onTrack}
-            isTracked={!!(trackedTarget && trackedTarget.ref === sensor.ref)}
-            hasMap={hasMap}
-          />
-        ))}
-      </Table>
+      <Stack fill>
+        <Stack.Item grow>
+          <Table>
+            <Table.Row>
+              <Table.Cell bold>Name</Table.Cell>
+              <Table.Cell bold collapsing />
+              <Table.Cell bold collapsing textAlign="center">
+                Vitals
+              </Table.Cell>
+              <Table.Cell bold textAlign="center">
+                Position
+              </Table.Cell>
+              {trackingEnabled ? (
+                <Table.Cell bold collapsing textAlign="center" />
+              ) : null}
+            </Table.Row>
+            {sorted.map((sensor) => (
+              <CrewTableEntry
+                sensor_data={sensor}
+                key={sensor.ref}
+                isHovered={hoveredRef === sensor.ref}
+                onMouseEnter={() => setHoveredRef(sensor.ref)}
+                onMouseLeave={() => setHoveredRef(null)}
+                onTrack={onTrack}
+                isTracked={
+                  !!(trackedTarget && trackedTarget.ref === sensor.ref)
+                }
+                hasMap={hasMap}
+                mapVisible={showMap}
+              />
+            ))}
+          </Table>
+        </Stack.Item>
+      </Stack>
     </Section>
   );
 };
@@ -393,6 +406,7 @@ type CrewTableEntryProps = {
   onTrack: (sensor: CrewSensor | null) => void;
   hasMap: boolean;
   isTracked: boolean;
+  mapVisible: boolean;
 };
 
 const CrewTableEntry = (props: CrewTableEntryProps) => {
@@ -405,6 +419,7 @@ const CrewTableEntry = (props: CrewTableEntryProps) => {
     onTrack,
     hasMap,
     isTracked,
+    mapVisible,
   } = props;
   const {
     name,
@@ -420,10 +435,13 @@ const CrewTableEntry = (props: CrewTableEntryProps) => {
     x_pos,
     y_pos,
     sechud_icon,
+    shown_job,
   } = sensor_data;
 
   const canTrack = x_pos !== undefined && y_pos !== undefined;
-  const trackingEnabled = Boolean(link_allowed && hasMap);
+  const trackingEnabled = Boolean(
+    link_allowed && (is_ai || (hasMap && mapVisible)),
+  );
 
   return (
     <Table.Row
@@ -434,20 +452,22 @@ const CrewTableEntry = (props: CrewTableEntryProps) => {
       <Table.Cell bold={jobIsHead(ijob)} color={jobToColor(ijob)}>
         <Flex align="center" gap={1}>
           {!!sechud_icon && (
-            <img
-              src={`data:image/png;base64,${sechud_icon}`}
-              style={{
-                width: '16px',
-                height: '16px',
-                imageRendering: 'pixelated',
-                flexShrink: 0,
-                marginRight: '6px',
-              }}
-            />
+            <Tooltip content={shown_job}>
+              <img
+                src={`data:image/png;base64,${sechud_icon}`}
+                style={{
+                  width: '16px',
+                  height: '16px',
+                  imageRendering: 'pixelated',
+                  flexShrink: 0,
+                  marginRight: '6px',
+                }}
+              />
+            </Tooltip>
           )}
           <Box>
             {name}
-            {assignment ? ` (${assignment})` : ''}
+            {assignment && assignment !== shown_job ? ` (${assignment})` : ''}
           </Box>
         </Flex>
       </Table.Cell>

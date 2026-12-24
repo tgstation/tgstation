@@ -174,3 +174,26 @@
       to compensate.
   trexter5555:
   - bugfix: moved the destructive analyzer on nebula so it doesn't break the light
+2026-12-20:
+  Thunder12345:
+  - rscadd: Added a respawn button to the ghost UI
+2026-12-21:
+  Melbert:
+  - qol: Crew console how hides job name if job name matches sechud icon
+  - qol: Hovering over job icon shows job name
+  - qol: '"Follow" button is hidden if map is hidden'
+  - qol: Scroll bar is now positioned correctly
+  SyncIt21:
+  - bugfix: rejected materials inside boulders from boulder machines now have correct
+      values
+2026-12-22:
+  SyncIt21:
+  - bugfix: plumbing acclimator no longer gets stuck on heating/cooling after instant
+      reactions
+  oguzzzok123:
+  - balance: chemical bottler can now hold and fill up to 300 units
+2026-12-24:
+  EnterTheJake:
+  - bugfix: Knit Flesh can now actually insert organs.
+  Melbert:
+  - bugfix: Fixes some potential NaN issues
