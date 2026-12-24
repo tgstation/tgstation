@@ -126,3 +126,76 @@
   - refactor: Cyborg inventories got refactored. Report any issues to the GitHub.
   - bugfix: Cyborgs can cycle through their modules with Swap Left/Right keybinds
   - rscdel: Cyborg no longer has a bespoke "drop item" keybind.
+2026-12-17:
+  Arturlang:
+  - rscadd: you can now multitool camera console boards to change what camera networks
+      the console itself can see
+  Melbert:
+  - rscadd: You can slam fire a riot shotgun by holding down your "rack" / "reload"
+      hotkey. This costs a small amount of stamina per shot, reduces accuracy, and
+      increases recoil, but significantly increases fire rate.
+  - bugfix: Maybe made firearm spread less jank? Who knows
+  - bugfix: Fix some attack messages mistakenly showing as blocking (orange) text
+      instead (and visa versa)
+  - qol: You can now hack with telekinesis
+  - bugfix: Removing security from an airlock with telekinesis no longer teleports
+      it to you
+  - qol: You can remove tanks from tank holders with telekinesis
+  - qol: You can open an atmos canister's ui with telekinesis
+  - qol: You can now tip over chairs with telekinesis
+  - bugfix: Righting chairs with telekinesis no longer teleports it to you
+  - qol: '"Right click with empty hand" interactions are now possible with telekinesis,
+      such as resetting fire alarms'
+  - qol: You can adjust a brick of C4's timer with telekinesis
+  - qol: You can dispense objects from smartfridges with telekinesis
+  - balance: Increased cyborg flash slowdown by 1.5x, and the slow lasts about 3x
+      as long - putting it roughly on par with the amount of slowdown and duration
+      that a human experiences when hit by a stun baton
+  - balance: Increased cyborg damage slowdown by 2x, and the slow lasts about 1.67x
+      as long - being hit with a toolbox or extinguisher is now roughly equivalent
+      to the amount of slowdown a human experiences after taking 40 total damage.
+  - bugfix: Fix vault doors opening 0.2 seconds faster than they should, causing the
+      animation to jump
+  UwUMacaroniTime:
+  - bugfix: fix dish drives failing to dispose of shards if the sum of their stock
+      parts was >8
+  exdal:
+  - bugfix: fixed hellfire crate discarding all cargo orders
+2026-12-18:
+  DeliciousPlushie:
+  - qol: Some forms of jaunt - such as voidwalker's or blood crawl - now ignore obstacles
+      when traveling vertically across z-levels. Wizards and heretics are unaffected.
+  - balance: Nightmares also ignore obstacles when jaunting vertically - but traveling
+      vertically into a bright room ejects you from jaunt.
+  - image: Nightmares now have a visual effect when changing z-levels in jaunt.
+  Melbert:
+  - map: Nebula lower engineering was pushed out a bit, adding a 4th SMES unit to
+      help stabilize the early round power situation a bit. Maint neraby was adjusted
+      to compensate.
+  trexter5555:
+  - bugfix: moved the destructive analyzer on nebula so it doesn't break the light
+2026-12-20:
+  Thunder12345:
+  - rscadd: Added a respawn button to the ghost UI
+2026-12-21:
+  Melbert:
+  - qol: Crew console how hides job name if job name matches sechud icon
+  - qol: Hovering over job icon shows job name
+  - qol: '"Follow" button is hidden if map is hidden'
+  - qol: Scroll bar is now positioned correctly
+  SyncIt21:
+  - bugfix: rejected materials inside boulders from boulder machines now have correct
+      values
+2026-12-22:
+  SyncIt21:
+  - bugfix: plumbing acclimator no longer gets stuck on heating/cooling after instant
+      reactions
+  oguzzzok123:
+  - balance: chemical bottler can now hold and fill up to 300 units
+2026-12-24:
+  EnterTheJake:
+  - bugfix: Knit Flesh can now actually insert organs.
+  - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
+  Melbert:
+  - bugfix: Fixes some potential NaN issues
+  - bugfix: Fixed tesla cannon projectiles being almost invisible
