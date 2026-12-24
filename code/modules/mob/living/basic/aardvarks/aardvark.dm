@@ -29,8 +29,6 @@
 		/datum/pet_command/follow,
 		/datum/pet_command/sniff,
 	)
-	//can this mob breed?
-	var/can_breed = TRUE
 
 	var/static/list/eatable_food = list(
 		/obj/item/food/ant_candy,
@@ -50,33 +48,17 @@
 	. = ..()
 	AddComponent(/datum/component/tameable, food_types = eatable_food, tame_chance = 70, bonus_tame_chance = 0)
 	ai_controller.set_blackboard_key(BB_BASIC_FOODS, typecacheof(sniffables))
-	AddElement(/datum/element/wears_collar)
-	AddElement(/datum/element/can_be_held) // TODO: make these THINGS 2-handed when held
 	AddComponent(/datum/component/obeys_commands, pet_commands)
 	AddElement(/datum/element/swabable, CELL_LINE_TABLE_AARDVARK, CELL_VIRUS_TABLE_GENERIC_MOB, 1, 5)
-	if(can_breed)
-		add_breeding_component()
 
 	var/static/list/display_emote = list(
 		BB_EMOTE_SAY = list("Chirp chirp chirp!"),
 		BB_EMOTE_SEE = list("sweeps its tail!", "jumps around!", "licks its fur!", "sniffs the air!"),
 		BB_SPEAK_CHANCE = 2,
-//		BB_EMOTE_SOUND = list('sound/mobs/non-humanoids/aardvark/aardvark_sounds.ogg'), // TODO: get aardvark grunts
-	)
+		)
 	ai_controller.set_blackboard_key(BB_BASIC_MOB_SPEAK_LINES, display_emote)
 
 	RegisterSignal(src, COMSIG_HOSTILE_PRE_ATTACKINGTARGET, PROC_REF(on_pre_attack))
-
-/mob/living/basic/aardvark/proc/add_breeding_component()
-	var/static/list/partner_paths = typecacheof(list(/mob/living/basic/aardvark))
-	var/static/list/baby_paths = list(
-		/mob/living/basic/aardvark/calf = 100
-	)
-	AddComponent(\
-		/datum/component/breed,\
-		can_breed_with = typecacheof(list(/mob/living/basic/aardvark)),\
-		baby_paths = baby_paths,\
-	)
 
 /mob/living/basic/aardvark/proc/on_pre_attack(datum/source, atom/target)
 	if(combat_mode)
@@ -87,7 +69,10 @@
 			return reagent_sense(target)
 		return NONE
 
-	manual_emote("sniffs.")
+	if(prob(99))
+		manual_emote("sniffs.")
+	else
+		manual_emote("sneefs.")
 
 	if(istype(target, /obj/effect/decal/cleanable/ants))
 		qdel(target)
@@ -99,43 +84,21 @@
 
 	if(target.reagents?.has_reagent(/datum/reagent/ants, check_subtypes = TRUE))
 		target.reagents.remove_reagent(/datum/reagent/ants, 1, include_subtypes = TRUE)
+		if(isliving(target))
+			var/mob/living/living_target = astype(target)
+			living_target.apply_damage(5, BRUTE) // They're eating my flesh!
 
 	return COMPONENT_HOSTILE_NO_ATTACK
 
 /mob/living/basic/aardvark/proc/reagent_sense(atom/target)
 	if(target.reagents.has_reagent(/datum/reagent/toxin, check_subtypes = TRUE)) // Bad chems
-		manual_emote("wrinkles its nose as it sniffs.")
+		manual_emote("wrinkles its nose as it sniffs [target].")
 	else if(length(target.reagents.reagent_list)) // Good/netural chems
-		manual_emote("sniffs interestedly.")
+		manual_emote("sniffs [target] with some interest.")
 	else // no chems/empty
-		manual_emote("sniffs with little intrest.")
+		manual_emote("sniffs [target] with little interest.")
 
 	return COMPONENT_HOSTILE_NO_ATTACK
-
-/mob/living/basic/aardvark/calf
-	name = "\improper aardvark calf"
-	real_name = "aardvark"
-	desc = "Tiny little earth pig."
-	icon_state = "calf_aardvark"
-	icon_living = "calf_aardvark"
-	icon_dead = "calf_aardvark_dead"
-	density = FALSE
-	pass_flags = PASSMOB
-	ai_controller = /datum/ai_controller/basic_controller/aardvark/calf
-	mob_size = MOB_SIZE_SMALL
-	can_breed = FALSE
-
-/mob/living/basic/aardvark/calf/Initialize(mapload)
-	. = ..()
-	AddComponent(\
-		/datum/component/growth_and_differentiation,\
-		growth_time = 25 MINUTES,\
-		growth_path = /mob/living/basic/aardvark,\
-		growth_probability = 100,\
-		lower_growth_value = 0.5,\
-		upper_growth_value = 1,\
-		signals_to_kill_on = list(COMSIG_MOB_CLIENT_LOGIN),\
-	)
 
 /mob/living/basic/aardvark/tilli
 	name = "Tilli"
