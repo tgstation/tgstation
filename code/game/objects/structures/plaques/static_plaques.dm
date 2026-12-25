@@ -188,3 +188,10 @@
 	name = "\improper Conway's The Game Of Life plaque"
 	desc = "A plaque detailing the historical significance of The Game Of Life in the field of computer science, and that the mural underfoot is a representation of the game in action."
 	engraved = TRUE
+
+/obj/structure/plaque/diploma
+	name = "\improper Diploma"
+	desc = "A diploma from a prestigious university."
+	engraved = TRUE
+	icon_state = "Diploma"
+	base_icon_state = "Diploma"
