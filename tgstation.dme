@@ -6777,6 +6777,7 @@
 #include "code\modules\spells\spell_types\touch\_touch.dm"
 #include "code\modules\spells\spell_types\touch\duffelbag_curse.dm"
 #include "code\modules\spells\spell_types\touch\flesh_to_stone.dm"
+#include "code\modules\spells\spell_types\touch\mind_control.dm"
 #include "code\modules\spells\spell_types\touch\scream_for_me.dm"
 #include "code\modules\spells\spell_types\touch\smite.dm"
 #include "code\modules\sprite_editing\flood_fill.dm"

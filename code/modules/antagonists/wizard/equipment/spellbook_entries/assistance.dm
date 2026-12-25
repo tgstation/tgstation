@@ -105,4 +105,11 @@
 	item_path = /obj/item/runic_vendor_scepter
 	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
+/datum/spellbook_entry/mind_control
+	name = "Dominate Mind"
+	desc = "Charges your hand with the power to instill a directive in the mind of your victim. \
+	The directive cannot be changed once the spell is learned. Works against silicon based life when upgraded."
+	spell_type = /datum/action/cooldown/spell/touch/mind_control
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
+
 #undef SPELLBOOK_CATEGORY_ASSISTANCE

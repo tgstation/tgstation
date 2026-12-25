@@ -51,8 +51,8 @@
 	victim.gib(DROP_ALL_REMAINS)
 	return TRUE
 
-/obj/item/melee/touch_attack/smite
-	name = "\improper smiting touch"
+/obj/item/melee/touch_attack/mind_control
+	name = "\improper mind bending touch"
 	desc = "This hand of mine glows with an awesome power!"
 	icon = 'icons/obj/weapons/hand.dmi'
 	icon_state = "disintegrate"
