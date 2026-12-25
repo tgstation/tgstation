@@ -74,10 +74,8 @@
 
 			return TRUE
 		if("PRG_contract_abort")
-			var/contract_id = traitor_data.uplink_handler.contractor_hub.current_contract.id
-
-			traitor_data.uplink_handler.contractor_hub.current_contract = null
-			traitor_data.uplink_handler.contractor_hub.assigned_contracts[contract_id].status = CONTRACT_STATUS_ABORTED
+			var/datum/contractor_hub/hub = traitor_data.uplink_handler.contractor_hub
+			hub.abort_contract(hub.current_contract)
 
 			program_open_overlay = "contractor-contractlist"
 

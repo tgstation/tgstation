@@ -25,6 +25,7 @@
 	if(mapload)
 		begin_processing()
 	create_reagents(buffer, reagent_flags)
+	AddComponent(/datum/component/leanable)
 	AddElement(/datum/element/simple_rotation)
 	register_context()
 

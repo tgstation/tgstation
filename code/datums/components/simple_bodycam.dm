@@ -20,8 +20,10 @@
 
 	bodycam = new(parent)
 	bodycam.network = list(network)
+	SScameras.restrict_networks(bodycam.network)
 	bodycam.name = camera_name
 	bodycam.c_tag = c_tag
+	bodycam.mobile = TRUE
 	if(emp_proof)
 		bodycam.AddElement(/datum/element/empprotection, EMP_PROTECT_ALL)
 
