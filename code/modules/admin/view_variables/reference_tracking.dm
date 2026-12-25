@@ -60,6 +60,8 @@ GLOBAL_ALIST_EMPTY(reftracker_skip_typecache_b)
 #endif
 
 /datum/proc/find_references(references_to_clear = INFINITY)
+	if(native_refscanner() && _native_search_references())
+		return
 	if(usr?.client)
 		if(tgui_alert(usr,"Running this will lock everything up for about 5 minutes.  Would you like to begin the search?", "Find References", list("Yes", "No")) != "Yes")
 			return
