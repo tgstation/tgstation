@@ -1088,6 +1088,7 @@
 #include "code\datums\ai\dog\dog_controller.dm"
 #include "code\datums\ai\generic_behaviors\acquire_injured_target.dm"
 #include "code\datums\ai\generic_behaviors\acquire_target.dm"
+#include "code\datums\ai\generic_behaviors\add_to_interact_cooldown.dm"
 #include "code\datums\ai\generic_behaviors\agile_melee_movement.dm"
 #include "code\datums\ai\generic_behaviors\ai_interact.dm"
 #include "code\datums\ai\generic_behaviors\attack_obstacles.dm"
