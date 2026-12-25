@@ -13,14 +13,18 @@
 	max_integrity = 300
 	///whether the cannon can be unwrenched from the ground.
 	var/anchorable_cannon = TRUE
-	var/obj/item/stack/cannonball/loaded_cannonball = null
+	var/obj/item/loaded_item = null
 	var/charge_ignited = FALSE
 	var/fire_delay = 1.5 SECONDS
 	var/charge_size = 15
 	var/fire_sound = 'sound/items/weapons/gun/general/cannon.ogg'
+	/// List of types we can load into cannons.
+	/// Not at typecache because this is not particularly hot and I think it'd be funny if it was VVable
+	var/list/loadables = list(/obj/item/stack/cannonball, /obj/item/ammo_casing/mm40, /obj/item/ammo_casing/a40mm, /obj/item/ammo_casing/rocket)
 
 /obj/structure/cannon/Initialize(mapload)
 	. = ..()
+
 	create_reagents(charge_size)
 	AddElement(/datum/element/simple_rotation)
 
@@ -35,17 +39,28 @@
 			shake_camera(shaken_mob, 3, 1)
 
 		playsound(src, fire_sound, 50, TRUE)
-		flick(icon_state+"_fire", src)
-	if(loaded_cannonball)
-		var/obj/projectile/fired_projectile = new loaded_cannonball.projectile_type(get_turf(src))
+		flick(icon_state + "_fire", src)
+
+	var/obj/projectile/fired_projectile
+	if(istype(loaded_item, /obj/item/stack/cannonball))
+		var/obj/item/stack/cannonball/loaded_cannonball = loaded_item
+		fired_projectile = new loaded_cannonball.projectile_type(loc)
+	else if(istype(loaded_item, /obj/item/ammo_casing))
+		var/obj/item/ammo_casing/loaded_casing = loaded_item
+		fired_projectile = loaded_casing.loaded_projectile
+		fired_projectile.forceMove(loc)
+		loaded_casing.loaded_projectile = null
+
+	if(!isnull(fired_projectile))
 		if(reagents.has_reagent(/datum/reagent/fuel, charge_size))
 			fired_projectile.damage = max(2, fired_projectile.damage - BAD_FUEL_DAMAGE_TAX)
-		QDEL_NULL(loaded_cannonball)
 		fired_projectile.firer = src
 		fired_projectile.fired_from = src
 		fired_projectile.fire(dir2angle(dir))
+
 	reagents.remove_all()
 	charge_ignited = FALSE
+	QDEL_NULL(loaded_item)
 
 /obj/structure/cannon/wrench_act(mob/living/user, obj/item/tool)
 	. = ..()
@@ -59,16 +74,20 @@
 		balloon_alert(user, "it's gonna fire!")
 		return ITEM_INTERACT_BLOCKING
 
-	if(istype(tool, /obj/item/stack/cannonball))
-		if(loaded_cannonball)
+	if(is_type_in_list(tool, loadables))
+		if(!isnull(loaded_item))
 			balloon_alert(user, "already loaded!")
 			return ITEM_INTERACT_BLOCKING
 
-		var/obj/item/stack/cannonball/cannoneers_balls = tool
-		loaded_cannonball = new cannoneers_balls.type(src, 1)
-		loaded_cannonball.copy_evidences(cannoneers_balls)
-		balloon_alert(user, "loaded a [cannoneers_balls.singular_name]")
-		cannoneers_balls.use(1, transfer = TRUE)
+		if(isstack(tool))
+			var/obj/item/stack/loading = tool
+			loaded_item = loading.split_stack(1)
+			balloon_alert(user, "loaded a [loading.singular_name]")
+		else if(user.transferItemToLoc(tool, src))
+			loaded_item = tool
+			balloon_alert(user, "loaded a [tool]")
+		else
+			balloon_alert(user, "failed to load [tool]!")
 		return ITEM_INTERACT_SUCCESS
 
 	var/ignition_message = tool.ignition_effect(src, user)
@@ -129,7 +148,7 @@
 	var/fires_before_deconstruction = 5
 
 /obj/structure/cannon/trash/fire()
-	var/explode_chance = 10
+	var/explode_chance = istype(loaded_item, /obj/item/ammo_casing) ? 80 : 10
 	var/used_alt_fuel = reagents.has_reagent(/datum/reagent/fuel, charge_size)
 	if(used_alt_fuel)
 		explode_chance += BAD_FUEL_EXPLODE_PROBABILTY
@@ -160,7 +179,7 @@
 	. = ..()
 	icon_state = "falconet_patina"
 	reagents.add_reagent(/datum/reagent/gunpowder, charge_size)
-	loaded_cannonball = new(src)
+	loaded_item = new /obj/item/stack/cannonball(src, 1)
 
 #undef BAD_FUEL_DAMAGE_TAX
 #undef BAD_FUEL_EXPLODE_PROBABILTY

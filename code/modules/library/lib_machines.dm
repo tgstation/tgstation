@@ -790,6 +790,10 @@ GLOBAL_VAR_INIT(library_table_modified, 0)
 	/// Name of the author for the book, set by scanning your ID.
 	var/scanned_name
 
+/obj/machinery/bookbinder/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/leanable)
+
 /obj/machinery/bookbinder/screwdriver_act(mob/living/user, obj/item/tool)
 	return default_deconstruction_screwdriver(user, tool)
 

@@ -107,8 +107,8 @@
 	if(!silent)
 		to_chat(user, span_notice("You slot [telecrystals] into [parent] and charge its internal uplink."))
 	var/amt = telecrystals.amount
-	uplink_handler.add_telecrystals(amt)
-	telecrystals.use(amt)
+	if(telecrystals.use(amt))
+		uplink_handler.add_telecrystals(amt)
 	log_uplink("[key_name(user)] loaded [amt] telecrystals into [parent]'s uplink")
 
 /datum/component/uplink/proc/OnAttackBy(datum/source, obj/item/item, mob/user)

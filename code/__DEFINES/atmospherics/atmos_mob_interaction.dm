@@ -90,8 +90,10 @@
 #define BODYTEMP_COLD_DAMAGE_LIMIT (BODYTEMP_NORMAL - 40)
 /// A temperature limit which is above the minimum icebox temperature
 #define BODYTEMP_COLD_ICEBOX_SAFE (ICEBOX_MIN_TEMPERATURE - 5)
-/// The body temperature limit the human body can take before it will take wound damage.
-#define BODYTEMP_HEAT_WOUND_LIMIT (BODYTEMP_NORMAL + 90) // 400.5 k
+/// The body temperature above the heat damage limit that you can be wounded
+#define BODYTEMP_MODERATE_HEAT_WOUND 60
+#define BODYTEMP_SEVERE_HEAT_WOUND 400
+#define BODYTEMP_CRITICAL_HEAT_WOUND 1200
 /// The modifier on cold damage limit hulks get ontop of their regular limit
 #define BODYTEMP_HULK_COLD_DAMAGE_LIMIT_MODIFIER 25
 

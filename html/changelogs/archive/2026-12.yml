@@ -192,3 +192,46 @@
       reactions
   oguzzzok123:
   - balance: chemical bottler can now hold and fill up to 300 units
+2026-12-24:
+  EnterTheJake:
+  - bugfix: Knit Flesh can now actually insert organs.
+  - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
+  - bugfix: Destroying a contractor's extraction pod no longer locks up their tablet,
+      they can call another pod or abort the contract.
+  - refactor: Contracts are now completed and aborted through shared procs on the
+      contractor hub.
+  - bugfix: Reverse bear trap victims no longer suffer from active psychosis.
+  - bugfix: Bola victims now get their own warning message when they're ensnared.
+  - bugfix: People nearby can now see when a cult bola ensnares someone who picked
+      it up.
+  Melbert:
+  - bugfix: Fixes some potential NaN issues
+  - bugfix: Fixed tesla cannon projectiles being almost invisible
+  trexter5555:
+  - rscadd: added some icebox-specific seeds to the exotic seeds crate
+2026-12-25:
+  Melbert:
+  - rscadd: Security camera consoles now have a map of the station. The map shows
+      all cameras in their true location. Instead of selecting a camera from a list
+      (which has been removed), you can just click the camera you want to view on
+      the map. (The NTOS camera app is unchanged.)
+  - bugfix: Fixes donk flechettes being stealthy embeds
+  - code_imp: Cleaned up chemical reaction code slightly. Note anything wrong with
+      reactions, particularly soup, slime extracts, and instant reactions like making
+      chocolate bars.
+  - rscadd: Witnessing the Aurora Caelus (by visiting a window when it occurs) improves
+      mood (for most personalities).
+  - balance: Wounds from elevated body temperature is now calculated based on your
+      species' heat damage limit, rather than based on a human's heat damage limit.
+      This means Ethereals and Lizards will get wounds from overheating less often.
+  - balance: Increases the heat damage limit of lizards from 340k to 373k.
+  - balance: Lizards regulate to the environment's temperature 10x faster. You get
+      a colder a lot faster from space and heat up a lot faster from fire, but you
+      also warm up a lot faster after leaving space and cool down a lot faster from
+      fire.
+  - balance: Lizards regulate to core 2x slower.
+  - rscadd: Cannons (including trash cannons) now accept and can fire 40mm shells
+      and rockets.
+  - bugfix: Death Commando MODsuits come with a noslip module
+  - qol: You can lean on significantly more dense tall objects, like water coolers
+      and vending machines

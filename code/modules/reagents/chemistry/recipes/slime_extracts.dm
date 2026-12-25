@@ -15,13 +15,23 @@
 	use_slime_core(holder)
 
 /datum/chemical_reaction/slime/proc/use_slime_core(datum/reagents/holder)
-	SSblackbox.record_feedback("tally", "slime_cores_used", 1, "type")
-	if(deletes_extract)
-		delete_extract(holder)
+
+	var/obj/item/slime_extract/extract = holder.my_atom
+	ASSERT(istype(extract))
+
+	SSblackbox.record_feedback("tally", "slime_cores_used", 1, type)
+	extract.extract_uses--
+	if(extract.extract_uses <= 0)
+		extract.visible_message(span_notice("[holder.get_holder_html_icon()] \The [extract]'s power is consumed in the reaction."))
+		extract.name = "used slime extract"
+		extract.desc = "This extract has been used up."
+		extract.can_grind = FALSE
+		if(deletes_extract)
+			delete_extract(holder)
 
 /datum/chemical_reaction/slime/proc/delete_extract(datum/reagents/holder)
 	var/obj/item/slime_extract/extract = holder.my_atom
-	if(!isnull(extract) && extract.extract_uses <= 0 && !length(results)) //if the slime doesn't output chemicals
+	if(!QDELETED(extract) && extract.extract_uses <= 0 && !length(results)) //if the slime doesn't output chemicals
 		qdel(extract)
 
 //Grey
@@ -113,7 +123,7 @@
 	var/obj/item/slime_extract/M = holder.my_atom
 	deltimer(M.qdel_timer)
 	..()
-	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 55, TIMER_STOPPABLE)
+	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 5.5 SECONDS, TIMER_STOPPABLE)
 
 /datum/chemical_reaction/slime/slimemobspawn/proc/summon_mobs(datum/reagents/holder, turf/T)
 	T.visible_message(span_danger("The slime extract begins to vibrate violently!"))
@@ -212,7 +222,7 @@
 	var/obj/item/slime_extract/M = holder.my_atom
 	deltimer(M.qdel_timer)
 	..()
-	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 55, TIMER_STOPPABLE)
+	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 5.5 SECONDS, TIMER_STOPPABLE)
 
 /datum/chemical_reaction/slime/slimefreeze/proc/freeze(datum/reagents/holder)
 	if(holder?.my_atom)
@@ -247,7 +257,7 @@
 	var/obj/item/slime_extract/M = holder.my_atom
 	deltimer(M.qdel_timer)
 	..()
-	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 55, TIMER_STOPPABLE)
+	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 5.5 SECONDS, TIMER_STOPPABLE)
 
 /datum/chemical_reaction/slime/slimefire/proc/slime_burn(datum/reagents/holder)
 	if(holder?.my_atom)
@@ -395,7 +405,7 @@
 	var/obj/item/slime_extract/M = holder.my_atom
 	deltimer(M.qdel_timer)
 	..()
-	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 55, TIMER_STOPPABLE)
+	M.qdel_timer = addtimer(CALLBACK(src, PROC_REF(delete_extract), holder), 5.5 SECONDS, TIMER_STOPPABLE)
 
 /datum/chemical_reaction/slime/slimeexplosion/proc/boom(datum/reagents/holder)
 	if(holder?.my_atom)
@@ -490,11 +500,10 @@
 	var/obj/item/slime_extract/sepia/extract = holder.my_atom
 	var/turf/T = get_turf(holder.my_atom)
 	new /obj/effect/timestop(T, null, null, null)
-	if(istype(extract))
-		if(extract.extract_uses > 0)
-			var/mob/lastheld = get_mob_by_key(holder.my_atom.fingerprintslast)
-			if(lastheld && !lastheld.equip_to_slot_if_possible(extract, ITEM_SLOT_HANDS, disable_warning = TRUE))
-				extract.forceMove(get_turf(lastheld))
+	if(astype(extract, /obj/item/slime_extract/sepia)?.extract_uses > 0)
+		var/mob/lastheld = get_mob_by_key(holder.my_atom.fingerprintslast)
+		if(lastheld && !lastheld.equip_to_slot_if_possible(extract, ITEM_SLOT_HANDS, disable_warning = TRUE))
+			extract.forceMove(get_turf(lastheld))
 	use_slime_core(holder)
 
 /datum/chemical_reaction/slime/slimecamera
