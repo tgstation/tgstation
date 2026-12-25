@@ -38,9 +38,9 @@
 		/obj/item/food/ant_candy,
 		/obj/item/food/pizzaslice/ants,
 		/obj/effect/decal/cleanable/ants,
-		// /mob/living/basic/ant,
+		/mob/living/basic/ant,
 		/obj/machinery/hydroponics,
-		// /mob/living/carbon/human,
+		/mob/living/carbon/human,
 		/obj/item/food/grown/pumpkin, // It is perhaps filled with yogurt.
 	)
 
@@ -76,6 +76,10 @@
 
 	if(istype(target, /obj/effect/decal/cleanable/ants))
 		qdel(target)
+
+	if(istype(target, /mob/living/basic/ant))
+		var/mob/living/basic/ant/too_many_ants = target
+		too_many_ants.gib() // Lets break this down into something more manageable.
 
 	if(istype(target, /obj/machinery/hydroponics))
 		var/obj/machinery/hydroponics/tray = target
