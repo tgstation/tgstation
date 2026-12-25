@@ -1,8 +1,8 @@
 
 /// how much health healed from casting a chuuni spell
-#define CHUUNIBYOU_HEAL_AMOUNT 3
+#define CHUUNIBYOU_HEAL_AMOUNT 5
 ///cooldown between healing to prevent stuff like instant blink spell spam healing
-#define CHUUNIBYOU_COOLDOWN_TIME 5 SECONDS
+#define CHUUNIBYOU_COOLDOWN_TIME 3 SECONDS
 
 /**
  * ## chuunibyou component!
@@ -101,7 +101,15 @@
 		return
 	COOLDOWN_START(src, heal_cooldown, CHUUNIBYOU_COOLDOWN_TIME)
 
-	source.heal_overall_damage(heal_amount)
+	var/needs_health_update
+	needs_health_update = source.adjust_brute_loss(-heal_amount, updating_health = FALSE)
+	needs_health_update += source.adjust_fire_loss(-heal_amount, updating_health = FALSE)
+	needs_health_update += source.adjust_tox_loss(-heal_amount, updating_health = FALSE)
+	needs_health_update += source.adjust_oxy_loss(-heal_amount, updating_health = FALSE)
+	needs_health_update += source.adjust_stamina_loss(-heal_amount * 2, updating_stamina = FALSE)
+	if(needs_health_update)
+		source.updatehealth()
+
 	playsound(source, 'sound/effects/magic/staff_healing.ogg', 30)
 	to_chat(source, span_danger("You feel slightly healed by your chuuni powers."))
 
