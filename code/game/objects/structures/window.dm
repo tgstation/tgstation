@@ -1152,8 +1152,8 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 	icon = 'icons/obj/smooth_structures/reinforced_window.dmi'
 	icon_state = replacetext(icon_state, "cult_window", "reinforced_window")
 	base_icon_state = "reinforced_window"
-	name = "reinforced window"
-	desc = "A window that is reinforced with metal rods."
+	name = "full tile reinforced window"
+	desc = "A full tile window that is reinforced with metal rods."
 	update_appearance()
 	set_smoothing_groups(SMOOTH_GROUP_WINDOW_FULLTILE)
 	set_can_smooth_with(SMOOTH_GROUP_WINDOW_FULLTILE)
