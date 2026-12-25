@@ -235,3 +235,15 @@
   - bugfix: Death Commando MODsuits come with a noslip module
   - qol: You can lean on significantly more dense tall objects, like water coolers
       and vending machines
+  - rscadd: Bullets (not lasers) that deal enough damage to a window can over-penetrate,
+      continuing their flight.
+  - rscadd: Thrown mobs colliding with a window causes extra damage to it.
+  - rscadd: Throwing a mob into an un-anchored or moderately damaged window defenestrates
+      the mob, causing additional damage to the mob. If the window has a grille, the
+      mob'll collide with it; otherwise they will continue the throw to its conclusion
+      instead of stopping.
+  - rscdel: Tackling no longer has unique downsides when colliding with windows. This
+      was removed as you can now tackle through damaged windows, if you're bold enough.
+  - bugfix: Fixes a bug where bullets striking a window can hit its grille instead
+      of the window itself.
+  - balance: Gauze is applied faster.
