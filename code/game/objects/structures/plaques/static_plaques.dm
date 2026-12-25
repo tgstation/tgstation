@@ -193,5 +193,5 @@
 	name = "\improper Diploma"
 	desc = "A diploma from a prestigious university."
 	engraved = TRUE
-	icon_state = "Diploma"
-	base_icon_state = "Diploma"
+	icon_state = "diploma"
+	base_icon_state = "diploma"
