@@ -114,15 +114,24 @@
 	return FALSE
 
 /obj/structure/window/narsie_act()
+	if(src.resistance_flags & INDESTRUCTIBLE)
+		return
+
 	var/atom/place = loc
-	add_atom_colour(NARSIE_WINDOW_COLOUR, FIXED_COLOUR_PRIORITY)
+	var/obj/structure/window/cult/new_window
 	if(src.fulltile)
-		qdel(src)
-		new /obj/structure/window/cult/fulltile(place)
+		new_window = new /obj/structure/window/cult/fulltile(place)
 	else
-		qdel(src)
-		new /obj/structure/window/cult(place)
-	return
+		new_window = new /obj/structure/window/cult(place)
+		new_window.dir = src.dir
+
+	if(!src.anchored)
+		new_window.anchored = FALSE
+
+	if(src.get_integrity() != src.max_integrity)
+		new_window.update_integrity(new_window.max_integrity * src.get_integrity_percentage())
+
+	qdel(src)
 
 /obj/structure/window/singularity_pull(atom/singularity, current_size)
 	..()
@@ -1110,6 +1119,18 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/bronze/spawner, 0)
 	glass_type = /obj/item/stack/sheet/runed_metal
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 1)
 
+/obj/structure/window/cult/proc/conceal()
+	icon_state = "rwindow"
+	name = "reinforced window"
+	desc = "A window that is reinforced with metal rods."
+	update_appearance()
+
+/obj/structure/window/cult/proc/reveal()
+	icon_state = initial(icon_state)
+	name = initial(name)
+	desc = initial(desc)
+	update_appearance()
+
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 
 /obj/structure/window/cult/unanchored
@@ -1126,6 +1147,28 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 	max_integrity = 50
 	glass_amount = 2
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/structure/window/cult/fulltile/conceal()
+	icon = 'icons/obj/smooth_structures/reinforced_window.dmi'
+	icon_state = replacetext(icon_state, "cult_window", "reinforced_window")
+	base_icon_state = "reinforced_window"
+	name = "reinforced window"
+	desc = "A window that is reinforced with metal rods."
+	update_appearance()
+	set_smoothing_groups(SMOOTH_GROUP_WINDOW_FULLTILE)
+	set_can_smooth_with(SMOOTH_GROUP_WINDOW_FULLTILE)
+	QUEUE_SMOOTH(src)
+
+/obj/structure/window/cult/fulltile/reveal()
+	icon = initial(icon)
+	icon_state = replacetext(icon_state, "reinforced_window", "cult_window")
+	base_icon_state = initial(base_icon_state)
+	name = initial(name)
+	desc = initial(desc)
+	update_appearance()
+	set_smoothing_groups(initial(smoothing_groups))
+	set_can_smooth_with(initial(canSmoothWith))
+	QUEUE_SMOOTH(src)
 
 /obj/structure/window/cult/fulltile/unanchored
 	anchored = FALSE

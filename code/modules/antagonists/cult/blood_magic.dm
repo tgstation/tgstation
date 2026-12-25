@@ -304,6 +304,8 @@
 			T.realappearance.alpha = 0
 		for(var/obj/machinery/door/airlock/cult/AL in range(5, owner))
 			AL.conceal()
+		for(var/obj/structure/window/cult/cult_window in range(5, owner))
+			cult_window.conceal()
 		revealing = TRUE
 		name = "Reveal Runes"
 		button_icon_state = "back"
@@ -323,6 +325,8 @@
 			T.realappearance.alpha = initial(T.realappearance.alpha)
 		for(var/obj/machinery/door/airlock/cult/AL in range(6, owner))
 			AL.reveal()
+		for(var/obj/structure/window/cult/cult_window in range(5, owner))
+			cult_window.reveal()
 		revealing = FALSE
 		name = "Conceal Runes"
 		button_icon_state = "gone"
