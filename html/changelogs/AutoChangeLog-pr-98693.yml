@@ -1,7 +1,0 @@
-author: "Melbert"
-delete-after: True
-changes:
-  - balance: "Wounds from elevated body temperature is now calculated based on your species' heat damage limit, rather than based on a human's heat damage limit. This means Ethereals and Lizards will get wounds from overheating less often."
-  - balance: "Increases the heat damage limit of lizards from 340k to 373k."
-  - balance: "Lizards regulate to the environment's temperature 10x faster. You get a colder a lot faster from space and heat up a lot faster from fire, but you also warm up a lot faster after leaving space and cool down a lot faster from fire."
-  - balance: "Lizards regulate to core 2x slower."

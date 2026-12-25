@@ -1,4 +1,0 @@
-author: "Melbert"
-delete-after: True
-changes:
-  - rscadd: "Security camera consoles now have a map of the station. The map shows all cameras in their true location. Instead of selecting a camera from a list (which has been removed), you can just click the camera you want to view on the map. (The NTOS camera app is unchanged.)"
