@@ -686,6 +686,14 @@
 	for(var/i in 1 to 7)
 		new /obj/item/ammo_box/magazine/sniper_rounds/surplus(src)
 
+/obj/item/storage/box/syndie_kit/sniper_surplus_magless
+	name = "surplus .50 BMG rounds box"
+	desc = "A shoddy box full of surplus .50 BMG rounds. Not as strong, but good enough to keep lead in the air."
+
+/obj/item/storage/box/syndie_kit/sniper_surplus_magless/PopulateContents()
+	for(var/i in 1 to 6)
+		new /obj/item/ammo_casing/p50/surplus(src)
+
 /obj/item/storage/box/syndie_kit/shotgun_surplus
 	name = "\improper Donk Co. 'Donk Spike' flechette 12g Bulldog magazine box"
 	desc = "A shoddy box full of Donk Co. 'Donk Spike' flechette 12g. It is debatable whether or not these are actually \

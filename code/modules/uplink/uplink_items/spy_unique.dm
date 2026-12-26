@@ -248,3 +248,32 @@
 	desc = /datum/uplink_item/explosives/landmine/plasma::desc
 	cost = SPY_UPPER_COST_THRESHOLD - 1
 	item = /obj/item/mine/gas/plasma
+
+/datum/uplink_item/spy_unique/break_action_sniper
+	name = "Break-Action Anti-Materiel Rifle"
+	desc = "A very-neat high-powered break-action anti-materiel rifle. Comes with an ammo holder for ease of use, but no scope."
+	item = /obj/item/gun/ballistic/rifle/break_action_sniper
+	cost = SPY_UPPER_COST_THRESHOLD
+	relevant_child_items = list(
+		/datum/uplink_item/spy_unique/break_action_sniper_ammo,
+	)
+
+/datum/uplink_item/spy_unique/break_action_sniper/spawn_item_for_generic_use(mob/user)
+	var/obj/item/gun/ballistic/rifle/break_action_sniper/sniper = ..()
+	QDEL_NULL(sniper.chambered)
+	sniper.magazine.give_round(new /obj/item/ammo_casing/p50/surplus)
+	sniper.chamber_round()
+	sniper.AddComponent(/datum/component/gun_ammo_holder, \
+		slots = 5, \
+		overlay_limit = 5, \
+		base_overlay = TRUE, \
+		can_hold = list(/obj/item/ammo_casing/p50), \
+		pre_fill_type = /obj/item/ammo_casing/p50/surplus, \
+	)
+	return sniper
+
+/datum/uplink_item/spy_unique/break_action_sniper_ammo
+	name = ".50 BMG Surplus Rounds"
+	desc = "A box of surplus .50 BMG rounds for the break-action sniper rifle."
+	item = /obj/item/storage/box/syndie_kit/sniper_surplus_magless
+	cost = SPY_LOWER_COST_THRESHOLD - 1

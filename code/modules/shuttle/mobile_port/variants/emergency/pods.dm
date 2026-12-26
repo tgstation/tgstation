@@ -140,7 +140,16 @@
 	. = ..()
 	icon_state = "wall_safe[atom_storage?.locked ? "_locked" : ""]"
 
-/obj/item/storage/pod/create_storage(max_slots, max_specific_storage, max_total_storage, list/canhold, list/canthold, storage_type)
+/obj/item/storage/pod/create_storage(
+	max_slots,
+	max_specific_storage,
+	max_total_storage,
+	list/canhold,
+	list/canthold,
+	storage_type,
+	rustle_sound,
+	remove_rustle_sound
+)
 	. = ..()
 	update_appearance(UPDATE_ICON_STATE)
 
