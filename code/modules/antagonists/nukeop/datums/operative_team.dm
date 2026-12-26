@@ -314,18 +314,21 @@
 	..()
 	SEND_SIGNAL(src, COMSIG_NUKE_TEAM_ADDITION, new_member.current)
 
-/datum/team/nuclear/proc/assign_nuke_delayed(attempts = 0)
+/datum/team/nuclear/proc/assign_nuke_delayed()
 	if(!assign_nuke())
-		if(attempts > 5)
-			stack_trace("Failed to assign nuke to team after multiple attempts. \
-				This likely means the nuke was not found. Please investigate.")
-		else
-			addtimer(CALLBACK(src, PROC_REF(assign_nuke_delayed), attempts + 1), 5 SECONDS)
+		// Our nuke hasn't spawned yet (the infiltrator can take a while to load), so wait for it
+		RegisterSignal(SSdcs, COMSIG_GLOB_NUKE_DEVICE_SPAWNED, PROC_REF(on_nuke_spawned))
 		return
 
 	for(var/datum/mind/synd_mind as anything in members)
 		var/datum/antagonist/nukeop/synd_datum = synd_mind.has_antag_datum(/datum/antagonist/nukeop)
 		synd_datum?.memorize_code()
+
+/// A nuke just spawned, see if it's ours
+/datum/team/nuclear/proc/on_nuke_spawned(datum/source, obj/machinery/nuclearbomb/new_nuke)
+	SIGNAL_HANDLER
+	UnregisterSignal(SSdcs, COMSIG_GLOB_NUKE_DEVICE_SPAWNED)
+	INVOKE_ASYNC(src, PROC_REF(assign_nuke_delayed))
 
 /datum/team/nuclear/proc/assign_nuke()
 	var/obj/machinery/nuclearbomb/syndicate/nuke = locate() in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/nuclearbomb/syndicate)
