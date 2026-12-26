@@ -475,17 +475,11 @@ export const TguiTarget = new Juke.Target({
   dependsOn: [BunTarget, BiomeInstallTarget],
   inputs: [
     'tgui/rspack.config.ts',
+    'tgui/bun.lock',
     'tgui/**/package.json',
     'tgui/packages/**/*.+(js|cjs|ts|tsx|jsx|scss)',
   ],
-  outputs: [
-    'tgui/public/tgui.bundle.css',
-    'tgui/public/tgui.bundle.js',
-    'tgui/public/tgui-panel.bundle.css',
-    'tgui/public/tgui-panel.bundle.js',
-    'tgui/public/tgui-say.bundle.css',
-    'tgui/public/tgui-say.bundle.js',
-  ],
+  outputs: ['tgui/public/*.bundle.*'],
   executes: () => bun('./tgui', 'tgui:build'),
 });
 
