@@ -30,7 +30,7 @@
 	/// The owner of the dampener
 	var/mob/living/silicon/robot/host = null
 	/// The field
-	var/datum/proximity_monitor/advanced/bubble/projectile_dampener/peaceborg/dampening_field
+	var/datum/proximity_monitor/advanced/bubble/projectile_dampener/dampening_field
 	/// Energy cost per tracked projectile damage amount per second
 	var/projectile_damage_tick_ecost_coefficient = 10
 	/// Energy cost per tracked projectile per second
@@ -89,7 +89,7 @@
 	dampening_field = new(owner, field_radius, TRUE, src, /datum/dampener_projectile_effects/peacekeeper)
 	RegisterSignal(dampening_field, COMSIG_DAMPENER_CAPTURE, PROC_REF(dampen_projectile))
 	RegisterSignal(dampening_field, COMSIG_DAMPENER_RELEASE, PROC_REF(restore_projectile))
-	owner?.model.allow_riding = FALSE
+	ADD_TRAIT(owner, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(src))
 	active = TRUE
 
 /obj/item/borg/projectile_dampen/proc/deactivate_field()
@@ -100,7 +100,7 @@
 
 	var/mob/living/silicon/robot/owner = get_host()
 	if(owner)
-		owner.model.allow_riding = TRUE
+		REMOVE_TRAIT(owner, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(src))
 
 /obj/item/borg/projectile_dampen/proc/get_host()
 	if(istype(host))
@@ -147,15 +147,19 @@
 		host.cell.use(energy_recharge * seconds_per_tick * POWER_RECHARGE_CYBORG_DRAIN_MULTIPLIER)
 		energy += energy_recharge * seconds_per_tick
 
-/obj/item/borg/projectile_dampen/proc/dampen_projectile(datum/source, obj/projectile/projectile)
+/obj/item/borg/projectile_dampen/proc/dampen_projectile(datum/source, atom/movable/dampened)
 	SIGNAL_HANDLER
 
+	if(!istype(dampened, /obj/projectile))
+		return
+
+	var/obj/projectile/projectile = dampened
 	if(projectile.is_hostile_projectile())
 		tracked_bullet_cost[REF(projectile)] = projectile.damage
 
-/obj/item/borg/projectile_dampen/proc/restore_projectile(datum/source, obj/projectile/projectile)
+/obj/item/borg/projectile_dampen/proc/restore_projectile(datum/source, atom/movable/dampened)
 	SIGNAL_HANDLER
-	tracked_bullet_cost -= REF(projectile)
+	tracked_bullet_cost -= REF(dampened)
 
 //bare minimum omni-toolset for modularity
 /obj/item/borg/cyborg_omnitool
