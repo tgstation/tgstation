@@ -6449,8 +6449,8 @@
 /turf/open/floor/iron/white,
 /area/station/science/xenobiology)
 "bgL" = (
-/obj/structure/sink/kitchen/directional/south,
 /obj/item/radio/intercom/directional/west,
+/obj/machinery/vending/dinnerware,
 /turf/open/floor/iron/white/side{
 	dir = 4
 	},
@@ -7089,14 +7089,13 @@
 /turf/open/floor/iron,
 /area/station/engineering/atmos)
 "bud" = (
-/obj/machinery/smartfridge,
 /obj/effect/landmark/transport/transport_id{
 	specific_transport_id = "dumbwaiter_lift"
 	},
 /obj/effect/turf_decal/delivery/red,
 /obj/structure/transport/linear/public,
-/obj/effect/turf_decal/tile/green/fourcorners,
-/turf/open/floor/iron/dark,
+/obj/item/producepad,
+/turf/open/floor/plating,
 /area/station/service/hydroponics)
 "bug" = (
 /obj/effect/turf_decal/trimline/yellow/filled/line{
@@ -13156,7 +13155,6 @@
 /turf/open/floor/iron/dark,
 /area/station/security/interrogation)
 "drr" = (
-/obj/machinery/duct,
 /obj/structure/disposalpipe/segment{
 	dir = 5
 	},
@@ -13542,8 +13540,10 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/trimline/green/filled/line,
-/obj/structure/railing/corner,
-/obj/effect/turf_decal/trimline/yellow/corner,
+/obj/structure/railing,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "dyE" = (
@@ -18831,6 +18831,8 @@
 "fpv" = (
 /obj/machinery/light/warm/directional/north,
 /obj/structure/flora/bush/fullgrass/style_random,
+/obj/structure/reagent_dispensers/watertank/high,
+/obj/item/reagent_containers/cup/watering_can,
 /turf/open/floor/grass,
 /area/station/service/hydroponics)
 "fpE" = (
@@ -31026,6 +31028,9 @@
 	slogan_delay = 700
 	},
 /obj/effect/turf_decal/tile/green/fourcorners,
+/obj/structure/railing{
+	dir = 8
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "jFJ" = (
@@ -35115,17 +35120,10 @@
 /turf/open/floor/iron/white,
 /area/station/medical/surgery/fore)
 "kUg" = (
-/obj/structure/reagent_dispensers/watertank/high,
-/obj/structure/railing{
-	dir = 4
-	},
-/obj/effect/turf_decal/trimline/yellow/warning{
-	dir = 4
-	},
-/obj/effect/turf_decal/tile/green/fourcorners,
-/obj/machinery/newscaster/directional/south,
-/obj/item/reagent_containers/cup/watering_can,
-/turf/open/floor/iron/dark,
+/obj/machinery/smartfridge,
+/obj/structure/transport/linear/public,
+/obj/effect/turf_decal/delivery/red,
+/turf/open/floor/plating,
 /area/station/service/hydroponics)
 "kUm" = (
 /obj/structure/cable,
@@ -35286,7 +35284,6 @@
 /turf/open/floor/iron,
 /area/station/hallway/secondary/construction/engineering)
 "kWH" = (
-/obj/machinery/duct,
 /obj/structure/disposalpipe/segment{
 	dir = 4
 	},
@@ -40180,11 +40177,9 @@
 	dir = 1
 	},
 /obj/effect/turf_decal/trimline/green/filled/line,
-/obj/structure/railing/corner{
-	dir = 8
-	},
-/obj/effect/turf_decal/trimline/yellow/corner{
-	dir = 8
+/obj/structure/railing,
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
 	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
@@ -40922,7 +40917,6 @@
 /turf/open/floor/iron,
 /area/station/security/brig)
 "mPe" = (
-/obj/machinery/duct,
 /obj/machinery/atmospherics/components/unary/vent_scrubber/on/layer2,
 /turf/open/floor/iron/cafeteria,
 /area/station/service/kitchen)
@@ -41339,10 +41333,6 @@
 /obj/machinery/computer/libraryconsole,
 /turf/open/floor/wood/large,
 /area/station/service/library)
-"naB" = (
-/obj/item/producepad,
-/turf/open/openspace,
-/area/station/service/kitchen)
 "naC" = (
 /obj/effect/turf_decal/sand,
 /obj/effect/turf_decal/caution/stand_clear{
@@ -44958,9 +44948,11 @@
 /turf/closed/wall,
 /area/station/maintenance/department/security)
 "omn" = (
-/obj/machinery/biogenerator,
 /obj/effect/turf_decal/tile/green/fourcorners,
 /obj/machinery/light/directional/south,
+/obj/machinery/newscaster/directional/south,
+/obj/structure/reagent_dispensers/watertank/high,
+/obj/item/reagent_containers/cup/watering_can,
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "omH" = (
@@ -45791,6 +45783,7 @@
 /obj/machinery/power/apc/auto_name/directional/west,
 /obj/structure/cable,
 /obj/effect/decal/cleanable/dirt,
+/obj/machinery/vending/wardrobe/chef_wardrobe,
 /turf/open/floor/iron/white/corner{
 	dir = 4
 	},
@@ -56099,7 +56092,6 @@
 /turf/open/floor/iron,
 /area/station/commons/fitness)
 "sdK" = (
-/obj/machinery/duct,
 /obj/effect/decal/cleanable/food/flour,
 /turf/open/floor/iron/cafeteria,
 /area/station/service/kitchen)
@@ -56170,11 +56162,10 @@
 /turf/open/floor/iron,
 /area/station/cargo/miningfoundry)
 "sfv" = (
-/obj/machinery/duct,
-/obj/structure/railing/corner{
+/obj/structure/railing{
 	dir = 1
 	},
-/obj/effect/turf_decal/trimline/yellow/corner{
+/obj/effect/turf_decal/stripes/line{
 	dir = 1
 	},
 /turf/open/floor/iron/cafeteria,
@@ -58377,6 +58368,9 @@
 "sST" = (
 /obj/machinery/seed_extractor,
 /obj/effect/turf_decal/tile/green/fourcorners,
+/obj/structure/railing{
+	dir = 4
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
 "sTg" = (
@@ -59672,11 +59666,7 @@
 	},
 /area/station/service/chapel)
 "tqV" = (
-/obj/machinery/vending/dinnerware,
-/obj/effect/turf_decal/trimline/yellow/warning{
-	dir = 8
-	},
-/turf/open/floor/iron/white/corner,
+/turf/open/openspace,
 /area/station/service/kitchen)
 "trd" = (
 /obj/effect/turf_decal/trimline/neutral/filled/corner{
@@ -61165,14 +61155,16 @@
 /turf/open/floor/wood,
 /area/station/command/heads_quarters/hop)
 "tRX" = (
-/obj/machinery/vending/wardrobe/chef_wardrobe,
-/obj/effect/turf_decal/trimline/yellow/warning{
-	dir = 4
+/obj/machinery/elevator_control_panel/directional/south{
+	name = "Dumbwaiter control Panel";
+	desc = "A small control panel used to move the kitchen dumbwaiter up and down.";
+	linked_elevator_id = "dumbwaiter_lift";
+	preset_destination_names = list("2"="Hydroponics", "3"="Kitchen");
+	pixel_x = 0;
+	pixel_y = 1
 	},
-/turf/open/floor/iron/white/corner{
-	dir = 8
-	},
-/area/station/service/kitchen)
+/turf/closed/wall,
+/area/station/service/hydroponics)
 "tSa" = (
 /obj/effect/turf_decal/siding/thinplating/dark{
 	dir = 8
@@ -63562,6 +63554,9 @@
 /obj/effect/turf_decal/bot_white,
 /obj/machinery/airalarm/directional/north,
 /obj/effect/mapping_helpers/airalarm/tlv_kitchen,
+/obj/structure/railing{
+	dir = 4
+	},
 /turf/open/floor/iron/white/side,
 /area/station/service/kitchen)
 "uEE" = (
@@ -63812,6 +63807,9 @@
 /obj/machinery/disposal/bin,
 /obj/effect/turf_decal/bot{
 	dir = 1
+	},
+/obj/structure/railing{
+	dir = 8
 	},
 /turf/open/floor/iron/white/side,
 /area/station/service/kitchen)
@@ -65011,22 +65009,10 @@
 /turf/open/floor/catwalk_floor,
 /area/station/maintenance/starboard/central)
 "vcs" = (
-/obj/structure/reagent_dispensers/watertank/high,
-/obj/structure/railing{
-	dir = 8
-	},
-/obj/effect/turf_decal/trimline/yellow/warning{
-	dir = 8
-	},
-/obj/machinery/elevator_control_panel/directional/south{
-	name = "Dumbwaiter control Panel";
-	desc = "A small control panel used to move the kitchen dumbwaiter up and down.";
-	linked_elevator_id = "dumbwaiter_lift";
-	preset_destination_names = list("2"="Hydroponics", "3"="Kitchen")
-	},
-/obj/effect/turf_decal/tile/green/fourcorners,
-/obj/item/reagent_containers/cup/watering_can,
-/turf/open/floor/iron/dark,
+/obj/machinery/biogenerator,
+/obj/structure/transport/linear/public,
+/obj/effect/turf_decal/delivery/red,
+/turf/open/floor/plating,
 /area/station/service/hydroponics)
 "vcv" = (
 /obj/effect/turf_decal/trimline/blue/filled/line{
@@ -66033,25 +66019,17 @@
 	dir = 1
 	},
 /obj/effect/turf_decal/trimline/green/filled/line,
-/obj/effect/turf_decal/trimline/yellow/warning,
 /obj/machinery/door/window/elevator/right/directional/south{
 	name = "Dumbwaiter";
 	req_access = null;
 	elevator_mode = 1;
 	transport_linked_id = "dumbwaiter_lift"
 	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 2
+	},
 /turf/open/floor/iron/dark,
 /area/station/service/hydroponics)
-"vuD" = (
-/obj/machinery/duct,
-/obj/structure/railing/corner{
-	dir = 4
-	},
-/obj/effect/turf_decal/trimline/yellow/corner{
-	dir = 4
-	},
-/turf/open/floor/iron/cafeteria,
-/area/station/service/kitchen)
 "vuO" = (
 /obj/structure/bed/medical/emergency,
 /turf/open/floor/iron/white,
@@ -67253,15 +67231,14 @@
 /turf/open/floor/iron,
 /area/station/cargo/miningdock)
 "vRN" = (
-/obj/machinery/duct,
-/obj/effect/turf_decal/trimline/yellow/warning{
-	dir = 1
-	},
 /obj/machinery/door/window/elevator/left/directional/north{
 	name = "Dumbwaiter";
 	req_access = null;
 	elevator_mode = 1;
 	transport_linked_id = "dumbwaiter_lift"
+	},
+/obj/effect/turf_decal/stripes/line{
+	dir = 1
 	},
 /turf/open/floor/iron/cafeteria,
 /area/station/service/kitchen)
@@ -68102,6 +68079,7 @@
 /obj/machinery/processor{
 	pixel_y = 12
 	},
+/obj/machinery/duct,
 /turf/open/floor/iron/white/side{
 	dir = 8
 	},
@@ -105855,7 +105833,7 @@ flP
 feC
 vuC
 bud
-nUP
+tRX
 vLB
 aeq
 xCR
@@ -171133,8 +171111,8 @@ aaa
 aaa
 eSx
 qfs
-tRX
-vuD
+tqV
+sfv
 guL
 fKn
 guL
@@ -171390,7 +171368,7 @@ aaa
 aaa
 eSx
 pSJ
-naB
+tqV
 vRN
 fad
 llE
