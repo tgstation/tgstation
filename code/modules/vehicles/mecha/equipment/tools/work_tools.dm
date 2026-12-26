@@ -98,7 +98,9 @@
 		return ..()
 
 	if(!source.combat_mode)
-		step_away(victim, chassis)
+		if(!chassis.try_push(victim, source))
+			return ..()
+
 		if(killer_clamp)
 			target.visible_message(span_danger("[chassis] tosses [target] like a piece of paper!"), \
 				span_userdanger("[chassis] tosses you like a piece of paper!"))
