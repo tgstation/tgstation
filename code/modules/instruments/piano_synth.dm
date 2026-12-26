@@ -63,10 +63,6 @@
 	update_notes_overlay(user)
 	return ..()
 
-/obj/item/instrument/piano_synth/headphones/Destroy()
-	update_notes_overlay(loc)
-	return ..()
-
 /obj/item/instrument/piano_synth/headphones/proc/update_notes_overlay(mob/user)
 	if(!istype(user))
 		return
