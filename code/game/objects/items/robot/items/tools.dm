@@ -147,15 +147,19 @@
 		host.cell.use(energy_recharge * seconds_per_tick * POWER_RECHARGE_CYBORG_DRAIN_MULTIPLIER)
 		energy += energy_recharge * seconds_per_tick
 
-/obj/item/borg/projectile_dampen/proc/dampen_projectile(datum/source, obj/projectile/projectile)
+/obj/item/borg/projectile_dampen/proc/dampen_projectile(datum/source, atom/movable/dampened)
 	SIGNAL_HANDLER
 
+	if(!istype(dampened, /obj/projectile))
+		return
+
+	var/obj/projectile/projectile = dampened
 	if(projectile.is_hostile_projectile())
 		tracked_bullet_cost[REF(projectile)] = projectile.damage
 
-/obj/item/borg/projectile_dampen/proc/restore_projectile(datum/source, obj/projectile/projectile)
+/obj/item/borg/projectile_dampen/proc/restore_projectile(datum/source, atom/movable/dampened)
 	SIGNAL_HANDLER
-	tracked_bullet_cost -= REF(projectile)
+	tracked_bullet_cost -= REF(dampened)
 
 //bare minimum omni-toolset for modularity
 /obj/item/borg/cyborg_omnitool

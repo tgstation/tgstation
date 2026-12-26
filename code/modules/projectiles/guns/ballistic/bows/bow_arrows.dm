@@ -117,6 +117,8 @@
 
 /obj/projectile/bullet/arrow/holy/Initialize(mapload)
 	. = ..()
+	// Anti-magic
+	ADD_TRAIT(src, TRAIT_TIME_STOP_IMMUNE, INNATE_TRAIT)
 	// 50 damage to revenants
 	AddComponent(/datum/component/bane, affected_biotypes = MOB_SPIRIT, added_damage = 30)
 

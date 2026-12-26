@@ -25,7 +25,7 @@
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/cyborg)
 	RegisterSignal(src, COMSIG_PROCESS_BORGCHARGER_OCCUPANT, PROC_REF(charge))
 	RegisterSignal(src, COMSIG_LIGHT_EATER_ACT, PROC_REF(on_light_eater))
-	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_GOT_DAMPENED), PROC_REF(on_dampen))
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_CYBORG_CANNOT_BE_MOUNTED), PROC_REF(on_block_mount))
 
 	if(ispath(cell))
 		cell = new cell(src)
@@ -952,7 +952,7 @@
 	return ..()
 
 /mob/living/silicon/robot/post_buckle_mob(mob/living/victim_to_boot)
-	if(HAS_TRAIT(src, TRAIT_GOT_DAMPENED))
+	if(HAS_TRAIT(src, TRAIT_CYBORG_CANNOT_BE_MOUNTED))
 		eject_riders()
 
 /mob/living/silicon/robot/can_resist()
@@ -1032,7 +1032,7 @@
 /mob/living/silicon/robot/proc/draw_power(power_to_draw)
 	cell?.use(power_to_draw)
 
-/mob/living/silicon/robot/proc/on_dampen()
+/mob/living/silicon/robot/proc/on_block_mount()
 	SIGNAL_HANDLER
 	eject_riders()
 

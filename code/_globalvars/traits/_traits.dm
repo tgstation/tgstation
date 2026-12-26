@@ -712,6 +712,9 @@ GLOBAL_LIST_INIT(traits_by_type, list(
 	/mob/living/carbon/human = list(
 		"TRAIT_MORE_ADRENALINE" = TRAIT_MORE_ADRENALINE,
 	),
+	/mob/living/silicon/robot = list(
+		"TRAIT_CYBORG_CANNOT_BE_MOUNTED" = TRAIT_CYBORG_CANNOT_BE_MOUNTED,
+	),
 	/mob/dead/observer = list(
 		"TRAIT_NO_OBSERVE" = TRAIT_NO_OBSERVE,
 	),

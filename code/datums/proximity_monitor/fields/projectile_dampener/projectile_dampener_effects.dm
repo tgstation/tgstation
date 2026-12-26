@@ -1,34 +1,66 @@
 ///datum that holds the effects we have on bullet catching
 /datum/dampener_projectile_effects
 	///new projectiles speeds
-	var/projectile_speed_multiplier = 0.4
+	var/projectile_speed_multiplier = 1
 	/// new projectiles damage
-	var/projectile_damage_multiplier = 0.75
+	var/projectile_damage_multiplier = 1
 	/// new projectiles knockdown
-	var/projectile_knockdown_multiplier = 0.66
+	var/projectile_knockdown_multiplier = 1
 	/// new projectiles stun
-	var/projectile_stun_multiplier = 0.66
+	var/projectile_stun_multiplier = 1
 	/// new projectiles stamina damage
-	var/projectile_stamina_multiplier = 0.66
+	var/projectile_stamina_multiplier = 1
 
-/datum/dampener_projectile_effects/proc/apply_effects(obj/projectile/bullet)
-	if(projectile_speed_multiplier)
+/// If we apply to whatever movable
+/datum/dampener_projectile_effects/proc/should_dampen(atom/movable/movable)
+	return isprojectile(movable)
+
+/// Can be overridden to apply custom visual effects to the field
+/datum/dampener_projectile_effects/proc/edit_effects(obj/effect/overlay/vis/field/visual_effect)
+	return
+
+/// Allows for custom fields for the proximity monitor to use (see [get_effect_directions()])
+/datum/dampener_projectile_effects/proc/get_field_effect_directions()
+	return
+
+/// Return what overlay image should be used for bullets affected by this dampener
+/// You can return null from this if you don't want an overlay to be applied
+/datum/dampener_projectile_effects/proc/get_bullet_overlay()
+	return image('icons/effects/fields.dmi', "projectile_dampen_effect")
+
+/// What happens when we dampen a movable (usually a projectile)
+/datum/dampener_projectile_effects/proc/dampen_movable(atom/movable/dampened)
+	if(!istype(dampened, /obj/projectile))
+		return
+
+	var/obj/projectile/bullet = dampened
+	if(projectile_speed_multiplier != 0)
 		bullet.speed *= projectile_speed_multiplier
-	if(projectile_damage_multiplier)
+	if(projectile_damage_multiplier != 0)
 		bullet.damage *= projectile_damage_multiplier
-	if(projectile_knockdown_multiplier)
+	if(projectile_knockdown_multiplier != 0)
 		bullet.knockdown *= projectile_knockdown_multiplier
-	if(projectile_stamina_multiplier)
+	if(projectile_stamina_multiplier != 0)
 		bullet.stamina *= projectile_stamina_multiplier
-	if(projectile_stun_multiplier)
+	if(projectile_stun_multiplier != 0)
 		bullet.stun *= projectile_stun_multiplier
 
-/datum/dampener_projectile_effects/proc/remove_effects(obj/projectile/bullet)
-	bullet.speed /= projectile_speed_multiplier
-	bullet.damage /= projectile_damage_multiplier
-	bullet.knockdown /= projectile_knockdown_multiplier
-	bullet.stamina /= projectile_stamina_multiplier
-	bullet.stun /= projectile_stun_multiplier
+/// Reverses the effects applied by dampen_movable
+/datum/dampener_projectile_effects/proc/release_movable(atom/movable/dampened)
+	if(!istype(dampened, /obj/projectile))
+		return
+
+	var/obj/projectile/bullet = dampened
+	if(projectile_speed_multiplier != 0)
+		bullet.speed /= projectile_speed_multiplier
+	if(projectile_damage_multiplier != 0)
+		bullet.damage /= projectile_damage_multiplier
+	if(projectile_knockdown_multiplier != 0)
+		bullet.knockdown /= projectile_knockdown_multiplier
+	if(projectile_stamina_multiplier != 0)
+		bullet.stamina /= projectile_stamina_multiplier
+	if(projectile_stun_multiplier != 0)
+		bullet.stun /= projectile_stun_multiplier
 
 /datum/dampener_projectile_effects/peacekeeper
 	projectile_speed_multiplier = 0.66
@@ -36,3 +68,49 @@
 	projectile_knockdown_multiplier = 1
 	projectile_stun_multiplier = 1
 	projectile_stamina_multiplier = 1
+
+/datum/dampener_projectile_effects/modsuit
+	projectile_speed_multiplier = 0.4
+	projectile_damage_multiplier = 0.75
+	projectile_knockdown_multiplier = 0.66
+	projectile_stun_multiplier = 0.66
+	projectile_stamina_multiplier = 0.66
+
+/datum/dampener_projectile_effects/wizard
+
+/datum/dampener_projectile_effects/wizard/get_field_effect_directions()
+	return alist(
+		SOUTH = image('icons/effects/fields.dmi', icon_state = "space_protection_south"),
+		NORTH = image('icons/effects/fields.dmi', icon_state = "space_protection_north"),
+		WEST =  image('icons/effects/fields.dmi', icon_state = "space_protection_west"),
+		EAST = image('icons/effects/fields.dmi', icon_state = "space_protection_east"),
+		NORTHWEST = image('icons/effects/fields.dmi', icon_state = "space_protection_northwest"),
+		SOUTHWEST = image('icons/effects/fields.dmi', icon_state = "space_protection_southwest"),
+		NORTHEAST = image('icons/effects/fields.dmi', icon_state = "space_protection_northeast"),
+		SOUTHEAST = image('icons/effects/fields.dmi', icon_state = "space_protection_southeast"),
+	)
+
+/datum/dampener_projectile_effects/wizard/should_dampen(atom/movable/movable)
+	if(HAS_TRAIT(movable, TRAIT_TIME_STOP_IMMUNE))
+		return FALSE
+
+	return ..() || (isobj(movable) && movable.throwing)
+
+/datum/dampener_projectile_effects/wizard/get_bullet_overlay()
+	return null
+
+/datum/dampener_projectile_effects/wizard/edit_effects(obj/effect/overlay/vis/field/visual_effect)
+	visual_effect.color = COLOR_MATRIX_BLACK_WHITE
+	visual_effect.alpha *= 0.75
+
+/datum/dampener_projectile_effects/wizard/dampen_movable(atom/movable/dampened)
+	. = ..()
+	astype(dampened, /obj/projectile)?.paused = TRUE
+	dampened.throwing?.paused = TRUE
+	dampened.add_atom_colour(COLOR_MATRIX_INVERT, TEMPORARY_COLOUR_PRIORITY)
+
+/datum/dampener_projectile_effects/wizard/release_movable(atom/movable/dampened)
+	. = ..()
+	astype(dampened, /obj/projectile)?.paused = FALSE
+	dampened.throwing?.paused = FALSE
+	dampened.remove_atom_colour(TEMPORARY_COLOUR_PRIORITY)

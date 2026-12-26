@@ -320,30 +320,40 @@
 	custom_materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 5, /datum/material/bluespace = SMALL_MATERIAL_AMOUNT * 5)
 	/// Radius of the dampening field.
 	var/field_radius = 2
-	/// Damage multiplier on projectiles.
-	var/damage_multiplier = 0.75
-	/// Debuff multiplier on projectiles.
-	var/debuff_multiplier = 0.66
-	/// Speed multiplier on projectiles, higher means slower.
-	var/speed_multiplier = 0.4
-	/// List of all tracked projectiles.
-	var/list/tracked_projectiles = list()
-	/// Effect image on projectiles.
-	var/image/projectile_effect
+	/// What type of dampener applied
+	var/dampener_type = /datum/dampener_projectile_effects/modsuit
+	/// Whether the edge of the dampening field is considered a field for calculations.
+	var/dampener_edge_is_a_field = TRUE
 	/// The dampening field
 	var/datum/proximity_monitor/advanced/bubble/projectile_dampener/dampening_field
 
-/obj/item/mod/module/projectile_dampener/Initialize(mapload)
-	. = ..()
-	projectile_effect = image('icons/effects/fields.dmi', "projectile_dampen_effect")
+/obj/item/mod/module/projectile_dampener/on_part_activation()
+	// auto-activates if it's a passive module instead of a toggled one
+	if(module_type == MODULE_PASSIVE)
+		on_activation(mod.wearer)
 
 /obj/item/mod/module/projectile_dampener/on_activation(mob/activator)
-	if(istype(dampening_field))
-		QDEL_NULL(dampening_field)
-	dampening_field = new(mod.wearer, field_radius, TRUE, src)
+	QDEL_NULL(dampening_field)
+	dampening_field = new(mod.wearer, field_radius, TRUE, src, dampener_edge_is_a_field, dampener_type)
 
 /obj/item/mod/module/projectile_dampener/on_deactivation(mob/activator, display_message, deleting = FALSE)
 	QDEL_NULL(dampening_field)
+
+/obj/item/mod/module/projectile_dampener/on_part_deactivation(deleting = FALSE)
+	QDEL_NULL(dampening_field)
+
+/obj/item/mod/module/projectile_dampener/wizard
+	name = "\improper MOD projectile time stopper module"
+	desc = "A module that freezes incoming projectiles in time, effectively stopping them in their tracks while the user remains in the vicinity."
+	module_type = MODULE_PASSIVE
+	field_radius = 3
+	dampener_type = /datum/dampener_projectile_effects/wizard
+	required_slots = list(ITEM_SLOT_OCLOTHING)
+	removable = FALSE
+	active_power_cost = 0
+	idle_power_cost = 0
+	use_energy_cost = 0
+	dampener_edge_is_a_field = FALSE
 
 ///Active Sonar - Displays a hud circle on the turf of any living creatures in the given radius
 /obj/item/mod/module/active_sonar
