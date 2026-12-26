@@ -12,7 +12,7 @@
 	var/projectile_stamina_multiplier = 1
 
 /// If we apply to whatever movable
-/datum/dampener_projectile_effects/proc/should_dampen(atom/movable/movable)
+/datum/dampener_projectile_effects/proc/should_dampen(atom/movable/movable, datum/proximity_monitor/source)
 	return isprojectile(movable)
 
 /// Can be overridden to apply custom visual effects to the field
@@ -46,7 +46,7 @@
 		bullet.stun *= projectile_stun_multiplier
 
 /// Reverses the effects applied by dampen_movable
-/datum/dampener_projectile_effects/proc/release_movable(atom/movable/dampened)
+/datum/dampener_projectile_effects/proc/release_movable(atom/movable/dampened, datum/proximity_monitor/source)
 	if(!istype(dampened, /obj/projectile))
 		return
 
@@ -72,7 +72,7 @@
 /datum/dampener_projectile_effects/peacekeeper/get_bullet_overlay(atom/movable/dampening)
 	return iscyborg(dampening) ? null : ..()
 
-/datum/dampener_projectile_effects/peacekeeper/should_dampen(atom/movable/movable)
+/datum/dampener_projectile_effects/peacekeeper/should_dampen(atom/movable/movable, datum/proximity_monitor/source)
 	return ..() || iscyborg(movable)
 
 /datum/dampener_projectile_effects/peacekeeper/dampen_movable(atom/movable/dampened, datum/proximity_monitor/source)
@@ -117,11 +117,16 @@
 		SOUTHEAST = image('icons/effects/fields.dmi', icon_state = "space_protection_southeast"),
 	)
 
-/datum/dampener_projectile_effects/wizard/should_dampen(atom/movable/movable)
-	if(HAS_TRAIT(movable, TRAIT_TIME_STOP_IMMUNE))
+/datum/dampener_projectile_effects/wizard/should_dampen(atom/movable/movable, datum/proximity_monitor/source)
+	if(HAS_TRAIT(movable, TRAIT_TIME_STOP_IMMUNE) || ismob(movable))
 		return FALSE
-
-	return ..() || (isobj(movable) && movable.throwing)
+	// don't freeze projectiles the field owner fired
+	if(isprojectile(movable))
+		return astype(projectile, /obj/projectile).firer != source.host
+	// don't freeze objects the field owner threw
+	if(!QDELETED(movable.throwing))
+		return movable.throwing.get_thrower() != source.host
+	return FALSE
 
 /datum/dampener_projectile_effects/wizard/get_bullet_overlay(atom/movable/dampening)
 	return null

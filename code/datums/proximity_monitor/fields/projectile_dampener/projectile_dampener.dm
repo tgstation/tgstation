@@ -19,16 +19,16 @@
 
 /datum/proximity_monitor/advanced/bubble/projectile_dampener/field_edge_crossed(atom/movable/movable, turf/location, turf/old_location)
 	. = ..()
-	if(bullet_effects.should_dampen(movable))
+	if(bullet_effects.should_dampen(movable, src))
 		determine_wobble(location)
 
 /datum/proximity_monitor/advanced/bubble/projectile_dampener/field_edge_uncrossed(atom/movable/movable, turf/old_location, turf/new_location)
 	. = ..()
-	if(bullet_effects.should_dampen(movable))
+	if(bullet_effects.should_dampen(movable, src))
 		determine_wobble(old_location)
 
 /datum/proximity_monitor/advanced/bubble/projectile_dampener/field_turf_crossed(atom/movable/movable, turf/old_location, turf/new_location)
-	if(bullet_effects.should_dampen(movable))
+	if(bullet_effects.should_dampen(movable, src))
 		dampen_movable(movable)
 
 /datum/proximity_monitor/advanced/bubble/projectile_dampener/field_turf_uncrossed(atom/movable/movable, turf/old_location, turf/new_location)
