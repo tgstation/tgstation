@@ -270,3 +270,11 @@
 	placed_plaque.update_appearance(UPDATE_ICON)
 	qdel(src)
 	return ITEM_INTERACT_SUCCESS
+
+/obj/item/plaque/diploma
+	icon_state = "diploma"
+	base_icon_state = "diploma"
+	name = "diploma"
+	desc = "A diploma from a prestigious university."
+	plaque_path = /obj/structure/plaque/diploma
+	engraved = TRUE
