@@ -315,7 +315,10 @@
 /datum/dynamic_ruleset/roundstart/nukies/proc/call_infiltrator()
 	for(var/datum/mind/leader_mind as anything in selected_minds)
 		var/datum/antagonist/nukeop/leader/nuke_leader = leader_mind.has_antag_datum(/datum/antagonist/nukeop/leader)
-		nuke_leader?.spawn_infiltrator()
+		if(isnull(nuke_leader))
+			continue
+		nuke_leader.spawn_infiltrator()
+		nuke_leader.nuke_team?.assign_nuke_delayed()
 
 #undef ELEVATOR_WIDTH
 #undef ELEVATOR_HEIGHT

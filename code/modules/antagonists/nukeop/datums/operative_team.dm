@@ -315,6 +315,8 @@
 	SEND_SIGNAL(src, COMSIG_NUKE_TEAM_ADDITION, new_member.current)
 
 /datum/team/nuclear/proc/assign_nuke_delayed(attempts = 0)
+	if(tracked_nuke)
+		return
 	if(!assign_nuke())
 		if(attempts > 5)
 			stack_trace("Failed to assign nuke to team after multiple attempts. \
