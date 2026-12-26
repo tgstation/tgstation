@@ -121,6 +121,7 @@
 	if(hypnophrase)
 		var/datum/action/cooldown/spell/touch/mind_control/new_spell =  ..()
 		new_spell.hypnophrase = hypnophrase
+		return TRUE
 	else
 		return
 
