@@ -2506,7 +2506,7 @@
 	pixel_y = -28;
 	anchored = 1
 	},
-/obj/item/mod/module/energy_shield/wizard{
+/obj/item/mod/module/projectile_dampener/wizard{
 	anchored = 1;
 	pixel_x = -13;
 	pixel_y = 0

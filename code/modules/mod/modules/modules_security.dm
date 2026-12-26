@@ -343,8 +343,10 @@
 	QDEL_NULL(dampening_field)
 
 /obj/item/mod/module/projectile_dampener/wizard
-	name = "\improper MOD projectile time stopper module"
-	desc = "A module that freezes incoming projectiles in time, effectively stopping them in their tracks while the user remains in the vicinity."
+	name = "\improper MOD forbidden runes of projectile time alteration"
+	desc = "A set of forbidden runes embedded into the MODsuit that are capable of manipulating the flow of time. \
+		The runes are capable of stopping any and all moving projectiles in the air until the caster leaves the vicinity. \
+		Be careful not to step into any projectiles captured by the runes - they definitely still hurt."
 	module_type = MODULE_PASSIVE
 	field_radius = 3
 	dampener_type = /datum/dampener_projectile_effects/wizard
