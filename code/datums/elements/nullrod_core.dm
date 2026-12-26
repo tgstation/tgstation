@@ -21,8 +21,6 @@
 	target.AddComponent(/datum/component/cult_kill_tracker)
 	target.AddComponent(/datum/component/bane, affected_biotypes = MOB_SPIRIT, added_damage = 25)
 	ADD_TRAIT(target, TRAIT_NULLROD_ITEM, ELEMENT_TRAIT(type))
-	// Anti-magic
-	ADD_TRAIT(target, TRAIT_TIME_STOP_IMMUNE, ELEMENT_TRAIT(type))
 
 	if(!PERFORM_ALL_TESTS(focus_only/nullrod_variants) || !chaplain_spawnable)
 		return
