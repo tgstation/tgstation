@@ -121,7 +121,6 @@
 	icon_state = "penguin_shamebrero"
 	icon_living = "penguin_shamebrero"
 	gold_core_spawnable = NO_SPAWN
-	unique_pet = TRUE
 
 /mob/living/basic/pet/penguin/emperor/shamebrero/neuter
 	can_lay_eggs = FALSE
