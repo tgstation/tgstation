@@ -26,8 +26,9 @@
 		to_chat(caster, span_danger("The spell rebounds and explodes in your face!"))
 
 /datum/action/cooldown/spell/touch/mind_control/cast_on_hand_hit(obj/item/melee/touch_attack/hand, mob/living/victim, mob/living/carbon/caster)
+
 	if(HAS_TRAIT(victim, TRAIT_MINDSHIELD))
-		victim.Paralyze(3 SECONDS)
+		victim.Paralyze(6 SECONDS)
 		if(iscarbon(victim))
 			victim.adjust_organ_loss(ORGAN_SLOT_BRAIN, 20)
 			to_chat(victim, span_userdanger("A wave of pain fills your head as [caster] reaches towards it!"))
@@ -37,22 +38,41 @@
 		return
 
 	if(iscarbon(victim))
+		victim.Unconscious(6 SECONDS, TRUE)
 		var/mob/living/carbon/carbon_victim = victim
 		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC) //clear previous hypnosis
 		caster.log_message("dominated [key_name(carbon_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		carbon_victim.log_message("has been dominated by the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
-		carbon_victim.gain_trauma(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_SURGERY, hypnophrase)
-	return TRUE
+		var/trauma_resilience
+		switch(spell_level)
+			if(1)
+				trauma_resilience = TRAUMA_RESILIENCE_SURGERY
+			if(2)
+				trauma_resilience = TRAUMA_RESILIENCE_LOBOTOMY
+			else
+				trauma_resilience = TRAUMA_RESILIENCE_MAGIC
+		carbon_victim.gain_trauma(/datum/brain_trauma/hypnosis, trauma_resilience, hypnophrase)
+		return TRUE
 
 	if(iscyborg(victim))
+		victim.Paralyze(6 SECONDS)
 		if(spell_level < 2)
-			victim.balloon_alert(caster, "spell too weak to dominate cyborgs!")
+			victim.balloon_alert(caster, "spell level too low!")
 			return
 		var/mob/living/silicon/robot/cyborg_victim = victim
 		if(cyborg_victim.shell)
-
+			cyborg_victim.balloon_alert(caster, "doesn't work on shells!")
+			return
+		cyborg_victim.notify_ai(AI_NOTIFICATION_CYBORG_DISCONNECTED)
+		cyborg_victim.set_connected_ai(null)
+		if(spell_level > 3)
+			cyborg_victim.laws.add_hacked_law(hypnophrase)
 		else
-			cyborg_victim.notify_ai(AI_NOTIFICATION_CYBORG_DISCONNECTED)
+			cyborg_victim.laws.add_inherent_law(hypnophrase, 1, ioned = TRUE)
+		cyborg_victim.lawsync()
+
+	victim.balloon_alert(caster, "spell fails!") // You're trying to brainwash something that can't be brainwashed
+	return
 
 /obj/item/melee/touch_attack/mind_control
 	name = "\improper mind bending touch"
@@ -60,13 +80,3 @@
 	icon = 'icons/obj/weapons/hand.dmi'
 	icon_state = "mind_control"
 	inhand_icon_state = "mind_control"
-
-/obj/item/melee/touch_attack/mind_control/suicide_act(mob/living/user)
-
-	user.visible_message(span_suicide("[user] spreads [user.p_their()] arms apart, lightning arcing between them! It looks like [user.p_theyre()] going out with a bang!"))
-	user.say("SHIA KAZING!!", forced = "smite suicide")
-	do_sparks(4, FALSE, get_turf(user))
-	explosion(user, heavy_impact_range = 2, explosion_cause = src) //Cheap explosion imitation because putting detonate() here causes runtimes
-	user.gib(DROP_ALL_REMAINS)
-	qdel(src)
-	return MANUAL_SUICIDE
