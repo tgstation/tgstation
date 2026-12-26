@@ -592,6 +592,8 @@
 	organ_flags = parent_type::organ_flags | ORGAN_ORGANIC
 	languages_native = list(/datum/language/calcic)
 	emote_sounds = list(
+		/datum/emote/living/gasp::key = null,
+		/datum/emote/living/gasp/shock::key = null,
 		/datum/emote/living/scream::key = list(
 			'sound/mobs/humanoids/plasmaman/plasmeme_scream_1.ogg',
 			'sound/mobs/humanoids/plasmaman/plasmeme_scream_2.ogg',
