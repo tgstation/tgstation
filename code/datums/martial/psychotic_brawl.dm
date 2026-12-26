@@ -14,6 +14,7 @@
 
 /datum/martial_art/psychotic_brawling/proc/psycho_attack(mob/living/attacker, mob/living/defender, grab_attack)
 	var/atk_verb
+	var/attack_damage
 	switch(rand(1,8))
 		if(1)
 			if(iscarbon(defender) && iscarbon(attacker))
@@ -58,8 +59,14 @@
 						attacker.setGrabState(GRAB_PASSIVE)
 
 		if(4)
-			var/defender_damage = rand(5, 10)
-			if(defender.check_block(attacker, defender_damage, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
+			atk_verb = "headbutt"
+			attack_damage = determine_limb_damage(attacker, defender, MARTIAL_ART_MOVE_REQUIRES_HEAD)
+
+			if(!attack_damage)
+				attacker.balloon_alert(attacker, "no head!")
+				return MARTIAL_ATTACK_FAIL
+
+			if(defender.check_block(attacker, attack_damage, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
 				return MARTIAL_ATTACK_FAIL
 
 			atk_verb = "headbutt"
@@ -77,18 +84,18 @@
 				dangerous = TRUE,
 			)
 			playsound(defender, 'sound/items/weapons/punch1.ogg', 40, TRUE, -1)
-			defender.apply_damage(defender_damage, attacker.get_attack_type(), BODY_ZONE_HEAD)
-			attacker.apply_damage(rand(5, 10), attacker.get_attack_type(), BODY_ZONE_HEAD)
+			defender.apply_damage(attack_damage * 3, attacker.get_attack_type(), BODY_ZONE_HEAD)
+			attacker.apply_damage(attack_damage, attacker.get_attack_type(), BODY_ZONE_HEAD)
 			if(iscarbon(defender))
 				var/mob/living/carbon/carbon_defender = defender
 				if(!istype(carbon_defender.get_item_by_slot(ITEM_SLOT_HEAD), /obj/item/clothing/head/helmet) && !istype(carbon_defender.get_item_by_slot(ITEM_SLOT_HEAD), /obj/item/clothing/head/utility/hardhat))
-					carbon_defender.adjust_organ_loss(ORGAN_SLOT_BRAIN, 5)
+					carbon_defender.adjust_organ_loss(ORGAN_SLOT_BRAIN, attack_damage*0.5)
 			attacker.Stun(rand(1 SECONDS, 4.5 SECONDS))
 			defender.Stun(rand(0.5 SECONDS, 3 SECONDS))
 			if(HAS_TRAIT(attacker, TRAIT_PACIFISM))
 				attacker.add_mood_event("bypassed_pacifism", /datum/mood_event/pacifism_bypassed)
-
-		if(5, 6)
+		if(5,6)
+			attack_damage = determine_limb_damage(attacker, defender)
 			if(defender.check_block(attacker, 0, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
 				return MARTIAL_ATTACK_FAIL
 
@@ -105,7 +112,7 @@
 				to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
 				dangerous = TRUE,
 			)
-			defender.apply_damage(rand(15, 30), attacker.get_attack_type())
+			defender.apply_damage(attack_damage * 2, attacker.get_attack_type())
 			playsound(defender, 'sound/effects/meteorimpact.ogg', 25, TRUE, -1)
 			var/throwtarget = get_edge_target_turf(attacker, get_dir(attacker, get_step_away(defender, attacker)))
 			defender.throw_at(throwtarget, 4, 2, attacker)//So stuff gets tossed around at the same time.
