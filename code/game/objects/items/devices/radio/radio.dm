@@ -283,15 +283,17 @@
 		set_listening(FALSE, actual_setting = FALSE)
 
 /obj/item/radio/talk_into(atom/movable/talking_movable, message, channel, list/spans, datum/language/language, list/message_mods)
-	if(SEND_SIGNAL(talking_movable, COMSIG_MOVABLE_USING_RADIO, src) & COMPONENT_CANNOT_USE_RADIO)
+	language ||= talking_movable.get_selected_language()
+	var/sigreturn = SEND_SIGNAL(talking_movable, COMSIG_MOVABLE_USING_RADIO, src, channel) | SEND_SIGNAL(src, COMSIG_RADIO_NEW_MESSAGE, talking_movable, message, channel)
+	if(sigreturn & COMPONENT_CANNOT_USE_RADIO)
 		return NONE
-	if(SEND_SIGNAL(src, COMSIG_RADIO_NEW_MESSAGE, talking_movable, message, channel) & COMPONENT_CANNOT_USE_RADIO)
+	if((language::flags & LANGUAGE_VISUAL) && !(sigreturn & COMPONENT_ALLOW_VISUAL_RADIO))
 		return NONE
 
 	if(!spans)
 		spans = list(talking_movable.speech_span)
-	if(!language)
-		language = talking_movable.get_selected_language()
+	if(language::radio_language)
+		language = language::radio_language
 	INVOKE_ASYNC(src, PROC_REF(talk_into_impl), talking_movable, message, channel, LAZYLISTDUPLICATE(spans), language, LAZYLISTDUPLICATE(message_mods))
 	return ITALICS | REDUCE_RANGE
 

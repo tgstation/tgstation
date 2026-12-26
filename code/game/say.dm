@@ -54,15 +54,15 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	datum/saymode/saymode,
 	list/message_mods = list(),
 )
-	if(!try_speak(message, ignore_spam, forced, filterproof))
+	language ||= get_selected_language()
+	if(!try_speak(message, language, ignore_spam, forced, filterproof))
 		return
 	if(sanitize)
 		message = trim(copytext_char(sanitize(message), 1, MAX_MESSAGE_LEN))
 	if(!message || message == "")
 		return
 	spans |= speech_span
-	language ||= get_selected_language()
-	message_mods[SAY_MOD_VERB] ||= say_mod(message, message_mods)
+	message_mods[SAY_MOD_VERB] ||= say_mod(message, message, language, message_mods)
 	send_speech(message, message_range, src, bubble_type, spans, language, message_mods, forced = forced)
 
 /// Called when this movable hears a message from a source.
@@ -89,52 +89,64 @@ GLOBAL_LIST_INIT(freqtospan, list(
  * Returns:
  * 	TRUE of FASE depending on if our movable can speak
  */
-/atom/movable/proc/try_speak(message, ignore_spam = FALSE, forced = null, filterproof = FALSE)
-	return can_speak()
+/atom/movable/proc/try_speak(message, language = /datum/language/common, ignore_spam = FALSE, forced = null, filterproof = FALSE)
+	var/datum/language/language_instance = GLOB.language_datum_instances[language]
+	return language_instance.can_atom_speak(src, ignore_spam)
 
 /**
- * Checks if our movable can currently speak, vocally, in general.
- * Should NOT include feedback messages about why someone can or can't speak
-
- * Used in various places to check if a movable is simply able to speak in general,
- * regardless of OOC status (being muted) and regardless of what they're actually saying.
+ * Checks if this movable is mute
  *
- * Checked AFTER handling of xeno channels.
- * (I'm not sure what this comment means, but it was here in the past, so I'll maintain it here.)
- *
- * allow_mimes - Determines if this check should skip over mimes. (Only matters for living mobs and up.)
- * If FALSE, this check will always fail if the movable has a mind and is miming.
- * if TRUE, we will check if the movable can speak REGARDLESS of if they have an active mime vow.
+ * In the future this can be replaced by direct trait checks,
+ * if we refactor every override to just apply mute trait where relevant
  */
-/atom/movable/proc/can_speak(allow_mimes = FALSE)
+/atom/movable/proc/is_mute()
 	SHOULD_BE_PURE(TRUE)
-	return !HAS_TRAIT(src, TRAIT_MUTE)
+	return HAS_TRAIT(src, TRAIT_MUTE)
 
-/atom/movable/proc/do_tts_message(message, language, message_mods, list/tts_filter, list/hearers)
+/atom/movable/proc/do_tts_message(message, datum/language/language, list/message_mods = list(), list/hearers)
 	set waitfor = FALSE
 
-	if(!SStts.tts_enabled || !voice || HAS_TRAIT(src, TRAIT_SIGN_LANG) || HAS_TRAIT(src, TRAIT_UNKNOWN_VOICE) || message_mods[MODE_CUSTOM_SAY_ERASE_INPUT])
+	if(!SStts.tts_enabled || !voice || HAS_TRAIT(src, TRAIT_UNKNOWN_VOICE) || message_mods[MODE_CUSTOM_SAY_ERASE_INPUT])
 		return
+	var/datum/language/language_instance = GLOB.language_datum_instances[language]
+	if(language_instance.flags & LANGUAGE_VISUAL)
+		return
+
+	var/final_message = message_mods[MODE_TTS_MESSAGE] || message
 
 	var/list/filter = list()
 	if(length(voice_filter) > 0)
 		filter += voice_filter
 
-	if(length(tts_filter) > 0)
-		filter += tts_filter.Join(",")
+	var/list/additional_filter = message_mods[MODE_TTS_FILTER]
+	if(length(additional_filter) > 0)
+		filter += additional_filter.Join(",")
+
 	var/list/special_filter = list()
-	INVOKE_ASYNC(SStts, TYPE_PROC_REF(/datum/controller/subsystem/tts, queue_tts_message), src, html_decode(message), language, get_tts_voice(filter, special_filter), filter.Join(","), hearers, message_range = 7, pitch = pitch, special_filters = special_filter.Join("|"), blip_base = blip_base, blip_number = blip_number, identifier = message_mods[MODE_TTS_IDENTIFIER])
+	INVOKE_ASYNC(SStts, TYPE_PROC_REF(/datum/controller/subsystem/tts, queue_tts_message), \
+		src, \
+		html_decode(final_message), \
+		language, \
+		get_tts_voice(filter, special_filter), \
+		filter.Join(","), \
+		hearers, \
+		message_range = 7, \
+		pitch = pitch, \
+		special_filters = special_filter.Join("|"), \
+		blip_base = blip_base, \
+		blip_number = blip_number, \
+		identifier = message_mods[MODE_TTS_IDENTIFIER], \
+	)
 
 /atom/movable/proc/get_tts_voice(list/filter, list/special_filter)
 	. = voice
 
-/atom/movable/proc/send_speech(message, range = 7, obj/source = src, bubble_type, list/spans, datum/language/message_language, list/message_mods = list(), forced = FALSE, tts_message, list/tts_filter)
+/atom/movable/proc/send_speech(message, range = 7, obj/source = src, bubble_type, list/spans, datum/language/message_language, list/message_mods = list(), forced = FALSE)
 	var/list/listeners = get_hearers_in_view(range, source)
 	var/list/listened = list()
 
-	var/tts_message_to_use = tts_message
-	if(!tts_message_to_use)
-		tts_message_to_use = message
+	var/tts_message_to_use = message_mods[MODE_TTS_MESSAGE] || message
+	var/list/tts_filter = message_mods[MODE_TTS_FILTER]
 
 	var/list/filter = list()
 	if(length(voice_filter) > 0)
@@ -200,20 +212,94 @@ GLOBAL_LIST_INIT(freqtospan, list(
  * input - The message for which we want the verb.
  * message_mods - A list of message modifiers, i.e. whispering/singing.
  */
-/atom/movable/proc/say_mod(input, list/message_mods = list())
-	var/ending = copytext_char(input, -1)
-	if(copytext_char(input, -2) == "!!")
-		return verb_yell
-	else if(message_mods[MODE_SING])
-		. = verb_sing
-	else if(message_mods[WHISPER_MODE])
-		. = verb_whisper
-	else if(ending == "?")
-		return verb_ask
-	else if(ending == "!")
-		return verb_exclaim
-	else
-		return get_default_say_verb()
+/atom/movable/proc/say_mod(input, original_input, language = /datum/language/common, list/message_mods = list())
+	var/datum/saymod_selector/selector = new(input, original_input, language)
+	SEND_SIGNAL(src, COMSIG_MOVABLE_SAY_MOD, selector, language)
+
+	var/datum/language/language_instance = GLOB.language_datum_instances[language]
+	language_instance.add_saymods(selector)
+
+	if(message_mods[SHOUT_MODE])
+		if(message_mods[WHISPER_MODE])
+			var/whisper_yells = selector.get_saymod(SAY_MOD_WHISPER_YELL)
+			if(whisper_yells)
+				return whisper_yells
+
+			var/whispers = selector.get_saymod(SAY_MOD_WHISPER) || verb_whisper
+			var/yells = selector.get_saymod(SAY_MOD_YELL) || verb_yell
+			if(copytext_char(whispers, -1) == "s")
+				whispers = copytext_char(whispers, 1, -1)
+
+			return "[whispers]-[yells]"
+
+		if(message_mods[SHOUT_MODE] == MODE_YELL)
+			return selector.get_saymod(SAY_MOD_YELL) || verb_yell
+
+		return selector.get_saymod(SAY_MOD_EXCLAIM) || verb_exclaim
+
+	if(message_mods[MODE_SING])
+		return selector.get_saymod(SAY_MOD_SING) || verb_sing
+
+	if(message_mods[WHISPER_MODE])
+		var/whispers = selector.get_saymod(SAY_MOD_WHISPER) || verb_whisper
+		if(message_mods[WHISPER_MODE] == MODE_WHISPER_CRIT && !HAS_TRAIT(src, TRAIT_SUCCUMB_OVERRIDE))
+			return"[whispers] in [p_their()] last breath"
+
+		return whispers
+
+	if(copytext_char(input, -1) == "?")
+		return selector.get_saymod(SAY_MOD_ASK) || verb_ask
+
+	return selector.get_saymod(SAY_MOD_DEFAULT) || get_default_say_verb(language) || verb_say
+
+/// Holder for managing saymod priorities and selection
+/datum/saymod_selector
+	var/message
+	var/original_message
+	var/datum/language/language_typepath
+	var/list/say_mods
+
+/datum/saymod_selector/New(message, original_message, language_typepath = /datum/language/common)
+	. = ..()
+	src.message = message
+	src.original_message = original_message || message
+	src.language_typepath = language_typepath
+
+/**
+ * Add a saymod to the selection pool
+ *
+ * * saymod_type - The type of saymod to add (e.g. SAY_MOD_ASK, SAY_MOD_DEFAULT, etc.)
+ * * new_verb - The verb to add to the pool (e.g. "says", "whispers", etc.)
+ * * priority - The priority of the saymod. If two saymods have the same priority, one will be chosen at random.
+ */
+/datum/saymod_selector/proc/add_saymod(saymod_type, new_verb, priority)
+	say_mods ||= alist()
+	say_mods[saymod_type] = alist()
+	say_mods[saymod_type][priority] ||= list()
+	say_mods[saymod_type][priority] |= new_verb
+
+/**
+ * Return a saymod from the selection pool, based on priority and randomness
+ *
+ * * saymod_type - The type of saymod to retrieve (e.g. SAY_MOD_ASK, SAY_MOD_DEFAULT, etc.)
+ *
+ * Returns a string, or null if there was no saymod of that type in the pool.
+ */
+/datum/saymod_selector/proc/get_saymod(saymod_type)
+	var/highest_priority = -INFINITY
+	var/list/selected_pool
+	for(var/priority, verbs in say_mods?[saymod_type])
+		if(priority < highest_priority)
+			continue
+		highest_priority = priority
+		selected_pool = verbs
+
+	if(length(selected_pool))
+		. = pick(selected_pool)
+
+	// All done, clean up
+	if(!QDELING(src))
+		qdel(src)
 
 /**
  * Gets the say verb we default to if no special verb is chosen.
@@ -251,11 +337,9 @@ GLOBAL_LIST_INIT(freqtospan, list(
 	/* all inputs should be fully figured out past this point */
 
 	var/processed_input = apply_message_emphasis(input) //This MUST be done first so that we don't get clipped by spans
-	processed_input = attach_spans(processed_input, spans)
-
 	var/processed_say_mod = apply_message_emphasis(say_mod)
 
-	return "[processed_say_mod], \"[processed_input]\""
+	return "[processed_say_mod], \"[attach_spans(processed_input, spans)]\""
 
 /atom/movable/proc/get_voice_description()
 	switch(gender)

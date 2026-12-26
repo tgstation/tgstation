@@ -161,10 +161,10 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 			return
 		COOLDOWN_START(client, say_slowmode, SSlag_switch.slowmode_cooldown)
 
-	if(!try_speak(original_message, ignore_spam, forced, filterproof))
-		return
-
 	language ||= message_mods[LANGUAGE_EXTENSION] || get_selected_language()
+
+	if(!try_speak(original_message, language, ignore_spam, forced, filterproof))
+		return
 
 	var/succumbed = FALSE
 
@@ -196,11 +196,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 	if(sigreturn & COMPONENT_UPPERCASE_SPEECH)
 		message = uppertext(message)
 
-	var/list/message_data = treat_message(message) // unfortunately we still need this
-	message = message_data["message"]
-	var/tts_message = message_data["tts_message"]
-	var/list/tts_filter = message_data["tts_filter"]
-
+	message = treat_message(message, language) // unfortunately we still need this
 	spans |= speech_span
 
 	var/datum/language/spoken_lang = GLOB.language_datum_instances[language]
@@ -220,25 +216,25 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 			succumb()
 		return
 
+	var/static/regex/shout_regex = regex(@"\w+\s*(!+)\s*$\s*", "i")
+	if(!message_mods[SHOUT_MODE] && shout_regex.Find(message))
+		message_mods[SHOUT_MODE] = length_char(shout_regex.group[1]) > 1 ? MODE_YELL : MODE_SHOUT
+
 	//Get which verb is prefixed to the message before radio but after most modifications
-	message_mods[SAY_MOD_VERB] ||= say_mod(message, message_mods)
+	message_mods[SAY_MOD_VERB] ||= say_mod(message, original_message, language, message_mods)
 
-	var/identifier = "invalid"
-	var/tts_message_to_use = tts_message || message
-
-
-	if(SStts.tts_enabled && voice && !message_mods[MODE_CUSTOM_SAY_ERASE_INPUT] && !HAS_TRAIT(src, TRAIT_SIGN_LANG) && !HAS_TRAIT(src, TRAIT_UNKNOWN_VOICE))
+	if(SStts.tts_enabled && voice && !message_mods[MODE_CUSTOM_SAY_ERASE_INPUT] && !(spoken_lang.flags & LANGUAGE_VISUAL) && !HAS_TRAIT(src, TRAIT_UNKNOWN_VOICE))
 		var/list/filter = list()
 		var/list/special_filter = list()
 		if(length(voice_filter) > 0)
 			filter += voice_filter
 
+		var/list/tts_filter = message_mods[MODE_TTS_FILTER]
 		if(length(tts_filter) > 0)
 			filter += tts_filter.Join(",")
 
-		var/shell_scrubbed_input = tts_speech_filter(html_decode(tts_message_to_use))
-		identifier = "[sha1(get_tts_voice(filter, special_filter) + filter.Join(",") + num2text(pitch) + special_filter.Join("|") + shell_scrubbed_input + blip_base + num2text(blip_number))].[world.time]"
-		message_mods[MODE_TTS_IDENTIFIER] = identifier
+		var/shell_scrubbed_input = tts_speech_filter(html_decode(message_mods[MODE_TTS_MESSAGE] || message))
+		message_mods[MODE_TTS_IDENTIFIER] = "[sha1(get_tts_voice(filter, special_filter) + filter.Join(",") + num2text(pitch) + special_filter.Join("|") + shell_scrubbed_input + blip_base + num2text(blip_number))].[world.time]"
 
 	//This is before anything that sends say a radio message, and after all important message type modifications, so you can scumb in alien chat or something
 	if(saymode && (saymode.handle_message(src, message, spans, language, message_mods) & SAYMODE_MESSAGE_HANDLED))
@@ -254,19 +250,19 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		message_range = 1
 		if(!message_mods[WHISPER_MODE])
 			message_mods[WHISPER_MODE] = MODE_WHISPER
-			message_mods[SAY_MOD_VERB] = say_mod(message, message_mods)
+			message_mods[SAY_MOD_VERB] = say_mod(message, original_message, language, message_mods)
 
 	//No screams in space, unless you're next to someone.
 	var/turf/T = get_turf(src)
 	var/datum/gas_mixture/environment = T.return_air()
 	var/pressure = (environment)? environment.return_pressure() : 0
-	if(pressure < SOUND_MINIMUM_PRESSURE && !HAS_TRAIT(src, TRAIT_SIGN_LANG))
+	if(pressure < SOUND_MINIMUM_PRESSURE && !(spoken_lang.flags & LANGUAGE_VISUAL))
 		message_range = 1
 
 	if(pressure < ONE_ATMOSPHERE * (HAS_TRAIT(src, TRAIT_SPEECH_BOOSTER) ? 0.1 : 0.4)) //Thin air, let's italicise the message unless we have a loud low pressure speech trait and not in vacuum
 		spans |= SPAN_ITALICS
 
-	send_speech(message, message_range, src, bubble_type, spans, language, message_mods, forced = forced, tts_message = tts_message, tts_filter = tts_filter)//roughly 58% of living/say()'s total cost
+	send_speech(message, message_range, src, bubble_type, spans, language, message_mods, forced = forced)//roughly 58% of living/say()'s total cost
 	if(succumbed)
 		succumb(TRUE)
 		to_chat(src, compose_message(src, language, message, null, null, null, spans, message_mods))
@@ -287,6 +283,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		deaf_type = MSG_AUDIBLE
 
 	var/atom/movable/virtualspeaker/holopad_speaker = speaker
+	var/datum/language/language_instance = GLOB.language_datum_instances[message_language]
 	var/avoid_highlight = src == (istype(holopad_speaker) ? holopad_speaker.source : speaker)
 
 	var/is_custom_emote = message_mods[MODE_CUSTOM_SAY_ERASE_INPUT]
@@ -297,7 +294,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		if(raw_message != untranslated_raw_message)
 			understood = FALSE
 
-	var/speaker_is_signing = HAS_TRAIT(speaker, TRAIT_SIGN_LANG)
+	var/speaker_is_signing = (language_instance.flags & LANGUAGE_VISUAL)
 	var/use_runechat = client?.prefs.read_preference(/datum/preference/toggle/enable_runechat)
 	if (IS_UNCONSCIOUS_AND_ALIVE(src))
 		use_runechat = FALSE
@@ -329,7 +326,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 
 			// But we can still see them speak
 			if(speaker_is_signing)
-				deaf_message = "[speaker_name] [speaker.get_default_say_verb()] something, but the motions are too subtle to make out from afar."
+				deaf_message = "[speaker_name] [speaker.get_default_say_verb(message_language)] something, but the motions are too subtle to make out from afar."
 			// If we can't hear we want to continue to the default deaf message
 			else if(!HAS_TRAIT(src, TRAIT_DEAF))
 				if(isliving(speaker))
@@ -385,7 +382,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 
 	if(speaker != src)
 		if(!radio_freq) //These checks have to be separate, else people talking on the radio will make "You can't hear yourself!" appear when hearing people over the radio while deaf.
-			deaf_message = "[speaker_name] [speaker.get_default_say_verb()] something but you cannot hear [speaker.p_them()]."
+			deaf_message = "[speaker_name] [speaker.get_default_say_verb(message_language)] something but you cannot hear [speaker.p_them()]."
 			deaf_type = MSG_VISUAL
 	else
 		deaf_message = span_notice("You can't hear yourself!")
@@ -408,7 +405,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		hearflags |= HEAR_UNDERSTOOD
 	return hearflags
 
-/mob/living/send_speech(message_raw, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language = null, list/message_mods = list(), forced = null, tts_message, list/tts_filter)
+/mob/living/send_speech(message_raw, message_range = 6, obj/source = src, bubble_type = bubble_icon, list/spans, datum/language/message_language = null, list/message_mods = list(), forced = null)
 	var/whisper_range = 0
 	var/is_speaker_whispering = FALSE
 	if(message_mods[WHISPER_MODE]) //If we're whispering
@@ -449,8 +446,6 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 					continue
 			listening |= player_mob
 
-	var/tts_message_to_use = tts_message || message_raw
-
 	// this signal ignores whispers or language translations (only used by beetlejuice component)
 	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_LIVING_SAY_SPECIAL, src, message_raw)
 	var/list/listened = list()
@@ -469,7 +464,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 		if(M.client)
 			if(!M.client.prefs.read_preference(/datum/preference/toggle/enable_runechat) || (SSlag_switch.measures[DISABLE_RUNECHAT] && !HAS_TRAIT(src, TRAIT_BYPASS_MEASURES)))
 				speech_bubble_recipients.Add(M.client)
-	do_tts_message(tts_message_to_use, message_language, message_mods, tts_filter, listened)
+	do_tts_message(message_raw, message_language, message_mods, listened)
 	var/image/say_popup = image('icons/mob/effects/talk.dmi', src, "[bubble_type][talk_icon_state]", FLY_LAYER)
 	SET_PLANE_EXPLICIT(say_popup, ABOVE_GAME_PLANE, src)
 	say_popup.appearance_flags = APPEARANCE_UI_IGNORE_ALPHA
@@ -503,33 +498,25 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
  * Treats the passed message with things that may modify speech (stuttering, slurring etc).
  *
  * message - The message to treat.
- * capitalize_message - Whether we run capitalize() on the message after we're done.
+ * language - The language the message is in.
+ * message_mods - A list of modifiers that affect how the message is treated.
  *
- * Returns a list, which is a packet of information corresponding to the message that has been treated, which
- * contains the new message, as well as text-to-speech information.
+ * Returns the treated message.
  */
-/mob/living/proc/treat_message(message, tts_message, tts_filter, capitalize_message = TRUE)
-	RETURN_TYPE(/list)
+/mob/living/proc/treat_message(message, language = /datum/language/common, list/message_mods = list())
+	var/sigreturn = SEND_SIGNAL(src, COMSIG_LIVING_TREAT_MESSAGE, args)
+	if(!(sigreturn & TREAT_MESSAGE_NO_UNTINTELLIGIBLE))
+		if(HAS_TRAIT(src, TRAIT_UNINTELLIGIBLE_SPEECH))
+			message = unintelligize(message)
 
-	if(HAS_TRAIT(src, TRAIT_UNINTELLIGIBLE_SPEECH))
-		message = unintelligize(message)
+	if(!(sigreturn & TREAT_MESSAGE_NO_LANGUAGE))
+		var/datum/language/language_instance = GLOB.language_datum_instances[language]
+		message = language_instance.modify_message(src, message)
 
-	tts_filter = list()
-	var/list/data = list(message, tts_message, tts_filter, capitalize_message)
-	SEND_SIGNAL(src, COMSIG_LIVING_TREAT_MESSAGE, data)
-	message = data[TREAT_MESSAGE_ARG]
-	tts_message = data[TREAT_TTS_MESSAGE_ARG]
-	tts_filter = data[TREAT_TTS_FILTER_ARG]
-	capitalize_message = data[TREAT_CAPITALIZE_MESSAGE]
-
-	if(!tts_message)
-		tts_message = message
-
-	if(capitalize_message)
+	if(!(sigreturn & TREAT_MESSAGE_NO_CAPITALIZE))
 		message = capitalize(message)
-		tts_message = capitalize(tts_message)
 
-	return list("message" = message, "tts_message" = tts_message, "tts_filter" = tts_filter)
+	return message
 
 /mob/living/proc/radio(message, list/message_mods = list(), list/spans, language)
 	var/obj/item/implant/radio/imp = locate() in src
@@ -558,32 +545,6 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
 			return ITALICS | REDUCE_RANGE
 
 	return NONE
-
-/mob/living/say_mod(input, list/message_mods = list())
-	if(message_mods[WHISPER_MODE] == MODE_WHISPER)
-		. = verb_whisper
-	else if(message_mods[WHISPER_MODE] == MODE_WHISPER_CRIT && !HAS_TRAIT(src, TRAIT_SUCCUMB_OVERRIDE))
-		. = "[verb_whisper] in [p_their()] last breath"
-	else if(message_mods[MODE_SING])
-		. = verb_sing
-	// Any subtype of slurring in our status effects make us "slur"
-	else if(locate(/datum/status_effect/speech/slurring) in status_effects)
-		if (HAS_TRAIT(src, TRAIT_SIGN_LANG))
-			. = "loosely signs"
-		else
-			. = "slurs"
-	else if(has_status_effect(/datum/status_effect/speech/stutter))
-		if(HAS_TRAIT(src, TRAIT_SIGN_LANG))
-			. = "shakily signs"
-		else
-			. = "stammers"
-	else if(has_status_effect(/datum/status_effect/speech/stutter/derpspeech))
-		if(HAS_TRAIT(src, TRAIT_SIGN_LANG))
-			. = "incoherently signs"
-		else
-			. = "gibbers"
-	else
-		. = ..()
 
 /**
  * Living level whisper.

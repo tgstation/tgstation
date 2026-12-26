@@ -18,8 +18,8 @@
 
 	return ..()
 
-/mob/living/brain/can_speak(allow_mimes)
-	return istype(container, /obj/item/brain_processor) && ..()
+/mob/living/brain/is_mute()
+	return !istype(container, /obj/item/brain_processor) || ..()
 
 /mob/living/brain/radio(message, list/message_mods = list(), list/spans, language)
 	if(message_mods[MODE_HEADSET] && istype(container, /obj/item/brain_processor))
@@ -29,8 +29,3 @@
 			return ITALICS | REDUCE_RANGE
 	else
 		return ..()
-
-/mob/living/brain/treat_message(message, tts_message, tts_filter, capitalize_message = TRUE)
-	if(capitalize_message)
-		message = capitalize(message)
-	return list(message = message, tts_message = message, tts_filter = list())

@@ -45,8 +45,6 @@ Key procs
 	var/list/blocked_understanding
 	/// Lazyassoclist of languages we are blocked from speaking, used for certain mobs, mutations, quirks, etc.
 	var/list/blocked_speaking
-	/// If true, overrides tongue aforementioned limitations.
-	var/omnitongue = FALSE
 	/// Handles displaying the language menu UI.
 	VAR_FINAL/datum/language_menu/language_menu
 	/// Currently spoken language
@@ -105,7 +103,7 @@ Key procs
 	for(var/language in mutual_understanding)
 		for(var/source in mutual_understanding[language])
 			// if this mutual understanding comes from a language, and that language is blocked, skip it
-			if(LAZYACCESS(blocked_understanding, source))
+			if(LAZYACCESS(blocked_understanding, source) || LAZYACCESS(blocked_understanding, language))
 				continue
 			if(!best_mutual_languages[language] || best_mutual_languages[language] < mutual_understanding[language][source])
 				best_mutual_languages[language] = mutual_understanding[language][source]
@@ -122,12 +120,10 @@ Key procs
 
 	return .
 
-/// Grants every language to understood and spoken, and gives omnitongue.
-/datum/language_holder/proc/grant_all_languages(language_flags = ALL, grant_omnitongue = TRUE, source = LANGUAGE_MIND)
+/// Grants every language to understood and spoken
+/datum/language_holder/proc/grant_all_languages(language_flags = ALL, source = LANGUAGE_MIND)
 	for(var/language in GLOB.all_languages)
 		grant_language(language, language_flags, source)
-	if(grant_omnitongue) // Overrides tongue limitations.
-		omnitongue = TRUE
 	return TRUE
 
 /// Grants partial understanding of the passed language.
@@ -158,12 +154,10 @@ Key procs
 
 	return .
 
-/// Removes every language and optionally sets omnitongue false. If a non default source is supplied, only removes that source.
-/datum/language_holder/proc/remove_all_languages(source = LANGUAGE_ALL, remove_omnitongue = FALSE)
+/// Removes every language. If a non default source is supplied, only removes that source.
+/datum/language_holder/proc/remove_all_languages(source = LANGUAGE_ALL)
 	for(var/language in GLOB.all_languages)
 		remove_language(language, ALL, source)
-	if(remove_omnitongue)
-		omnitongue = FALSE
 	return TRUE
 
 /// Removes partial understanding of the passed language.
@@ -229,17 +223,24 @@ Key procs
 		langs_to_check |= spoken_languages
 	if(flag_to_check & UNDERSTOOD_LANGUAGE && !LAZYACCESS(blocked_understanding, language))
 		langs_to_check |= understood_languages
+		for(var/lang_type, understanding in best_mutual_languages)
+			if(understanding >= 100)
+				langs_to_check |= lang_type
 
 	return language in langs_to_check
 
 /// Checks if you have partial understanding of the language passed.
 /datum/language_holder/proc/has_partial_language(language)
-	return LAZYACCESS(best_mutual_languages, language)
+	return LAZYACCESS(best_mutual_languages, language) && !LAZYACCESS(blocked_understanding, language)
 
 /// Checks if you can speak the language. Tongue limitations should be supplied as an argument.
-/datum/language_holder/proc/can_speak_language(language)
-	var/can_speak_language_path = omnitongue || owner.could_speak_language(language)
-	return (can_speak_language_path && has_language(language, SPOKEN_LANGUAGE))
+/datum/language_holder/proc/can_speak_language(language_path, feedback = FALSE)
+	var/datum/language/language_instance = GLOB.language_datum_instances[language_path]
+	if(!language_instance.can_atom_speak_language(owner, feedback))
+		return FALSE
+	if(!has_language(language_path, SPOKEN_LANGUAGE))
+		return FALSE
+	return TRUE
 
 /// Returns selected language if it can be spoken, or decides, sets and returns a new selected language if possible.
 /datum/language_holder/proc/get_selected_language()
@@ -342,7 +343,7 @@ GLOBAL_LIST_INIT(prototype_language_holders, init_language_holder_prototypes())
 /// Inits the global list of language holder prototypes.
 /proc/init_language_holder_prototypes()
 	var/list/prototypes = list()
-	for(var/holdertype in typesof(/datum/language_holder))
+	for(var/holdertype in valid_typesof(/datum/language_holder))
 		prototypes[holdertype] = new holdertype()
 
 	return prototypes

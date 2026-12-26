@@ -25,11 +25,8 @@
 	 * (such as no accent, hissing, or whatever)
 	 */
 	var/list/languages_native
-	///changes the verbage of how you speak. (Permille -> says <-, "I just used a verb!")
-	///i hate to say it, but because of sign language, this may have to be a component. and we may have to do some insane shit like putting a component on a component
+	/// Changes the verbage of how you speak. (Permille -> says <-, "I just used a verb!")
 	var/say_mod = "says"
-	///for temporary overrides of the above variable.
-	var/temp_say_mod = ""
 
 	/// Whether the owner of this tongue can speak clearly. Being set to FALSE means they mumble and slur things
 	var/speakable_with = TRUE
@@ -110,14 +107,19 @@
 		modify_speech(source, speech_args)
 
 /obj/item/organ/tongue/proc/should_modify_speech(datum/source, list/speech_args)
-	if(speech_args[SPEECH_LANGUAGE] in languages_native) // Speaking a native language?
-		return FALSE // Don't modify speech
-	if(HAS_TRAIT(source, TRAIT_SIGN_LANG)) // No modifiers for signers - I hate this but I simply cannot get these to combine into one statement
-		return FALSE // Don't modify speech
+	var/datum/language/language_instance = GLOB.language_datum_instances[speech_args[SPEECH_LANGUAGE]]
+	if(language_instance.type in languages_native) // Speaking a native language?
+		return FALSE
+	if(language_instance.flags & LANGUAGE_VISUAL) // Stuff like sign language
+		return FALSE
 	return TRUE
 
 /obj/item/organ/tongue/proc/modify_speech(datum/source, list/speech_args)
 	return speech_args[SPEECH_MESSAGE]
+
+/obj/item/organ/tongue/proc/handle_saymod(datum/source, datum/saymod_selector/selector)
+	SIGNAL_HANDLER
+	selector.add_saymod(SAY_MOD_DEFAULT, say_mod, SAY_MOD_PRIORITY_DEFAULT)
 
 /**
  * Gets the food reaction a tongue would have from the food item,
@@ -142,6 +144,7 @@
 		RegisterSignal(receiver, COMSIG_MOB_EMOTE_SOUND(key), PROC_REF(get_tongue_emote_sound))
 	if(modifies_speech)
 		RegisterSignal(receiver, COMSIG_MOB_SAY, PROC_REF(handle_speech))
+	RegisterSignal(receiver, COMSIG_MOVABLE_SAY_MOD, PROC_REF(handle_saymod))
 	receiver.voice_filter = voice_filter
 	/* This could be slightly simpler, by making the removal of the
 	* NO_TONGUE_TRAIT conditional on the tongue's `sense_of_taste`, but
@@ -153,10 +156,10 @@
 /obj/item/organ/tongue/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
 	. = ..()
 
-	temp_say_mod = ""
 	for(var/key in emote_sounds)
 		UnregisterSignal(organ_owner, COMSIG_MOB_EMOTE_SOUND(key))
 	UnregisterSignal(organ_owner, COMSIG_MOB_SAY)
+	UnregisterSignal(organ_owner, COMSIG_MOVABLE_SAY_MOD)
 	// Carbons by default start with NO_TONGUE_TRAIT caused TRAIT_AGEUSIA
 	ADD_TRAIT(organ_owner, TRAIT_AGEUSIA, NO_TONGUE_TRAIT)
 	organ_owner.voice_filter = initial(organ_owner.voice_filter)
@@ -171,8 +174,8 @@
 	if(sense_of_taste)
 		remove_organ_trait(TRAIT_AGEUSIA)
 
-/obj/item/organ/tongue/could_speak_language(datum/language/language_path)
-	return (language_path in languages_possible)
+/obj/item/organ/tongue/proc/language_allowed(datum/language/language)
+	return (language.type in languages_possible)
 
 /obj/item/organ/tongue/get_availability(datum/species/owner_species, mob/living/owner_mob)
 	return owner_species.mutanttongue
@@ -219,6 +222,16 @@
 /obj/item/organ/tongue/lizard/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/speechmod, replacements = speech_replacements, should_modify_speech = CALLBACK(src, PROC_REF(should_modify_speech)))
+
+/obj/item/organ/tongue/lizard/handle_saymod(datum/source, datum/saymod_selector/selector)
+	. = ..()
+	selector.add_saymod(SAY_MOD_ASK, "hisses", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_EXCLAIM, "growls", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_SING, "chuffs", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER, "hisses", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER_YELL, "growls", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "bellows", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "roars", SAY_MOD_PRIORITY_DEFAULT)
 
 /obj/item/organ/tongue/lizard/silver
 	name = "silver tongue"
@@ -616,11 +629,20 @@
 		/datum/emote/living/deathgasp::key = 'sound/mobs/non-humanoids/cyborg/borg_deathsound.ogg',
 	)
 
-/obj/item/organ/tongue/robot/could_speak_language(datum/language/language_path)
+/obj/item/organ/tongue/robot/language_allowed(datum/language/language)
 	return TRUE // THE MAGIC OF ELECTRONICS
 
 /obj/item/organ/tongue/robot/modify_speech(datum/source, list/speech_args)
 	speech_args[SPEECH_SPANS] |= SPAN_ROBOT
+
+/obj/item/organ/tongue/robot/handle_saymod(datum/source, datum/saymod_selector/selector)
+	. = ..()
+	selector.add_saymod(SAY_MOD_ASK, "queries", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_EXCLAIM, "blares", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_SING, "synthesizes", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER, "whirrs", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER_YELL, "states", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "alarms", SAY_MOD_PRIORITY_DEFAULT)
 
 /obj/item/organ/tongue/robot/on_mob_insert(mob/living/carbon/receiver)
 	. = ..()
@@ -673,6 +695,15 @@
 		/datum/emote/living/carbon/hiss::key = 'sound/mobs/humanoids/ethereal/ethereal_hiss.ogg',
 	)
 
+/obj/item/organ/tongue/ethereal/handle_saymod(datum/source, datum/saymod_selector/selector)
+	. = ..()
+	selector.add_saymod(SAY_MOD_ASK, "crackles", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_EXCLAIM, "crackles", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_SING, "thrums", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER, "hums", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER_YELL, "crackles", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "buzzes", SAY_MOD_PRIORITY_DEFAULT)
+
 /obj/item/organ/tongue/ethereal/lustrous
 	//lustrous screams.
 	emote_sounds = list(
@@ -695,6 +726,14 @@
 	emote_sounds = list(
 		/datum/emote/living/carbon/hiss::key = 'sound/mobs/humanoids/felinid/felinid_hiss.ogg',
 	)
+
+/obj/item/organ/tongue/cat/handle_saymod(datum/source, datum/saymod_selector/selector)
+	. = ..()
+	selector.add_saymod(SAY_MOD_ASK, "mrowls", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_EXCLAIM, "hisses", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER, "purrs", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER_YELL, "hisses", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "yowls", SAY_MOD_PRIORITY_DEFAULT)
 
 /obj/item/organ/tongue/jelly
 	name = "jelly tongue"
@@ -722,6 +761,12 @@
 		/datum/emote/living/scream::key = /datum/sound_effect/screech,
 	)
 
+/obj/item/organ/tongue/monkey/handle_saymod(datum/source, datum/saymod_selector/selector)
+	. = ..()
+	selector.add_saymod(SAY_MOD_EXCLAIM, "screeches", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER_YELL, "screeches", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "roars", SAY_MOD_PRIORITY_DEFAULT)
+
 /obj/item/organ/tongue/moth
 	name = "moth tongue"
 	desc = "Moths don't have tongues. Someone get god on the phone, tell them I'm not happy."
@@ -736,6 +781,14 @@
 		/datum/emote/living/laugh::key = 'sound/mobs/humanoids/moth/moth_laugh1.ogg',
 		/datum/emote/living/deathgasp::key = 'sound/mobs/humanoids/moth/moth_death.ogg',
 	)
+
+/obj/item/organ/tongue/moth/handle_saymod(datum/source, datum/saymod_selector/selector)
+	. = ..()
+	selector.add_saymod(SAY_MOD_ASK, "flutters", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_EXCLAIM, "flutters", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER, "squeaks", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_WHISPER_YELL, "flutters", SAY_MOD_PRIORITY_DEFAULT)
+	selector.add_saymod(SAY_MOD_YELL, "flutters", SAY_MOD_PRIORITY_DEFAULT)
 
 /obj/item/organ/tongue/mush
 	name = "mush-tongue-room"

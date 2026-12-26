@@ -188,6 +188,29 @@
 	/// Do not do the spin animation when landing
 	#define ZIMPACT_NO_SPIN (1<<2)
 
+#define COMSIG_MOVABLE_SAY_MOD "movable_say_mod"
+	// Saymod handler categories
+	/// Say mod for strings that end in a question mark
+	#define SAY_MOD_ASK "ask"
+	/// Default saymod for no special handling
+	#define SAY_MOD_DEFAULT "say"
+	/// Say mod for strings that end in an exclamation mark
+	#define SAY_MOD_EXCLAIM "exclaim"
+	/// Say mod for strings that are sung
+	#define SAY_MOD_SING "sing"
+	/// Say mod for strings that are whispered
+	#define SAY_MOD_WHISPER "whisper"
+	/// Say mod for strings that are whispered, but also has two exclamations marks
+	#define SAY_MOD_WHISPER_YELL "whisper_yell"
+	/// Say mod for strings that have two exclamation marks
+	#define SAY_MOD_YELL "yell"
+
+	// Priorities for say mods
+	#define SAY_MOD_PRIORITY_DEFAULT -10
+	#define SAY_MOD_PRIORITY_LOW 0
+	#define SAY_MOD_PRIORITY_MEDIUM 10
+	#define SAY_MOD_PRIORITY_HIGH 20
+
 /// From mob/living/try_speak(): (message, ignore_spam, forced)
 #define COMSIG_MOB_TRY_SPEECH "living_vocal_speech"
 	/// Return to skip can_speak check, IE, forcing success. Overrides below.
@@ -195,13 +218,21 @@
 	/// Return if the mob cannot speak.
 	#define COMPONENT_CANNOT_SPEAK (1<<1)
 
-/// From mob/living/treat_message(): (list/message_args)
+/// From mob/living/treat_message(): (list/treat_message_args)
 #define COMSIG_LIVING_TREAT_MESSAGE "living_treat_message"
-	/// The index of message_args that corresponds to the actual message
+	/// The index of treat_message_args that corresponds to the actual message
 	#define TREAT_MESSAGE_ARG 1
-	#define TREAT_TTS_MESSAGE_ARG 2
-	#define TREAT_TTS_FILTER_ARG 3
-	#define TREAT_CAPITALIZE_MESSAGE 4
+	/// The index of treat_message_args that corresponds to the language of the message
+	#define TREAT_MESSAGE_LANGUAGE 2
+	/// The index of treat_message_args that corresponds to the message modifiers list
+	#define TREAT_MESSAGE_MODS 3
+
+	/// Return to prevent untintelligible speech from affecting the message
+	#define TREAT_MESSAGE_NO_UNTINTELLIGIBLE (1<<0)
+	/// Return to prevent the message from being modified by spoken language
+	#define TREAT_MESSAGE_NO_LANGUAGE (1<<1)
+	/// Return to prevent auto-capitalization of the message
+	#define TREAT_MESSAGE_NO_CAPITALIZE (1<<2)
 
 /// From mob/living/send_speech(): (atom/source, list/listeners)
 #define COMSIG_LIVING_SEND_SPEECH "living_send_speech"
