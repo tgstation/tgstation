@@ -40,8 +40,8 @@
 
 	if(iscarbon(victim))
 		var/mob/living/carbon/carbon_victim = victim
-		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC)
-		if(carbon_victim.has_trauma_type(/datum/brain_trauma/hypnosis)) //clear previous hypnosis
+		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC) //clear previous hypnosis
+		if(carbon_victim.has_trauma_type(/datum/brain_trauma/hypnosis))
 			carbon_victim.balloon_alert(caster, "already permanently hypnotized!")
 			to_chat(carbon_victim, span_hypnophrase("Pretty colors fill your head..."))
 			return
@@ -56,7 +56,8 @@
 				trauma_resilience = TRAUMA_RESILIENCE_LOBOTOMY
 			else
 				trauma_resilience = TRAUMA_RESILIENCE_MAGIC
-		carbon_victim.gain_trauma(/datum/brain_trauma/hypnosis, trauma_resilience, hypnophrase)
+		var/datum/brain_trauma/hypnosis/trauma = new(hypnophrase)
+		carbon_victim.gain_trauma(trauma, trauma_resilience)
 		return
 
 	if(iscyborg(victim))
