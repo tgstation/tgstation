@@ -824,8 +824,8 @@
 	purchasable_from = (UPLINK_ALL_SYNDIE_OPS | UPLINK_SPY)
 
 /datum/uplink_item/suits/emp_shield
-	name = "MODsuit Advanced EMP Shield Module"
-	desc = "An advanced EMP shield module for a MODsuit. It protects your entire body from electromagnetic pulses."
+	name = "MODsuit Cyber-Safe EMP Shield Module"
+	desc = "An advanced EMP shield module for a MODsuit, generously provided by Cybersun Industries. It protects your entire body from electromagnetic pulses."
 	item = /obj/item/mod/module/emp_shield/advanced
 	cost = 5
 	purchasable_from = (UPLINK_ALL_SYNDIE_OPS | UPLINK_SPY)

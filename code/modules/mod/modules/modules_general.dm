@@ -405,9 +405,11 @@
 
 /obj/item/mod/module/emp_shield/advanced
 	name = "\improper MOD advanced EMP shield module"
-	desc = "An advanced field inhibitor installed into the suit, protecting it against feedback such as \
-		electromagnetic pulses that would otherwise damage the electronic systems of the suit or electronic devices on the wearer, \
-		including augmentations. However, it will take from the suit's power to do so."
+	desc = "An advanced field inhibitor created by Cybersun Industries for their most valued customers. Designed to safeguard against \
+		electromagnetic pulses that would otherwise damage the electronic systems of the suit, and any equipment possessed by the wearer. \
+		Including themselves, should they be outfitted with cyberware. The module draws from the suit's power supply to provide these \
+		countermeasures."
+	icon_state = "empshield_advanced"
 	complexity = 2
 
 /obj/item/mod/module/emp_shield/advanced/on_part_activation()
