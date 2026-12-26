@@ -16,7 +16,7 @@
 	if(usr)
 		ret = WrapAdminProcCall(GLOBAL_PROC, "_new", list(type, arguments))
 	else
-		ret = HandleUserlessProcCall(GLOBAL_PROC, "_new", list(type, arguments))
+		ret = HandleUserlessProcCall("lua", GLOBAL_PROC, "_new", list(type, arguments))
 	return ret
 
 /proc/wrap_lua_set_var(datum/thing_to_set, var_name, value)
@@ -47,15 +47,21 @@
 
 /proc/wrap_lua_print(state_id, list/arguments)
 	SHOULD_NOT_SLEEP(TRUE)
-	var/datum/lua_state/target_state
-	for(var/datum/lua_state/state as anything in SSlua.states)
-		if(state.internal_id == state_id)
-			target_state = state
-			break
+	var/datum/lua_state/target_state = SSlua.get_state_by_id(state_id)
 	if(!target_state)
 		return
 	var/print_message = jointext(arguments, "\t")
 	var/result = list("status" = "print", "message" = print_message)
 	INVOKE_ASYNC(target_state, TYPE_PROC_REF(/datum/lua_state, log_result), result, TRUE)
 	log_lua("[target_state]: [print_message]")
+
+/proc/wrap_lua_warn(state_id, list/arguments)
+	SHOULD_NOT_SLEEP(TRUE)
+	var/datum/lua_state/target_state = SSlua.get_state_by_id(state_id)
+	if(!target_state)
+		return
+	var/warn_message = jointext(arguments, "\t")
+	var/result = list("status" = "warn", "message" = warn_message)
+	INVOKE_ASYNC(target_state, TYPE_PROC_REF(/datum/lua_state, log_result), result, TRUE)
+	log_lua("[target_state] (warn): [warn_message]")
 #endif

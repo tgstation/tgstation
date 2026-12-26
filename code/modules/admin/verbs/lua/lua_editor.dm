@@ -44,6 +44,11 @@
 /datum/lua_editor/ui_state(mob/user)
 	return ADMIN_STATE(R_DEBUG)
 
+/datum/lua_editor/ui_assets(mob/user)
+	return list(
+		get_asset_datum(/datum/asset/json/lua_definitions),
+	)
+
 /datum/lua_editor/ui_data(mob/user)
 	var/list/data = list()
 	data["ss_lua_init"] = SSlua.initialized
@@ -77,9 +82,20 @@
 			data["lastError"] = last_error
 			last_error = null
 		data["supressRuntimes"] = current_state.supress_runtimes
+		data["stateId"] = current_state.internal_id
+		data["draftCode"] = current_state.draft_code
+		data["stateStats"] = current_state.get_stats()
+		data["stateConfig"] = list(
+			"name" = current_state.display_name,
+			"isolated" = current_state.isolated,
+			"preemptive" = current_state.preemptive,
+			"executionLimitMs" = current_state.execution_limit_ms,
+			"memoryLimit" = current_state.memory_limit,
+			"optimizationLevel" = current_state.optimization_level,
+		)
 	data["states"] = list()
 	for(var/datum/lua_state/state as anything in SSlua.states)
-		data["states"] += state.display_name
+		data["states"] += list(list("name" = state.display_name, "isolated" = state.isolated))
 	data["callArguments"] = kvpify_list(prepare_lua_editor_list(deep_copy_without_cycles(arguments)))
 	if(force_modal)
 		data["forceModal"] = force_modal
@@ -124,10 +140,18 @@
 /datum/lua_editor/proc/run_code(code)
 	var/ckey = usr.ckey
 	current_state.ckey_last_runner = ckey
+	var/prev_log_len = length(current_state.log)
 	var/result = current_state.load_script(code)
 	var/index_with_result = current_state.log_result(result)
 	if(result["status"] == "error")
 		last_error = result["message"]
+	else if(length(current_state.log) > prev_log_len)
+		for(var/i in length(current_state.log) to prev_log_len + 1 step -1)
+			var/list/entry = current_state.log[i]
+			if(entry["status"] == "runtime")
+				var/list/stack = entry["stack"]
+				last_error = "DM runtime at [entry["file"]]:[entry["line"]]: [entry["message"]][islist(stack) ? "\n[jointext(stack, "\n")]" : ""]"
+				break
 	message_admins("[key_name(usr)] executed [length(code)] bytes of lua code. [ADMIN_LUAVIEW_CHUNK(current_state, index_with_result)]")
 
 /datum/lua_editor/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -147,7 +171,8 @@
 			var/state_name = params["name"]
 			if(!length(state_name))
 				return TRUE
-			var/datum/lua_state/new_state = new(state_name)
+			var/isolated = !!params["isolated"]
+			var/datum/lua_state/new_state = new(state_name, isolated)
 			if(QDELETED(new_state))
 				return
 			SSlua.states += new_state
@@ -158,14 +183,29 @@
 			return TRUE
 		if("switchState")
 			var/state_index = params["index"]
+			if(!isnum(state_index) || state_index < 1 || state_index > length(SSlua.states))
+				return FALSE
 			LAZYREMOVEASSOC(SSlua.editors, text_ref(current_state), src)
 			current_state = SSlua.states[state_index]
 			LAZYADDASSOCLIST(SSlua.editors, text_ref(current_state), src)
 			page = 0
 			return TRUE
+		if("killState")
+			var/state_index = params["index"]
+			if(!isnum(state_index) || state_index < 1 || state_index > length(SSlua.states))
+				return FALSE
+			var/datum/lua_state/target = SSlua.states[state_index]
+			qdel(target)
+			return TRUE
 		if("runCode")
+			if(current_state && istext(params["code"]))
+				current_state.draft_code = params["code"]
 			run_code(params["code"])
 			return TRUE
+		if("saveDraft")
+			if(current_state && istext(params["code"]))
+				current_state.draft_code = params["code"]
+			return FALSE
 		if("runFile")
 			var/code_file = input(user, "Select a script to run.", "Lua") as file|null
 			if(!code_file)
@@ -276,10 +316,80 @@
 		if("nukeLog")
 			current_state.log.Cut()
 			return TRUE
+		if("togglePreemptive")
+			if(!current_state)
+				return FALSE
+			current_state.set_preemptive(!current_state.preemptive)
+			return TRUE
+		if("setExecutionLimit")
+			if(!current_state)
+				return FALSE
+			var/limit_ms = params["limit"]
+			if(isnull(limit_ms) || limit_ms == "")
+				current_state.clear_execution_limit()
+				return TRUE
+			if(istext(limit_ms))
+				limit_ms = text2num(limit_ms)
+			if(!isnum(limit_ms) || limit_ms <= 0)
+				return FALSE
+			current_state.set_execution_limit_millis(round(limit_ms))
+			return TRUE
+		if("setMemoryLimit")
+			if(!current_state)
+				return FALSE
+			var/limit_bytes = params["limit"]
+			if(isnull(limit_bytes) || limit_bytes == "")
+				current_state.clear_memory_limit()
+				return TRUE
+			if(istext(limit_bytes))
+				limit_bytes = text2num(limit_bytes)
+			if(!isnum(limit_bytes) || limit_bytes < 0)
+				return FALSE
+			if(limit_bytes == 0)
+				current_state.clear_memory_limit()
+			else
+				current_state.set_memory_limit(round(limit_bytes))
+			return TRUE
+		if("setOptimizationLevel")
+			if(!current_state)
+				return FALSE
+			var/level = params["level"]
+			if(!isnum(level) || level < 0 || level > 2)
+				return FALSE
+			current_state.set_optimization_level(round(level))
+			return TRUE
+		if("collectGarbage")
+			if(!current_state)
+				return FALSE
+			current_state.collect_garbage()
+			return TRUE
+		if("resetStats")
+			if(!current_state)
+				return FALSE
+			current_state.reset_stats()
+			return TRUE
+		if("refreshStats")
+			return TRUE
 
 /datum/lua_editor/ui_close(mob/user)
 	. = ..()
 	qdel(src)
+
+/datum/asset/json/lua_definitions
+	name = "lua_definitions"
+
+/datum/asset/json/lua_definitions/generate()
+	var/list/definitions = list()
+	var/list/modules = list()
+	for(var/file_name in flist("lua/"))
+		if(endswith(file_name, ".d.luau"))
+			definitions += file2text("lua/[file_name]")
+		else if(endswith(file_name, ".lua") || endswith(file_name, ".luau"))
+			modules += copytext(file_name, 1, findlasttext(file_name, "."))
+	return list(
+		"definitions" = definitions,
+		"modules" = modules,
+	)
 #endif
 
 ADMIN_VERB(lua_editor, R_DEBUG, "Open Lua Editor", "Its codin' time.", ADMIN_CATEGORY_DEBUG)

@@ -157,8 +157,7 @@
 
 #ifndef DISABLE_DREAMLUAU
 	if(!(datum_flags & DF_STATIC_OBJECT))
-		DREAMLUAU_CLEAR_REF_USERDATA(vars) // vars ceases existing when src does, so we need to clear any lua refs to it that exist.
-		DREAMLUAU_CLEAR_REF_USERDATA(src)
+		DREAMLUAU_CLEAR_REF_USERDATA(list(vars, src)) // vars ceases existing when src does, so we need to clear any lua refs to it that exist.
 #endif
 
 	return QDEL_HINT_QUEUE

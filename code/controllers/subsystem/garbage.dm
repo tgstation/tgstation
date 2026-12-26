@@ -352,7 +352,7 @@ SUBSYSTEM_DEF(garbage)
 		else if(to_delete != world)
 			stack_trace("Tried to qdel possibly invalid value: [to_delete]")
 #ifndef DISABLE_DREAMLUAU
-		DREAMLUAU_CLEAR_REF_USERDATA(to_delete)
+		DREAMLUAU_CLEAR_REF_USERDATA(list(to_delete))
 #endif
 		del(to_delete)
 		return

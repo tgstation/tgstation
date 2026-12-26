@@ -6,10 +6,11 @@ local SSlua = dm.global_vars.SSlua
 __Timer_timers = __Timer_timers or {}
 __Timer_callbacks = __Timer_callbacks or {}
 
-function __add_internal_timer(func, time, loop)
+function __add_internal_timer(func, time, loop, preserve_usr)
 	local timer = {
 		loop = loop,
 		executeTime = time + dm.world.time,
+		runner_ckey = if preserve_usr ~= false then state.state.active_runner_ckey else nil,
 	}
 	__Timer_callbacks[tostring(func)] = function()
 		timer.executing = false
@@ -47,11 +48,15 @@ __Timer_timer_process = function(seconds_per_tick)
 		if timeData.executing == true then
 			continue
 		end
-		if _exec.time / (dm.world.tick_lag * 100) > 0.85 then
+		if (_exec.tick_remaining ~= nil and _exec.tick_remaining <= 1) or _exec.time / (dm.world.tick_lag * 100) > 0.85 then
 			sleep()
 		end
 		if dm.world.time >= timeData.executeTime then
-			list.add(state.state.functions_to_execute, func)
+			if timeData.runner_ckey then
+				state.state.functions_to_execute[func] = timeData.runner_ckey
+			else
+				list.add(state.state.functions_to_execute, func)
+			end
 			timeData.executing = true
 		end
 	end
@@ -63,7 +68,7 @@ function Timer.wait(time)
 	local yieldIndex = _exec.next_yield_index
 	__add_internal_timer(function()
 		SSlua:queue_resume(state.state, yieldIndex)
-	end, time * 10, false)
+	end, time * 10, false, false)
 	coroutine.yield()
 end
 
