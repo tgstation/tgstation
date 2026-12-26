@@ -39,6 +39,7 @@
 	name = "\improper Secret Base"
 	ambience_index = AMBIENCE_DANGER
 	ambient_buzz = 'sound/ambience/lavaland/magma.ogg'
+	sound_environment = SOUND_AREA_SMALL_ENCLOSED
 
 /area/ruin/unpowered/cultaltar
 	name = "\improper Cult Altar"
@@ -56,36 +57,54 @@
 
 /area/ruin/syndicate_lava_base/engineering
 	name = "Syndicate Lavaland Engineering"
+	icon_state = "lavaland_syndicate_engineering"
+	sound_environment = SOUND_AREA_LARGE_ENCLOSED
 
 /area/ruin/syndicate_lava_base/medbay
 	name = "Syndicate Lavaland Medbay"
+	icon_state = "lavaland_syndicate_medbay"
 
 /area/ruin/syndicate_lava_base/arrivals
 	name = "Syndicate Lavaland Arrivals"
+	icon_state = "lavaland_syndicate_arrivals"
+	sound_environment = SOUND_AREA_STANDARD_STATION
 
 /area/ruin/syndicate_lava_base/bar
 	name = "\improper Syndicate Lavaland Bar"
+	icon_state = "lavaland_syndicate_bar"
+	sound_environment = SOUND_AREA_SMALL_SOFTFLOOR
 
 /area/ruin/syndicate_lava_base/main
 	name = "\improper Syndicate Lavaland Primary Hallway"
+	icon_state = "lavaland_syndicate_main"
+	sound_environment = SOUND_AREA_STANDARD_STATION
 
 /area/ruin/syndicate_lava_base/cargo
 	name = "\improper Syndicate Lavaland Cargo Bay"
+	icon_state = "lavaland_syndicate_cargo"
+	sound_environment = SOUND_AREA_LARGE_ENCLOSED
 
 /area/ruin/syndicate_lava_base/chemistry
 	name = "Syndicate Lavaland Chemistry"
+	icon_state = "lavaland_syndicate_chemistry"
 
 /area/ruin/syndicate_lava_base/virology
 	name = "Syndicate Lavaland Virology"
+	icon_state = "lavaland_syndicate_virology"
 
 /area/ruin/syndicate_lava_base/testlab
 	name = "\improper Syndicate Lavaland Experimentation Lab"
+	icon_state = "lavaland_syndicate_testlab"
 
 /area/ruin/syndicate_lava_base/dormitories
 	name = "\improper Syndicate Lavaland Dormitories"
+	icon_state = "lavaland_syndicate_dormitories"
+	sound_environment = SOUND_AREA_WOODFLOOR
 
 /area/ruin/syndicate_lava_base/telecomms
 	name = "\improper Syndicate Lavaland Telecommunications"
+	icon_state = "lavaland_syndicate_telecomms"
+	sound_environment = SOUND_AREA_SMALL_SOFTFLOOR
 
 //Xeno Nest
 

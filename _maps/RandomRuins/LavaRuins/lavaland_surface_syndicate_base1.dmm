@@ -683,12 +683,6 @@
 /obj/machinery/atmospherics/pipe/smart/manifold4w/supply/hidden/layer4,
 /turf/open/floor/iron,
 /area/ruin/syndicate_lava_base/chemistry)
-"fx" = (
-/obj/machinery/porta_turret/syndicate{
-	dir = 9
-	},
-/turf/closed/wall/mineral/plastitanium/nodiagonal,
-/area/ruin/syndicate_lava_base/cargo)
 "fA" = (
 /obj/structure/table/glass,
 /obj/item/book/manual/wiki/infections{
@@ -1876,12 +1870,6 @@
 /obj/structure/sign/warning/secure_area/directional/southwest,
 /obj/structure/sign/warning/secure_area/directional/southeast,
 /turf/open/floor/plating,
-/area/ruin/syndicate_lava_base/arrivals)
-"oF" = (
-/obj/machinery/porta_turret/syndicate{
-	dir = 9
-	},
-/turf/closed/wall/mineral/plastitanium/nodiagonal,
 /area/ruin/syndicate_lava_base/arrivals)
 "oH" = (
 /obj/machinery/door/poddoor/incinerator_syndicatelava_main,
@@ -5447,7 +5435,7 @@ oi
 mT
 mT
 mT
-oF
+lS
 ab
 ab
 ab
@@ -6672,7 +6660,7 @@ ab
 ab
 dy
 gh
-fx
+lS
 si
 ab
 ab
