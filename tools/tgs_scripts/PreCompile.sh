@@ -79,7 +79,15 @@ fi
 
 echo "Deploying Dreamlaua..."
 git checkout "$DREAMLUAU_VERSION"
-env PKG_CONFIG_ALLOW_CROSS=1 ~/.cargo/bin/cargo build --ignore-rust-version --release --target=i686-unknown-linux-gnu
+
+# remove this stupid jank whenever we actually update dreamluau
+DREAMLUAU_TOOLCHAIN=""
+DEFAULT_RUSTC_VERSION=$(~/.cargo/bin/rustc --version | cut -d' ' -f2)
+if [ "$(printf '%s\n' 1.100.0 "$DEFAULT_RUSTC_VERSION" | sort -V | head -n1)" = "1.100.0" ]; then
+	DREAMLUAU_TOOLCHAIN="+1.99.1"
+	~/.cargo/bin/rustup toolchain install 1.99.1 --profile minimal --target i686-unknown-linux-gnu
+fi
+env PKG_CONFIG_ALLOW_CROSS=1 ~/.cargo/bin/cargo $DREAMLUAU_TOOLCHAIN build --ignore-rust-version --release --target=i686-unknown-linux-gnu
 cp -f target/i686-unknown-linux-gnu/release/libdreamluau.so "$1/libdreamluau.so"
 cd ..
 

@@ -122,6 +122,7 @@
 	desc = "This camera belongs in a mecha. If you see this, tell a coder!"
 	network = list(CAMERANET_NETWORK_SS13, CAMERANET_NETWORK_RD)
 	short_range = 1 //used when the camera gets EMPd
+	mobile = TRUE
 	///Number of the camera and thus the name of the mech
 	var/number = 0
 	///Currently used name of the mech

@@ -8,6 +8,7 @@
 	roundend_category = "traitors"
 	antagpanel_category = "Traitor"
 	pref_flag = ROLE_TRAITOR
+	admin_reassignable = TRUE
 	antag_moodlet = /datum/mood_event/focused
 	antag_hud_name = "traitor"
 	ui_name = "AntagInfoTraitor"

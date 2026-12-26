@@ -442,8 +442,8 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 		var/mob/defender_mob = defender
 		var/defender_is_blind = defender_mob.is_blind()
 		if(!defender_is_blind || to_blind_defender)
-			var/self_span = dangerous ? (blocked ? "attack_self_major" : "attack_blocked_major") : (blocked ? "attack_blocked" : "attack_self")
-			to_chat(defender_mob, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
+			var/self_span = dangerous ? (blocked ? "attack_blocked_major" : "attack_self_major") : (blocked ? "attack_blocked" : "attack_self")
+			to_chat(defender, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
 
 /// Gets a linked mob, letting atoms act as proxies for actions that rely on hearing sensitivity.
 /// For example, AIs hearing around their holopads, and dullahans hearing around their heads.
@@ -844,7 +844,7 @@ GAME_VERB_CONTEXT(/mob, examinate, "Examine", "", null, /atom)
  *
  * Only works if flag/allow_respawn is allowed in config
  */
-GAME_VERB(/mob, abandon_mob, "Respawn", "OOC")
+GAME_VERB_PROC(/mob, abandon_mob, "Respawn", "OOC")
 
 	switch(CONFIG_GET(flag/allow_respawn))
 		if(RESPAWN_FLAG_NEW_CHARACTER)
@@ -907,6 +907,9 @@ GAME_VERB(/mob, abandon_mob, "Respawn", "OOC")
 			return FALSE
 	return TRUE
 
+/mob/proc/get_respawn_wait()
+	return CONFIG_GET(number/respawn_delay) - (world.time - persistent_client.time_of_death)
+
 /**
  * Sometimes helps if the user is stuck in another perspective or camera
  */
@@ -952,35 +955,36 @@ GAME_VERB_NATIVE(/mob, DisDblClick, ".dblclick", null, argu = null as anything, 
 	var/step = ((cycle_dir & NORTHWEST) != 0) ? 1 : -1
 	var/by_row = cycle_dir & (NORTH|SOUTH)
 
-	var/hand_count = held_items.len
-	var/num_rows = floor(hand_count / 2)
-	var/row = floor((initial_index - 1) / 2)
-	var/column = (initial_index - 1) % 2
+	var/hand_count = get_num_hand_slots()
+	var/num_columns = hands_per_handset
+	var/num_rows = floor(hand_count / num_columns)
+	var/row = floor((initial_index - 1) / num_columns)
+	var/column = (initial_index - 1) % num_columns
 
 	var/max_iterations // worst case, we iterate this many times up to our initial_index
 	if(climb)
 		max_iterations = hand_count
 	else if(!by_row)
-		max_iterations = 2
+		max_iterations = num_columns
 	else
 		max_iterations = num_rows
 	for(var/i in 1 to max_iterations)
 		if(by_row) // vertically
 			row += step
 			if(row < 0 || row >= num_rows)
-				row = ((row % num_rows) + num_rows) % num_rows
+				row = WRAP0(row, num_rows)
 				if(climb)
-					column = abs(column + step) % 2
+					column = WRAP0(column + step, num_columns)
 		else // horizontally
 			column += step
-			if(column < 0 || column >= 2)
-				column = abs(column) % 2
+			if(column < 0 || column >= num_columns)
+				column = WRAP0(column, num_columns)
 				if(climb)
-					row = (((row + step) % num_rows) + num_rows) % num_rows
+					row = WRAP0(row + step, num_rows)
 
-		var/desired_index = (row * 2 + column) + 1
+		var/desired_index = (row * num_columns + column) + 1
 
-		var/sigresult = SEND_SIGNAL(src, COMSIG_MOB_CYCLE_HAND_INDEX(desired_index), cycle_dir, climb, silent)
+		var/sigresult = can_cycle_to_hand(desired_index, cycle_dir, climb, silent)
 		if(sigresult & COMPONENT_BLOCK_CYCLE)
 			return FALSE
 		if(sigresult & COMPONENT_CONTINUE_CYCLE)
@@ -989,12 +993,18 @@ GAME_VERB_NATIVE(/mob, DisDblClick, ".dblclick", null, argu = null as anything, 
 		return swap_hand(desired_index, silent = silent)
 	return FALSE
 
+/// If a mob can cycle to this hand index while doing cycles.
+/// Returns COMPONENT_BLOCK_CYCLE if hand cycling should be explicitly forbidden.
+/// Returns COMPONENT_CONTINUE_CYCLE if hand cycling is not allowed in this case but is not forbidden.
+/mob/proc/can_cycle_to_hand(hand_index, cycle_dir, climb, silent) as num
+	return SEND_SIGNAL(src, COMSIG_MOB_CYCLE_HAND_INDEX(hand_index), cycle_dir, climb, silent)
+
 /// Swaps the mob's active hand to the specified held_index.
 /// If intending to swap to the "next" hand, use [/mob/proc/cycle_hand] instead.
 /mob/proc/swap_hand(held_index, silent = FALSE)
 	SHOULD_NOT_OVERRIDE(TRUE) // Override perform_hand_swap instead
 
-	if(!held_items.len)
+	if(!get_num_hand_slots())
 		return FALSE
 
 	if(!isnum(held_index))
@@ -1180,7 +1190,7 @@ GAME_VERB_NATIVE(/mob, DisDblClick, ".dblclick", null, argu = null as anything, 
  * * NEED_LIGHT - If lighting must be present to perform action (can't heal someone in the dark)
  * * NEED_DEXTERITY - If other mobs (monkeys, aliens, etc) can perform action (can't use computers if you are a monkey)
  * * NEED_HANDS - If hands are required to perform action (can't pickup items if you are a cyborg)
- * * FORBID_TELEKINESIS_REACH - If telekinesis is forbidden to perform action from a distance (ex. canisters are blacklisted from telekinesis manipulation)
+ * * FORBID_TELEKINESIS_REACH - If telekinesis is forbidden to perform action from a distance (ex. if the action requires adjacency)
  * * ALLOW_SILICON_REACH - If silicons are allowed to perform action from a distance (silicons can operate airlocks from far away)
  * * ALLOW_RESTING - If resting on the floor is allowed to perform action ()
  * * ALLOW_VENTCRAWL - Mobs with ventcrawl traits can alt-click this to vent

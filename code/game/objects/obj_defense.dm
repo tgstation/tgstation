@@ -1,11 +1,13 @@
 
 /obj/hitby(atom/movable/hit_by, skipcatch, hitpush, blocked, datum/thrownthing/throwingdatum)
-	..()
-	var/damage_taken = hit_by.throwforce
-	if(isitem(hit_by))
-		var/obj/item/as_item = hit_by
-		damage_taken *= as_item.get_demolition_modifier(src)
-	take_damage(damage_taken, BRUTE, MELEE, 1, get_dir(src, hit_by))
+	. = ..()
+	if(QDELETED(src) || blocked)
+		return
+	hit_by_damage(hit_by, throwingdatum)
+
+/// Handles taking damage when hit by a thrown movable
+/obj/proc/hit_by_damage(atom/movable/hitting_us, datum/thrownthing/throwingdatum)
+	take_damage(hitting_us.throwforce, BRUTE, MELEE, TRUE, get_dir(src, hitting_us), 0)
 
 /obj/ex_act(severity, target)
 	if(resistance_flags & (INDESTRUCTIBLE|BOMB_PROOF))

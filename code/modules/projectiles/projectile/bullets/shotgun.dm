@@ -200,6 +200,7 @@
 	pain_mult = 1
 	jostle_pain_mult = 1
 	rip_time = 1 SECONDS
+	stealthy_embed = FALSE
 
 // Mech Scattershot
 

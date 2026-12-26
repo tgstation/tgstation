@@ -49,6 +49,7 @@ jobs:
             SQL/tgstation_schema.sql
             SQL/tgstation_schema_prefixed.sql
             tools/ci/install_byond.sh
+            tools/ci/install_datum_refscanner.sh
             tools/ci/install_dreamluau.sh
             tools/ci/install_rust_g.sh
             tools/ci/mysql_config.cnf
@@ -71,6 +72,10 @@ jobs:
         - name: Install dreamluau
           run: |
             bash tools/ci/install_dreamluau.sh
+
+        - name: Install datum refscanner
+          run: |
+            bash tools/ci/install_datum_refscanner.sh
 
       # Excluded from the above parallel group because it reads event.json as it loads, and the runner empties and rewrites that file whenever another step starts (actions/runner#4641)
       - name: Download build artifact

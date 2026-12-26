@@ -6,6 +6,7 @@
 	suicide_cry = "FOR NAR'SIE!!"
 	preview_outfit = /datum/outfit/cultist
 	pref_flag = ROLE_CULTIST
+	admin_reassignable = TRUE
 	antag_hud_name = "cult"
 	stinger_sound = 'sound/music/antag/bloodcult/bloodcult_gain.ogg'
 	desensitized_modifier = DESENSITIZED_THRESHOLD
@@ -53,6 +54,11 @@
 /datum/antagonist/cult/on_removal()
 	for(var/recipe_type in cult_recipes)
 		owner.forget_crafting_recipe(recipe_type)
+
+	if(is_cult_leader())
+		cult_team.cult_leader_datum = null
+		if(owner.current)
+			UnregisterSignal(owner.current, COMSIG_MOB_STATCHANGE)
 
 	if (!owner.current)
 		return ..()
@@ -116,6 +122,12 @@
 
 /datum/antagonist/cult/admin_remove(mob/user)
 	silent = TRUE
+	return ..()
+
+/datum/antagonist/cult/reassign_remove()
+	silent = TRUE
+	if(owner.current)
+		to_chat(owner.current, span_userdanger("You are no longer \the [src]!"))
 	return ..()
 
 /datum/antagonist/cult/get_admin_commands()

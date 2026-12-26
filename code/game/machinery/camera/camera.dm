@@ -97,6 +97,9 @@
 	var/datum/motion_group/area_motion = null
 	var/alarm_delay = 30 // Don't forget, there's another 3 seconds in queueAlarm()
 
+	/// If the camera is mobile - used for tracking in camera consoles
+	var/mobile = FALSE
+
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera, 0)
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera/autoname, 0)
 MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera/autoname/motion, 0)
@@ -119,6 +122,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera/xray, 0)
 		network -= network_name
 		network += LOWER_TEXT(network_name)
 
+	SScameras.restrict_networks(network)
 	SScameras.cameras += src
 
 	myarea = get_room_area()
@@ -160,6 +164,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/camera/xray, 0)
 	for(var/i in network)
 		network -= i
 		network += "[port.shuttle_id]_[i]"
+	SScameras.restrict_networks(network)
 
 /obj/machinery/camera/Exited(atom/movable/gone, direction)
 	. = ..()

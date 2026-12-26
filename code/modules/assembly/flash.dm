@@ -175,7 +175,7 @@
 	if(!flash_result)
 		if(targeted)
 			if(user)
-				visible_message(span_warning("[user] fails to blind [flashed] with the flash!"), span_danger("[user] fails to blind you with the flash!"))
+				flashed.visible_message(span_warning("[user] fails to blind [flashed] with the flash!"), span_danger("[user] fails to blind you with the flash!"), visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE)
 			else
 				to_chat(flashed, span_danger("[src] fails to blind you!"))
 		return FALSE
@@ -197,7 +197,7 @@
 					to_chat(flashed, "[src] overloads your sensors and computing!")
 			else
 				flashed.set_temp_blindness_if_lower( (rand(5,15) SECONDS))
-				flashed.apply_status_effect(/datum/status_effect/borg_slow, 0.5)
+				flashed.apply_status_effect(/datum/status_effect/borg_slow, 0.75, flashed.stamina_regen_time)
 				if(user)
 					user.visible_message(span_warning("[user] blinds [flashed] with the flash!"), span_danger("You blind [flashed] with the flash!"))
 				else
@@ -212,7 +212,7 @@
 			flashed.adjust_stamina_loss(rand(80, 120) * (1 - (deviation * 0.5)))
 			flashed.Knockdown(rand(25, 50) * (1 - (deviation * 0.5)))
 			if(user)
-				visible_message(span_danger("[user] blinds [flashed] with the flash!"), span_userdanger("[user] blinds you with the flash!"))
+				flashed.visible_message(span_danger("[user] blinds [flashed] with the flash!"), span_userdanger("[user] blinds you with the flash!"), visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE)
 			else
 				to_chat(flashed, "You're blinded by [src]!")
 

@@ -232,6 +232,9 @@ libaux*.so
 prof.dll
 libprof.so
 
+# native datum refscanner, from https://github.com/auxtools/byond-runtime
+datum_refscanner.dll
+
 # Tracy can read source files when it is in the root folder, even without absolute paths.
 # If you're interested, run this hack:
 # https://gist.github.com/Mothblocks/db5462aa84d7d6b1d1b1276b820f62da
