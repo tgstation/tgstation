@@ -167,17 +167,21 @@ type CrewConsoleData = {
   sensors: CrewSensor[];
   link_allowed: BooleanLike;
   has_map?: BooleanLike;
+  initial_sorting_index: number;
+  initial_map_state: BooleanLike;
+  initial_sort_asc: BooleanLike;
   map_data?: MultizMapData;
 };
 
 export const CrewConsole = () => {
   const { act, data } = useBackend<CrewConsoleData>();
-  const { sensors = [], has_map = false, is_ai = false, map_data } = data;
+  const { sensors = [], has_map = false, is_ai = false, map_data, initial_map_state } = data;
 
   const hasMapBool = Boolean(has_map);
+  const initialMapState = Boolean(initial_map_state);
   const [hoveredRef, setHoveredRef] = useState<string | null>(null);
   const [trackedTarget, setTrackedTarget] = useState<CrewSensor | null>(null);
-  const [showMap, setShowMap] = useState(hasMapBool);
+  const [showMap, setShowMap] = useState(hasMapBool && initialMapState);
   const mapVisible = hasMapBool && showMap;
 
   return (
@@ -296,8 +300,8 @@ type CrewTableProps = {
 };
 
 const CrewTable = (props: CrewTableProps) => {
-  const { data } = useBackend<CrewConsoleData>();
-  const { sensors = [], link_allowed, is_ai } = data;
+  const { act, data } = useBackend<CrewConsoleData>();
+  const { sensors = [], link_allowed, is_ai, initial_sorting_index, initial_sort_asc } = data;
   const {
     hoveredRef,
     setHoveredRef,
@@ -308,12 +312,26 @@ const CrewTable = (props: CrewTableProps) => {
     trackedTarget,
   } = props;
 
-  const [sortAsc, setSortAsc] = useState(true);
+  const initialSortAsc = Boolean(initial_sort_asc);
+
+  const [sortAsc, setSortAsc] = useState(initialSortAsc);
   const [searchQuery, setSearchQuery] = useState('');
-  const [indexOfSortingOption, setIndexOfSortingOption] = useState(0);
+  const [indexOfSortingOption, setIndexOfSortingOption] = useState(initial_sorting_index);
+
+  const setAndTrackSortAsc = (value) => {
+    setSortAsc(value);
+    act("set_asc", {value: value});
+  };
+
+  const setAndTrackShowMap = (show) => {
+    setShowMap(show);
+    act("set_show_map", { show: show })
+  };
 
   const cycleSortBy = () => {
-    setIndexOfSortingOption((indexOfSortingOption + 1) % SORT_OPTIONS.length);
+    const nextIndex = (indexOfSortingOption + 1) % SORT_OPTIONS.length;
+    setIndexOfSortingOption(nextIndex);
+    act('set_sorting_index', { index: nextIndex })
   };
 
   const nameSearch = createSearch(
@@ -346,7 +364,7 @@ const CrewTable = (props: CrewTableProps) => {
             </Button>
           </Stack.Item>
           <Stack.Item>
-            <Button onClick={() => setSortAsc(!sortAsc)}>
+            <Button onClick={() => setAndTrackSortAsc(!sortAsc)}>
               <Icon name={sortAsc ? 'chevron-up' : 'chevron-down'} />
             </Button>
           </Stack.Item>
@@ -365,7 +383,7 @@ const CrewTable = (props: CrewTableProps) => {
                 icon={showMap ? 'chevron-right' : 'chevron-left'}
                 tooltip={showMap ? 'Hide Map' : 'Show Map'}
                 selected={showMap}
-                onClick={() => setShowMap(!showMap)}
+                onClick={() => setAndTrackShowMap(!showMap)}
               />
             </Stack.Item>
           ) : null}
