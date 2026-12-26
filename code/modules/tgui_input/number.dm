@@ -29,15 +29,20 @@
 		return null
 
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+		var/datum/tgui_input_number/number_input = new(user, message, title, default, max_value, min_value, timeout, round_value, ui_state)
+		number_input.ui_interact(user)
+		number_input.wait(user)
+		if (number_input)
+			. = number_input.entry
+			qdel(number_input)
+
+	else
+		log_tgui(user, context = "DefaultNumberInput", message = "Using: Standard number input")
 		var/input_number = input(user, message, title, default) as null|num
-		return clamp(round_value ? round(input_number) : input_number, min_value, max_value)
-	var/datum/tgui_input_number/number_input = new(user, message, title, default, max_value, min_value, timeout, round_value, ui_state)
-	number_input.ui_interact(user)
-	number_input.wait(user)
-	if (number_input)
-		. = number_input.entry
-		qdel(number_input)
+		. = clamp(round_value ? round(input_number) : input_number, min_value, max_value)
+		log_tgui(user, context = "DefaultNumberInput", message = "Entered value: [input_number] (clamped/rounded to: [.])")
+
 
 /**
  * # tgui_input_number

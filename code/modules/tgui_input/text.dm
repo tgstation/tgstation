@@ -29,27 +29,29 @@
 		return null
 
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
-		// For regular input default value is MAX_MESSAGE_LEN
-		if(!max_length)
-			max_length = MAX_MESSAGE_LEN
+	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+		var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state)
+		text_input.ui_interact(user)
+		text_input.wait(user)
+		if (text_input)
+			. = text_input.entry
+			qdel(text_input)
 
+	else
+		// For regular input default value is MAX_MESSAGE_LEN
+		max_length ||= MAX_MESSAGE_LEN
+		log_tgui(user, context = "DefaultTextInput", message = "Using: Standard text input")
 		if(encode)
 			if(multiline)
-				return stripped_multiline_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
+				. = stripped_multiline_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
 			else
-				return stripped_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
+				. = stripped_input(user, message, title, default, PREVENT_CHARACTER_TRIM_LOSS(max_length))
 		else
 			if(multiline)
-				return trim(input(user, message, title, default) as message|null, max_length)
+				. = trim(input(user, message, title, default) as message|null, max_length)
 			else
-				return trim(input(user, message, title, default) as text|null, max_length)
-	var/datum/tgui_input_text/text_input = new(user, message, title, default, max_length, multiline, encode, timeout, ui_state)
-	text_input.ui_interact(user)
-	text_input.wait(user)
-	if (text_input)
-		. = text_input.entry
-		qdel(text_input)
+				. = trim(input(user, message, title, default) as text|null, max_length)
+		log_tgui(user, context = "DefaultTextInput", message = "Entered value: [.]")
 
 /**
  * tgui_input_text

@@ -22,15 +22,19 @@
 		return null
 
 	// Client does NOT have tgui_input on: Returns regular input
-	if(!user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+	if(user.client.prefs.read_preference(/datum/preference/toggle/tgui_input))
+		var/datum/tgui_input_keycombo/key_input = new(user, message, title, default, timeout, ui_state)
+		key_input.ui_interact(user)
+		key_input.wait(user)
+		if (key_input)
+			. = key_input.entry
+			qdel(key_input)
+
+	else
+		log_tgui(user, context = "DefaultKeyCombo", message = "Using: Standard key input")
 		var/input_key = input(user, message, title + "(Modifiers are TGUI only, sorry!)", default) as null|text
-		return input_key[1]
-	var/datum/tgui_input_keycombo/key_input = new(user, message, title, default, timeout, ui_state)
-	key_input.ui_interact(user)
-	key_input.wait(user)
-	if (key_input)
-		. = key_input.entry
-		qdel(key_input)
+		. = input_key[1]
+		log_tgui(user, context = "DefaultKeyCombo", message = "Entered value: [.]")
 
 /**
  * # tgui_input_keycombo
