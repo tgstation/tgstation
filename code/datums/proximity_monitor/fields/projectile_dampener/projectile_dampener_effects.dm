@@ -118,15 +118,10 @@
 	)
 
 /datum/dampener_projectile_effects/wizard/should_dampen(atom/movable/movable, datum/proximity_monitor/source)
-	if(HAS_TRAIT(movable, TRAIT_TIME_STOP_IMMUNE) || ismob(movable))
+	if(HAS_TRAIT(movable, TRAIT_TIME_STOP_IMMUNE))
 		return FALSE
-	// don't freeze projectiles the field owner fired
-	if(isprojectile(movable))
-		return astype(projectile, /obj/projectile).firer != source.host
-	// don't freeze objects the field owner threw
-	if(!QDELETED(movable.throwing))
-		return movable.throwing.get_thrower() != source.host
-	return FALSE
+
+	return ..() || (isobj(movable) && movable.throwing)
 
 /datum/dampener_projectile_effects/wizard/get_bullet_overlay(atom/movable/dampening)
 	return null
