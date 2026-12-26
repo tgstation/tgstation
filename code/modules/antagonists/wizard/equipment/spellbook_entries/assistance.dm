@@ -105,4 +105,24 @@
 	item_path = /obj/item/runic_vendor_scepter
 	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
+/datum/spellbook_entry/mind_control
+	name = "Dominate Mind"
+	desc = "Charges your hand with the power to instill a directive in the mind of your victim. \
+	The directive cannot be changed once the spell is learned. Upgrades make the effect harder \
+	to undo and let the spell affect silicons."
+	spell_type = /datum/action/cooldown/spell/touch/mind_control
+	category = SPELLBOOK_CATEGORY_ASSISTANCE
+
+/datum/spellbook_entry/mind_control/buy_spell(mob/living/carbon/human/user, obj/item/spellbook/book, log_buy)
+	var/datum/action/cooldown/spell/existing = locate(spell_type) in user.actions
+	if(existing)
+		return ..()
+	var/hypnophrase = tgui_input_text(user, "What command would you like to prepare?","Hypnosis phrase", "Protect the wizard federation and its members at all costs.", 400)
+	if(hypnophrase)
+		var/datum/action/cooldown/spell/touch/mind_control/new_spell =  ..()
+		new_spell.hypnophrase = hypnophrase
+		return TRUE
+	else
+		return
+
 #undef SPELLBOOK_CATEGORY_ASSISTANCE
