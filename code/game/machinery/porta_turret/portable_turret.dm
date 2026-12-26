@@ -27,7 +27,7 @@ DEFINE_BITFIELD(turret_flags, list(
 /obj/machinery/porta_turret
 	name = "turret"
 	icon = 'icons/obj/weapons/turrets.dmi'
-	icon_state = "turretCover"
+	icon_state = "standard_turretCover"
 	layer = OBJ_LAYER
 	invisibility = INVISIBILITY_OBSERVER //the turret is invisible if it's inside its cover
 	density = TRUE
@@ -51,6 +51,8 @@ DEFINE_BITFIELD(turret_flags, list(
 	var/scan_range = 7
 	/// For turrets inside other objects
 	var/atom/base = null
+	/// Base icon state for cover since we handle its iconstate here
+	var/cover_base_icon_state = "standard"
 	/// If the turret cover is "open" and the turret is raised
 	var/raised = FALSE
 	/// If the turret is currently opening or closing its cover
@@ -133,6 +135,7 @@ DEFINE_BITFIELD(turret_flags, list(
 	if(has_cover)
 		cover = new /obj/machinery/porta_turret_cover(loc)
 		cover.parent_turret = src
+		cover.icon_state = "[cover_base_icon_state]_turretCover"
 		var/mutable_appearance/base = mutable_appearance('icons/obj/weapons/turrets.dmi', "basedark")
 		base.layer = NOT_HIGH_OBJ_LAYER
 		underlays += base
@@ -189,7 +192,7 @@ DEFINE_BITFIELD(turret_flags, list(
 
 /obj/machinery/porta_turret/update_icon_state()
 	if(!anchored)
-		icon_state = "turretCover"
+		icon_state = "[base_icon_state]_turretCover"
 		return ..()
 	if(machine_stat & BROKEN)
 		icon_state = "[base_icon_state]_broken"
@@ -453,7 +456,7 @@ DEFINE_BITFIELD(turret_flags, list(
 		cover = new /obj/machinery/porta_turret_cover(loc) //if the turret has no cover and is anchored, give it a cover
 		cover.parent_turret = src //assign the cover its parent_turret, which would be this (src)
 		if(raised)
-			cover.icon_state = "openTurretCover"
+			cover.icon_state = "[cover_base_icon_state]_openTurretCover"
 
 	if(!on || (machine_stat & (NOPOWER|BROKEN)))
 		return PROCESS_KILL
@@ -555,13 +558,13 @@ DEFINE_BITFIELD(turret_flags, list(
 	SetInvisibility(INVISIBILITY_NONE, id=type)
 	raising = 1
 	if(cover)
-		flick("popup", cover)
+		flick("[cover_base_icon_state]_popup", cover)
 	addtimer(CALLBACK(src, PROC_REF(finish_popup)), POPUP_ANIM_TIME, TIMER_STOPPABLE | TIMER_DELETE_ME)
 
 /obj/machinery/porta_turret/proc/finish_popup()
 	raising = 0
 	if(cover)
-		cover.icon_state = "openTurretCover"
+		cover.icon_state = "[cover_base_icon_state]_openTurretCover"
 	raised = 1
 	layer = MOB_LAYER
 
@@ -573,13 +576,13 @@ DEFINE_BITFIELD(turret_flags, list(
 	layer = OBJ_LAYER
 	raising = 1
 	if(cover)
-		flick("popdown", cover)
+		flick("[cover_base_icon_state]_popdown", cover)
 	addtimer(CALLBACK(src, PROC_REF(finish_popdown)), POPDOWN_ANIM_TIME, TIMER_STOPPABLE | TIMER_DELETE_ME)
 
 /obj/machinery/porta_turret/proc/finish_popdown()
 	raising = 0
 	if(cover)
-		cover.icon_state = "turretCover"
+		cover.icon_state = "[cover_base_icon_state]_turretCover"
 	raised = 0
 	SetInvisibility(2, id=type)
 	update_appearance()
@@ -1069,6 +1072,32 @@ DEFINE_BITFIELD(turret_flags, list(
 		set_disabled(10 SECONDS)
 	else if(team_color == "red" && istype(projectile, /obj/projectile/beam/lasertag/bluetag))
 		set_disabled(10 SECONDS)
+
+//holopad turret variant
+/obj/machinery/porta_turret/holopad
+	name = "overclocked holopad"
+	desc = "Though micro-nanite reconstruction or firmware virus injection could be plausible explanations for the changes in form and function, \
+	the puzzling case is that any holopad will readily develop lethal turret capability if enough excess current is pumped into it."
+	icon_state = "holo_turretCover"
+	max_integrity = 140 // effectively 70 hp
+	armor_type = /datum/armor/machinery_porta_turret/holopad
+	cover_base_icon_state = "holo"
+	turret_flags = TURRET_FLAG_SHOOT_CRIMINALS | TURRET_FLAG_SHOOT_ANOMALOUS | TURRET_FLAG_SHOOT_HEADS
+	mode = TURRET_LETHAL
+	req_access = list(ACCESS_INACCESSIBLE) //Stops crew from unlocking without blocking the AI
+
+//holopad turrets are more susceptible to percussive damage since they can be protected behind windows and bolted doors
+/datum/armor/machinery_porta_turret/holopad
+	melee = 30
+	bullet = 20
+
+/obj/machinery/porta_turret/holopad/Initialize(mapload)
+	. = ..()
+	cover.name = name
+	cover.desc = desc
+
+/obj/machinery/porta_turret/holopad/assess_perp(mob/living/carbon/human/perp)
+	return 10 //Shoot at everything not in faction list
 
 #undef TURRET_STUN
 #undef TURRET_LETHAL

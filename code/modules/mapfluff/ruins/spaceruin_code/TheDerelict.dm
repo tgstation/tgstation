@@ -177,7 +177,7 @@
 	name = "broken turret"
 	desc = "An obsolete model of turret, long non-functional."
 	icon = 'icons/obj/weapons/turrets.dmi'
-	icon_state = "turretCover"
+	icon_state = "standard_turretCover"
 	density = TRUE
 
 /// Captain's log
