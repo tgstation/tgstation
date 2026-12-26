@@ -1,0 +1,7 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - balance: "Mech melee knockout / knockdown is now triggered based on damage dealt. This means a Durand attack is no longer guaranteed to knockout, nor is a Gygax attack guaranteed to knockdown, due to damage variance. Likewise, melee armor may downgrade a knockout into a knockdown, or a knockdown into nothing."
+  - balance: "Mech melee knockouts can no longer be extended, i.e. knocking out someone who is already knocked out doesn't extend the knockout. This matches up with how mech melee knockdowns work (which could not be extended)."
+  - balance: "When you are knocked out or knocked down by a mech's melee attack, you now get thrown back, instead of being forced to crawl backwards. This is mainly for flavor (mechs can now throw people onto tables). No, this throw cannot wallstun."
+  - balance: "Halved the amount of damage variance on mech melee attacks"
