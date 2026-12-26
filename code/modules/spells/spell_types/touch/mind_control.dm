@@ -70,6 +70,8 @@
 		else
 			cyborg_victim.laws.add_inherent_law(hypnophrase, 1, ioned = TRUE)
 		cyborg_victim.lawsync()
+		caster.log_message("magically relawed [key_name(cyborg_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
+		cyborg_victim.log_message("has been magically relawed with the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
 
 	victim.balloon_alert(caster, "spell fails!") // You're trying to brainwash something that can't be brainwashed
 	return
