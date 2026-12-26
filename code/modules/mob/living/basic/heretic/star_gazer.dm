@@ -158,6 +158,8 @@
 	StartCooldown()
 	return TRUE
 
+#define STARGAZER_BEAM_WINDUP_INTERACTION "stargazer_beam_windup_interaction"
+
 /datum/action/cooldown/spell/stargazer_laser
 	name = "Star Gaze"
 	desc = "Generates a massive death beam that eradicates everything in it's path. \
@@ -175,6 +177,8 @@
 	var/list/turf/targets
 	/// The laser beam we generate
 	var/datum/beam/giga_laser
+	/// The dir of owner upon initial casting
+	var/beam_dir
 	/// Timer that handles the damage ticking
 	var/damage_timer
 	/// Reference to our summoner so that we don't disintegrate them by accident
@@ -191,6 +195,17 @@
 	var/obj/effect/abstract/gazer_beamend/end_visual
 	/// Tracks how many times the beam has processed, after the maximum amount of cycles it will forcibly end the beam
 	var/cycle_tracker = 0
+
+/datum/action/cooldown/spell/stargazer_laser/can_cast_spell(feedback)
+	. = ..()
+	if(!.)
+		return FALSE
+
+	if(DOING_INTERACTION(owner, STARGAZER_BEAM_WINDUP_INTERACTION))
+		owner.balloon_alert(owner, "already charging!")
+		return FALSE
+
+	return TRUE
 
 /datum/action/cooldown/spell/stargazer_laser/cast(atom/target)
 	. = ..()
@@ -213,13 +228,13 @@
 	if(!LAZYLEN(targets))
 		return
 
-	RegisterSignals(owner, list(COMSIG_MOVABLE_MOVED, COMSIG_ATOM_DIR_CHANGE), PROC_REF(stop_beaming))
 	beam_fillings = list()
 	cycle_tracker = 0
 	orb_visual = new(get_step(owner, owner.dir))
 	var/beam_timer = addtimer(CALLBACK(src, PROC_REF(open_laser), owner, targets), 2.2 SECONDS, TIMER_STOPPABLE)
 	playsound(owner, 'sound/mobs/non-humanoids/stargazer/beam_open.ogg', 50, FALSE)
-	if(!do_after(owner, 3 SECONDS, owner))
+	beam_dir = owner.dir
+	if(!do_after(owner, 3 SECONDS, owner, timed_action_flags = HIDE_INTERACTION, extra_checks = CALLBACK(src, PROC_REF(is_owner_facing_beam)), interaction_key = STARGAZER_BEAM_WINDUP_INTERACTION))
 		cooldown_time = 1 SECONDS
 		deltimer(beam_timer)
 		QDEL_NULL(orb_visual)
@@ -228,8 +243,11 @@
 		for(var/atom/to_delete as anything in beam_fillings)
 			QDEL_NULL(to_delete)
 		targets = null
+		beam_dir = null
 		return
 
+	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(stop_beaming))
+	RegisterSignal(owner, COMSIG_ATOM_DIR_CHANGE, PROC_REF(on_dir_change))
 	sound_loop.start(owner)
 	QDEL_NULL(orb_visual)
 	beam_visual.icon_state = "gazer_beam_active"
@@ -239,6 +257,13 @@
 	targets += targets_left
 	targets += targets_right
 	process_beam()
+
+/datum/action/cooldown/spell/stargazer_laser/proc/is_owner_facing_beam()
+	return owner.dir == beam_dir
+
+/datum/action/cooldown/spell/stargazer_laser/proc/on_dir_change(datum/source, old_dir, new_dir)
+	if(old_dir != new_dir)
+		stop_beaming()
 
 /datum/action/cooldown/spell/stargazer_laser/Destroy()
 	QDEL_NULL(sound_loop)
@@ -393,6 +418,9 @@
 	deltimer(damage_timer)
 	damage_timer = null
 	targets = null
+	beam_dir = null
+
+#undef STARGAZER_BEAM_WINDUP_INTERACTION
 
 /datum/ai_controller/basic_controller/star_gazer
 	blackboard = list(
