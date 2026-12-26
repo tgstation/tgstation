@@ -6,8 +6,6 @@
 	layer = ABOVE_OBJ_LAYER //Just above doors
 	pressure_resistance = 4*ONE_ATMOSPHERE
 	anchored = TRUE //initially is 0 for tile smoothing
-	flags_1 = ON_BORDER_1
-	obj_flags = CAN_BE_HIT | BLOCKS_CONSTRUCTION_DIR | IGNORE_DENSITY
 	max_integrity = 50
 	resistance_flags = ACID_PROOF
 	armor_type = /datum/armor/structure_window
@@ -59,25 +57,39 @@
 
 	if(fulltile)
 		setDir()
-		obj_flags &= ~BLOCKS_CONSTRUCTION_DIR
-		obj_flags &= ~IGNORE_DENSITY
+		obj_flags |= MINIMAP_ALT_DRAW_TARGET
+		flags_1 |= PREVENT_CLICK_UNDER_1
 		AddElement(/datum/element/can_barricade)
+	else
+		obj_flags |= BLOCKS_CONSTRUCTION_DIR|IGNORE_DENSITY
+		flags_1 |= ON_BORDER_1
 
 	//windows only block while reinforced and fulltile
 	if(!reinf || !fulltile)
 		set_explosion_block(0)
 
+	ADD_TRAIT(src, TRAIT_NO_THROW_HITPUSH, INNATE_TRAIT)
 	flags_1 |= ALLOW_DARK_PAINTS_1
 	RegisterSignal(src, COMSIG_OBJ_PAINTED, PROC_REF(on_painted))
+	RegisterSignal(src, COMSIG_ATOM_TRIED_PASS, PROC_REF(allow_throw))
 	AddElement(/datum/element/atmos_sensitive, mapload)
 	AddElement(/datum/element/simple_rotation, ROTATION_NEEDS_ROOM, post_rotation_proccall = PROC_REF(post_rotation))
 
-	var/static/list/loc_connections = list(
-		COMSIG_ATOM_EXIT = PROC_REF(on_exit),
-	)
 
 	if (flags_1 & ON_BORDER_1)
-		AddElement(/datum/element/connect_loc, loc_connections)
+		var/static/list/dirwindow_loc_connections = list(
+			COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
+			COMSIG_ATOM_EXIT = PROC_REF(on_exit),
+		)
+
+		AddElement(/datum/element/connect_loc, dirwindow_loc_connections)
+
+	else
+		var/static/list/fullwindow_loc_connections = list(
+			COMSIG_ATOM_ENTERED = PROC_REF(on_entered),
+		)
+
+		AddElement(/datum/element/connect_loc, fullwindow_loc_connections)
 
 /obj/structure/window/mouse_drop_receive(atom/dropping, mob/user, params)
 	. = ..()
@@ -484,6 +496,115 @@
 	if(loc)
 		update_nearby_icons()
 
+
+/obj/structure/window/hit_by_damage(atom/movable/hitting_us, datum/thrownthing/throwingdatum)
+	if(!isliving(hitting_us))
+		return ..()
+	if(can_defenestrate(hitting_us, throwingdatum))
+		defenestrate(hitting_us)
+		return
+	var/mob/living/not_defenestrated = hitting_us
+	// take a lot of damage from being hit with a mob - so we can defenestrate.
+	// note, reinforced windows have something like 80 melee armor, making them quite resilient to this.
+	take_damage(min(75, 25 * not_defenestrated.mob_size), BRUTE, MELEE, TRUE, get_dir(src, hitting_us), 0)
+
+/// Check if the passed movable can be defenestrated through this window
+/obj/structure/window/proc/can_defenestrate(atom/movable/entering, datum/thrownthing/throwingdatum = entering?.throwing)
+	if(!isliving(entering) || QDELETED(throwingdatum))
+		return FALSE
+	if(anchored && get_integrity_percentage() > 0.5)
+		return FALSE
+	return TRUE
+
+/// Validates a defenestration "attempt" for CanPass
+#define VALID_DEFENESTRATION(window, defenestrating, border_dir) ((window.fulltile || border_dir == window.dir || border_dir == REVERSE_DIR(window.dir)) && window.can_defenestrate(defenestrating))
+
+/// Allows mobs being defenestrated to pass through the window (i.e. don't bump it)
+/obj/structure/window/proc/allow_throw(datum/source, atom/mover, border_dir)
+	SIGNAL_HANDLER
+
+	if(VALID_DEFENESTRATION(src, mover, border_dir))
+		// if there is another obstacle (like a grille) under the window,
+		// we can't allow the mob to pass through. in this event
+		// defenestration is handled in hitby which requires bump
+		for(var/atom/movable/other_thing in loc)
+			if(other_thing == src)
+				continue
+			// let's not cause an infinite loop between two windows
+			if(istype(other_thing, /obj/structure/window))
+				var/obj/structure/window/other_window = other_thing
+				if(!VALID_DEFENESTRATION(other_window, mover, border_dir))
+					return NONE
+				continue
+			if(!other_thing.CanPass(mover, border_dir))
+				return NONE
+		// but if there's no other obstacles, i.e. we're a freestanding window,
+		// we can allow the mob to fly through instead of interrupting its trajectory
+		return COMSIG_COMPONENT_PERMIT_PASSAGE
+	return NONE
+
+#undef VALID_DEFENESTRATION
+
+/// If we are allowed to enter the turf while being defenestrated then blow up the window
+/obj/structure/window/proc/on_entered(datum/source, atom/arrived, atom/old_loc)
+	SIGNAL_HANDLER
+
+	if(!can_defenestrate(arrived))
+		return
+
+	defenestrate(arrived)
+
+/// Handle defenestration of a mob through this window - or if a grille is in the way, into the grille
+/obj/structure/window/proc/defenestrate(mob/living/defenestrated)
+	var/turf/window_turf = loc
+	take_damage(INFINITY, BRUTE, MELEE, TRUE, get_dir(src, defenestrated), 0)
+	if(!QDELETED(src))
+		return
+
+	var/obj/structure/grille/grille = locate() in window_turf
+	var/list/obj/item/shards = list()
+	for(var/obj/item/shard/shard in window_turf)
+		shards += shard
+
+	for(var/obj/item/bodypart/part as anything in shuffle(defenestrated.get_bodyparts()))
+		if(grille && prob(66))
+			continue
+
+		defenestrated.apply_damage(pick(4, 8), BRUTE, part, blocked = min(ARMOR_MAX_BLOCK, defenestrated.getarmor(part, MELEE)), sharpness = SHARP_POINTY, wound_bonus = 4, exposed_wound_bonus = 8, attacking_item = (shards.len ? shards[1] : "glass"))
+		if(prob(25 * shards.len) && shards[1].force_embed(defenestrated, part))
+			shards -= shards[1]
+
+	if(grille)
+		defenestrated.Paralyze(1 SECONDS)
+		defenestrated.Knockdown(2 SECONDS)
+		defenestrated.visible_message(
+			span_danger("[defenestrated] is thrown against [src], shattering it!"),
+			span_userdanger("You are thrown against [src], shattering it!"),
+		)
+		defenestrated.Bump(grille)
+
+	else
+		defenestrated.Paralyze(3 SECONDS)
+		defenestrated.Knockdown(6 SECONDS)
+		defenestrated.visible_message(
+			span_danger("[defenestrated] is thrown clean through [src]!"),
+			span_userdanger("You are thrown clean through [src]!"),
+		)
+
+/// Allows bullets to penetrate windows (that don't have grills)
+/obj/structure/window/bullet_act(obj/projectile/hitting_projectile, def_zone, piercing_hit)
+	// don't smack the window and its grille same turf, ever
+	for(var/obj/structure/grille/grille in loc)
+		hitting_projectile.impacted[WEAKREF(grille)] = TRUE
+
+	. = ..()
+	if(QDELETED(hitting_projectile) || . != BULLET_ACT_HIT || hitting_projectile.damage_type != BRUTE)
+		return .
+	if(QDELETED(src) && prob(80))
+		// right through the window!
+		return BULLET_ACT_FORCE_PIERCE
+	return .
+
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/spawner, 0)
 
 /obj/structure/window/unanchored
@@ -747,8 +868,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	base_icon_state = "window"
 	max_integrity = 100
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE
@@ -769,8 +888,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	base_icon_state = "plasma_window"
 	max_integrity = 400
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE
@@ -787,8 +904,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	state = RWINDOW_SECURE
 	max_integrity = 1000
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE
@@ -807,8 +922,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	base_icon_state = "reinforced_window"
 	max_integrity = 150
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	state = RWINDOW_SECURE
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
@@ -830,8 +943,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	icon_state = "tinted_window-0"
 	base_icon_state = "tinted_window"
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE
@@ -857,8 +968,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	wtype = "shuttle"
 	reinf = TRUE
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	reinf = TRUE
 	heat_resistance = 1600
 	armor_type = /datum/armor/reinforced_shuttle
@@ -890,7 +999,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 
 /obj/structure/window/reinforced/shuttle/indestructible
 	name = "hardened shuttle window"
-	flags_1 = PREVENT_CLICK_UNDER_1
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 
 /obj/structure/window/reinforced/shuttle/indestructible/Initialize(mapload)
@@ -955,8 +1063,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/survival_pod/spawne
 	max_integrity = 1200
 	wtype = "shuttle"
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	heat_resistance = 1600
 	armor_type = /datum/armor/plasma_plastitanium
 	smoothing_flags = SMOOTH_BITMASK
@@ -982,8 +1088,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/survival_pod/spawne
 	max_integrity = 1200
 	wtype = "shuttle"
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	heat_resistance = 1600
 	armor_type = /datum/armor/plasma_plastitanium
 	smoothing_flags = SMOOTH_BITMASK
@@ -996,7 +1100,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/survival_pod/spawne
 	rad_insulation = RAD_EXTREME_INSULATION
 	glass_material_datum = /datum/material/alloy/plastitaniumglass
 	name = "hardened shuttle window"
-	flags_1 = PREVENT_CLICK_UNDER_1
 	resistance_flags = INDESTRUCTIBLE | LAVA_PROOF | FIRE_PROOF | UNACIDABLE | ACID_PROOF
 
 /datum/armor/plasma_plastitanium
@@ -1018,8 +1121,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/survival_pod/spawne
 	opacity = TRUE
 	max_integrity = 15
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	smoothing_flags = SMOOTH_BITMASK
 	smoothing_groups = SMOOTH_GROUP_PAPERFRAME
 	canSmoothWith = SMOOTH_GROUP_PAPERFRAME
@@ -1115,8 +1216,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/bronze/spawner, 0)
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE_BRONZE + SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE_BRONZE
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	max_integrity = 50
 	glass_amount = 2
 	custom_materials = list(/datum/material/bronze = SHEET_MATERIAL_AMOUNT * 2)
@@ -1144,8 +1243,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 	smoothing_groups = SMOOTH_GROUP_WINDOW_FULLTILE_CULT + SMOOTH_GROUP_WINDOW_FULLTILE
 	canSmoothWith = SMOOTH_GROUP_WINDOW_FULLTILE_CULT
 	fulltile = TRUE
-	flags_1 = PREVENT_CLICK_UNDER_1
-	obj_flags = CAN_BE_HIT
 	max_integrity = 50
 	glass_amount = 2
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 2)

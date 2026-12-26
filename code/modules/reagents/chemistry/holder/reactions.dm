@@ -139,7 +139,7 @@
 		SEND_SIGNAL(src, COMSIG_REAGENTS_REACTION_STEP, num_reactions, seconds_per_tick)
 
 	if(length(mix_message) && !HAS_TRAIT(my_atom, TRAIT_SILENT_REACTIONS)) //This is only at the end
-		my_atom.audible_message(span_notice("[icon2html(my_atom, viewers(DEFAULT_MESSAGE_RANGE, src))] [mix_message.Join()]"))
+		my_atom.audible_message(span_notice("[get_holder_html_icon()] [mix_message.Join()]"))
 
 	if(!LAZYLEN(reaction_list))
 		finish_reacting()
@@ -167,12 +167,12 @@
 		stack_trace("The equilibrium datum currently processing in this reagents datum had a desynced holder to the ending reaction. src holder:[my_atom] | equilibrium holder:[equilibrium.holder.my_atom] || src type:[my_atom.type] | equilibrium holder:[equilibrium.holder.my_atom.type]")
 		LAZYREMOVE(reaction_list, equilibrium)
 
+	SSblackbox.record_feedback("tally", "chemical_reaction_complete", length(equilibrium.reaction.results) ? equilibrium.reacted_vol : equilibrium.multiplier, equilibrium.reaction.type)
 	var/reaction_message = null
-
 	if (!isnull(my_atom) && !HAS_TRAIT(my_atom, TRAIT_SILENT_REACTIONS))
 		reaction_message = equilibrium.reaction.mix_message
 		if(equilibrium.reaction.mix_sound)
-			playsound(get_turf(my_atom), equilibrium.reaction.mix_sound, 80, TRUE)
+			playsound(my_atom, equilibrium.reaction.mix_sound, 80, TRUE)
 	qdel(equilibrium)
 	update_total()
 
@@ -214,7 +214,7 @@
 
 	var/list/cached_required_reagents = selected_reaction.required_reagents
 	var/list/cached_results = selected_reaction.results
-	var/datum/cached_my_atom = my_atom
+	var/atom/cached_my_atom = my_atom
 
 	//find how much ration of products to create
 	var/multiplier = INFINITY
@@ -232,30 +232,24 @@
 		remove_reagent(requirement, cached_required_reagents[requirement] * multiplier)
 
 	//add the result reagents whose yield depend on the average purity
-	var/yield
+	var/sum_yield = 0
 	for(var/datum/reagent/product as anything in cached_results)
-		yield = cached_results[product] * multiplier * average_purity
-		SSblackbox.record_feedback("tally", "chemical_reaction", yield, product)
+		var/yield = cached_results[product] * multiplier * average_purity
+		sum_yield += yield
 		add_reagent(product, yield, null, chem_temp, average_purity)
 
 	//play sounds on the target atom
-	var/list/seen = viewers(4, get_turf(my_atom))
-	var/iconhtml = icon2html(cached_my_atom, seen)
-	if(cached_my_atom)
-		if(!ismob(cached_my_atom) && !HAS_TRAIT(my_atom, TRAIT_SILENT_REACTIONS)) // No bubbling mobs
+	if(!QDELETED(cached_my_atom))
+		if(!ismob(cached_my_atom) && !HAS_TRAIT(cached_my_atom, TRAIT_SILENT_REACTIONS)) // No bubbling mobs
 			if(selected_reaction.mix_sound)
 				playsound(get_turf(cached_my_atom), selected_reaction.mix_sound, 80, TRUE)
-			my_atom.audible_message(span_notice("[iconhtml] [selected_reaction.mix_message]"))
-
-		//use slime extract
-		if(istype(cached_my_atom, /obj/item/slime_extract))
-			var/obj/item/slime_extract/extract = my_atom
-			extract.extract_uses--
-			if(extract.extract_uses <= 0) // give the notification that the slime core is dead
-				my_atom.visible_message(span_notice("[iconhtml] \The [my_atom]'s power is consumed in the reaction."))
-				extract.name = "used slime extract"
-				extract.desc = "This extract has been used up."
-				extract.can_grind = FALSE
+			cached_my_atom.audible_message(span_notice("[get_holder_html_icon(cached_my_atom)] [selected_reaction.mix_message]"))
 
 	//finish the reaction
+	SSblackbox.record_feedback("tally", "chemical_reaction_complete", length(cached_results) ? sum_yield : multiplier, selected_reaction.type)
 	selected_reaction.on_reaction(src, null, multiplier)
+	selected_reaction.reaction_finish(src, null, sum_yield)
+
+/// Return html icon of the holder atom
+/datum/reagents/proc/get_holder_html_icon(atom/atom_holder = my_atom)
+	return icon2html(atom_holder, viewers(DEFAULT_MESSAGE_RANGE, get_turf(atom_holder)))

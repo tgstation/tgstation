@@ -426,6 +426,7 @@
 //Creates a ring of fire in a set range around the beaker location
 /datum/chemical_reaction/proc/explode_fire_vortex(datum/reagents/holder, datum/equilibrium/equilibrium, x_offset = 1, y_offset = 1, reverse = FALSE, id = "f_vortex", )
 	var/increment = reverse ? -1 : 1
+	equilibrium.data ||= list()
 	if(isnull(equilibrium.data["[id]_tar"]))
 		equilibrium.data = list("[id]_x" = x_offset, "[id]_y" = y_offset, "[id]_tar" = "[id]_y")//tar is the current movement direction the cyclone is moving in
 	if(equilibrium.data["[id]_tar"] == "[id]_x")
@@ -456,7 +457,7 @@
 	var/turf/holder_turf = get_turf(holder.my_atom)
 	var/turf/target = locate(holder_turf.x + equilibrium.data["[id]_x"], holder_turf.y + equilibrium.data["[id]_y"], holder_turf.z)
 	new /obj/effect/hotspot(target)
-	debug_world("X: [equilibrium.data["[id]_x"]], Y: [equilibrium.data["[id]_x"]]")
+	debug_world("X: [equilibrium.data["[id]_x"]], Y: [equilibrium.data["[id]_y"]]")
 
 /*
  * Creates a square of fire in a fire_range radius,
@@ -551,14 +552,14 @@
 */
 /datum/chemical_reaction/proc/off_cooldown(datum/reagents/holder, datum/equilibrium/equilibrium, seconds = 1, id = "default", initial_delay = 0)
 	id = "[id]_cooldown"
-	if(isnull(equilibrium.data[id]))
-		equilibrium.data[id] = 0
+	if(isnull(LAZYACCESS(equilibrium.data, id)))
+		LAZYSET(equilibrium.data, id, 0)
 		if(initial_delay)
-			equilibrium.data[id] += initial_delay
+			LAZYADDASSOC(equilibrium.data, id, initial_delay)
 			return FALSE
 		return TRUE//first time we know we can go
-	equilibrium.data[id] += equilibrium.time_deficit ? 0.5 : 0.25 //sync to lag compensator
-	if(equilibrium.data[id] >= seconds)
-		equilibrium.data[id] = 0
+	LAZYADDASSOC(equilibrium.data, id, (equilibrium.time_deficit ? 0.5 : 0.25)) //sync to lag compensator
+	if(LAZYACCESS(equilibrium.data, id) >= seconds)
+		LAZYSET(equilibrium.data, id, 0)
 		return TRUE
 	return FALSE

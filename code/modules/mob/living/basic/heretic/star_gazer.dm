@@ -377,7 +377,7 @@
 					living_victim.dust()
 				living_victim.emote("scream")
 				living_victim.apply_status_effect(/datum/status_effect/star_mark)
-				living_victim.apply_damage(damage = 30, damagetype = BURN, spread_damage = TRUE)
+				living_victim.apply_damage(damage = 30, damagetype = BURN, damage_flags = DAMAGE_SPREAD)
 	cycle_tracker++
 	damage_timer = addtimer(CALLBACK(src, PROC_REF(process_beam)), 0.3 SECONDS, TIMER_STOPPABLE)
 
@@ -406,9 +406,16 @@
 
 /datum/pet_command/attack/star_gazer
 	speech_commands = list("attack", "sic", "kill", "slash them")
-	command_feedback = "stares!"
-	pointed_reaction = "stares intensely!"
-	refuse_reaction = "..."
+
+/datum/pet_command/attack/star_gazer/get_feedback_message(mob/living/parent, feedback_type, mob/living/commander = null, atom/target = null, explicit_command = FALSE)
+	switch(feedback_type)
+		if(PET_COMMAND_FEEDBACK_ACTIVATED)
+			return "[parent] stares"
+		if(PET_COMMAND_FEEDBACK_REFUSED_TARGET)
+			return target ? "[parent] stares at [target]" : "[parent] stares"
+		if(PET_COMMAND_FEEDBACK_ACCEPTED_TARGET)
+			return "[parent] stares at [target]"
+	return ..()
 
 //special interaction for giving Farstar Amrita, the cocktail that makes you hallucinate a fake gazer, to a real gazer.
 /mob/living/basic/heretic_summon/star_gazer/item_interaction(mob/living/user, obj/item/tool, list/modifiers)

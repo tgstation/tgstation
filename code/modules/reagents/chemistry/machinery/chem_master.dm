@@ -50,6 +50,7 @@
 	var/obj/item/circuitboard/machine/chem_master/board = circuit
 	board.build_path = type
 	board.name = name
+	AddComponent(/datum/component/leanable)
 
 /obj/machinery/chem_master/Destroy()
 	QDEL_NULL(beaker)

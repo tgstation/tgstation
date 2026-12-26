@@ -137,8 +137,7 @@
 
 	// This only happens if we're being instant reacted so let's just skip to what we really want
 	if(isnull(reaction))
-		testing("Soup reaction of type [type] instant reacted, cleaning up.")
-		clean_up(holder)
+		testing("Soup reaction of type [type] instant reacted.")
 		return
 
 	if(isnull(total_ingredient_max))
@@ -156,8 +155,7 @@
 		ingredient.reagents?.chem_temp = holder.chem_temp
 
 	// Store a list of weakrefs to ingredients as
-	reaction.data["ingredients"] = tracked_ingredients
-
+	LAZYSET(reaction.data, "ingredients", tracked_ingredients)
 	testing("Soup reaction started of type [type]! [length(pot.added_ingredients)] inside.")
 
 /datum/chemical_reaction/food/soup/reaction_step(datum/reagents/holder, datum/equilibrium/reaction, delta_t, delta_ph, step_reaction_vol)
@@ -165,7 +163,7 @@
 		return
 	testing("Soup reaction step progressing with an increment volume of [step_reaction_vol] and delta_t of [delta_t].")
 	var/obj/item/reagent_containers/cup/soup_pot/pot = holder.my_atom
-	var/list/cached_ingredients = reaction.data["ingredients"]
+	var/list/cached_ingredients = LAZYACCESS(reaction.data, "ingredients")
 	var/num_current_ingredients = length(pot.added_ingredients)
 	var/num_cached_ingredients = length(cached_ingredients)
 
@@ -184,10 +182,10 @@
 	else if(num_current_ingredients > num_cached_ingredients)
 		for(var/obj/item/new_ingredient as anything in pot.added_ingredients)
 			var/datum/weakref/new_ref = WEAKREF(new_ingredient)
-			if(cached_ingredients[new_ref])
+			if(LAZYACCESS(cached_ingredients, new_ref))
 				continue
 			new_ingredient.reagents?.chem_temp = holder.chem_temp
-			cached_ingredients[new_ref] = new_ingredient.reagents?.total_volume || 1
+			LAZYSET(cached_ingredients, new_ref, new_ingredient.reagents?.total_volume || 1)
 
 	var/turf/below_pot = get_turf(pot)
 	for(var/datum/weakref/ingredient_ref as anything in cached_ingredients)
@@ -199,7 +197,7 @@
 			return END_REACTION
 
 		// Transfer 20% of the initial reagent volume of the ingredient to the soup.
-		if(!transfer_ingredient_reagents(ingredient, holder, max(cached_ingredients[ingredient_ref] * 0.2, 2)))
+		if(!transfer_ingredient_reagents(ingredient, holder, max(LAZYACCESS(cached_ingredients, ingredient_ref) * 0.2, 2)))
 			continue //all reagents were transfered
 
 		// Uh oh we reached the top of the pot, the soup's gonna boil over.
@@ -231,7 +229,7 @@
 /datum/chemical_reaction/food/soup/proc/clean_up(datum/reagents/holder, datum/equilibrium/reaction, react_vol)
 	var/obj/item/reagent_containers/cup/soup_pot/pot = holder.my_atom
 
-	reaction?.data["ingredients"] = null
+	LAZYREMOVE(reaction?.data, "ingredients")
 
 	// If soup is made, remove ingredients as their reagents were added to the soup
 	if(react_vol)
@@ -2461,11 +2459,8 @@
 
 /datum/chemical_reaction/food/soup/rich_stock/reaction_finish(datum/reagents/holder, datum/equilibrium/reaction, react_vol)
 	. = ..()
-	var/list/ingredients = reaction.data["ingredients"]
-	if(!ingredients)
-		return
 	var/obj/item/stock_block/food_block
-	for(var/datum/weakref/ingreident_ref as anything in ingredients)
+	for(var/datum/weakref/ingreident_ref as anything in LAZYACCESS(reaction.data, "ingredients"))
 		var/obj/real_ingred = ingreident_ref.resolve()
 		if(istype(real_ingred, /obj/item/stock_block))
 			food_block = real_ingred

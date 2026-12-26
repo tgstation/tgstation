@@ -223,8 +223,6 @@
 #define DIGITIGRADE_NEVER 0
 ///The species can have digitigrade legs in generation
 #define DIGITIGRADE_OPTIONAL 1
-///The species is forced to have digitigrade legs in generation.
-#define DIGITIGRADE_FORCED 2
 
 // Preferences for leg types
 /// Legs that are normal
@@ -920,7 +918,7 @@ GLOBAL_ALIST_INIT(human_heights_to_offsets, alist(
 #define NEED_DEXTERITY (1<<3)
 /// If hands are required to perform action (can't use objects that require hands if you are a cyborg)
 #define NEED_HANDS (1<<4)
-/// If telekinesis is forbidden to perform action from a distance (ex. canisters are blacklisted from telekinesis manipulation)
+/// If telekinesis is forbidden to perform action from a distance (ex. the interaction requires adjacency)
 #define FORBID_TELEKINESIS_REACH (1<<5)
 /// If silicons are allowed to perform action from a distance (silicons can operate airlocks from far away)
 #define ALLOW_SILICON_REACH (1<<6)
@@ -1126,3 +1124,15 @@ GLOBAL_LIST_INIT(regal_rat_minion_commands, list(
 #define IS_UNCONSCIOUS_AND_ALIVE(mob) (IS_UNCONSCIOUS(mob) && mob.stat != DEAD)
 /// Checks if the mob is dead or faking death (via [TRAIT_FAKEDEATH])
 #define IS_DEAD_OR_FAKING(mob) (mob.stat == DEAD || HAS_TRAIT(mob, TRAIT_FAKEDEATH))
+
+// apply_damage flags
+/// If the damage afflicts a wound, don't show a chat message
+#define DAMAGE_SKIP_WOUND_MESSAGE (1<<0)
+/// Don't damage clothing
+#define DAMAGE_SKIP_CLOTHING_DAMAGE (1<<1)
+/// Damage applied is forced, bypassing godmode or biotype incompatibilities
+#define DAMAGE_FORCED (1<<2)
+/// No forms of multiplier (such as physiology) is applied to the damage
+#define DAMAGE_NO_MULTIPLIERS (1<<3)
+/// Spreads the damage across all bodyparts for carbons, does nothing special for other types of mobs
+#define DAMAGE_SPREAD (1<<4)

@@ -15,6 +15,8 @@
 	integrity_failure = 0.5
 	can_atmos_pass = ATMOS_PASS_NO
 	pass_flags_self = PASSCLOSEDTURF
+	obj_flags = parent_type::obj_flags | MINIMAP_ALT_DRAW_TARGET
+	tacmap_color = TACMAP_WINDOW
 	/// Icon state part for contents display
 	var/contents_overlay_icon = "plant"
 	/// What path boards used to construct it should build into when dropped. Needed so we don't accidentally have them build variants with items preloaded in them.
@@ -37,6 +39,7 @@
 
 /obj/machinery/smartfridge/Initialize(mapload)
 	. = ..()
+	AddComponent(/datum/component/leanable)
 	create_reagents(100, NO_REACT)
 	air_update_turf(TRUE, TRUE)
 	register_context()
@@ -398,7 +401,7 @@
 
 /obj/machinery/smartfridge/ui_act(action, params, datum/tgui/ui, datum/ui_state/state)
 	. = ..()
-	if(. || !ui.user.can_perform_action(src, FORBID_TELEKINESIS_REACH))
+	if(. || !ui.user.can_perform_action(src))
 		return
 
 	var/mob/living_mob = ui.user
@@ -414,6 +417,7 @@
 				to_chat(living_mob, span_warning("[src] does not respect your authority!"))
 				return TRUE
 
+			var/reachable = IsReachableBy(living_mob)
 			for(var/obj/item/dispensed_item in contents)
 				if(amount <= 0)
 					break
@@ -423,7 +427,7 @@
 				if(dispensed_item in component_parts)
 					CRASH("Attempted removal of [dispensed_item] component_part from smartfridge via smartfridge interface.")
 				//dispense the item
-				if(!living_mob.put_in_hands(dispensed_item))
+				if(!reachable || !living_mob.put_in_hands(dispensed_item))
 					dispensed_item.forceMove(drop_location())
 					adjust_item_drop_location(dispensed_item)
 				use_energy(active_power_usage)

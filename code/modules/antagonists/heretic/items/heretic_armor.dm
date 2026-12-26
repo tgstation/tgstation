@@ -547,6 +547,7 @@
 		TRAIT_NOHUNGER
 	)
 	texture_type = /datum/bodypart_texture/mesh/firesuit
+	hair_mask = /datum/hair_mask/far_low
 	/// Boolean if you are brain dead so the sound doesn't spam during the delay
 	var/braindead = FALSE
 	//---- Messages that get sent when someone wearing the moon robes is attacked
@@ -616,6 +617,9 @@
 
 	RegisterSignal(human_user, COMSIG_CARBON_LIMB_DAMAGED, PROC_REF(limb_damage))
 	signal_registered += COMSIG_CARBON_LIMB_DAMAGED
+
+	RegisterSignal(human_user, COMSIG_HUMAN_ON_HANDLE_BLOOD, PROC_REF(handle_blood_loss))
+	signal_registered += COMSIG_HUMAN_ON_HANDLE_BLOOD
 
 	var/obj/item/organ/brain/our_brain = human_user.get_organ_slot(ORGAN_SLOT_BRAIN)
 	if(!our_brain)
@@ -738,6 +742,17 @@
 	to_explode.drop_organs()
 	qdel(to_explode)
 
+/obj/item/clothing/suit/hooded/cultrobes/eldritch/moon/proc/handle_blood_loss(mob/living/carbon/human/source, seconds_per_tick)
+	SIGNAL_HANDLER
+
+	var/obj/item/organ/brain/the_brain = source.get_organ_slot(ORGAN_SLOT_BRAIN)
+	var/blood_volume = source.get_blood_volume(apply_modifiers = TRUE)
+	var/target_brain_loss = max((1 - (blood_volume / BLOOD_VOLUME_NORMAL)) * (the_brain?.maxHealth || /obj/item/organ/brain::maxHealth), 0)
+	if(the_brain.damage < target_brain_loss)
+		handle_damage(source, round(0.01 * (BLOOD_VOLUME_NORMAL - blood_volume), 0.1) * seconds_per_tick)
+
+	return HANDLE_BLOOD_NO_OXYLOSS
+
 /obj/item/clothing/suit/hooded/cultrobes/eldritch/moon/process(seconds_per_tick)
 	var/mob/living/carbon/human/wearer = loc
 	if(!istype(wearer) || wearer.wear_suit != src || wearer.stat == DEAD)
@@ -789,6 +804,30 @@
 	icon_state = "moon_armor"
 	armor_type = /datum/armor/eldritch_armor/moon
 	texture_type = /datum/bodypart_texture/mesh/firesuit
+	hair_mask = /datum/hair_mask/far_low
+
+/obj/item/clothing/head/hooded/cult_hoodie/eldritch/moon/Initialize(mapload)
+	. = ..()
+	register_context()
+
+/obj/item/clothing/head/hooded/cult_hoodie/eldritch/moon/add_context(atom/source, list/context, obj/item/held_item, mob/user)
+	. = ..()
+	context[SCREENTIP_CONTEXT_ALT_LMB] = "Toggle Hair Visibility"
+	return CONTEXTUAL_SCREENTIP_SET
+
+/obj/item/clothing/head/hooded/cult_hoodie/eldritch/moon/click_alt(mob/user)
+	if(loc != user)
+		return NONE
+
+	if(flags_inv & HIDEHAIR)
+		flags_inv &= ~HIDEHAIR
+		alternate_worn_layer = BENEATH_HAIR_LAYER
+	else
+		flags_inv |= HIDEHAIR
+		alternate_worn_layer = initial(alternate_worn_layer)
+	balloon_alert(user, "hair [flags_inv & HIDEHAIR ? "hidden" : "revealed"]")
+	user.refresh_obscured()
+	return CLICK_ACTION_SUCCESS
 
 /datum/armor/eldritch_armor/moon
 	melee = 0

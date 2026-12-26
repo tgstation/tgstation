@@ -1,8 +1,10 @@
 ///Special type of camera installed into silicons (drones included) that gives an alert when someone is watching them through cameras.
 /obj/machinery/camera/silicon
+	name = "built-in security camera"
 	network = list(CAMERANET_NETWORK_SS13)
 	internal_light = FALSE
 	start_active = TRUE
+	mobile = TRUE
 	///Reference to the host (drone, silicon) that we're a host of.
 	var/mob/living/living_host
 	///Lazylist of sources watching the camera through consoles.

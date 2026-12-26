@@ -36,8 +36,10 @@
 	digitigrade_customization = DIGITIGRADE_OPTIONAL
 
 	// Lizards are coldblooded and can stand a greater temperature range than humans
-	bodytemp_heat_damage_limit = BODYTEMP_HEAT_LAVALAND_SAFE
-	bodytemp_cold_damage_limit = (BODYTEMP_COLD_DAMAGE_LIMIT - 10)
+	bodytemp_heat_damage_limit = BODYTEMP_HEAT_DAMAGE_LIMIT + 33
+	bodytemp_cold_damage_limit = BODYTEMP_COLD_DAMAGE_LIMIT - 7
+	bodytemp_area_skin_modifier = parent_type::bodytemp_area_skin_modifier * 10
+	bodytemp_core_skin_modifier = parent_type::bodytemp_core_skin_modifier * 0.5
 
 	bodypart_overrides = list(
 		BODY_ZONE_HEAD = /obj/item/bodypart/head/lizard,
@@ -121,15 +123,15 @@ Lizard subspecies: ASHWALKERS
 	)
 	inherent_factions = list(FACTION_ASHWALKER)
 	species_language_holder = /datum/language_holder/lizard/ash
-	digitigrade_customization = DIGITIGRADE_FORCED
+	digitigrade_customization = DIGITIGRADE_NEVER
 	examine_limb_id = SPECIES_LIZARD
 	bodypart_overrides = list(
 		BODY_ZONE_HEAD = /obj/item/bodypart/head/lizard,
 		BODY_ZONE_CHEST = /obj/item/bodypart/chest/lizard,
 		BODY_ZONE_L_ARM = /obj/item/bodypart/arm/left/lizard/ashwalker,
 		BODY_ZONE_R_ARM = /obj/item/bodypart/arm/right/lizard/ashwalker,
-		BODY_ZONE_L_LEG = /obj/item/bodypart/leg/left/lizard,
-		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/lizard,
+		BODY_ZONE_L_LEG = /obj/item/bodypart/leg/left/lizard/digitigrade,
+		BODY_ZONE_R_LEG = /obj/item/bodypart/leg/right/lizard/digitigrade,
 	)
 
 /datum/species/lizard/ashwalker/get_physical_attributes()

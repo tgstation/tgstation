@@ -39,10 +39,6 @@
 	var/weld_z = 0
 
 /obj/structure/closet/crate/Initialize(mapload)
-	AddElement(/datum/element/climbable, climb_time = crate_climb_time, climb_stun = 0) //add element in closed state before parent init opens it(if it does)
-	if(elevation)
-		AddElement(/datum/element/climb_walkable)
-		AddElement(/datum/element/elevation, pixel_shift = elevation)
 	. = ..()
 
 	var/static/list/crate_paint_jobs
@@ -65,6 +61,12 @@
 	if(paint_jobs)
 		paint_jobs = crate_paint_jobs
 	AddComponent(/datum/component/soapbox)
+
+/obj/structure/closet/crate/init_mousedrop_behavior()
+	AddElement(/datum/element/climbable, climb_time = crate_climb_time, climb_stun = 0)
+	if(elevation)
+		AddElement(/datum/element/climb_walkable)
+		AddElement(/datum/element/elevation, pixel_shift = elevation)
 
 /obj/structure/closet/crate/Destroy()
 	manifest = null
