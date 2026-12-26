@@ -9,6 +9,7 @@
 	armor_type = /datum/armor/mecha_gygax
 	max_temperature = 25000
 	force = 25
+	lower_force = 20
 	destruction_sleep_duration = 40
 	exit_delay = 40
 	wreckage = /obj/structure/mecha_wreckage/gygax
@@ -45,6 +46,7 @@
 	overclock_coeff = 2
 	overclock_temp_danger = 20
 	force = 30
+	lower_force = 25
 	accesses = list(ACCESS_SYNDICATE)
 	wreckage = /obj/structure/mecha_wreckage/gygax/dark
 	mecha_flags = ID_LOCK_ON | CAN_STRAFE | IS_ENCLOSED | HAS_LIGHTS | MMI_COMPATIBLE | AI_COMPATIBLE
