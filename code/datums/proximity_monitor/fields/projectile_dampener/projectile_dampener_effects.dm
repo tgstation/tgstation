@@ -120,8 +120,16 @@
 /datum/dampener_projectile_effects/wizard/should_dampen(atom/movable/movable, datum/proximity_monitor/source)
 	if(HAS_TRAIT(movable, TRAIT_TIME_STOP_IMMUNE))
 		return FALSE
-
-	return ..() || (isobj(movable) && movable.throwing)
+	if(ismob(movable))
+		return FALSE
+	if(isprojectile(movable))
+		// magic projectiles must be exempt so the wizard themselves can use their own spells
+		// and while we can have an exception here for the wizard's own projectiles (projectile.firer != source.host),
+		// i would prefer if guns the wizard stole are affected by their own dampener, because rule of funny
+		return !istype(movable, /obj/projectile/magic)
+	if(!QDELETED(movable.throwing))
+		return TRUE
+	return FALSE
 
 /datum/dampener_projectile_effects/wizard/get_bullet_overlay(atom/movable/dampening)
 	return null

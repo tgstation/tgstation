@@ -90,6 +90,8 @@
 
 /obj/item/mjollnir/Initialize(mapload)
 	. = ..()
+	// mainly done for the wizard's modsuit, but maybe mjolnir is just build different
+	ADD_TRAIT(src, TRAIT_TIME_STOP_IMMUNE, INNATE_TRAIT)
 	AddComponent(/datum/component/two_handed, \
 		force_multiplier = 5, \
 		update_icon_state = TRUE, \
