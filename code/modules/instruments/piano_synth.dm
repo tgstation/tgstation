@@ -28,6 +28,7 @@
 	lefthand_file = 'icons/mob/inhands/clothing/ears_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/clothing/ears_righthand.dmi'
 	icon_state = "headphones"
+	worn_icon_state = "headphones"
 	inhand_icon_state = "headphones"
 	slot_flags = ITEM_SLOT_EARS | ITEM_SLOT_HEAD
 	playable_while_worn = TRUE
@@ -52,6 +53,30 @@
 /obj/item/instrument/piano_synth/headphones/proc/update_icon_for_playing_music(datum/source, datum/starting_song, atom/player)
 	SIGNAL_HANDLER
 	update_appearance()
+	update_notes_overlay(loc)
+
+/obj/item/instrument/piano_synth/headphones/equipped(mob/user, slot, initial = FALSE)
+	. = ..()
+	update_notes_overlay(user)
+
+/obj/item/instrument/piano_synth/headphones/dropped(mob/user, silent = FALSE)
+	update_notes_overlay(user)
+	return ..()
+
+/obj/item/instrument/piano_synth/headphones/Destroy()
+	update_notes_overlay(loc)
+	return ..()
+
+/obj/item/instrument/piano_synth/headphones/proc/update_notes_overlay(mob/user)
+	if(!istype(user))
+		return
+	var/static/mutable_appearance/notes_overlay = mutable_appearance('icons/effects/headphone_notes.dmi', "notes", layer = ABOVE_MOB_LAYER)
+	for(var/obj/item/instrument/piano_synth/headphones/worn_headphones in user.get_equipped_items())
+		if(!QDELETED(worn_headphones) && worn_headphones.song?.playing)
+			if(!(notes_overlay.appearance in user.overlays))
+				user.add_overlay(notes_overlay)
+			return
+	user.cut_overlay(notes_overlay)
 
 /obj/item/instrument/piano_synth/headphones/update_icon_state()
 	. = ..()
@@ -61,6 +86,7 @@
 	name = "\improper Nanotrasen space pods"
 	desc = "Flex your money, AND ignore what everyone else says, all at once!"
 	icon_state = "spacepods"
+	worn_icon_state = "spacepods"
 	worn_icon = 'icons/mob/clothing/ears.dmi'
 	inhand_icon_state = null
 	slot_flags = ITEM_SLOT_EARS
