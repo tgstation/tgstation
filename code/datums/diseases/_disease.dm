@@ -27,8 +27,8 @@
 	var/stage_prob = 2
 	/// How long this infection incubates (non-visible) before revealing itself
 	var/incubation_time
-	/// Has the virus hit its limit?
-	var/stage_peaked = FALSE
+	/// What is the highest stage the virus has ever reached?
+	var/highest_stage = 1
 	/// How many cycles has the virus been at its peak?
 	var/peaked_cycles = 0
 	/// How many cycles do we need to have been active after hitting our max stage to start rolling back?
@@ -110,9 +110,9 @@
 		return
 	UnregisterSignal(affected_mob, list(COMSIG_LIVING_LIFE, COMSIG_CARBON_PRE_BREATHE))
 
-// Proc to determine if the virus can resist natural recovery
+/// Proc to determine the chance for the virus to resist natural recovery. It CAN return negative numbers.
 /datum/disease/proc/get_recovery_failure_chance()
-	return 0
+	return (90 / cure_chance) - (cure_chance / 3)
 
 /datum/disease/proc/on_life(datum/source, seconds_per_tick)
 	SIGNAL_HANDLER
@@ -130,7 +130,15 @@
 	var/cure_mod
 	var/bad_immune = HAS_TRAIT(affected_mob, TRAIT_IMMUNODEFICIENCY) ? 2 : 1
 	var/is_sleeping = !!affected_mob.IsSleeping()
-	var/malnourished = !HAS_TRAIT(affected_mob, TRAIT_NOHUNGER) && (affected_mob.nutrition <= NUTRITION_LEVEL_STARVING)
+	var/nutrition // How fed are we on a scale of -1 (starving) to 1 (fed)
+
+	if(HAS_TRAIT(affected_mob, TRAIT_NOHUNGER))
+		nutrition = 1
+	else
+		// Nutrition doesn't matter if we're more than fed or below starving.
+		nutrition = clamp(affected_mob.nutrition, NUTRITION_LEVEL_STARVING, NUTRITION_LEVEL_FED) - NUTRITION_LEVEL_STARVING
+		nutrition /= (NUTRITION_LEVEL_FED - NUTRITION_LEVEL_STARVING)
+		nutrition = (nutrition * 2) - 1
 
 	if(required_organ)
 		if(!has_required_infectious_organ(affected_mob, required_organ))
@@ -154,8 +162,8 @@
 				cure()
 				return FALSE
 
-	if(stage == max_stages && stage_peaked != TRUE) //mostly a sanity check in case we manually set a virus to max stages
-		stage_peaked = TRUE
+	if(stage > highest_stage) //mostly a sanity check in case we manually set a virus to max stages
+		highest_stage = stage
 
 	if(SPT_PROB(stage_prob * slowdown * bad_immune * 2, seconds_per_tick))
 		if(half_stage)
@@ -167,11 +175,11 @@
 	if(!(disease_flags & CHRONIC) && disease_flags & CURABLE && bypasses_immunity != TRUE)
 		switch(severity)
 			if(DISEASE_SEVERITY_POSITIVE)
-				if(slowdown < 1 || malnourished)
-					cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_POSITIVE)
+				if(nutrition > -1)
+					return TRUE // You shouldn't naturally recover from a good virus or ward off its effects with slowdown
 				else
-					recovery_prob = 0
-					return TRUE
+					// ...Unless you're starving, in which case the good virus will start regressing.
+					cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_POSITIVE)
 			if(DISEASE_SEVERITY_NONTHREAT)
 				cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_NONTHREAT)
 			if(DISEASE_SEVERITY_MINOR)
@@ -186,16 +194,17 @@
 				cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_BIOHAZARD)
 			else
 				cycles_to_beat = max(DISEASE_RECOVERY_SCALING, DISEASE_CYCLES_NONTHREAT)
-		peaked_cycles += stage/max_stages //every cycle we spend sick counts towards eventually curing the virus, faster at higher stages
+		peaked_cycles += highest_stage / max_stages //every cycle we spend sick counts towards eventually curing the virus, faster at higher stages
 		recovery_prob += DISEASE_RECOVERY_CONSTANT + (peaked_cycles / (cycles_to_beat / DISEASE_RECOVERY_SCALING)) //more severe viruses are beaten back more aggressively after the peak
-		if(stage_peaked)
-			recovery_prob *= DISEASE_PEAKED_RECOVERY_MULTIPLIER
+		recovery_prob *= (highest_stage / max_stages) // Give viruses a chance to grow to a decent stage before we start beating them back
 		if(slowdown < 1) //using spaceacillin can help get them over the finish line to kill a virus with decreasing effect over time
 			recovery_prob += clamp((((1 - slowdown)*(DISEASE_SLOWDOWN_RECOVERY_BONUS * 2)) * ((DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION - chemical_offsets) / DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION)), 0, DISEASE_SLOWDOWN_RECOVERY_BONUS)
 			chemical_offsets = min(chemical_offsets + 1, DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION)
-		if(malnourished) //being malnourished makes it a lot harder to defeat your illness
-			recovery_prob -= DISEASE_MALNUTRITION_RECOVERY_PENALTY
-
+		//being malnourished makes it a lot harder to defeat your illness
+		if(nutrition < 0)
+			recovery_prob += DISEASE_NUTRITION_RECOVERY_BONUS * nutrition
+		else
+			recovery_prob += DISEASE_NUTRITION_RECOVERY_PENALTY * nutrition
 
 		if(affected_mob.mob_mood) // this and most other modifiers below a shameless rip from sleeping healing buffs, but feeling good helps make it go away quicker
 			switch(affected_mob.mob_mood.sanity_level)
@@ -212,9 +221,10 @@
 				if(SANITY_LEVEL_INSANE)
 					recovery_prob += -0.4
 
-		recovery_prob += get_immunity_recovery()
+		if(bypasses_immunity == FALSE)
+			recovery_prob += get_immunity_recovery()
 
-		if(!malnourished && is_sleeping) //resting starved won't help, but resting helps
+		if(affected_mob.nutrition < NUTRITION_LEVEL_HUNGRY && is_sleeping) //resting starved won't help, but resting helps
 			var/turf/rest_turf = get_turf(affected_mob)
 			var/is_sleeping_in_darkness = !rest_turf.check_lumcount_above(LIGHTING_TILE_IS_DARK)
 
@@ -241,28 +251,21 @@
 
 			recovery_prob *= DISEASE_SLEEPING_RECOVERY_MULTIPLIER //any form of sleeping magnifies all effects a little bit
 
-		recovery_prob = clamp(recovery_prob / bad_immune, 0, 100)
+		recovery_prob = clamp(recovery_prob, 0, 100)
 
-		if(recovery_prob && (bad_immune == 1))
+		// Immunodeficient people don't recover on their own and we don't want to kill viruses right after infection with crazy luck
+		if(recovery_prob && bad_immune == 1 && (highest_stage > 1 || max_stages == 1))
 			var/failure_chance = (1 - get_recovery_failure_chance() / 100)
 			if(SPT_PROB(recovery_prob * failure_chance, seconds_per_tick))
-				if(stage == 1 && prob(cure_chance * DISEASE_FINAL_CURE_CHANCE_MULTIPLIER)) //if we reduce FROM stage == 1, cure the virus - after defeating its cure_chance in a final battle
-					if(severity == DISEASE_SEVERITY_POSITIVE && slowdown < 1)
+				if(stage == 1) //if we reduce FROM stage == 1, cure the virus
+					if(severity == DISEASE_SEVERITY_POSITIVE) // You can weaken positive viruses by starving, but you won't lose them.
 						return TRUE
-					if(malnourished)
-						if(stage_peaked == FALSE) //if you didn't ride out the virus from its peak, if you're malnourished when it cures, you don't get resistance
-							cure(add_resistance = FALSE)
-							return FALSE
-						else if(prob(50)) //if you rode it out from the peak, challenge cure_chance on if you get resistance or not
-							cure(add_resistance = TRUE)
-							return FALSE
-					else
-						cure(add_resistance = TRUE) //stay fed and cure it at any point, you're immune
-						return FALSE
+					cure(add_resistance = TRUE) // natural recovery grants immunity
+					return FALSE
 				update_stage(max(stage - 1, 1))
 
 		if(is_sleeping || slowdown != 1) //sleeping and using spaceacillin lets us nosell applicable virus symptoms firing with decreasing effectiveness over time
-			if(prob(100 - min((100 * (symptom_offsets / DISEASE_SYMPTOM_OFFSET_DURATION)), 100 - cure_chance * DISEASE_FINAL_CURE_CHANCE_MULTIPLIER))) //viruses with higher cure_chance will ultimately be more possible to offset symptoms on
+			if(prob(100 - min((100 * (symptom_offsets / DISEASE_SYMPTOM_OFFSET_DURATION)), 100 - cure_chance * DISEASE_OFFSET_LIMIT_CURE_CHANCE_MULTIPLIER))) //viruses with higher cure_chance will ultimately be more possible to offset symptoms on
 				symptom_offsets = min(symptom_offsets + 1, DISEASE_SYMPTOM_OFFSET_DURATION)
 				return FALSE
 
@@ -270,8 +273,8 @@
 
 /datum/disease/proc/update_stage(new_stage)
 	stage = new_stage
-	if(new_stage == max_stages && !(stage_peaked)) //once a virus has hit its peak, set it to have done so
-		stage_peaked = TRUE
+	if(new_stage > highest_stage) //once a virus has hit its peak, set it to have done so
+		highest_stage = new_stage
 	if (stage <= 0)
 		cure()
 		return FALSE

@@ -26,13 +26,15 @@
 	viable_mobtypes = list(/mob/living/carbon/human)
 	cures = null
 	visibility_flags = HIDDEN_BOOK // we have unique handling for advance diseases in the book
+	cure_text = "If you can see this, something has gone wrong."
 
 	// NEW VARS
 	var/list/properties = list()
 	var/list/symptoms = list() // The symptoms of the disease.
 	var/id = ""
 	var/processing = FALSE
-	var/mutable = TRUE //set to FALSE to prevent most in-game methods of altering the disease via virology
+	/// Set to FALSE to prevent most in-game methods of altering the disease via virology
+	var/mutable = TRUE
 
 /*
 
@@ -70,9 +72,6 @@
 	infect(infectee, make_copy)
 	return TRUE
 
-/datum/disease/advance/get_recovery_failure_chance()
-	return clamp((properties["resistance"] * 1.5), 0, 50)
-
 // Randomly pick a symptom to activate.
 /datum/disease/advance/stage_act(seconds_per_tick)
 	. = ..()
@@ -99,6 +98,8 @@
 // Tell symptoms stage changed
 /datum/disease/advance/update_stage(new_stage)
 	..()
+	if(stage > properties["hidden_stages"] && (visibility_flags & HIDDEN_SCANNER))
+		make_visible()
 	for(var/datum/symptom/S in symptoms)
 		S.on_stage_change(src)
 
@@ -114,16 +115,17 @@
 
 // Returns the advance disease with a different reference memory.
 /datum/disease/advance/Copy()
-	var/datum/disease/advance/A = ..()
-	QDEL_LIST(A.symptoms)
-	for(var/datum/symptom/S in symptoms)
-		A.symptoms += S.Copy()
-	A.properties = properties.Copy()
-	A.id = id
-	A.mutable = mutable
-	A.cure_text = cure_text
+	var/datum/disease/advance/new_disease = ..()
+	QDEL_LIST(new_disease.symptoms)
+	for(var/datum/symptom/each_symptom in symptoms)
+		new_disease.symptoms += each_symptom.Copy()
+	new_disease.properties = properties.Copy()
+	new_disease.id = id
+	new_disease.mutable = mutable
+	if(!(new_disease.visibility_flags & HIDDEN_SCANNER) && new_disease.stage <= properties["hidden_stages"])
+		new_disease.visibility_flags |= HIDDEN_SCANNER
 	//this is a new disease starting over at stage 1, so processing is not copied
-	return A
+	return new_disease
 
 /datum/disease/advance/has_cure()
 	if(!(disease_flags & (CURABLE | CHRONIC)))
@@ -196,7 +198,7 @@
 
 //Generate disease properties based on the effects. Returns an associated list.
 /datum/disease/advance/proc/GenerateProperties()
-	properties = list("resistance" = 0, "stealth" = 0, "stage_rate" = 0, "transmittable" = 0, "severity" = 0)
+	properties = list("resistance" = 0, "stealth" = 0, "stage_rate" = 0, "transmittable" = 0, "severity" = 0, "hidden_stages" = 0)
 
 	for(var/datum/symptom/S in symptoms)
 		properties["resistance"] += S.resistance
@@ -212,12 +214,14 @@
 		properties["severity"] = round((properties["severity"] / 2), 1)
 		properties["severity"] *= (symptoms.len / VIRUS_SYMPTOM_LIMIT) //fewer symptoms, less severity
 		properties["severity"] = round(clamp(properties["severity"], 1, 7), 1)
+		properties["hidden_stages"] = floor(clamp((properties["stealth"] / properties["severity"]) * max_stages, 0, max_stages))
+
 
 // Assign the properties that are in the list.
 /datum/disease/advance/proc/assign_properties()
 
 	if(properties?.len)
-		if(properties["stealth"] >= properties["severity"] && properties["severity"] > 0)
+		if(properties["hidden_stages"] >= 1)
 			visibility_flags |= HIDDEN_SCANNER
 		else
 			visibility_flags &= ~HIDDEN_SCANNER
@@ -235,7 +239,6 @@
 		cure_chance = clamp(10 * (0.94 ** properties["resistance"]), 3.5, 12) // Capped at between -3 and 17 resistance
 		stage_prob = max(0.2 * properties["stage_rate"], 0) + 1.5
 		set_severity(round(properties["severity"]), 1)
-		cure_text = "If you can see this, something has gone wrong."
 	else
 		CRASH("Our properties were empty or null!")
 
@@ -478,6 +481,9 @@
 
 /datum/disease/advance/proc/totalSeverity()
 	return properties["severity"]
+
+/datum/disease/advance/proc/totalHiddenStages()
+	return properties["hidden_stages"]
 
 /**
  *  If the disease has an incubation time (such as event diseases) start the timer, let properties determine if there's no timer set.

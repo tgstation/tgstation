@@ -34,6 +34,7 @@ type Virus = {
   stealth: number;
   stage_speed: number;
   transmission: number;
+  hidden_stages: number;
   index: number;
   agent: string;
   description: string;
@@ -49,6 +50,7 @@ export type Symptom = {
   stage_speed: number;
   transmission: number;
   level: number;
+  severity: number;
   neutered: BooleanLike;
   threshold_desc: Threshold[];
 };
