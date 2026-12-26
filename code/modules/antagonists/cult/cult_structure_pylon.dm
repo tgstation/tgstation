@@ -35,6 +35,46 @@
 	STOP_PROCESSING(SSfastprocess, src)
 	return ..()
 
+/// Replaces convertree with a cult turf.
+/obj/structure/destructible/cult/pylon/proc/convert_turf(turf/convertee)
+	if(isplatingturf(convertee))
+		convertee.place_on_top(/turf/open/floor/engine/cult, flags = CHANGETURF_INHERIT_AIR)
+	else
+		convertee.ChangeTurf(/turf/open/floor/engine/cult, flags = CHANGETURF_INHERIT_AIR)
+
+/// Causes miscellaneous magical conversion effects on the affected turf.
+/obj/structure/destructible/cult/pylon/proc/conversion_effects(turf/affected_turf)
+	// "...ANCIENT ENEMY..."
+	for(var/obj/structure/window/bronze/disgraceful_window in affected_turf)
+		disgraceful_window.take_damage(rand(disgraceful_window.max_integrity * 0.2, disgraceful_window.max_integrity * 0.8))
+		disgraceful_window.flash_lighting_fx(1.25, 1, COLOR_SOFT_RED, 4 DECISECONDS)
+		return
+
+	for(var/obj/structure/window/unconverted_window in affected_turf)
+		convert_window(unconverted_window)
+
+/obj/structure/destructible/cult/pylon/proc/convert_window(obj/structure/window/affected_window)
+	// Typecache of windows convertable by pylons. Notably does not include cult, bronze,
+	// paperframe, or any future window types of unknowable character. Technically
+	// includes window spawners but yeah right like that'll ever happen... :P
+	var/static/list/convertable_windows = typecacheof(list(
+		/obj/structure/window/fulltile,
+		/obj/structure/window/plasma,
+		/obj/structure/window/reinforced,
+		/obj/structure/window/unanchored,
+	))
+
+	// Regular non-reinforced, non-fulltile windows are also convertable.
+	if(!is_type_in_typecache(affected_window, convertable_windows) && affected_window.type != /obj/structure/window)
+		return
+
+	// Non-seethrough/presumably spraypainted window are not affected to maintain cult stealth
+	if(affected_window.opacity)
+		return
+
+	affected_window.flash_lighting_fx(1.25, 1, COLOR_SOFT_RED, 4 DECISECONDS)
+	affected_window.narsie_act()
+
 /obj/structure/destructible/cult/pylon/process()
 	if(!anchored)
 		return
@@ -58,13 +98,12 @@
 
 	if(length(validturfs))
 		var/turf/converted_turf = pick(validturfs)
-		if(isplatingturf(converted_turf))
-			converted_turf.place_on_top(/turf/open/floor/engine/cult, flags = CHANGETURF_INHERIT_AIR)
-		else
-			converted_turf.ChangeTurf(/turf/open/floor/engine/cult, flags = CHANGETURF_INHERIT_AIR)
+		convert_turf(converted_turf)
+		conversion_effects(converted_turf)
 
 	else if (length(cultturfs))
 		var/turf/open/floor/engine/cult/cult_turf = pick(cultturfs)
+		conversion_effects(cult_turf)
 		new /obj/effect/temp_visual/cult/turf/floor(cult_turf)
 
 	else
