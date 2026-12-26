@@ -160,7 +160,7 @@
 
 	mecha_attacker.do_attack_animation(src)
 
-	var/attack_damage = rand(mecha_attacker.force * 0.5, mecha_attacker.force)
+	var/attack_damage = rand(mecha_attacker.lower_force || mecha_attacker.force * 0.75, mecha_attacker.force)
 	var/def_zone = get_random_valid_zone(user?.zone_selected, even_weights = TRUE)
 	if(check_block(mecha_attacker, attack_damage, "the [mecha_attacker.attack_verbs[1]]", attack_type = OVERWHELMING_ATTACK))
 		return TRUE

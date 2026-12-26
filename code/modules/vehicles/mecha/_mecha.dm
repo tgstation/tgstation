@@ -197,6 +197,9 @@
 
 	/// Whether we've been knocked down, unable to move
 	var/toppled = FALSE
+	/// Lower band of damage dealt by punches (Upper band is determined by force)
+	/// If 0, the lower band defaults to 75% of the upper band
+	var/lower_force = 0
 
 /datum/armor/sealed_mecha
 	melee = 20
