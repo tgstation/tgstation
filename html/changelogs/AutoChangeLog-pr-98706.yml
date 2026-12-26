@@ -1,5 +1,0 @@
-author: "Melbert"
-delete-after: True
-changes:
-  - qol: "Obsession now prioritizes picking people who are currently on the station when selecting targets"
-  - qol: "Slightly reduced the change of picking the clown, mime, or chaplain for Obsesseds that are clown fans, mime fans, or spiritual"

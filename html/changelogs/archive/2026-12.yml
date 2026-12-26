@@ -247,3 +247,11 @@
   - bugfix: Fixes a bug where bullets striking a window can hit its grille instead
       of the window itself.
   - balance: Gauze is applied faster.
+2026-12-26:
+  Melbert:
+  - qol: Obsession now prioritizes picking people who are currently on the station
+      when selecting targets
+  - qol: Slightly reduced the change of picking the clown, mime, or chaplain for Obsesseds
+      that are clown fans, mime fans, or spiritual
+  PapaMichael:
+  - qol: Cyborgs will get an audio notice when their laws update
