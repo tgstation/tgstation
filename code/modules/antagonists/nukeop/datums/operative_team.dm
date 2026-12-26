@@ -155,6 +155,8 @@
 		return
 
 	var/tc_to_spawn = tgui_input_number(admin, "How much TC to spawn with?", "TC", 0, 100)
+	if(isnull(tc_to_spawn))
+		return
 
 	var/mob/chosen_one = SSpolling.poll_ghost_candidates(
 		check_jobban = ROLE_OPERATIVE,
