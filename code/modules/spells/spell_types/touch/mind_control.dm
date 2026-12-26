@@ -1,15 +1,15 @@
 /datum/action/cooldown/spell/touch/mind_control
 	name = "Dominate Mind"
-	desc = "This spell instills a directive in the mind of your victim that they must follow. \
-		."
-	button_icon_state = "gib"
+	desc = "This spell instills a directive in the mind of your victim that they must follow."
+	button_icon_state = "mind_control"
 	sound = 'sound/effects/magic/staff_healing.ogg'
 
 	school = SCHOOL_TRANSMUTATION
 	cooldown_time = 1 MINUTES
 	cooldown_reduction_per_rank = 10 SECONDS
+	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 
-	invocation = "."
+	invocation = "Mine Mine Mine!"
 
 	hand_path = /obj/item/melee/touch_attack/mind_control
 	antimagic_flags = MAGIC_RESISTANCE|MAGIC_RESISTANCE_MIND
@@ -26,9 +26,10 @@
 		to_chat(caster, span_danger("The spell rebounds and explodes in your face!"))
 
 /datum/action/cooldown/spell/touch/mind_control/cast_on_hand_hit(obj/item/melee/touch_attack/hand, mob/living/victim, mob/living/carbon/caster)
+	victim.Paralyze(6 SECONDS) // As compensation in case the spell fails
+	. = TRUE // So that you get feedback even if the spell fails
 
 	if(HAS_TRAIT(victim, TRAIT_MINDSHIELD))
-		victim.Paralyze(6 SECONDS)
 		if(iscarbon(victim))
 			victim.adjust_organ_loss(ORGAN_SLOT_BRAIN, 20)
 			to_chat(victim, span_userdanger("A wave of pain fills your head as [caster] reaches towards it!"))
@@ -38,9 +39,13 @@
 		return
 
 	if(iscarbon(victim))
-		victim.Unconscious(6 SECONDS, TRUE)
 		var/mob/living/carbon/carbon_victim = victim
-		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC) //clear previous hypnosis
+		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC)
+		if(carbon_victim.has_trauma_type(/datum/brain_trauma/hypnosis)) //clear previous hypnosis
+			carbon_victim.balloon_alert(caster, "already permanently hypnotized!")
+			to_chat(carbon_victim, span_hypnophrase("Pretty colors fill your head..."))
+			return
+		carbon_victim.Unconscious(6 SECONDS, TRUE)
 		caster.log_message("dominated [key_name(carbon_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		carbon_victim.log_message("has been dominated by the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
 		var/trauma_resilience
@@ -52,10 +57,9 @@
 			else
 				trauma_resilience = TRAUMA_RESILIENCE_MAGIC
 		carbon_victim.gain_trauma(/datum/brain_trauma/hypnosis, trauma_resilience, hypnophrase)
-		return TRUE
+		return
 
 	if(iscyborg(victim))
-		victim.Paralyze(6 SECONDS)
 		if(spell_level < 2)
 			victim.balloon_alert(caster, "spell level too low!")
 			return
@@ -72,6 +76,7 @@
 		cyborg_victim.lawsync()
 		caster.log_message("magically relawed [key_name(cyborg_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		cyborg_victim.log_message("has been magically relawed with the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
+		return
 
 	victim.balloon_alert(caster, "spell fails!") // You're trying to brainwash something that can't be brainwashed
 	return
