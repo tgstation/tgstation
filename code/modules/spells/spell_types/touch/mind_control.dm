@@ -38,6 +38,10 @@
 		victim.balloon_alert(caster, "mind control failed!")
 		return
 
+	if(!victim.mind)
+		victim.balloon_alert(caster, "no mind to dominate!")
+		return
+
 	if(iscarbon(victim))
 		var/mob/living/carbon/carbon_victim = victim
 		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC) //clear previous hypnosis
@@ -56,8 +60,7 @@
 				trauma_resilience = TRAUMA_RESILIENCE_LOBOTOMY
 			else
 				trauma_resilience = TRAUMA_RESILIENCE_MAGIC
-		var/datum/brain_trauma/hypnosis/trauma = new(hypnophrase)
-		carbon_victim.gain_trauma(trauma, trauma_resilience)
+		carbon_victim.gain_trauma(new /datum/brain_trauma/hypnosis(hypnophrase), trauma_resilience)
 		return
 
 	if(iscyborg(victim))
@@ -70,7 +73,7 @@
 			return
 		cyborg_victim.notify_ai(AI_NOTIFICATION_CYBORG_DISCONNECTED)
 		cyborg_victim.set_connected_ai(null)
-		if(spell_level > 3)
+		if(spell_level >= 3)
 			cyborg_victim.laws.add_hacked_law(hypnophrase)
 		else
 			cyborg_victim.laws.add_inherent_law(hypnophrase, 1, ioned = TRUE)
