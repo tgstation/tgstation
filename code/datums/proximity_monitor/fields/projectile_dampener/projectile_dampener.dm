@@ -32,8 +32,7 @@
 		dampen_movable(movable)
 
 /datum/proximity_monitor/advanced/bubble/projectile_dampener/field_turf_uncrossed(atom/movable/movable, turf/old_location, turf/new_location)
-	if(get_dist(new_location, host) > (edge_is_a_field ? current_range : current_range - 1))
-		release_movable(movable)
+	release_movable(movable)
 
 /datum/proximity_monitor/advanced/bubble/projectile_dampener/setup_field_turf(turf/target)
 	for(var/atom/movable/possible_projectile as anything in target)
@@ -50,11 +49,11 @@
 	var/obj/effect/overlay/vis/field/my_field = edgeturf_effects["[coord_x],[coord_y]"]
 	my_field?.set_wobbly(0.15 SECONDS)
 
-/datum/proximity_monitor/advanced/bubble/projectile_dampener/proc/projectile_overlay_updated(atom/source, list/overlays)
+/datum/proximity_monitor/advanced/bubble/projectile_dampener/proc/dampened_overlay_updated(atom/source, list/overlays)
 	SIGNAL_HANDLER
 
-	var/bullet_overlay = bullet_effects.get_bullet_overlay()
-	if(!isnull(bullet_overlay) && HAS_TRAIT_FROM(source, TRAIT_GOT_DAMPENED, REF(src)))
+	var/bullet_overlay = bullet_effects.get_bullet_overlay(source)
+	if(!isnull(bullet_overlay))
 		overlays += bullet_overlay
 
 ///a bullet has entered our field, apply the dampening effects to it
@@ -63,9 +62,9 @@
 		return
 
 	ADD_TRAIT(dampened, TRAIT_GOT_DAMPENED, REF(src))
-	RegisterSignal(dampened, COMSIG_ATOM_UPDATE_OVERLAYS, PROC_REF(projectile_overlay_updated))
+	RegisterSignal(dampened, COMSIG_ATOM_UPDATE_OVERLAYS, PROC_REF(dampened_overlay_updated))
 	SEND_SIGNAL(src, COMSIG_DAMPENER_CAPTURE, dampened)
-	bullet_effects.dampen_movable(dampened)
+	bullet_effects.dampen_movable(dampened, src)
 	dampened.update_appearance()
 
 ///removing the effects after it has exited our field
@@ -75,18 +74,6 @@
 
 	REMOVE_TRAIT(dampened, TRAIT_GOT_DAMPENED, REF(src))
 	SEND_SIGNAL(src, COMSIG_DAMPENER_RELEASE, dampened)
-	bullet_effects.release_movable(dampened)
-	dampened.update_appearance()
+	bullet_effects.release_movable(dampened, src)
 	UnregisterSignal(dampened, COMSIG_ATOM_UPDATE_OVERLAYS)
-
-/datum/proximity_monitor/advanced/bubble/projectile_dampener/peaceborg
-
-/datum/proximity_monitor/advanced/bubble/projectile_dampener/peaceborg/field_turf_crossed(atom/movable/movable, turf/old_location, turf/new_location)
-	. = ..()
-	if(iscyborg(movable))
-		ADD_TRAIT(movable, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(src))
-
-/datum/proximity_monitor/advanced/bubble/projectile_dampener/peaceborg/field_turf_uncrossed(atom/movable/movable, turf/old_location, turf/new_location)
-	. = ..()
-	if(iscyborg(movable))
-		REMOVE_TRAIT(movable, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(src))
+	dampened.update_appearance()

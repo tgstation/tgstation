@@ -25,11 +25,11 @@
 
 /// Return what overlay image should be used for bullets affected by this dampener
 /// You can return null from this if you don't want an overlay to be applied
-/datum/dampener_projectile_effects/proc/get_bullet_overlay()
+/datum/dampener_projectile_effects/proc/get_bullet_overlay(atom/movable/dampening)
 	return image('icons/effects/fields.dmi', "projectile_dampen_effect")
 
 /// What happens when we dampen a movable (usually a projectile)
-/datum/dampener_projectile_effects/proc/dampen_movable(atom/movable/dampened)
+/datum/dampener_projectile_effects/proc/dampen_movable(atom/movable/dampened, datum/proximity_monitor/source)
 	if(!istype(dampened, /obj/projectile))
 		return
 
@@ -69,6 +69,33 @@
 	projectile_stun_multiplier = 1
 	projectile_stamina_multiplier = 1
 
+/datum/dampener_projectile_effects/peacekeeper/get_bullet_overlay(atom/movable/dampening)
+	return iscyborg(dampening) ? null : ..()
+
+/datum/dampener_projectile_effects/peacekeeper/should_dampen(atom/movable/movable)
+	return ..() || iscyborg(movable)
+
+/datum/dampener_projectile_effects/peacekeeper/dampen_movable(atom/movable/dampened, datum/proximity_monitor/source)
+	. = ..()
+	if(!iscyborg(dampened))
+		return
+
+	for(var/mob/living/mounted as anything in dampened.buckled_mobs)
+		mounted.visible_message(
+			span_warning("[mounted] is knocked off of [dampened] by the charge in [dampened.p_their()] chassis induced by the hyperkinetic dampener field!"),
+			span_warning("You are knocked off of [dampened] by the charge in [dampened.p_their()] chassis induced by the hyperkinetic dampener field!"),
+			visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE,
+		)
+		mounted.Paralyze(1 SECONDS)
+		dampened.unbuckle_mob(mounted)
+		do_sparks(5, 0, dampened)
+
+	ADD_TRAIT(dampened, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(source))
+
+/datum/dampener_projectile_effects/peacekeeper/release_movable(atom/movable/dampened, datum/proximity_monitor/source)
+	. = ..()
+	REMOVE_TRAIT(dampened, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(source))
+
 /datum/dampener_projectile_effects/modsuit
 	projectile_speed_multiplier = 0.4
 	projectile_damage_multiplier = 0.75
@@ -96,20 +123,20 @@
 
 	return ..() || (isobj(movable) && movable.throwing)
 
-/datum/dampener_projectile_effects/wizard/get_bullet_overlay()
+/datum/dampener_projectile_effects/wizard/get_bullet_overlay(atom/movable/dampening)
 	return null
 
 /datum/dampener_projectile_effects/wizard/edit_effects(obj/effect/overlay/vis/field/visual_effect)
 	visual_effect.color = COLOR_MATRIX_BLACK_WHITE
 	visual_effect.alpha *= 0.75
 
-/datum/dampener_projectile_effects/wizard/dampen_movable(atom/movable/dampened)
+/datum/dampener_projectile_effects/wizard/dampen_movable(atom/movable/dampened, datum/proximity_monitor/source)
 	. = ..()
 	astype(dampened, /obj/projectile)?.paused = TRUE
 	dampened.throwing?.paused = TRUE
 	dampened.add_atom_colour(COLOR_MATRIX_INVERT, TEMPORARY_COLOUR_PRIORITY)
 
-/datum/dampener_projectile_effects/wizard/release_movable(atom/movable/dampened)
+/datum/dampener_projectile_effects/wizard/release_movable(atom/movable/dampened, datum/proximity_monitor/source)
 	. = ..()
 	astype(dampened, /obj/projectile)?.paused = FALSE
 	dampened.throwing?.paused = FALSE
