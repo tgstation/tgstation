@@ -443,7 +443,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 		var/defender_is_blind = defender_mob.is_blind()
 		if(!defender_is_blind || to_blind_defender)
 			var/self_span = dangerous ? (blocked ? "attack_blocked_major" : "attack_self_major") : (blocked ? "attack_blocked" : "attack_self")
-			to_chat(defender, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
+			to_chat(defender_mob, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
 
 /// Gets a linked mob, letting atoms act as proxies for actions that rely on hearing sensitivity.
 /// For example, AIs hearing around their holopads, and dullahans hearing around their heads.
