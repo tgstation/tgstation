@@ -941,7 +941,7 @@
 	if(!HAS_TRAIT(target, TRAIT_CAN_MOUNT_CYBORGS))
 		target.visible_message(span_warning("[target] really can't seem to mount [src]..."))
 		return FALSE
-	if(model && !model.allow_riding)
+	if(HAS_TRAIT(src, TRAIT_CYBORG_CANNOT_BE_MOUNTED))
 		target.visible_message(span_boldwarning("Unfortunately, [target] just can't seem to hold onto [src]!"))
 		return FALSE
 

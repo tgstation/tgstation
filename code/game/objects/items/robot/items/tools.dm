@@ -89,7 +89,7 @@
 	dampening_field = new(owner, field_radius, TRUE, src, /datum/dampener_projectile_effects/peacekeeper)
 	RegisterSignal(dampening_field, COMSIG_DAMPENER_CAPTURE, PROC_REF(dampen_projectile))
 	RegisterSignal(dampening_field, COMSIG_DAMPENER_RELEASE, PROC_REF(restore_projectile))
-	owner?.model.allow_riding = FALSE
+	ADD_TRAIT(owner, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(src))
 	active = TRUE
 
 /obj/item/borg/projectile_dampen/proc/deactivate_field()
@@ -100,7 +100,7 @@
 
 	var/mob/living/silicon/robot/owner = get_host()
 	if(owner)
-		owner.model.allow_riding = TRUE
+		REMOVE_TRAIT(owner, TRAIT_CYBORG_CANNOT_BE_MOUNTED, REF(src))
 
 /obj/item/borg/projectile_dampen/proc/get_host()
 	if(istype(host))

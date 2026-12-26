@@ -42,8 +42,6 @@
 	var/breakable_modules = TRUE
 	///Whether swapping to this configuration should lockcharge the borg
 	var/locked_transform = TRUE
-	///Can we be ridden
-	var/allow_riding = TRUE
 	///Whether the borg can stuff itself into disposals
 	var/canDispose = FALSE
 	///The pixel offset of the hat. List of "north" "south" "east" "west" x, y offsets
