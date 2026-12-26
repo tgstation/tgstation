@@ -409,20 +409,30 @@ GLOBAL_LIST_INIT(prototype_language_holders, init_language_holder_prototypes())
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 	)
 
+/datum/language_holder/lizard/imperial
+	understood_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
+		/datum/language/draconic/imperial = list(LANGUAGE_ATOM),
+	)
+	spoken_languages = list(
+		/datum/language/common = list(LANGUAGE_ATOM),
+		/datum/language/draconic/imperial = list(LANGUAGE_ATOM),
+	)
+
 /datum/language_holder/lizard/ash
 	selected_language = /datum/language/draconic
 
 /datum/language_holder/lizard/silver
 	understood_languages = list(
 		/datum/language/common = list(LANGUAGE_ATOM), // yes we hear you, but we refuse to speak your peasant language
-		/datum/language/uncommon = list(LANGUAGE_ATOM),
+		/datum/language/draconic/imperial = list(LANGUAGE_ATOM),
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 	)
 	spoken_languages = list(
-		/datum/language/uncommon = list(LANGUAGE_ATOM),
+		/datum/language/draconic/imperial = list(LANGUAGE_ATOM),
 		/datum/language/draconic = list(LANGUAGE_ATOM),
 	)
-	selected_language = /datum/language/uncommon
+	selected_language = /datum/language/draconic/imperial
 
 /datum/language_holder/lizard/hear_common
 	selected_language = /datum/language/draconic
