@@ -100,6 +100,9 @@
 /turf/open/floor/catwalk_floor/airless
 	initial_gas_mix = AIRLESS_ATMOS
 
+/turf/open/floor/catwalk_floor/lavaland
+	initial_gas_mix = LAVALAND_DEFAULT_ATMOS
+
 /turf/open/floor/catwalk_floor/iron/airless
 	initial_gas_mix = AIRLESS_ATMOS
 

@@ -70,6 +70,9 @@
 #define AMBIENCE_AWAY "away"
 #define AMBIENCE_REEBE "reebe" //unused
 #define AMBIENCE_CREEPY "creepy" //not to be confused with spooky
+#define AMBIENCE_TELECOMMS "telecomms"
+/// Similar to telecomms but less mildly ominous and large
+#define AMBIENCE_PHONE_BOOTH "phone booth"
 
 //default byond sound environments
 #define SOUND_ENVIRONMENT_NONE -1

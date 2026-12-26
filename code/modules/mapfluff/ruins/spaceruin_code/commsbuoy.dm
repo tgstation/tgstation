@@ -39,16 +39,7 @@
 	name = "\improper Nanotrasen Comms Buoy"
 	sound_environment = SOUND_AREA_SMALL_ENCLOSED
 	default_gravity = ZERO_GRAVITY
-	ambientsounds = list(
-		'sound/ambience/engineering/ambisin2.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/general/ambigen9.ogg',
-		'sound/ambience/engineering/ambitech.ogg',
-		'sound/ambience/engineering/ambitech2.ogg',
-		'sound/ambience/engineering/ambitech3.ogg',
-		'sound/ambience/misc/ambimystery.ogg',
-		) //same ambience as tcommsat
+	ambience_index = AMBIENCE_TELECOMMS
 
 /obj/item/paper/fluff/ruins/nt_commsbuoy
 	color = COLOR_BLUE_GRAY

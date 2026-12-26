@@ -3,8 +3,13 @@
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 4
 	},
-/turf/open/floor/iron/dark/smooth_large,
-/area/ruin/powered/icemoon_phone_booth)
+/obj/item/gps/spaceruin{
+	gpstag = "Public Holophone";
+	pixel_x = -8;
+	pixel_y = -2
+	},
+/turf/open/floor/iron/smooth_large,
+/area/ruin/icemoon_phone_booth)
 "c" = (
 /turf/open/floor/plating/snowed/smoothed/icemoon,
 /area/icemoon/surface/outdoors/nospawn)
@@ -12,6 +17,10 @@
 /obj/structure/lattice,
 /turf/open/misc/asteroid/snow/icemoon,
 /area/icemoon/surface/outdoors/nospawn)
+"f" = (
+/obj/effect/spawner/structure/window/ice,
+/turf/open/floor/plating/icemoon,
+/area/ruin/icemoon_phone_booth)
 "k" = (
 /obj/machinery/vending/cigarette{
 	all_products_free = 0
@@ -25,35 +34,36 @@
 	},
 /obj/effect/turf_decal/weather/snow,
 /turf/open/floor/plating/icemoon,
-/area/ruin/powered/icemoon_phone_booth)
+/area/ruin/icemoon_phone_booth)
 "q" = (
-/obj/structure/lattice,
 /obj/structure/billboard/Phone_booth,
+/obj/structure/lattice/catwalk,
 /turf/open/misc/asteroid/snow/icemoon,
 /area/icemoon/surface/outdoors/nospawn)
 "v" = (
 /obj/structure/window/reinforced/spawner/directional/west,
-/obj/machinery/light/small/directional/north,
 /obj/effect/turf_decal/tile/yellow/half/contrasted{
 	dir = 4
-	},
-/obj/item/gps/spaceruin{
-	gpstag = "Public Holophone"
 	},
 /obj/effect/turf_decal/weather/snow/corner{
 	dir = 5
 	},
 /obj/effect/turf_decal/weather/snow,
+/obj/machinery/power/apc/auto_name/directional/north,
+/obj/machinery/power/rtg,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/apc/full_charge,
 /turf/open/floor/plating/icemoon,
-/area/ruin/powered/icemoon_phone_booth)
+/area/ruin/icemoon_phone_booth)
 "z" = (
 /obj/machinery/door/window/left/directional/north,
 /obj/machinery/door/window/left/directional/south,
 /obj/effect/turf_decal/weather/snow/corner,
-/turf/open/floor/iron/dark/smooth_edge{
+/obj/structure/fans/tiny,
+/turf/open/floor/iron/smooth_edge{
 	dir = 1
 	},
-/area/ruin/powered/icemoon_phone_booth)
+/area/ruin/icemoon_phone_booth)
 "J" = (
 /obj/effect/turf_decal/tile/yellow/half/contrasted{
 	dir = 4
@@ -66,17 +76,18 @@
 	dir = 4
 	},
 /obj/effect/turf_decal/weather/snow,
+/obj/machinery/airalarm/directional/south,
+/obj/effect/mapping_helpers/airalarm/all_access,
+/obj/effect/mapping_helpers/airalarm/tlv_no_checks,
 /turf/open/floor/plating/icemoon,
-/area/ruin/powered/icemoon_phone_booth)
+/area/ruin/icemoon_phone_booth)
 "M" = (
 /turf/closed/wall/ice,
-/area/ruin/powered/icemoon_phone_booth)
+/area/ruin/icemoon_phone_booth)
 "R" = (
 /obj/machinery/holopad,
-/obj/machinery/airalarm/directional/north,
-/obj/effect/mapping_helpers/airalarm/all_access,
-/turf/open/floor/iron/dark/smooth_large,
-/area/ruin/powered/icemoon_phone_booth)
+/turf/open/floor/iron/smooth_large,
+/area/ruin/icemoon_phone_booth)
 "V" = (
 /obj/machinery/vending/coffee,
 /obj/structure/window/reinforced/spawner/directional/east,
@@ -87,9 +98,11 @@
 	dir = 8
 	},
 /obj/effect/turf_decal/weather/snow,
+/obj/machinery/light/small/directional/north,
 /turf/open/floor/plating/icemoon,
-/area/ruin/powered/icemoon_phone_booth)
+/area/ruin/icemoon_phone_booth)
 "W" = (
+/obj/structure/lattice/catwalk,
 /turf/open/misc/asteroid/snow/icemoon,
 /area/icemoon/surface/outdoors/nospawn)
 
@@ -102,15 +115,15 @@ M
 c
 "}
 (2,1,1) = {"
-W
-M
+e
+f
 R
 a
 z
 c
 "}
 (3,1,1) = {"
-e
+W
 M
 v
 J

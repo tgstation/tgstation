@@ -562,8 +562,7 @@
 
 /area/ruin/space/tcommsat_oldaisat // Since tcommsat was moved to /area/station/, this turf doesn't inhereit its properties anymore
 	name = "\improper Abandoned Satellite"
-	ambientsounds = list('sound/ambience/engineering/ambisin2.ogg', 'sound/ambience/misc/signal.ogg', 'sound/ambience/misc/signal.ogg', 'sound/ambience/general/ambigen9.ogg', 'sound/ambience/engineering/ambitech.ogg',\
-											'sound/ambience/engineering/ambitech2.ogg', 'sound/ambience/engineering/ambitech3.ogg', 'sound/ambience/misc/ambimystery.ogg')
+	ambience_index = AMBIENCE_TELECOMMS
 	airlock_wires = /datum/wires/airlock/engineering
 
 // CRASHED PRISON SHUTTLE
@@ -629,8 +628,13 @@
 	name = "\improper Traveler's Rest"
 
 // The Phonebooth
-/area/ruin/space/has_grav/powered/space_phone_booth
-	name = "\improper Phonebooth"
+/area/ruin/space/has_grav/space_phone_booth
+	name = "\improper Phone Booth"
+	icon_state = "space_phone_booth"
+	sound_environment = SOUND_AREA_SMALL_ENCLOSED
+	mood_bonus = 5
+	mood_message = "This artificial booth offers connection amid the vastness of space."
+	ambience_index = AMBIENCE_PHONE_BOOTH
 
 // Botnanical Haven
 /area/ruin/space/has_grav/powered/botanical_haven
@@ -808,17 +812,6 @@
 	name = "\improper Syndicate Outpost"
 	icon_state = "syndicate_outpost"
 	area_flags = HIDDEN_AREA | EVENT_PROTECTED
-	ambience_index = AMBIENCE_GENERIC
-	// Same as tcommsat
-	ambientsounds = list(
-		'sound/ambience/engineering/ambisin2.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/general/ambigen9.ogg',
-		'sound/ambience/engineering/ambitech.ogg',
-		'sound/ambience/engineering/ambitech2.ogg',
-		'sound/ambience/engineering/ambitech3.ogg',
-		'sound/ambience/misc/ambimystery.ogg',
-		)
+	ambience_index = AMBIENCE_TELECOMMS
 	flags_1 = NONE // Not dirty
 	skip_minimap_rendering = FALSE

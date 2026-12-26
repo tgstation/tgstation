@@ -3,8 +3,13 @@
 
 /area/ruin/powered/beach
 
-/area/ruin/powered/lavaland_phone_booth
+/area/ruin/lavaland_phone_booth
 	name = "\improper Phone Booth"
+	icon_state = "lavaland_phone_booth"
+	sound_environment = SOUND_AREA_SMALL_ENCLOSED
+	mood_bonus = 5
+	mood_message = "This reinforced booth is a small hold against the ash."
+	ambience_index = AMBIENCE_PHONE_BOOTH
 
 /area/ruin/powered/clownplanet
 	name = "\improper Clown Biodome"
