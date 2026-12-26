@@ -255,7 +255,7 @@
 		to_chat(user, span_warning("You can't move your own flag!"))
 		return
 	if(loc == user)
-		if(!user.dropItemToGround(src))
+		if(!user.dropItemToGround(src, willing = TRUE))
 			return
 	if(!isnull(ctf_game))
 		ctf_game.message_all_teams(span_userdanger("\The [initial(name)] has been taken!"))

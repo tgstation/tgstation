@@ -541,7 +541,7 @@ Return to step 11 of normal process."}
 /obj/item/abductor_machine_beacon/attack_self(mob/user)
 	..()
 	user.visible_message(span_notice("[user] places down [src] and activates it."), span_notice("You place down [src] and activate it."))
-	user.dropItemToGround(src)
+	user.dropItemToGround(src, willing = TRUE)
 	playsound(src, 'sound/machines/terminal/terminal_alert.ogg', 50)
 	addtimer(CALLBACK(src, PROC_REF(try_spawn_machine)), 3 SECONDS)
 

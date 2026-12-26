@@ -20,7 +20,7 @@
 		return
 
 	var/obj/some_item = pick(possessions)
-	user.dropItemToGround(some_item)
+	user.dropItemToGround(some_item, willing = TRUE)
 	some_item.animate_atom_living(user)
 
 /obj/item/gun/magic/wand/animate/do_suicide(mob/living/user)

@@ -156,7 +156,7 @@
 		else
 			to_chat(user, span_notice("There is no escape. Although recall or intervention can work in this place, attempting to flee from [src]'s immense power would be futile."))
 		user.visible_message(span_notice("[user] lays down their weapons and begs for [src]'s mercy!"), span_notice("You lay down your weapons and beg for [src]'s mercy."))
-		user.drop_all_held_items()
+		user.drop_all_held_items(TRUE)
 		return ITEM_INTERACT_SUCCESS
 
 	if(isgrenade(tool))

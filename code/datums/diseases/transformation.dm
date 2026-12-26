@@ -358,6 +358,6 @@
 				affected_mob.reagents.add_reagent_list(list(/datum/reagent/pax = 5))
 			if(SPT_PROB(1, seconds_per_tick))
 				var/obj/item/held_item = affected_mob.get_active_held_item()
-				if(held_item)
+				if(held_item && affected_mob.dropItemToGround(held_item))
 					to_chat(affected_mob, span_danger("You let go of what you were holding."))
-					affected_mob.dropItemToGround(held_item)
+

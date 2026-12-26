@@ -70,7 +70,7 @@
 /datum/component/ctf_player/proc/end_game()
 	if(player_mob)
 		for(var/obj/item/ctf_flag/flag in player_mob)
-			player_mob.dropItemToGround(flag)
+			player_mob.dropItemToGround(flag, TRUE)
 		player_mob.dust()
 	qdel(src)
 

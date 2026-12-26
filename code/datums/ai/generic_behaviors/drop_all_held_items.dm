@@ -5,5 +5,5 @@
 	var/mob/living/living_pawn = controller.pawn
 	if(!living_pawn.get_num_held_items())
 		return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_FAILED
-	living_pawn.drop_all_held_items()
+	living_pawn.drop_all_held_items(TRUE)
 	return AI_BEHAVIOR_DELAY | AI_BEHAVIOR_SUCCEEDED

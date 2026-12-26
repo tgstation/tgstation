@@ -65,10 +65,10 @@
 	playsound(user,'sound/machines/airlock/airlockopen.ogg', 75, TRUE)
 	user.visible_message(span_hierophant_warning("[user] fades out, leaving [user.p_their()] belongings behind!"))
 	for (var/obj/item/user_item as anything in user.get_all_gear(FALSE, FALSE))
-		user.dropItemToGround(user_item)
+		user.dropItemToGround(user_item, willing = TRUE)
 	for (var/turf/blast_turf as anything in RANGE_TURFS(1, user))
 		new /obj/effect/temp_visual/hierophant/blast/visual(blast_turf, user, TRUE)
-	user.dropItemToGround(src) //Drop us last, so it goes on top of their stuff
+	user.dropItemToGround(src, willing = TRUE) //Drop us last, so it goes on top of their stuff
 	qdel(user)
 
 /obj/item/hierophant_club/attack_self(mob/user)
