@@ -14,6 +14,8 @@
 	hand_path = /obj/item/melee/touch_attack/mind_control
 	antimagic_flags = MAGIC_RESISTANCE|MAGIC_RESISTANCE_MIND
 
+	var/hypnophrase = ""
+
 /datum/action/cooldown/spell/touch/mind_control/on_antimagic_triggered(obj/item/melee/touch_attack/hand, mob/living/victim, mob/living/carbon/caster)
 	caster.adjust_drugginess(3 SECONDS)
 	caster.adjust_confusion(3 SECONDS)
@@ -34,19 +36,23 @@
 		victim.balloon_alert(caster, "mind control failed!")
 		return
 
-	if(ishuman(victim))
-		var/mob/living/carbon/human/human_victim = victim
-		var/obj/item/clothing/suit/worn_suit = human_victim.wear_suit
-		if(istype(worn_suit, /obj/item/clothing/suit/hooded/bloated_human))
-			human_victim.visible_message(span_danger("[victim]'s [worn_suit] explodes off of them into a puddle of gore!"))
-			human_victim.dropItemToGround(worn_suit)
-			qdel(worn_suit)
-			new /obj/effect/gibspawner(get_turf(victim))
-			return TRUE
-
-	victim.investigate_log("has been gibbed by the smite spell.", INVESTIGATE_DEATHS)
-	victim.gib(DROP_ALL_REMAINS)
+	if(iscarbon(victim))
+		var/mob/living/carbon/carbon_victim = victim
+		carbon_victim.cure_trauma_type(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_MAGIC) //clear previous hypnosis
+		caster.log_message("dominated [key_name(carbon_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
+		carbon_victim.log_message("has been dominated by the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
+		carbon_victim.gain_trauma(/datum/brain_trauma/hypnosis, TRAUMA_RESILIENCE_SURGERY, hypnophrase)
 	return TRUE
+
+	if(iscyborg(victim))
+		if(spell_level < 2)
+			victim.balloon_alert(caster, "spell too weak to dominate cyborgs!")
+			return
+		var/mob/living/silicon/robot/cyborg_victim = victim
+		if(cyborg_victim.shell)
+
+		else
+			cyborg_victim.notify_ai(AI_NOTIFICATION_CYBORG_DISCONNECTED)
 
 /obj/item/melee/touch_attack/mind_control
 	name = "\improper mind bending touch"

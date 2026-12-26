@@ -2,7 +2,7 @@
 /// how much health healed from casting a chuuni spell
 #define CHUUNIBYOU_HEAL_AMOUNT 5
 ///cooldown between healing to prevent stuff like instant blink spell spam healing
-#define CHUUNIBYOU_COOLDOWN_TIME 3 SECONDS
+#define CHUUNIBYOU_COOLDOWN_TIME 5 SECONDS
 
 /**
  * ## chuunibyou component!
@@ -96,6 +96,8 @@
 	SIGNAL_HANDLER
 
 	casting_spell = FALSE
+	if(!heal_amount)
+		return
 	if(!COOLDOWN_FINISHED(src, heal_cooldown))
 		to_chat(source, span_danger("Your chuuni powers are on cooldown! You fail to heal!"))
 		return
@@ -111,7 +113,7 @@
 		source.updatehealth()
 
 	playsound(source, 'sound/effects/magic/staff_healing.ogg', 30)
-	to_chat(source, span_danger("You feel slightly healed by your chuuni powers."))
+	to_chat(source, span_nicegreen("You feel slightly healed by your chuuni powers."))
 
 /datum/component/chuunibyou/no_healing
 	heal_amount = 0

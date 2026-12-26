@@ -112,4 +112,12 @@
 	spell_type = /datum/action/cooldown/spell/touch/mind_control
 	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
+/datum/spellbook_entry/mind_control/buy_spell(mob/living/carbon/human/user, obj/item/spellbook/book, log_buy)
+	var/hypnophrase = tgui_input_text(user, "What command would you like to prepare?","Hypnosis phrase", "Protect the wizard federation and its members at all costs.", 400)
+	if(hypnophrase)
+		var/datum/action/cooldown/spell/touch/mind_control/new_spell =  ..()
+		new_spell.hypnophrase = hypnophrase
+	else
+		return
+
 #undef SPELLBOOK_CATEGORY_ASSISTANCE
