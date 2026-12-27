@@ -4,5 +4,5 @@
 	var/obj/structure/window/window = EASY_ALLOCATE()
 	var/obj/item/storage/toolbox/toolbox = EASY_ALLOCATE()
 	window.hitby(toolbox)
-	var/expected_damage = toolbox.throwforce * toolbox.demolition_mod * ((100 - window.get_armor_rating(MELEE)) / 100)
+	var/expected_damage = round(toolbox.throwforce * toolbox.demolition_mod * ((100 - window.get_armor_rating(MELEE)) / 100), DAMAGE_PRECISION)
 	TEST_ASSERT_EQUAL(window.max_integrity - window.get_integrity(), expected_damage, "Window integrity loss does not match expected damage dealt (factoring in armor and demolition modifier)")
