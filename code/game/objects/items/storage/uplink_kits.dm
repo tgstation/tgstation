@@ -759,24 +759,20 @@
 	// Basic weaponry, so they have something to use.
 	give_weaponry()
 	// The necessary equipment to help secure that disky.
-	new /obj/item/radio/headset/syndicate/alt(src) // 5 TC / Free for nukies
+	new /obj/item/radio/headset/syndicate/alt(src) // ~2 TC / Free for nukies
 	new /obj/item/modular_computer/pda/nukeops(src) // ?? TC / Free for nukies
 	new /obj/item/card/id/advanced/chameleon/elite(src) // 2 TC / Free for nukies
-	var/obj/item/clothing/suit/space/syndicate/spess_suit = pick(GLOB.syndicate_space_suits_to_helmets)
-	new spess_suit(src) // Above allows me to get the helmet from a variable on the object
-	var/obj/item/clothing/head/helmet/space/syndicate/spess_helmet = GLOB.syndicate_space_suits_to_helmets[spess_suit]
-	new spess_helmet(src) // 4 TC for the space gear
-	new /obj/item/tank/jetpack/harness(src) // They kinda need this to fly to the cruiser.
+	new /obj/item/mod/control/pre_equipped/nuclear(src) // ~8 TC / Free for nukies
 	// Tacticool gear
 	new /obj/item/clothing/shoes/combat(src)
 	new /obj/item/clothing/under/syndicate(src)
-	new /obj/item/clothing/gloves/fingerless(src)
+	new /obj/item/clothing/gloves/combat(src) // ~1 TC / Free for nukies
 	new /obj/item/book/manual/nuclear(src) // Very important
 	// The most important part of the kit, the implant that gives them the syndicate faction.
 	new implant_type(src)
 	// Tactical map implant so they can see the minimap with the rest of the team.
 	new /obj/item/implanter/tacmap/nuclear(src)
-	// All in all, 6+3+3+2+5+2+4 = ~25 TC of 'miscellaneous' items.
+	// All in all, 6+3+3+2+2+2+8+1 = ~27 TC of 'miscellaneous' items.
 	// This is a lot of value for 10 TC, but you have to keep in mind that you NEED someone to get this stuff station-side.
 	// Pretty much all of it is a bad deal for reinforcements or yourself as they already have similar or good-enough alternatives.
 
@@ -802,6 +798,7 @@
 	new /obj/item/dnainjector/clumsymut(src)
 	// And a bonus
 	new /obj/item/reagent_containers/spray/waterflower/lube/super(src)
+	new /obj/item/mod/skin_applier/honkerative(src)
 
 /obj/item/implanter/induction_implant
 	name = "implanter (nuclear operative)"
@@ -883,6 +880,11 @@
 /obj/item/storage/box/syndie_kit/poster_box/PopulateContents()
 	for(var/i in 1 to poster_count)
 		new /obj/item/poster/traitor(src)
+
+/obj/item/storage/box/syndie_kit/poster_box/nukie
+	name = "extra-large syndicate poster pack"
+	desc = "Contains a large variety of demotivational posters to ensure minimum productivity for the crew of any Nanotrasen station."
+	poster_count = 6
 
 /obj/item/storage/box/syndie_kit/cowboy
 	name = "western outlaw pack"
