@@ -1103,6 +1103,62 @@ GLOBAL_LIST_EMPTY(blended_hair_icons_cache)
 	hair_appendages_inner = list("hair_ziegler_a1" = HAIR_APPENDAGE_REAR)
 	hair_appendages_outer = list("hair_ziegler_a1o" = HAIR_APPENDAGE_REAR)
 
+/datum/sprite_accessory/hair/simple
+	name = "Simple"
+	icon_state = "hair_simple"
+
+/datum/sprite_accessory/hair/simplelong
+	name = "Simple (Long)"
+	icon_state = "hair_long_simple"
+
+/datum/sprite_accessory/hair/simpleshort
+	name = "Simple (Short)"
+	icon_state = "hair_short_simple"
+
+/datum/sprite_accessory/hair/strict
+	name = "Strict"
+	icon_state = "hair_strict"
+
+/datum/sprite_accessory/hair/strictlong
+	name = "Strict (Long)"
+	icon_state = "hair_long_strict"
+
+/datum/sprite_accessory/hair/strictshort
+	name = "Strict (Short)"
+	icon_state = "hair_short_strict"
+
+/datum/sprite_accessory/hair/bonnie
+	name = "Bonnie"
+	icon_state = "hair_bonnie"
+
+/datum/sprite_accessory/hair/bonnielong
+	name = "Bonnie (Long)"
+	icon_state = "hair_long_bonnie"
+
+/datum/sprite_accessory/hair/bonnieshort
+	name = "Bonnie (Short)"
+	icon_state = "hair_short_bonnie"
+
+/datum/sprite_accessory/hair/vee
+	name = "Vee"
+	icon_state = "hair_vee"
+
+/datum/sprite_accessory/hair/bluntbangs
+	name = "Blunt Bangs"
+	icon_state = "hair_bluntbangs"
+
+/datum/sprite_accessory/hair/bluntbangsalt
+	name = "Blunt Bangs Alt"
+	icon_state = "hair_bluntbangs_alt"
+
+/datum/sprite_accessory/hair/loose
+	name = "Loose"
+	icon_state = "hair_loose"
+
+/datum/sprite_accessory/hair/spicy
+	name = "Spicy"
+	icon_state = "hair_spicy"
+
 /*
 /////////////////////////////////////
 /  =---------------------------=    /
