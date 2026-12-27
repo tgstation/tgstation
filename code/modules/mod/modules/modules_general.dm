@@ -439,7 +439,7 @@
 		two marriages and one divorce proceeding, all situated within the same legal dispute. \
 		This divorce is in fact relevant to the ongoing legal complications, and therefore also cannot be settled \
 		until all legal matters involving the two companies have also been resolved. \
-		Many are calling this the 'trial of century', not just because of the bizarre and awkward legal precedents \
+		Many are calling this the 'trial of the century', not just because of the bizarre and awkward legal precedents \
 		being established directly as a result of this decades long conflict, but that projections speculate that this trial may continue until 2540." \
 	)
 
