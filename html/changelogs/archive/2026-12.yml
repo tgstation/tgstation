@@ -256,6 +256,8 @@
   PapaMichael:
   - qol: Cyborgs will get an audio notice when their laws update
 2026-12-27:
+  Arturlang:
+  - bugfix: pda themes not saving
   Melbert:
   - balance: Mech melee knockout / knockdown is now triggered based on damage dealt.
       This means a Durand attack is no longer guaranteed to knockout, nor is a Gygax
@@ -268,3 +270,6 @@
       now get thrown back, instead of being forced to crawl backwards. This is mainly
       for flavor (mechs can now throw people onto tables). No, this throw cannot wallstun.
   - balance: Halved the amount of damage variance on mech melee attacks
+  Twaticus:
+  - image: fixes sec/cap/centcom wintercoat hood hair masking
+  - image: fixes emergency welding inhand
