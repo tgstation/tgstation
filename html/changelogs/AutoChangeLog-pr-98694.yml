@@ -1,0 +1,4 @@
+author: "Absolucy"
+delete-after: True
+changes:
+  - admin: "worked around a byond bug where you can't use the in-game profiler until you reconnect after readminning, if you had +DEBUG without +AUTOADMIN"
