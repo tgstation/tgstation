@@ -67,3 +67,7 @@
 	"Full Name + Honorific" = HONORIFIC_POSITION_LAST_FULL, \
 	"Disable Honorific" = HONORIFIC_POSITION_NONE, \
 )
+
+// Used for honorifics in ID card preferences
+#define HONORIFIC_TITLE "title"
+#define HONORIFIC_POSITION "position"
