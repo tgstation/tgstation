@@ -256,8 +256,14 @@
   PapaMichael:
   - qol: Cyborgs will get an audio notice when their laws update
 2026-12-27:
+  Absolucy:
+  - admin: worked around a byond bug where you can't use the in-game profiler until
+      you reconnect after readminning, if you had +DEBUG without +AUTOADMIN
   Arturlang:
   - bugfix: pda themes not saving
+  Cujo, sushi:
+  - qol: Makes changing the crew sorting, sort order, and map visibility persistent
+      in the crew monitor.
   Melbert:
   - balance: Mech melee knockout / knockdown is now triggered based on damage dealt.
       This means a Durand attack is no longer guaranteed to knockout, nor is a Gygax

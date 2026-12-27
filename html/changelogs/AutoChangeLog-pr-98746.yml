@@ -1,4 +1,0 @@
-author: "Cujo, sushi"
-delete-after: True
-changes:
-  - qol: "Makes changing the crew sorting, sort order, and map visibility persistent in the crew monitor."
