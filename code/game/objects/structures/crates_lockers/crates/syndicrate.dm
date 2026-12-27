@@ -103,6 +103,5 @@
 		new /obj/item/traitor_spraycan(src)
 		new /obj/item/storage/box/syndie_kit/poster_box/nukie(src)
 	new /obj/item/clothing/under/syndicate/combat(src)
-	new /obj/item/clothing/under/syndicate/sniper(src)
 	new /obj/item/storage/box/syndie_kit/sleepytime(src)
 	new /obj/item/toy/cards/deck/syndicate(src)
