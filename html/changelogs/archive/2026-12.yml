@@ -264,6 +264,8 @@
   Cujo, sushi:
   - qol: Makes changing the crew sorting, sort order, and map visibility persistent
       in the crew monitor.
+  EnterTheJake:
+  - bugfix: Spawn Debug Full Crew no longer runtimes on every dummy.
   Melbert:
   - balance: Mech melee knockout / knockdown is now triggered based on damage dealt.
       This means a Durand attack is no longer guaranteed to knockout, nor is a Gygax

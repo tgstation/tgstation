@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Spawn Debug Full Crew no longer runtimes on every dummy."
