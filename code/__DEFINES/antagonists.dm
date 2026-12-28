@@ -147,6 +147,9 @@
 
 #define HERETIC_CAN_ASCEND "can_ascend"
 
+/// The amount of time between the actual effects of ascension (most notably
+/// the shuttle call) and the announcement/accompanying sound.
+#define HERETIC_ASCENSION_ANNOUNCEMENT_DELAY 2 SECONDS
 
 /// A define used in ritual priority for heretics.
 #define MAX_KNOWLEDGE_PRIORITY 100
