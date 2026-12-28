@@ -10,7 +10,9 @@
 /atom/proc/temperature_expose(datum/gas_mixture/air, exposed_temperature, exposed_volume)
 	return null
 
-
+/atom/proc/emit_heat(radius = 3, temperature_amount = 10, temperature_cap = BODYTEMP_HEAT_DAMAGE_LIMIT)
+	for(var/mob/living/nearby in view(radius, src))
+		nearby.adjust_bodytemperature(temperature_amount * max(1, radius - get_dist(src, nearby)) / radius, max_temp = temperature_cap)
 
 /turf/proc/hotspot_expose(exposed_temperature, exposed_volume, soh = 0)
 	return
