@@ -98,19 +98,19 @@
 	// Unlikey as it is, we may have been changed. Want to start from our target position and fail down
 	column_max = initial(column_max)
 	// Convert our viewer's view var into a workable offset
-	var/list/view_size = view_to_pixels(owner_view)
+	var/vector/view_size = view_to_pixels(owner_view)
 
 	// We're primarially concerned about width here, if someone makes us 1x2000 I wish them a swift and watery death
 	var/furthest_screen_loc = ButtonNumberToScreenCoords(column_max - 1)
-	var/list/offsets = screen_loc_to_offset(furthest_screen_loc, owner_view)
-	if(offsets[1] > ICON_SIZE_X && offsets[1] < view_size[1] && offsets[2] > ICON_SIZE_Y && offsets[2] < view_size[2]) // We're all good
+	var/vector/offsets = screen_loc_to_offset(furthest_screen_loc, owner_view)
+	if(offsets.x > ICON_SIZE_X && offsets.x < view_size.x && offsets.y > ICON_SIZE_Y && offsets.y < view_size.y) // We're all good
 		return
 
 	for(column_max in column_max - 1 to 1 step -1) // Yes I could do this by unwrapping ButtonNumberToScreenCoords, but I don't feel like it
 		var/tested_screen_loc = ButtonNumberToScreenCoords(column_max)
 		offsets = screen_loc_to_offset(tested_screen_loc, owner_view)
 		// We've found a valid max length, pack it in
-		if(offsets[1] > ICON_SIZE_X && offsets[1] < view_size[1] && offsets[2] > ICON_SIZE_Y && offsets[2] < view_size[2])
+		if(offsets.x > ICON_SIZE_X && offsets.x < view_size.x && offsets.y > ICON_SIZE_Y && offsets.y < view_size.y)
 			break
 	// Use our newly resized column max
 	refresh_actions()

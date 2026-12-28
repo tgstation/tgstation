@@ -44,6 +44,10 @@
 // round() acts like floor(x, 1) by default but can't handle other values
 #define FLOOR(x, y) ( round((x) / (y)) * (y) )
 
+/// ICON_SIZE_X and ICON_SIZE_Y in a vector form.
+/// No it's not a global variable because I don't trust you freaks to not mutate it
+#define ICON_SIZE_VECTOR vector(ICON_SIZE_X, ICON_SIZE_Y)
+
 // Similar to clamp but the bottom rolls around to the top and vice versa. min is inclusive, max is exclusive
 #define WRAP(val, min, max) clamp(( min == max ? min : (val) - (round(((val) - (min))/((max) - (min))) * ((max) - (min))) ),min,max)
 

@@ -1347,10 +1347,10 @@
 	var/ty = (text2num(screen_loc_Y[1]) - 1) * ICON_SIZE_Y + text2num(screen_loc_Y[2])
 
 	//Calculate the "resolution" of screen based on client's view and world's icon size. This will work if the user can view more tiles than average.
-	var/list/screenview = view_to_pixels(user.client.view)
+	var/vector/screenview = floor(view_to_pixels(user.client.view) / 2)
 
-	var/ox = round(screenview[1] * 0.5) - user.client.pixel_x //"origin" x
-	var/oy = round(screenview[2] * 0.5) - user.client.pixel_y //"origin" y
+	var/ox = screenview.x - user.client.pixel_x //"origin" x
+	var/oy = screenview.y - user.client.pixel_y //"origin" y
 	angle = ATAN2(ty - oy, tx - ox)
 	return list(angle, p_x, p_y)
 

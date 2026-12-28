@@ -32,10 +32,8 @@
 
 	/// Range at which the sound plays to players, can also be a view "XxY" string
 	VAR_PROTECTED/sound_range
-	/// How far away horizontally from the jukebox can you be before you stop hearing it
-	VAR_PRIVATE/x_cutoff
-	/// How far away vertically from the jukebox can you be before you stop hearing it
-	VAR_PRIVATE/z_cutoff
+	/// How many tiles away (horizontally, vertically) from the jukebox can you be before you stop hearing it
+	VAR_PRIVATE/vector/cutoff
 	/// Whether the music loops when done.
 	/// If FALSE, you must handle ending music yourself.
 	var/sound_loops = FALSE
@@ -50,13 +48,13 @@
 
 	if(isnull(sound_range))
 		sound_range = world.view
-		var/list/worldviewsize = getviewsize(sound_range)
-		x_cutoff = ceil(worldviewsize[1] * 1.25 / 2) // * 1.25 gives us some extra range to fade out with
-		z_cutoff = ceil(worldviewsize[2] * 1.25 / 2) // and / 2 is because world view is the whole screen, and we want the centre
+		// * 1.25 gives us some extra range to fade out with
+		// and / 2 is because world view is the whole screen, and we want the centre
+		cutoff = ceil(getviewsize(sound_range) * 1.25 / 2)
 
 	if(requires_range_check)
 		var/static/list/connections = list(COMSIG_ATOM_ENTERED = PROC_REF(check_new_listener))
-		AddComponent(/datum/component/connect_range, parent, connections, max(x_cutoff, z_cutoff))
+		AddComponent(/datum/component/connect_range, parent, connections, max(cutoff.x, cutoff.y))
 
 	songs = init_songs()
 	if(length(songs))
@@ -156,9 +154,7 @@
 	if(sound_range == new_range)
 		return
 	sound_range = new_range
-	var/list/worldviewsize = getviewsize(sound_range)
-	x_cutoff = ceil(worldviewsize[1] / 2)
-	z_cutoff = ceil(worldviewsize[2] / 2)
+	cutoff = ceil(getviewsize(sound_range) / 2)
 	update_all()
 
 /**
@@ -301,9 +297,9 @@
 			return FALSE
 		if(sound_turf.z != listener_turf.z)
 			return FALSE
-		if(abs(sound_turf.x - listener_turf.x) > x_cutoff)
+		if(abs(sound_turf.x - listener_turf.x) > cutoff.x)
 			return FALSE
-		if(abs(sound_turf.y - listener_turf.y) > z_cutoff)
+		if(abs(sound_turf.y - listener_turf.y) > cutoff.y)
 			return FALSE
 
 	listeners[listener] &= ~SOUND_MUTE
@@ -344,7 +340,7 @@
 		var/new_x = sound_turf.x - listener_turf.x
 		var/new_z = sound_turf.y - listener_turf.y
 
-		if((abs(new_x) > x_cutoff || abs(new_z) > z_cutoff))
+		if((abs(new_x) > cutoff.x || abs(new_z) > cutoff.y))
 			listeners[listener] |= SOUND_MUTE
 
 		else if(listeners[listener] & SOUND_MUTE)

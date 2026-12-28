@@ -409,9 +409,9 @@
 	var/mob/owner = get_mob()
 	if(!owner?.client)
 		return SCREEN_PIXEL_SIZE  // fallback to constant if no client
-	var/list/view_pixels = view_to_pixels(owner.client.view_size.getView())
+	var/vector/view_pixels = view_to_pixels(owner.client.view_size.getView())
 	// Return the maximum dimension (typically square, but handle non-square views)
-	return max(view_pixels[1], view_pixels[2])
+	return max(view_pixels.x, view_pixels.y)
 
 /atom/movable/screen/minimap_display/proc/update_toolbar_button_states()
 	if(!hud)

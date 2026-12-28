@@ -7,11 +7,9 @@
 	/// The mob whose cursor we are tracking.
 	var/mob/owner
 	/// Client view size of the scoping mob.
-	var/list/view_list
-	/// Pixel x relative to the hovered tile we send to the scope component.
-	var/given_x
-	/// Pixel y relative to the hovered tile we send to the scope component.
-	var/given_y
+	var/vector/view_size
+	/// Pixel offset relative to the hovered tile we send to the scope component.
+	var/vector/given_offset
 	/// The turf we send to the scope component.
 	var/turf/given_turf
 	/// Mouse parameters, for calculation.
@@ -20,7 +18,7 @@
 /// Links this up with a mob
 /atom/movable/screen/fullscreen/cursor_catcher/proc/assign_to_mob(mob/owner)
 	src.owner = owner
-	view_list = getviewsize(owner.client.view)
+	view_size = getviewsize(owner.client.view)
 	RegisterSignal(owner, COMSIG_MOVABLE_MOVED, PROC_REF(on_move))
 	RegisterSignal(owner, COMSIG_VIEWDATA_UPDATE, PROC_REF(on_viewdata_update))
 	calculate_params()
@@ -39,7 +37,7 @@
 /atom/movable/screen/fullscreen/cursor_catcher/proc/on_viewdata_update(datum/source, view)
 	SIGNAL_HANDLER
 
-	view_list = getviewsize(view)
+	view_size = getviewsize(view)
 
 /atom/movable/screen/fullscreen/cursor_catcher/MouseEntered(location, control, params)
 	. = ..()
@@ -60,8 +58,7 @@
 	var/icon_y = text2num(LAZYACCESS(modifiers, VIS_Y))
 	if(isnull(icon_y))
 		icon_y = text2num(LAZYACCESS(modifiers, ICON_Y))
-	var/our_x = round(icon_x / ICON_SIZE_X)
-	var/our_y = round(icon_y / ICON_SIZE_Y)
-	given_turf = locate(owner.x + our_x - round(view_list[1]/2), owner.y + our_y - round(view_list[2]/2), owner.z)
-	given_x = round(icon_x - ICON_SIZE_X * our_x, 1)
-	given_y = round(icon_y - ICON_SIZE_Y * our_y, 1)
+	var/vector/cursor_position = vector(icon_x, icon_y)
+	var/vector/hovered_tile = floor(cursor_position / ICON_SIZE_ALL)
+	given_turf = locate(owner.x + hovered_tile.x - floor(view_size.x / 2), owner.y + hovered_tile.y - floor(view_size.y / 2), owner.z)
+	given_offset = round(cursor_position - hovered_tile * ICON_SIZE_ALL, 1)

@@ -900,7 +900,7 @@ GLOBAL_LIST_INIT(mafia_role_by_alignment, setup_mafia_role_by_alignment())
 	if(!owner.body.client)
 		return
 	maptext = MAPTEXT("<span style='color: [COLOR_RED]; text-align: center; font-size: 24pt'> [text]</span>")
-	maptext_width = view_to_pixels(owner.body.client?.view_size.getView())[1]
+	maptext_width = view_to_pixels(owner.body.client?.view_size.getView()).x
 	owner.body.client?.screen += src
 	addtimer(CALLBACK(src, PROC_REF(null_text), owner.body.client), 10 SECONDS, TIMER_UNIQUE|TIMER_OVERRIDE|TIMER_STOPPABLE)
 

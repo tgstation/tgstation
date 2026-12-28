@@ -13,8 +13,8 @@
 	var/list/mob/listeners = list()
 	var/volume = 50
 	var/sound_range
-	var/x_cutoff
-	var/z_cutoff
+	/// How many tiles away (horizontally, vertically) you can be before you stop hearing it
+	var/vector/cutoff
 	var/our_channel
 	var/sound_length = 5 SECONDS
 	var/deletion_timer
@@ -46,9 +46,7 @@
 
 	if(isnull(sound_range))
 		src.sound_range = world.view
-	var/list/worldviewsize = getviewsize(src.sound_range)
-	x_cutoff = ceil(worldviewsize[1] / 2)
-	z_cutoff = ceil(worldviewsize[2] / 2)
+	cutoff = ceil(getviewsize(src.sound_range) / 2)
 	for(var/listener in current_listeners)
 		if(!ismob(listener))
 			stack_trace("[listener] found in current listeners list and is NOT A MOB!!!!!1! report this on github thx")
@@ -80,9 +78,7 @@
 	if(sound_range == new_range)
 		return
 	sound_range = new_range
-	var/list/worldviewsize = getviewsize(sound_range)
-	x_cutoff = ceil(worldviewsize[1] / 2)
-	z_cutoff = ceil(worldviewsize[2] / 2)
+	cutoff = ceil(getviewsize(sound_range) / 2)
 	update_all()
 
 /**
@@ -185,9 +181,9 @@
 			return FALSE
 		if(sound_turf.z != listener_turf.z)
 			return FALSE
-		if(abs(sound_turf.x - listener_turf.x) > x_cutoff)
+		if(abs(sound_turf.x - listener_turf.x) > cutoff.x)
 			return FALSE
-		if(abs(sound_turf.y - listener_turf.y) > z_cutoff)
+		if(abs(sound_turf.y - listener_turf.y) > cutoff.y)
 			return FALSE
 
 	listeners[listener] &= ~SOUND_MUTE
@@ -233,7 +229,7 @@
 		var/new_x = sound_turf.x - listener_turf.x
 		var/new_z = sound_turf.y - listener_turf.y
 
-		if((abs(new_x) > x_cutoff || abs(new_z) > z_cutoff))
+		if((abs(new_x) > cutoff.x || abs(new_z) > cutoff.y))
 			listeners[listener] |= SOUND_MUTE
 
 		else if(listeners[listener] & SOUND_MUTE)

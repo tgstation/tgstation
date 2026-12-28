@@ -29,8 +29,8 @@
 
 		// Regular ghosts can always at least view if in range.
 		if(user.client)
-			var/clientviewlist = getviewsize(user.client.view)
-			if(get_dist(src_object, user) < max(clientviewlist[1], clientviewlist[2]))
+			var/vector/view_size = getviewsize(user.client.view)
+			if(get_dist(src_object, user) < max(view_size.x, view_size.y))
 				. = max(., UI_UPDATE)
 
 	// Check if the state allows interaction

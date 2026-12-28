@@ -210,21 +210,13 @@
 	SEND_SIGNAL(src, COMSIG_ATOM_UPDATE_LIGHT_HEIGHT, .)
 	return .
 
+/// Returns a vector of extra x and y tile offsets this atom wants applied to its light
+/atom/proc/get_light_offset() as /vector
+	return vector(0, 0)
 
-/atom/proc/get_light_offset()
-	return list(0, 0)
-
-/// Returns a list of x and y offsets to apply to our visual lighting position
-/proc/calculate_light_offset(atom/get_offset)
-	var/list/hand_back
-	if(!(get_offset.light_flags & LIGHT_IGNORE_OFFSET))
-		hand_back = get_visual_offset(get_offset)
-		hand_back[1] = -hand_back[1] / ICON_SIZE_X
-		hand_back[2] = -hand_back[2] / ICON_SIZE_Y
-	else
-		hand_back = list(0, 0)
-
-	var/list/atoms_opinion = get_offset.get_light_offset()
-	hand_back[1] += atoms_opinion[1]
-	hand_back[2] += atoms_opinion[2]
-	return hand_back
+/// Returns a vector of x and y offsets to apply to our visual lighting position
+/proc/calculate_light_offset(atom/get_offset) as /vector
+	var/vector/light_offset = get_offset.get_light_offset()
+	if(get_offset.light_flags & LIGHT_IGNORE_OFFSET)
+		return light_offset
+	return light_offset - get_visual_offset(get_offset) / ICON_SIZE_ALL

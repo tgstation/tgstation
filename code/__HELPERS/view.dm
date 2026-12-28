@@ -1,31 +1,30 @@
-/proc/getviewsize(view = world.view)
+/// Takes a view and converts it into a vector
+/proc/getviewsize(view = world.view) as /vector
 	SHOULD_BE_PURE(TRUE)
 
 	if(isnum(view))
 		//resetting back to 0- this is the same as just checking !view but we want to be clear the point of the check.
 		if(view == 0)
-			return list(0, 0)
+			return vector(0, 0)
 		var/totalviewrange = (view < 0 ? -1 : 1) + 2 * view
-		return list(totalviewrange, totalviewrange)
+		return vector(totalviewrange, totalviewrange)
 	else
 		var/list/viewrangelist = splittext(view, "x")
-		return list(text2num(viewrangelist[1]), text2num(viewrangelist[2]))
+		return vector(text2num(viewrangelist[1]), text2num(viewrangelist[2]))
 
 // Cached for speed as its used in mirages and such
 /proc/maxviewdist(view = LARGEST_VIEWPORT_SIZE)
-	var/static/per_view = list()
+	var/static/list/per_view = list()
 	if (!per_view[view])
-		per_view[view] = max(getviewsize(view))
+		var/vector/view_size = getviewsize(view)
+		per_view[view] = max(view_size.x, view_size.y)
 	return per_view[view]
 
-/// Takes a string or num view, and converts it to pixel width/height in a list(pixel_width, pixel_height)
-/proc/view_to_pixels(view)
+/// Takes a view and returns a vector of its pixel width and height
+/proc/view_to_pixels(view) as /vector
 	if(!view)
-		return list(0, 0)
-	var/list/view_info = getviewsize(view)
-	view_info[1] *= ICON_SIZE_X
-	view_info[2] *= ICON_SIZE_Y
-	return view_info
+		return vector(0, 0)
+	return getviewsize(view) * ICON_SIZE_ALL
 
 /**
 * Frustrated with bugs in can_see(), this instead uses viewers for a much more effective approach.

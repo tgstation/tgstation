@@ -443,10 +443,10 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 		light_height = source_atom.light_height
 		update = TRUE
 
-	var/list/visual_offsets = calculate_light_offset(visual_source)
-	if(visual_offsets[1] != offset_x || visual_offsets[2] != offset_y || source_turf != old_source_turf)
-		offset_x = visual_offsets[1]
-		offset_y = visual_offsets[2]
+	var/vector/visual_offsets = calculate_light_offset(visual_source)
+	if(visual_offsets.x != offset_x || visual_offsets.y != offset_y || source_turf != old_source_turf)
+		offset_x = visual_offsets.x
+		offset_y = visual_offsets.y
 		visual_offset = max(ceil(abs(offset_x)), ceil(abs(offset_y)))
 		update = TRUE
 

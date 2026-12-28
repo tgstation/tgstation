@@ -218,17 +218,16 @@ Turf and target are separate in case you want to teleport some distance from a t
 	if(checked_atom.flags_1 & IGNORE_TURF_PIXEL_OFFSET_1)
 		return atom_turf
 
-	var/list/offsets = get_visual_offset(checked_atom)
-	return pixel_offset_turf(atom_turf, offsets)
+	return pixel_offset_turf(atom_turf, get_visual_offset(checked_atom))
 
 /**
- * Returns how visually "off" the atom is from its source turf as a list of x, y (in pixel steps)
+ * Returns how visually "off" the atom is from its source turf as a vector of x, y (in pixel steps)
  * it takes into account:
  * Pixel_x/y
  * Matrix x/y
  * Icon width/height
 **/
-/proc/get_visual_offset(atom/checked_atom)
+/proc/get_visual_offset(atom/checked_atom) as /vector
 	//Find checked_atom's matrix so we can use its X/Y pixel shifts
 	var/matrix/atom_matrix = matrix(checked_atom.transform)
 
@@ -243,18 +242,15 @@ Turf and target are separate in case you want to teleport some distance from a t
 		pixel_x_offset += ((checked_atom_icon_width / ICON_SIZE_X) - 1) * (ICON_SIZE_X * 0.5)
 		pixel_y_offset += ((checked_atom_icon_height / ICON_SIZE_Y) - 1) * (ICON_SIZE_Y * 0.5)
 
-	return list(pixel_x_offset, pixel_y_offset)
+	return vector(pixel_x_offset, pixel_y_offset)
 
 /**
- * Takes a turf, and a list of x and y pixel offsets and returns the turf that the offset position best lands in
+ * Takes a turf, and a vector of x and y pixel offsets and returns the turf that the offset position best lands in
 **/
-/proc/pixel_offset_turf(turf/offset_from, list/offsets)
-	//DY and DX
-	var/rough_x = round(round(offsets[1], ICON_SIZE_X) / ICON_SIZE_X)
-	var/rough_y = round(round(offsets[2], ICON_SIZE_Y) / ICON_SIZE_Y)
-
-	var/final_x = clamp(offset_from.x + rough_x, 1, world.maxx)
-	var/final_y = clamp(offset_from.y + rough_y, 1, world.maxy)
+/proc/pixel_offset_turf(turf/offset_from, vector/offsets)
+	var/vector/tile_offset = round(offsets / ICON_SIZE_ALL, 1)
+	var/final_x = clamp(offset_from.x + tile_offset.x, 1, world.maxx)
+	var/final_y = clamp(offset_from.y + tile_offset.y, 1, world.maxy)
 
 	if(final_x || final_y)
 		return locate(final_x, final_y, offset_from.z)
@@ -265,20 +261,16 @@ Turf and target are separate in case you want to teleport some distance from a t
 	if(!modifiers)
 		return null
 
-	var/screen_loc = splittext(LAZYACCESS(modifiers, SCREEN_LOC), ",")
-	var/list/actual_view = getviewsize(viewing_client ? viewing_client.view : world.view)
-	var/click_turf_x = splittext(screen_loc[1], ":")
-	var/click_turf_y = splittext(screen_loc[2], ":")
-	var/click_turf_z = origin.z
+	var/list/screen_loc = splittext(LAZYACCESS(modifiers, SCREEN_LOC), ",")
+	var/list/screen_loc_x = splittext(screen_loc[1], ":")
+	var/list/screen_loc_y = splittext(screen_loc[2], ":")
+	var/vector/actual_view = getviewsize(viewing_client?.view || world.view)
+	var/click_x = origin.x + text2num(screen_loc_x[1]) - floor(actual_view.x / 2) - 1
+	var/click_y = origin.y + text2num(screen_loc_y[1]) - floor(actual_view.y / 2) - 1
 
-	var/click_turf_px = text2num(click_turf_x[2])
-	var/click_turf_py = text2num(click_turf_y[2])
-	click_turf_x = origin.x + text2num(click_turf_x[1]) - round(actual_view[1] / 2) - 1
-	click_turf_y = origin.y + text2num(click_turf_y[1]) - round(actual_view[2] / 2) - 1
-
-	var/turf/click_turf = locate(clamp(click_turf_x, 1, world.maxx), clamp(click_turf_y, 1, world.maxy), click_turf_z)
-	LAZYSET(modifiers, ICON_X, "[(click_turf_px - click_turf.pixel_x) + ((click_turf_x - click_turf.x) * ICON_SIZE_X)]")
-	LAZYSET(modifiers, ICON_Y, "[(click_turf_py - click_turf.pixel_y) + ((click_turf_y - click_turf.y) * ICON_SIZE_Y)]")
+	var/turf/click_turf = locate(clamp(click_x, 1, world.maxx), clamp(click_y, 1, world.maxy), origin.z)
+	LAZYSET(modifiers, ICON_X, "[text2num(screen_loc_x[2]) - click_turf.pixel_x + (click_x - click_turf.x) * ICON_SIZE_X]")
+	LAZYSET(modifiers, ICON_Y, "[text2num(screen_loc_y[2]) - click_turf.pixel_y + (click_y - click_turf.y) * ICON_SIZE_Y]")
 	return click_turf
 
 /**
@@ -308,65 +300,25 @@ Turf and target are separate in case you want to teleport some distance from a t
 	if(sizex == 0 || sizey == 0) //contexts where this information is not availible should return 0 in size, aka tgui passthrough
 		return list(null, 0, 0)
 	var/turf/baseloc = get_turf(viewing_client.eye)
-	var/list/actual_view = getviewsize(viewing_client ? viewing_client.view : world.view)
+	var/vector/screen_size = view_to_pixels(viewing_client.view)
 
-	var/screen_width = actual_view[1] * ICON_SIZE_X
-	var/screen_height = actual_view[2] * ICON_SIZE_Y
-
-	//handle letterboxing to get the right sizes and mouseposes
-	var/size_ratio = sizex/sizey
-	var/screen_ratio = screen_width/screen_height
-	if(size_ratio < screen_ratio) //sizex too high, y has black banners
-		var/effective_height = sizex / screen_ratio
-		var/banner_height = (sizey - effective_height) / 2
-		mousepos_y -= banner_height
-		sizey -= (banner_height*2)
-	else if (size_ratio > screen_ratio) //sizey too high, x has black banners
-		var/effective_width = sizey * screen_ratio
-		var/banner_width = (sizex - effective_width) / 2
-		mousepos_x -= banner_width
-		sizex -= (banner_width*2)
+	//the map is scaled evenly to fit the control, any space left over on one axis is split into two black banners
+	var/scale = min(sizex / screen_size.x, sizey / screen_size.y)
+	var/banner_width = (sizex - screen_size.x * scale) / 2
+	var/banner_height = (sizey - screen_size.y * scale) / 2
 
 	// if its a black banner, just assume we clicked the turf
-	mousepos_x = max(mousepos_x, 0)
-	mousepos_y = max(mousepos_y, 0)
+	mousepos_x = max(mousepos_x - banner_width, 0) / scale
+	mousepos_y = max(mousepos_y - banner_height, 0) / scale
 
-	//fix ratios being off due to screen width/height
-	var/x_ratio = sizex/screen_width
-	var/y_ratio = sizey/screen_height
-	mousepos_x /= x_ratio
-	mousepos_y /= y_ratio
+	//relative to bottom left corner of turf in the middle of the screen. y is flipped as mouse coordinates start at the top left
+	var/relative_x = mousepos_x - (screen_size.x / 2) + (ICON_SIZE_X / 2) + viewing_client.pixel_x + viewing_client.pixel_w
+	var/relative_y = -(mousepos_y - (screen_size.y / 2)) + (ICON_SIZE_Y / 2) - 1 + viewing_client.pixel_y + viewing_client.pixel_z
 
-	//relative to bottom left corner of turf in the middle of the screen
-	var/relative_x = mousepos_x - (screen_width / 2) + (ICON_SIZE_X/2) + viewing_client.pixel_x + viewing_client.pixel_w
-	var/relative_y = -(mousepos_y - (screen_height / 2))+ (ICON_SIZE_Y/2) - 1 + viewing_client.pixel_y + viewing_client.pixel_z
-	var/turf_x_diff = FLOOR(relative_x / ICON_SIZE_X, 1)
-	var/turf_y_diff = FLOOR(relative_y / ICON_SIZE_Y, 1)
-
-	var/click_turf_x = baseloc.x + turf_x_diff
-	var/click_turf_y = baseloc.y + turf_y_diff
-	var/click_turf_z = baseloc.z
-
-	var/turf/click_turf = locate(clamp(click_turf_x, 1, world.maxx), clamp(click_turf_y, 1, world.maxy), click_turf_z)
-
-	var/x_residual = relative_x % ICON_SIZE_X
-	var/y_residual = relative_y % ICON_SIZE_Y
-	return list(click_turf, x_residual, y_residual)
-
-///Almost identical to the params_to_turf(), but unused (remove?)
-/proc/screen_loc_to_turf(text, turf/origin, client/C)
-	if(!text)
-		return null
-	var/tZ = splittext(text, ",")
-	var/tX = splittext(tZ[1], "-")
-	var/tY = text2num(tX[2])
-	tX = splittext(tZ[2], "-")
-	tX = text2num(tX[2])
-	tZ = origin.z
-	var/list/actual_view = getviewsize(C ? C.view : world.view)
-	tX = clamp(origin.x + round(actual_view[1] / 2) - tX, 1, world.maxx)
-	tY = clamp(origin.y + round(actual_view[2] / 2) - tY, 1, world.maxy)
-	return locate(tX, tY, tZ)
+	var/click_x = baseloc.x + floor(relative_x / ICON_SIZE_X)
+	var/click_y = baseloc.y + floor(relative_y / ICON_SIZE_Y)
+	var/turf/click_turf = locate(clamp(click_x, 1, world.maxx), clamp(click_y, 1, world.maxy), baseloc.z)
+	return list(click_turf, relative_x % ICON_SIZE_X, relative_y % ICON_SIZE_Y)
 
 ///similar function to RANGE_TURFS(), but will search spiralling outwards from the center (like the above, but only turfs)
 /proc/spiral_range_turfs(dist = 0, center = usr, orange = FALSE, list/outlist = list(), tick_checked)
@@ -454,18 +406,17 @@ Turf and target are separate in case you want to teleport some distance from a t
 /proc/get_safe_random_station_turf_equal_weight()
 	// Big list of departments, each with lists of each area subtype.
 	var/static/list/department_areas
-	if(isnull(department_areas))
-		department_areas = list(
-				subtypesof(/area/station/engineering), \
-				subtypesof(/area/station/medical), \
-				subtypesof(/area/station/science), \
-				subtypesof(/area/station/security), \
-				subtypesof(/area/station/service), \
-				subtypesof(/area/station/command), \
-				subtypesof(/area/station/hallway), \
-				subtypesof(/area/station/ai), \
-				subtypesof(/area/station/cargo)
-			)
+	department_areas ||= list(
+		subtypesof(/area/station/engineering),
+		subtypesof(/area/station/medical),
+		subtypesof(/area/station/science),
+		subtypesof(/area/station/security),
+		subtypesof(/area/station/service),
+		subtypesof(/area/station/command),
+		subtypesof(/area/station/hallway),
+		subtypesof(/area/station/ai),
+		subtypesof(/area/station/cargo),
+	)
 
 	var/list/area/final_department = pick(department_areas) // Pick a department
 	var/list/area/final_area_list = list()
@@ -527,10 +478,8 @@ Turf and target are separate in case you want to teleport some distance from a t
  */
 /proc/get_blueprint_data(turf/central_turf, viewsize)
 	var/list/blueprint_data_returned = list()
-	var/list/dimensions = getviewsize(viewsize)
-	var/horizontal_radius = dimensions[1] / 2
-	var/vertical_radius = dimensions[2] / 2
-	for(var/turf/nearby_turf as anything in RECT_TURFS(horizontal_radius, vertical_radius, central_turf))
+	var/vector/dimensions = getviewsize(viewsize)
+	for(var/turf/nearby_turf as anything in RECT_TURFS(dimensions.x / 2, dimensions.y / 2, central_turf))
 		if(nearby_turf.blueprint_data)
 			blueprint_data_returned += nearby_turf.blueprint_data
 	return blueprint_data_returned

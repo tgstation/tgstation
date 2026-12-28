@@ -174,8 +174,8 @@
 	var/turf/our_turf = get_turf(src)
 	// We're getting the smallest "range" arg we can pass to the spatial grid and still get all the stuff we need
 	// We preload a bit more then we need so movement looks ok
-	var/list/view_range = getviewsize(client.view)
-	pipetracker.set_bounds(view_range[1] + 1, view_range[2] + 1)
+	var/vector/view_range = getviewsize(client.view)
+	pipetracker.set_bounds(view_range.x + 1, view_range.y + 1)
 
 	var/list/entered_exited_pipes = pipetracker.recalculate_type_members(our_turf, SPATIAL_GRID_CONTENTS_TYPE_ATMOS)
 	var/list/pipes_gained = entered_exited_pipes[1]
