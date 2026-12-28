@@ -281,3 +281,11 @@
   Twaticus:
   - image: fixes sec/cap/centcom wintercoat hood hair masking
   - image: fixes emergency welding inhand
+2026-12-28:
+  EnterTheJake:
+  - image: The advanced EMP shield MODsuit module has a new animated sprite.
+  - spellcheck: Updated the advanced EMP shield's description and uplink entry to
+      disclose the Cybersun affiliation.
+  iliyaxox:
+  - image: 'A total of 14 new hairstyles have been added: Simple, Strict, Bonnie,
+      Blunt Bang, Vee, Loose and Spicy, along with their alternatives.'
