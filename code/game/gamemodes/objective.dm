@@ -771,7 +771,7 @@ GLOBAL_LIST_EMPTY(possible_items)
 	admin_grantable = TRUE
 
 /datum/objective/assassinate/absorb_target/check_completion()
-	if(completed)
+	if(completed || isnull(target))
 		return TRUE
 
 	if(!considered_alive(target) && !considered_afk(target))
