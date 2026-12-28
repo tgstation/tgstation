@@ -10,13 +10,12 @@
 /atom/proc/temperature_expose(datum/gas_mixture/air, exposed_temperature, exposed_volume)
 	return null
 
-/// Helper for warming up nearby mobs
 /**
  * Helper for warming up nearby mobs, acting as if the atom is emitting heat
  *
  * * radius: The radius around the atom to affect nearby mobs.
- * * temperature_amount: The amount of temperature to apply to nearby mobs.
- * * temperature_cap: The maximum temperature that can be applied to nearby mobs.
+ * * temperature_amount: The amount of heat to apply to nearby mobs.
+ * * temperature_cap: The cap for how much heat we apply to nearby mobs.
  */
 /atom/proc/emit_heat(radius = 3, temperature_amount = 10, temperature_cap = BODYTEMP_HEAT_DAMAGE_LIMIT)
 	for(var/mob/living/nearby in view(radius, src))
