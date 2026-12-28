@@ -43,10 +43,8 @@
 	var/currently_displaying = FALSE
 	/// Current tracked direction for the directional cast behaviour
 	var/current_direction
-	/// Tracks current directional x offset so we don't update unnecessarily
-	var/directional_offset_x
-	/// Tracks current directional y offset so we don't update unnecessarily
-	var/directional_offset_y
+	/// Tracks current directional offset so we don't update unnecessarily
+	var/vector/directional_offset
 	/// Cast range for the directional cast (how far away the atom is moved)
 	var/cast_range = 2
 
@@ -308,35 +306,34 @@
 
 	hide_from_holder()
 
-	var/translate_x = -((range - 1) * 32)
-	var/translate_y = translate_x
+	var/base_offset = (range - 1) * -32
+	var/vector/new_offset = vector(base_offset, base_offset)
 	var/scale_x = 1
 	var/scale_y = 1
 	switch(current_direction)
 		if(NORTH)
-			translate_y += 32 * final_distance
+			new_offset.y += 32 * final_distance
 			if(beam && range > 1)
 				scale_x = 1 / (range - (range/5))
 		if(SOUTH)
-			translate_y += -32 * final_distance
+			new_offset.y -= 32 * final_distance
 			if(beam && range > 1)
 				scale_x = 1 / (range - (range/5))
 		if(EAST)
-			translate_x += 32 * final_distance
+			new_offset.x += 32 * final_distance
 			if(beam && range > 1)
 				scale_y = 1 / (range - (range/5))
 		if(WEST)
-			translate_x += -32 * final_distance
+			new_offset.x -= 32 * final_distance
 			if(beam && range > 1)
 				scale_y = 1 / (range - (range/5))
 
-	if((directional_offset_x != translate_x) || (directional_offset_y != translate_y))
-		directional_offset_x = translate_x
-		directional_offset_y = translate_y
+	if(new_offset ~! directional_offset)
+		directional_offset = new_offset
 		var/matrix/transform = matrix()
 		if(beam && range > 1)
 			transform.Scale(scale_x, scale_y)
-		transform.Translate(translate_x, translate_y)
+		transform.Translate(new_offset.x, new_offset.y)
 		visible_mask.transform = transform
 
 	show_to_holder()

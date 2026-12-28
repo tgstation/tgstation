@@ -14,17 +14,12 @@
 	var/turf/master_SW
 	var/turf/master_NW
 
-	//"raw" color values, changed by update_lumcount()
-	var/lum_r = 0
-	var/lum_g = 0
-	var/lum_b = 0
+	/// "raw" color values as an (r, g, b) vector, changed by update_lumcount()
+	var/vector/lum
+	/// true color values as an (r, g, b) vector, guaranteed to be between 0 and 1
+	var/vector/cache
 
-	//true color values, guaranteed to be between 0 and 1
-	var/cache_r = LIGHTING_SOFT_THRESHOLD
-	var/cache_g = LIGHTING_SOFT_THRESHOLD
-	var/cache_b = LIGHTING_SOFT_THRESHOLD
-
-	///the maximum of lum_r, lum_g, and lum_b. if this is > 1 then the three cached color values are divided by this
+	///the largest component of lum. if this is > 1 then the cached color values are divided by this
 	var/largest_color_luminosity = 0
 
 	///whether we are to be added to SSlighting's corners_queue list for an update
@@ -37,6 +32,9 @@
 	src.x = x + 0.5
 	src.y = y + 0.5
 	src.z = z
+
+	lum = vector(0, 0, 0)
+	cache = vector(LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD)
 
 	// Alright. We're gonna take a set of coords, and from them do a loop clockwise
 	// To build out the turfs adjacent to us. This is pretty fast
@@ -87,19 +85,9 @@
 		light_source.recalc_corner(src)
 
 // God that was a mess, now to do the rest of the corner code! Hooray!
-/datum/lighting_corner/proc/update_lumcount(delta_r, delta_g, delta_b)
-
-#ifdef VISUALIZE_LIGHT_UPDATES
-	if (!SSlighting.allow_duped_values && !(delta_r || delta_g || delta_b)) // 0 is falsey ok
-		return
-#else
-	if (!(delta_r || delta_g || delta_b)) // 0 is falsey ok
-		return
-#endif
-
-	lum_r += delta_r
-	lum_g += delta_g
-	lum_b += delta_b
+/// Adds an (r, g, b) vector to our color values. Callers are expected to skip this if nothing would change
+/datum/lighting_corner/proc/update_lumcount(vector/delta)
+	lum += delta
 
 	if (!needs_update)
 		needs_update = TRUE
@@ -107,37 +95,25 @@
 
 /datum/lighting_corner/proc/update_objects()
 	// Cache these values ahead of time so 4 individual lighting objects don't all calculate them individually.
-	var/lum_r = src.lum_r
-	var/lum_g = src.lum_g
-	var/lum_b = src.lum_b
-	var/largest_color_luminosity = max(lum_r, lum_g, lum_b) // Scale it so one of them is the strongest lum, if it is above 1.
-	. = 1 // factor
-	if (largest_color_luminosity > 1)
-		. = 1 / largest_color_luminosity
+	var/vector/lum = src.lum
+	var/largest_color_luminosity = max(lum.x, lum.y, lum.z)
+	var/vector/old_cache = cache
+	// Scale it so one of them is the strongest lum, if it is above 1.
+	cache = round(largest_color_luminosity > 1 ? lum / largest_color_luminosity : lum, LIGHTING_ROUND_VALUE)
 
-	var/old_r = cache_r
-	var/old_g = cache_g
-	var/old_b = cache_b
-
-	#if LIGHTING_SOFT_THRESHOLD != 0
-	else if (largest_color_luminosity < LIGHTING_SOFT_THRESHOLD)
-		. = 0 // 0 means soft lighting.
-
-	cache_r = round(lum_r * ., LIGHTING_ROUND_VALUE) || LIGHTING_SOFT_THRESHOLD
-	cache_g = round(lum_g * ., LIGHTING_ROUND_VALUE) || LIGHTING_SOFT_THRESHOLD
-	cache_b = round(lum_b * ., LIGHTING_ROUND_VALUE) || LIGHTING_SOFT_THRESHOLD
-	#else
-	cache_r = round(lum_r * ., LIGHTING_ROUND_VALUE)
-	cache_g = round(lum_g * ., LIGHTING_ROUND_VALUE)
-	cache_b = round(lum_b * ., LIGHTING_ROUND_VALUE)
-	#endif
+#if LIGHTING_SOFT_THRESHOLD != 0
+	if (largest_color_luminosity < LIGHTING_SOFT_THRESHOLD)
+		cache = vector(LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD)
+	else
+		cache = vector(cache.x || LIGHTING_SOFT_THRESHOLD, cache.y || LIGHTING_SOFT_THRESHOLD, cache.z || LIGHTING_SOFT_THRESHOLD)
+#endif
 
 	src.largest_color_luminosity = round(largest_color_luminosity, LIGHTING_ROUND_VALUE)
 #ifdef VISUALIZE_LIGHT_UPDATES
-	if(!SSlighting.allow_duped_corners && old_r == cache_r && old_g == cache_g && old_b == cache_b)
+	if(!SSlighting.allow_duped_corners && old_cache ~= cache)
 		return
 #else
-	if(old_r == cache_r && old_g == cache_g && old_b == cache_b)
+	if(old_cache ~= cache)
 		return
 #endif
 
@@ -205,7 +181,7 @@
 	else
 		display.pixel_z = -16
 
-	display.color = rgb(cache_r * 255, cache_g * 255, cache_b * 255)
+	display.color = rgb(cache.x * 255, cache.y * 255, cache.z * 255)
 
 	draw_to.add_overlay(display)
 

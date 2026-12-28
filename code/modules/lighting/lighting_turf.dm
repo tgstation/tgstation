@@ -60,19 +60,18 @@
 /// Returns lumcount from turf lighting
 /turf/proc/get_static_lumcount(minlum = 0, maxlum = 1)
 	var/totallums = 0
-	var/datum/lighting_corner/L
-	L = lighting_corner_NE
-	if (L)
-		totallums += L.lum_r + L.lum_b + L.lum_g
-	L = lighting_corner_SE
-	if (L)
-		totallums += L.lum_r + L.lum_b + L.lum_g
-	L = lighting_corner_SW
-	if (L)
-		totallums += L.lum_r + L.lum_b + L.lum_g
-	L = lighting_corner_NW
-	if (L)
-		totallums += L.lum_r + L.lum_b + L.lum_g
+	var/vector/lum = lighting_corner_NE?.lum
+	if (lum)
+		totallums += lum.x + lum.y + lum.z
+	lum = lighting_corner_SE?.lum
+	if (lum)
+		totallums += lum.x + lum.y + lum.z
+	lum = lighting_corner_SW?.lum
+	if (lum)
+		totallums += lum.x + lum.y + lum.z
+	lum = lighting_corner_NW?.lum
+	if (lum)
+		totallums += lum.x + lum.y + lum.z
 
 	totallums /= 12 // 4 corners, each with 3 channels, get the average.
 	totallums = (totallums - minlum) / (maxlum - minlum)

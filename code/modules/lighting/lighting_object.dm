@@ -94,11 +94,16 @@
 		color = null
 	else
 		icon_state = null
+		// Color matrices can't be made out of vectors, so we have to unpack them
+		var/vector/red_cache = red_corner.cache
+		var/vector/green_cache = green_corner.cache
+		var/vector/blue_cache = blue_corner.cache
+		var/vector/alpha_cache = alpha_corner.cache
 		color = list(
-			red_corner.cache_r, red_corner.cache_g, red_corner.cache_b, 00,
-			green_corner.cache_r, green_corner.cache_g, green_corner.cache_b, 00,
-			blue_corner.cache_r, blue_corner.cache_g, blue_corner.cache_b, 00,
-			alpha_corner.cache_r, alpha_corner.cache_g, alpha_corner.cache_b, 00,
+			red_cache.x, red_cache.y, red_cache.z, 00,
+			green_cache.x, green_cache.y, green_cache.z, 00,
+			blue_cache.x, blue_cache.y, blue_cache.z, 00,
+			alpha_cache.x, alpha_cache.y, alpha_cache.z, 00,
 			00, 00, 00, 01
 		)
 
