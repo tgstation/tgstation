@@ -218,7 +218,8 @@ Turf and target are separate in case you want to teleport some distance from a t
 	if(checked_atom.flags_1 & IGNORE_TURF_PIXEL_OFFSET_1)
 		return atom_turf
 
-	return pixel_offset_turf(atom_turf, get_visual_offset(checked_atom))
+	var/pixloc/visual_center = pixloc(atom_turf, get_visual_offset(checked_atom) + ICON_SIZE_VECTOR / 2)
+	return visual_center.loc
 
 /**
  * Returns how visually "off" the atom is from its source turf as a vector of x, y (in pixel steps)
@@ -243,18 +244,6 @@ Turf and target are separate in case you want to teleport some distance from a t
 		pixel_y_offset += ((checked_atom_icon_height / ICON_SIZE_Y) - 1) * (ICON_SIZE_Y * 0.5)
 
 	return vector(pixel_x_offset, pixel_y_offset)
-
-/**
- * Takes a turf, and a vector of x and y pixel offsets and returns the turf that the offset position best lands in
-**/
-/proc/pixel_offset_turf(turf/offset_from, vector/offsets)
-	var/vector/tile_offset = round(offsets / ICON_SIZE_ALL, 1)
-	var/final_x = clamp(offset_from.x + tile_offset.x, 1, world.maxx)
-	var/final_y = clamp(offset_from.y + tile_offset.y, 1, world.maxy)
-
-	if(final_x || final_y)
-		return locate(final_x, final_y, offset_from.z)
-	return offset_from
 
 ///Returns a turf based on text inputs, original turf and viewing client
 /proc/parse_caught_click_modifiers(list/modifiers, turf/origin, client/viewing_client)
