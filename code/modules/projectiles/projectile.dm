@@ -65,8 +65,8 @@
 	VAR_PRIVATE/last_process = 0
 	/// How many pixels we missed last tick due to lag or speed cap
 	VAR_PRIVATE/overrun = 0
-	/// Projectile's movement vector - this caches sine/cosine of our angle to cut down on trig calculations
-	var/datum/movement_vector/movement_vector
+	/// The direction we're moving. Cached as the sine & cosine of our angle to cut down on trig calculations
+	var/vector/movement_vector
 	/// We already impacted these things, do not impact them again. Used to make sure we can pierce things we want to pierce. Lazylist, typecache style (object = TRUE) for performance.
 	var/list/impacted = list()
 	/// If TRUE, we can hit our firer.
@@ -284,8 +284,7 @@
 	fired_from = null
 	original = null
 	QDEL_NULL(embed_data)
-	if (movement_vector)
-		QDEL_NULL(movement_vector)
+	movement_vector = null
 	return ..()
 
 /// Called every time a projectile passes one tile worth of movement
@@ -361,8 +360,8 @@
 		impact_x = entry_x
 		impact_y = entry_y
 		if(movement_vector)
-			impact_x += movement_vector.pixel_x * rand(0, ICON_SIZE_X / 2)
-			impact_y += movement_vector.pixel_y * rand(0, ICON_SIZE_Y / 2)
+			impact_x += movement_vector.x * rand(0, ICON_SIZE_X / 2)
+			impact_y += movement_vector.y * rand(0, ICON_SIZE_Y / 2)
 
 	if(isturf(target) && hitsound_wall)
 		playsound(src, hitsound_wall, clamp(vol_by_damage() + (suppressed ? 0 : 20), 0, 100), TRUE, -1)
@@ -807,7 +806,7 @@
 	if (spread)
 		set_angle(angle + (rand() - 0.5) * spread)
 	original_angle = angle
-	movement_vector = new(speed, angle)
+	movement_vector = vector(sin(angle), cos(angle))
 	if (hitscan)
 		beam_points = list()
 	free_hitscan_forceMove = TRUE
@@ -847,7 +846,7 @@
 		transform = transform.TurnTo(angle, new_angle + projectile_angle)
 	angle = new_angle
 	if(movement_vector)
-		movement_vector.set_angle(new_angle)
+		movement_vector = vector(sin(new_angle), cos(new_angle))
 	if(fired && hitscan && isturf(loc))
 		create_hitscan_point()
 
@@ -863,7 +862,7 @@
 	entry_y = 0
 	angle = new_angle
 	if(movement_vector)
-		movement_vector.set_angle(new_angle)
+		movement_vector = vector(sin(new_angle), cos(new_angle))
 	if(fired && hitscan && isturf(loc))
 		create_hitscan_point(tile_center = TRUE)
 
@@ -960,18 +959,18 @@
 		var/x_to_border = INFINITY
 		var/y_to_border = INFINITY
 		// If we're moving strictly up/down/left/right then one of these can be 0 and produce div by zero
-		if (movement_vector.pixel_x)
+		if (movement_vector.x)
 			var/x_border_dist = -pixel_x_actual
-			if (movement_vector.pixel_x > 0)
+			if (movement_vector.x > 0)
 				x_border_dist = ICON_SIZE_X - pixel_x_actual
-			x_to_border = x_border_dist / movement_vector.pixel_x
+			x_to_border = x_border_dist / movement_vector.x
 			distance_to_border = x_to_border
 
-		if (movement_vector.pixel_y)
+		if (movement_vector.y)
 			var/y_border_dist = -pixel_y_actual
-			if (movement_vector.pixel_y > 0)
+			if (movement_vector.y > 0)
 				y_border_dist = ICON_SIZE_Y - pixel_y_actual
-			y_to_border = y_border_dist / movement_vector.pixel_y
+			y_to_border = y_border_dist / movement_vector.y
 			distance_to_border = min(distance_to_border, y_to_border)
 
 		// Something went extremely wrong
@@ -986,13 +985,13 @@
 			distance_to_move = SSprojectiles.pixels_per_decisecond
 
 		// Figure out if we move to the next turf and if so, what its positioning relatively to us is
-		var/x_shift = distance_to_move >= x_to_border ? sign(movement_vector.pixel_x) : 0
-		var/y_shift = distance_to_move >= y_to_border ? sign(movement_vector.pixel_y) : 0
+		var/x_shift = distance_to_move >= x_to_border ? sign(movement_vector.x) : 0
+		var/y_shift = distance_to_move >= y_to_border ? sign(movement_vector.y) : 0
 		var/moving_turfs = x_shift || y_shift
 		// Calculate where in the turf we will be when we cross the edge.
 		// This is a projectile variable because its also used in hit VFX
-		entry_x = pixel_x + movement_vector.pixel_x * distance_to_move - x_shift * ICON_SIZE_X
-		entry_y = pixel_y + movement_vector.pixel_y * distance_to_move - y_shift * ICON_SIZE_Y
+		entry_x = pixel_x + movement_vector.x * distance_to_move - x_shift * ICON_SIZE_X
+		entry_y = pixel_y + movement_vector.y * distance_to_move - y_shift * ICON_SIZE_Y
 		var/delete_distance = 0
 
 		if (moving_turfs)
@@ -1042,8 +1041,8 @@
 				pixel_y -= y_shift * ICON_SIZE_Y
 
 			// Similarly to normal animate code, but use lowered deletion distance instead.
-			var/delete_x = pixel_x + movement_vector.pixel_x * delete_distance
-			var/delete_y = pixel_y + movement_vector.pixel_y * delete_distance
+			var/delete_x = pixel_x + movement_vector.x * delete_distance
+			var/delete_y = pixel_y + movement_vector.y * delete_distance
 			// In order to keep a consistent speed, calculate at what point between ticks we get deleted
 			var/animate_time = world.tick_lag * delete_distance / total_move_distance
 			// Sometimes we need to move *just a bit* more than we can afford this tick - in this case, delete a tick after
@@ -1133,7 +1132,7 @@
 	var/pixloc/start_point = RETURN_PRECISE_POINT(src)
 	// If moving, increment its position a bit to prevent it from looking like its coming from firer's ass
 	if (offset && !isnull(movement_vector))
-		start_point += vector(movement_vector.pixel_x, movement_vector.pixel_y) * MUZZLE_EFFECT_PIXEL_INCREMENT
+		start_point += movement_vector * MUZZLE_EFFECT_PIXEL_INCREMENT
 	beam_points = list(start_point)
 
 /// Creates a new keypoint in which the tracer will split
