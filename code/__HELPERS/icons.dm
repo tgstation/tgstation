@@ -462,9 +462,9 @@ world
 			if(!length(icon_states(icon(curicon, curstate, NORTH))))
 				base_icon_dir = SOUTH
 
-		var/list/icon_dimensions = get_icon_dimensions(curicon)
-		var/icon_width = icon_dimensions["width"]
-		var/icon_height = icon_dimensions["height"]
+		var/vector/icon_dimensions = get_icon_dimensions(curicon)
+		var/icon_width = icon_dimensions.x
+		var/icon_height = icon_dimensions.y
 		if(icon_width != 32 || icon_height != 32)
 			flat.Scale(icon_width, icon_height)
 
@@ -1284,8 +1284,9 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 		bound_width = ICON_SIZE_X
 		bound_height = size * ICON_SIZE_Y
 
-/// Returns a list containing the width and height of an icon file
-/proc/get_icon_dimensions(icon_path)
+/// Returns a vector of the width and height of an icon file
+/// The result is cached and shared, so do NOT mutate it!!!!!!!!!!!!!!!!!!
+/proc/get_icon_dimensions(icon_path) as /vector
 	if(istype(icon_path, /datum/universal_icon))
 		var/datum/universal_icon/u_icon = icon_path
 		icon_path = u_icon.icon_file
@@ -1294,32 +1295,33 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 	// Check distinctly that this is something that has this unspecified concept, and thus that we should not cache.
 	if (!istext(icon_path) && (!isfile(icon_path) || !length("[icon_path]")))
 		var/icon/my_icon = icon(icon_path)
-		return list("width" = my_icon.Width(), "height" = my_icon.Height())
+		return vector(my_icon.Width(), my_icon.Height())
 	if (isnull(GLOB.icon_dimensions[icon_path]))
 		// Used cached icon metadata
 		var/list/metadata = icon_metadata(icon_path)
-		var/list/result = null
+		var/vector/result
 		if(islist(metadata) && isnum(metadata["width"]) && isnum(metadata["height"]))
-			result = list("width" = metadata["width"], "height" = metadata["height"])
+			result = vector(metadata["width"], metadata["height"])
 		// Otherwise, we have to use the slower BYOND proc
 		else
 			var/icon/my_icon = icon(icon_path)
-			result = list("width" = my_icon.Width(), "height" = my_icon.Height())
+			result = vector(my_icon.Width(), my_icon.Height())
 		GLOB.icon_dimensions[icon_path] = result
 
 	return GLOB.icon_dimensions[icon_path]
 
-/// Returns a list containing the width and height of an icon file, without using rustg for pure function calls
-/proc/get_icon_dimensions_pure(icon_path)
+/// Returns a vector of the width and height of an icon file, without using rustg for pure function calls
+/// The result is cached and shared, so do NOT mutate it!!!!!!!!!!!!!!!!!!
+/proc/get_icon_dimensions_pure(icon_path) as /vector
 	// Icons can be a real file(), a rsc backed file(), a dynamic rsc (dyn.rsc) reference (known as a cache reference in byond docs), or an /icon which is pointing to one of those.
 	// Runtime generated dynamic icons are an unbounded concept cache identity wise, the same icon can exist millions of ways and holding them in a list as a key can lead to unbounded memory usage if called often by consumers.
 	// Check distinctly that this is something that has this unspecified concept, and thus that we should not cache.
 	if (!isfile(icon_path) || !length("[icon_path]"))
 		var/icon/my_icon = icon(icon_path)
-		return list("width" = my_icon.Width(), "height" = my_icon.Height())
+		return vector(my_icon.Width(), my_icon.Height())
 	if (isnull(GLOB.icon_dimensions[icon_path]))
 		var/icon/my_icon = icon(icon_path)
-		GLOB.icon_dimensions[icon_path] = list("width" = my_icon.Width(), "height" = my_icon.Height())
+		GLOB.icon_dimensions[icon_path] = vector(my_icon.Width(), my_icon.Height())
 	return GLOB.icon_dimensions[icon_path]
 
 /// Fikou's fix for making toast alerts look nice - resets offsets, transforms to fit
@@ -1331,9 +1333,9 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 	alert_overlay.pixel_w = 0
 
 	var/scale = 1
-	var/list/icon_dimensions = get_icon_dimensions(source.icon)
-	var/width = icon_dimensions["width"]
-	var/height = icon_dimensions["height"]
+	var/vector/icon_dimensions = get_icon_dimensions(source.icon)
+	var/width = icon_dimensions.x
+	var/height = icon_dimensions.y
 
 	if(width > ICON_SIZE_X)
 		alert_overlay.pixel_w = -(ICON_SIZE_X / 2) * ((width - ICON_SIZE_X) / ICON_SIZE_X)

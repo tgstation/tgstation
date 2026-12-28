@@ -255,8 +255,8 @@ Difficulty: Extremely Hard
 	if(!IS_UNCONSCIOUS_OR_CRIT(owner))
 		to_chat(owner, span_userdanger("You become frozen in a cube!"))
 	cube = icon('icons/effects/freeze.dmi', "ice_cube")
-	var/list/icon_dimensions = get_icon_dimensions(owner.icon)
-	cube.Scale(icon_dimensions["width"], icon_dimensions["height"])
+	var/vector/icon_dimensions = get_icon_dimensions(owner.icon)
+	cube.Scale(icon_dimensions.x, icon_dimensions.y)
 	owner.add_overlay(cube)
 	return ..()
 

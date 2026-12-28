@@ -231,10 +231,10 @@
 	for(var/atom/movable/ingredient as anything in ingredients)
 		var/image/ingredient_overlay = image(ingredient, src)
 
-		var/list/icon_dimensions = get_icon_dimensions(ingredient.icon)
+		var/vector/icon_dimensions = get_icon_dimensions(ingredient.icon)
 		ingredient_overlay.transform = ingredient_overlay.transform.Scale(
-			MICROWAVE_INGREDIENT_OVERLAY_SIZE / icon_dimensions["width"],
-			MICROWAVE_INGREDIENT_OVERLAY_SIZE / icon_dimensions["height"],
+			MICROWAVE_INGREDIENT_OVERLAY_SIZE / icon_dimensions.x,
+			MICROWAVE_INGREDIENT_OVERLAY_SIZE / icon_dimensions.y,
 		)
 
 		ingredient_overlay.pixel_w = ingredient_shifts_x[(ingredient_count % ingredient_shifts_x.len) + 1]

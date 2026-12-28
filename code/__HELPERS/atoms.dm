@@ -85,19 +85,6 @@
 	return get_dir(start, end) & (rand() * (dx+dy) < dy ? 3 : 12)
 
 /**
- * Finds the distance between two atoms, in pixels \
- * centered = FALSE counts from turf edge to edge \
- * centered = TRUE counts from turf center to turf center \
- * of course mathematically this is just adding world.icon_size on again
-**/
-/proc/get_pixel_distance(atom/start, atom/end, centered = TRUE)
-	if(!istype(start) || !istype(end))
-		return 0
-	. = bounds_dist(start, end) + sqrt((((start.pixel_x + end.pixel_x) ** 2) + ((start.pixel_y + end.pixel_y) ** 2)))
-	if(centered)
-		. += ICON_SIZE_ALL
-
-/**
  * Check if there is already a wall item on the turf loc
  * floor_loc = floor tile in front of the wall
  * dir_toward_wall = direction from the floor tile in front of the wall towards the wall
@@ -428,16 +415,14 @@ rough example of the "cone" made by the 3 dirs checked
 /proc/pass(...)
 	return
 
-/// Returns an x and y value require to reverse the transformations made to center an oversized icon
-/atom/proc/get_oversized_icon_offsets()
+/// Returns a vector of the x and y values required to reverse the transformations made to center an oversized icon
+/atom/proc/get_oversized_icon_offsets() as /vector
 	if (!base_pixel_x && !base_pixel_y && !base_pixel_w && !base_pixel_z)
-		return list("x" = 0, "y" = 0)
-	var/list/icon_dimensions = get_icon_dimensions(icon)
-	var/icon_width = icon_dimensions["width"]
-	var/icon_height = icon_dimensions["height"]
-	return list(
-		"x" = icon_width > ICON_SIZE_X && (base_pixel_x || base_pixel_w) ? (icon_width - ICON_SIZE_X) * 0.5 : 0,
-		"y" = icon_height > ICON_SIZE_Y && (base_pixel_y || base_pixel_z) ? (icon_height - ICON_SIZE_Y) * 0.5 : 0,
+		return vector(0, 0)
+	var/vector/icon_dimensions = get_icon_dimensions(icon)
+	return vector(
+		icon_dimensions.x > ICON_SIZE_X && (base_pixel_x || base_pixel_w) ? (icon_dimensions.x - ICON_SIZE_X) * 0.5 : 0,
+		icon_dimensions.y > ICON_SIZE_Y && (base_pixel_y || base_pixel_z) ? (icon_dimensions.y - ICON_SIZE_Y) * 0.5 : 0,
 	)
 
 /// Helper for easily adding blood from INSIDE a mob to an atom (NOT blood ON the mob)

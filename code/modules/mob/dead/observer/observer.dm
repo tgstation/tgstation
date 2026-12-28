@@ -632,8 +632,8 @@ GAME_VERB(/mob/dead/observer, restore_ghost_appearance, "Restore Ghost Character
 	if (!istype(target) || (is_secret_level(target.z) && !client?.holder))
 		return
 
-	var/list/icon_dimensions = get_icon_dimensions(target.icon)
-	var/orbitsize = (icon_dimensions["width"] + icon_dimensions["height"]) * 0.5
+	var/vector/icon_dimensions = get_icon_dimensions(target.icon)
+	var/orbitsize = (icon_dimensions.x + icon_dimensions.y) * 0.5
 	orbitsize -= (orbitsize/ICON_SIZE_ALL)*(ICON_SIZE_ALL*0.25)
 
 	var/rot_seg

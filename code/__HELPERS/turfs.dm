@@ -236,14 +236,9 @@ Turf and target are separate in case you want to teleport some distance from a t
 	var/pixel_y_offset = checked_atom.pixel_y + checked_atom.pixel_z + atom_matrix.get_y_shift()
 
 	//Irregular objects
-	var/list/icon_dimensions = get_icon_dimensions_pure(checked_atom.icon)
-	var/checked_atom_icon_height = icon_dimensions["height"]
-	var/checked_atom_icon_width = icon_dimensions["width"]
-	if(checked_atom_icon_height != ICON_SIZE_Y || checked_atom_icon_width != ICON_SIZE_X)
-		pixel_x_offset += ((checked_atom_icon_width / ICON_SIZE_X) - 1) * (ICON_SIZE_X * 0.5)
-		pixel_y_offset += ((checked_atom_icon_height / ICON_SIZE_Y) - 1) * (ICON_SIZE_Y * 0.5)
+	var/vector/icon_offset = (get_icon_dimensions_pure(checked_atom.icon) - ICON_SIZE_VECTOR) / 2
 
-	return vector(pixel_x_offset, pixel_y_offset)
+	return vector(pixel_x_offset, pixel_y_offset) + icon_offset
 
 ///Returns a turf based on text inputs, original turf and viewing client
 /proc/parse_caught_click_modifiers(list/modifiers, turf/origin, client/viewing_client)
