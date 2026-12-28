@@ -424,7 +424,7 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 	ASSERT(istype(attacker), "combat_message: attacker must be an atom")
 	ASSERT(istype(defender), "combat_message: defender must be an atom")
 	ASSERT(istext(to_attacker), "combat_message: to_attacker must be a string")
-	ASSERT(istext(to_defender), "combat_message: to_defender must be a string")
+	ASSERT(!ismob(defender) || istext(to_defender), "combat_message: to_defender must be a string if defender is a mob")
 	ASSERT(istext(to_viewers), "combat_message: to_viewers must be a string")
 
 	var/gen_span = blocked ? "attack_blocked" : "attack_other"
@@ -438,11 +438,12 @@ GAME_VERB_PROC(/mob, Cell, "Cell", "Admin")
 	if(!attacker_is_blind || to_blind_attacker)
 		to_chat(attacker, "<span class='[gen_span]'>[attacker_is_blind ? to_blind_attacker : to_attacker]</span>")
 
-	if(attacker != defender)
-		var/defender_is_blind = astype(defender, /mob)?.is_blind()
+	if(attacker != defender && ismob(defender))
+		var/mob/defender_mob = defender
+		var/defender_is_blind = defender_mob.is_blind()
 		if(!defender_is_blind || to_blind_defender)
 			var/self_span = dangerous ? (blocked ? "attack_blocked_major" : "attack_self_major") : (blocked ? "attack_blocked" : "attack_self")
-			to_chat(defender, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
+			to_chat(defender_mob, "<span class='[self_span]'>[defender_is_blind ? to_blind_defender : to_defender]</span>")
 
 /// Gets a linked mob, letting atoms act as proxies for actions that rely on hearing sensitivity.
 /// For example, AIs hearing around their holopads, and dullahans hearing around their heads.
@@ -843,7 +844,7 @@ GAME_VERB_CONTEXT(/mob, examinate, "Examine", "", null, /atom)
  *
  * Only works if flag/allow_respawn is allowed in config
  */
-GAME_VERB(/mob, abandon_mob, "Respawn", "OOC")
+GAME_VERB_PROC(/mob, abandon_mob, "Respawn", "OOC")
 
 	switch(CONFIG_GET(flag/allow_respawn))
 		if(RESPAWN_FLAG_NEW_CHARACTER)
@@ -905,6 +906,9 @@ GAME_VERB(/mob, abandon_mob, "Respawn", "OOC")
 		if(tgui_alert(usr, "You have been dead for [DisplayTimeText(death_time, 1)] out of required [DisplayTimeText(required_delay, 1)]. Do you want to use your permissions to circumvent it?", "Respawn", list("Yes", "No")) != "Yes")
 			return FALSE
 	return TRUE
+
+/mob/proc/get_respawn_wait()
+	return CONFIG_GET(number/respawn_delay) - (world.time - persistent_client.time_of_death)
 
 /**
  * Sometimes helps if the user is stuck in another perspective or camera

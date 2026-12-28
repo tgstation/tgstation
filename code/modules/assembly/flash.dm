@@ -175,7 +175,7 @@
 	if(!flash_result)
 		if(targeted)
 			if(user)
-				visible_message(span_warning("[user] fails to blind [flashed] with the flash!"), span_danger("[user] fails to blind you with the flash!"))
+				flashed.visible_message(span_warning("[user] fails to blind [flashed] with the flash!"), span_danger("[user] fails to blind you with the flash!"), visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE)
 			else
 				to_chat(flashed, span_danger("[src] fails to blind you!"))
 		return FALSE
@@ -212,7 +212,7 @@
 			flashed.adjust_stamina_loss(rand(80, 120) * (1 - (deviation * 0.5)))
 			flashed.Knockdown(rand(25, 50) * (1 - (deviation * 0.5)))
 			if(user)
-				visible_message(span_danger("[user] blinds [flashed] with the flash!"), span_userdanger("[user] blinds you with the flash!"))
+				flashed.visible_message(span_danger("[user] blinds [flashed] with the flash!"), span_userdanger("[user] blinds you with the flash!"), visible_message_flags = ALWAYS_SHOW_SELF_MESSAGE)
 			else
 				to_chat(flashed, "You're blinded by [src]!")
 
