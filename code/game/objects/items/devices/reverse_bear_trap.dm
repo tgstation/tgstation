@@ -95,7 +95,7 @@
 		to_chat(user, span_warning("Remove [target.p_their()] headgear first!"))
 		return
 	target.visible_message(span_warning("[user] starts forcing [src] onto [target]'s head!"), \
-		span_userdanger("[target] starts forcing [src] onto your head!"), "<i>You hear clanking.</i>")
+		span_userdanger("[user] starts forcing [src] onto your head!"), "<i>You hear clanking.</i>")
 	to_chat(user, span_danger("You start forcing [src] onto [target]'s head..."))
 
 	if(!do_after(user, 3 SECONDS, target = target) || target.get_item_by_slot(ITEM_SLOT_HEAD))

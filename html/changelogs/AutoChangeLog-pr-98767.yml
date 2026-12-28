@@ -1,0 +1,5 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - image: "The advanced EMP shield MODsuit module has a new animated sprite."
+  - spellcheck: "Updated the advanced EMP shield's description and uplink entry to disclose the Cybersun affiliation."

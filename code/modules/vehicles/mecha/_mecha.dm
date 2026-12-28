@@ -197,6 +197,9 @@
 
 	/// Whether we've been knocked down, unable to move
 	var/toppled = FALSE
+	/// Lower band of damage dealt by punches (Upper band is determined by force)
+	/// If 0, the lower band defaults to 75% of the upper band
+	var/lower_force = 0
 
 /datum/armor/sealed_mecha
 	melee = 20
@@ -737,7 +740,7 @@
 	use_energy(melee_energy_drain)
 
 	SEND_SIGNAL(user, COMSIG_MOB_USED_CLICK_MECH_MELEE, src)
-	if(target.mech_melee_attack(src, user))
+	if(melee_attack(target, user))
 		TIMER_COOLDOWN_START(src, COOLDOWN_MECHA_MELEE_ATTACK, melee_cooldown)
 
 /obj/vehicle/sealed/mecha/proc/can_interact_with(atom/target, mob/user, list/modifiers)
@@ -946,8 +949,32 @@
 		balloon_alert(occupant, "lights [mecha_flags & LIGHTS_ON ? "on":"off"]")
 		act.build_all_button_icons()
 
-/obj/vehicle/sealed/mecha/proc/melee_attack_effect(mob/living/victim, heavy)
-	if(heavy)
-		victim.Unconscious(2 SECONDS)
-	else
-		victim.Knockdown(4 SECONDS)
+/obj/vehicle/sealed/mecha/proc/melee_attack(atom/attacking, mob/living/user)
+	SEND_SIGNAL(attacking, COMSIG_ATOM_ATTACK_MECH, src, user)
+	var/success = attacking.mech_melee_attack(src, user)
+	if(success && !isnull(user))
+		log_combat(user, attacking, "attacked", src, "(COMBAT MODE: [user.combat_mode ? "On" : "Off"] (DAMTYPE: [uppertext(damtype)])")
+	return success
+
+/obj/vehicle/sealed/mecha/proc/melee_attack_effect(mob/living/victim, damage_dealt, def_zone)
+	switch(damtype)
+		if(BRUTE)
+			if(damage_dealt >= 25 && force >= 35)
+				if(!victim.IsUnconscious())
+					victim.Unconscious(2 SECONDS)
+				victim.throw_at(get_step(victim, dir), 1, 4, src, gentle = TRUE, quickstart = TRUE)
+
+			else if(damage_dealt >= 15 && force >= 20)
+				if(!victim.IsKnockdown())
+					victim.Knockdown(4 SECONDS)
+				victim.throw_at(get_step(victim, dir), 1, 2, src, gentle = TRUE, quickstart = TRUE)
+
+			else
+				step_away(victim, src)
+
+		if(TOX)
+			var/bio_armor = (100 - victim.run_armor_check(attack_flag = BIO, silent = TRUE)) / 100
+			if((victim.reagents.get_reagent_amount(/datum/reagent/cryptobiolin) + force) < force * 2)
+				victim.reagents.add_reagent(/datum/reagent/cryptobiolin, force / 2 * bio_armor)
+			if((victim.reagents.get_reagent_amount(/datum/reagent/toxin) + force) < force * 2)
+				victim.reagents.add_reagent(/datum/reagent/toxin, force / 2.5 * bio_armor)
