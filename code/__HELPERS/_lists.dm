@@ -511,7 +511,7 @@
 #ifdef UNIT_TESTS
 	for(var/item, item_weight in list_to_pick)
 		if(isnull(item_weight))
-			list_to_pick[item] = 0
+			item_weight = 0
 		ASSERT(IS_FINITE(item_weight) && item_weight >= 0 && item_weight == round(item_weight), \
 			"pick_weight received invalid weight [item_weight] for [item]; expected a non-negative integer." \
 		)
