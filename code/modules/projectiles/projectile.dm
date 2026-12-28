@@ -66,7 +66,7 @@
 	/// How many pixels we missed last tick due to lag or speed cap
 	VAR_PRIVATE/overrun = 0
 	/// Projectile's movement vector - this caches sine/cosine of our angle to cut down on trig calculations
-	var/datum/vector/movement_vector
+	var/datum/movement_vector/movement_vector
 	/// We already impacted these things, do not impact them again. Used to make sure we can pierce things we want to pierce. Lazylist, typecache style (object = TRUE) for performance.
 	var/list/impacted = list()
 	/// If TRUE, we can hit our firer.
@@ -143,11 +143,8 @@
 	// Hitscan logic
 	/// Wherever this projectile is hitscan. Hitscan projectiles are processed until the end of their path instantly upon being fired and leave a tracer in their path
 	var/hitscan = FALSE
-	/// Associated list of coordinate points in which we changed trajectories in order to calculate hitscan tracers
-	/// Value points to the next point in the beam
-	var/list/datum/point/beam_points
-	/// Last point in the beam
-	var/datum/point/last_point
+	/// A list of pixlocs where we change trajectories for hitscan projectiles (emitter beams)
+	var/list/beam_points
 	/// Next forceMove will not create tracer end/start effects
 	var/free_hitscan_forceMove = FALSE
 	// Used to prevent duplicate effects during lag chunking
@@ -289,10 +286,6 @@
 	QDEL_NULL(embed_data)
 	if (movement_vector)
 		QDEL_NULL(movement_vector)
-	if (beam_points)
-		QDEL_LIST(beam_points)
-	if (last_point)
-		QDEL_NULL(last_point)
 	return ..()
 
 /// Called every time a projectile passes one tile worth of movement
@@ -365,8 +358,11 @@
 		impact_x = target.pixel_x + p_x - ICON_SIZE_X / 2
 		impact_y = target.pixel_y + p_y - ICON_SIZE_Y / 2
 	else
-		impact_x = entry_x + movement_vector?.pixel_x * rand(0, ICON_SIZE_X / 2)
-		impact_y = entry_y + movement_vector?.pixel_y * rand(0, ICON_SIZE_Y / 2)
+		impact_x = entry_x
+		impact_y = entry_y
+		if(movement_vector)
+			impact_x += movement_vector.pixel_x * rand(0, ICON_SIZE_X / 2)
+			impact_y += movement_vector.pixel_y * rand(0, ICON_SIZE_Y / 2)
 
 	if(isturf(target) && hitsound_wall)
 		playsound(src, hitsound_wall, clamp(vol_by_damage() + (suppressed ? 0 : 20), 0, 100), TRUE, -1)
@@ -1100,10 +1096,15 @@
 /obj/projectile/proc/process_homing()
 	if(!homing_target)
 		return
-	var/datum/point/new_point = RETURN_PRECISE_POINT(homing_target)
-	new_point.pixel_x += homing_offset_x
-	new_point.pixel_y += homing_offset_y
-	var/new_angle = closer_angle_difference(angle, angle_between_points(RETURN_PRECISE_POINT(src), new_point))
+	// Use the turf's coordinates, as the target's own are 0 if it's inside of something
+	var/turf/target_turf = get_turf(homing_target)
+	if(isnull(target_turf)) // Target got deleted or sent to nullspace, keep flying straight
+		homing = FALSE
+		homing_target = null
+		return
+	var/x_distance = (target_turf.x - x) * ICON_SIZE_X + homing_target.pixel_x + homing_offset_x - pixel_x
+	var/y_distance = (target_turf.y - y) * ICON_SIZE_Y + homing_target.pixel_y + homing_offset_y - pixel_y
+	var/new_angle = closer_angle_difference(angle, ATAN2(y_distance, x_distance))
 	set_angle(angle + clamp(new_angle, -homing_turn_speed, homing_turn_speed))
 
 /// Attempts to force the projectile to move until the subsystem runs out of processing time, the projectile impacts something or gets frozen by timestop
@@ -1115,7 +1116,7 @@
 	while (isturf(loc) && !QDELETED(src))
 		process_movement(ICON_SIZE_ALL, hitscan = TRUE)
 
-		if (QDELETED(src))
+		if (QDELETED(src) || !isturf(loc))
 			return
 
 		if (!TICK_CHECK && !paused)
@@ -1129,26 +1130,22 @@
 
 /// Creates (or wipes clean) list of tracer keypoints and creates a first point.
 /obj/projectile/proc/record_hitscan_start(offset = TRUE)
-	if (isnull(beam_points))
-		beam_points = list()
-	else
-		QDEL_LIST_ASSOC(beam_points)
-		QDEL_NULL(last_point)
-	last_point = RETURN_PRECISE_POINT(src)
+	var/pixloc/start_point = RETURN_PRECISE_POINT(src)
 	// If moving, increment its position a bit to prevent it from looking like its coming from firer's ass
 	if (offset && !isnull(movement_vector))
-		last_point.increment(movement_vector.pixel_x * MUZZLE_EFFECT_PIXEL_INCREMENT, movement_vector.pixel_y * MUZZLE_EFFECT_PIXEL_INCREMENT)
-	beam_points[last_point] = null
+		start_point += vector(movement_vector.pixel_x, movement_vector.pixel_y) * MUZZLE_EFFECT_PIXEL_INCREMENT
+	beam_points = list(start_point)
 
 /// Creates a new keypoint in which the tracer will split
-/obj/projectile/proc/create_hitscan_point(impact = FALSE, tile_center = FALSE, broken_segment = FALSE)
-	var/atom/handle_atom = last_impact_turf || src
+/obj/projectile/proc/create_hitscan_point(impact = FALSE, tile_center = FALSE)
+	var/turf/point_turf = (impact && last_impact_turf) || get_turf(src)
+	if (isnull(point_turf)) // We are in nullspace, there is nowhere to put the point
+		return
+	if (impact)
+		beam_points += pixloc(point_turf, vector(impact_x + ICON_SIZE_X / 2, impact_y + ICON_SIZE_Y / 2))
+		return
 	var/atom/used_point = tile_center ? loc : src
-	var/datum/point/new_point = impact ? new /datum/point(handle_atom.x, handle_atom.y, handle_atom.z, impact_x, impact_y) : RETURN_PRECISE_POINT(used_point)
-	if (!broken_segment)
-		beam_points[last_point] = new_point
-	beam_points[new_point] = null
-	last_point = new_point
+	beam_points += RETURN_PRECISE_POINT(used_point)
 
 /obj/projectile/forceMove(atom/target)
 	if (!hitscan || isnull(beam_points))
@@ -1176,14 +1173,15 @@
 		// Stores all turfs we've created light effects on, in order to not dupe them if we enter a reflector loop
 		// Uses an assoc list for performance reasons
 		var/list/passed_turfs = list()
-		for (var/beam_point in beam_points)
-			generate_tracer(beam_point, passed_turfs)
+		for (var/i in 1 to length(beam_points) - 1)
+			generate_tracer(beam_points[i], beam_points[i + 1], passed_turfs)
 
 	if (muzzle_type && !spawned_muzzle)
 		spawned_muzzle = TRUE
-		var/datum/point/start_point = beam_points[1]
-		var/atom/movable/muzzle_effect = new muzzle_type(loc)
-		start_point.move_atom_to_src(muzzle_effect)
+		var/pixloc/start_point = beam_points[1]
+		var/atom/movable/muzzle_effect = new muzzle_type(start_point.loc)
+		muzzle_effect.pixel_x = floor(start_point.step_x - ICON_SIZE_X / 2)
+		muzzle_effect.pixel_y = floor(start_point.step_y - ICON_SIZE_Y / 2)
 		var/matrix/matrix = new
 		matrix.Turn(original_angle)
 		muzzle_effect.transform = matrix
@@ -1192,8 +1190,10 @@
 		QDEL_IN(muzzle_effect, PROJECTILE_TRACER_DURATION)
 
 	if (impact_type && impact_visual)
-		var/atom/movable/impact_effect = new impact_type(loc)
-		last_point.move_atom_to_src(impact_effect)
+		var/pixloc/end_point = beam_points[length(beam_points)]
+		var/atom/movable/impact_effect = new impact_type(end_point.loc)
+		impact_effect.pixel_x = floor(end_point.step_x - ICON_SIZE_X / 2)
+		impact_effect.pixel_y = floor(end_point.step_y - ICON_SIZE_Y / 2)
 		var/matrix/matrix = new
 		matrix.Turn(angle)
 		impact_effect.transform = matrix
@@ -1201,19 +1201,17 @@
 		impact_effect.set_light(impact_light_range, impact_light_intensity, impact_light_color_override || color)
 		QDEL_IN(impact_effect, PROJECTILE_TRACER_DURATION)
 
-/obj/projectile/proc/generate_tracer(datum/point/start_point, list/passed_turfs)
-	if (isnull(beam_points[start_point]))
-		return
-
-	var/datum/point/end_point = beam_points[start_point]
-	var/datum/point/midpoint = point_midpoint_points(start_point, end_point)
-	var/obj/effect/projectile/tracer/tracer_effect = new tracer_type(midpoint.return_turf())
+/// Creates a tracer between two points of the beam, and lights up the turfs between them
+/obj/projectile/proc/generate_tracer(pixloc/start_point, pixloc/end_point, list/passed_turfs)
+	var/vector/segment = end_point - start_point
+	var/pixloc/midpoint = start_point + segment / 2
+	var/obj/effect/projectile/tracer/tracer_effect = new tracer_type(midpoint.loc)
 	tracer_effect.apply_vars(
-		angle_override = angle_between_points(start_point, end_point),
-		p_x = midpoint.pixel_x,
-		p_y = midpoint.pixel_y,
+		angle_override = ATAN2(segment.y, segment.x),
+		p_x = floor(midpoint.step_x - ICON_SIZE_X / 2),
+		p_y = floor(midpoint.step_y - ICON_SIZE_Y / 2),
 		color_override = color,
-		scaling = pixel_length_between_points(start_point, end_point) / ICON_SIZE_ALL
+		scaling = segment.size / ICON_SIZE_ALL
 	)
 	SET_PLANE_EXPLICIT(tracer_effect, GAME_PLANE, src)
 
@@ -1222,7 +1220,7 @@
 	if (!hitscan_light_range || !hitscan_light_intensity)
 		return
 
-	var/list/turf/light_line = get_line(start_point.return_turf(), end_point.return_turf())
+	var/list/turf/light_line = get_line(start_point.loc, end_point.loc)
 	for (var/turf/light_turf as anything in light_line)
 		if (passed_turfs[light_turf])
 			continue
