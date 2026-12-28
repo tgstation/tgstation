@@ -44,7 +44,6 @@
 	var/list/announce_channels
 
 /datum/techweb_node/New()
-	. = ..()
 	// Make lists associative for faster lookup
 	prerequisite_nodes = make_associative(prerequisite_nodes)
 	unlocked_designs = make_associative(unlocked_designs)
