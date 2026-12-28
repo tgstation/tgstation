@@ -8,9 +8,8 @@
 			return vector(0, 0)
 		var/totalviewrange = (view < 0 ? -1 : 1) + 2 * view
 		return vector(totalviewrange, totalviewrange)
-	else
-		var/list/viewrangelist = splittext(view, "x")
-		return vector(text2num(viewrangelist[1]), text2num(viewrangelist[2]))
+
+	return vector(view)
 
 // Cached for speed as its used in mirages and such
 /proc/maxviewdist(view = LARGEST_VIEWPORT_SIZE)
