@@ -294,19 +294,7 @@
 		return
 
 	if(istype(attack_target, /obj/item/rpd_upgrade))
-		var/obj/item/rpd_upgrade/rpd_disk = attack_target
-
-		// Check if the upgrade's already present
-		if(rpd_disk.upgrade_flags & upgrade_flags)
-			balloon_alert(user, "already installed!")
-			return ITEM_INTERACT_BLOCKING
-
-		// Adds the upgrade from the disk and then deletes the disk
-		upgrade_flags |= rpd_disk.upgrade_flags
-		playsound(loc, 'sound/machines/click.ogg', 50, vary = TRUE)
-		balloon_alert(user, "upgrade installed")
-		qdel(rpd_disk)
-		return ITEM_INTERACT_SUCCESS
+		return install_upgrade(attack_target, user)
 
 	//So that changing the menu settings doesn't affect the pipes already being built.
 	var/queued_pipe_type = recipe.id
@@ -492,6 +480,10 @@
 		balloon_alert(user, "color/layer copied")
 		return ITEM_INTERACT_SUCCESS
 
+/obj/item/pipe_dispenser/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if(istype(tool, /obj/item/rpd_upgrade))
+		return install_upgrade(tool, user)
+	return ..()
 /**
  * Can we make a pipe on the target
  * Arguments
@@ -595,6 +587,18 @@
 	SStgui.update_uis(src)
 	balloon_alert(source_mob, "set pipe layer to [get_active_pipe_layers()[1]]")
 
+/obj/item/pipe_dispenser/proc/install_upgrade(obj/item/rpd_upgrade/upgrade_disk, mob/living/upgrader)
+	// Check if the upgrade's already present
+	if(upgrade_disk.upgrade_flags & upgrade_flags)
+		balloon_alert(upgrader, "already installed!")
+		return ITEM_INTERACT_BLOCKING
+
+	// Adds the upgrade from the disk and then deletes the disk
+	upgrade_flags |= upgrade_disk.upgrade_flags
+	playsound(loc, 'sound/machines/click.ogg', 50, vary = TRUE)
+	balloon_alert(upgrader, "upgrade installed")
+	qdel(upgrade_disk)
+	return ITEM_INTERACT_SUCCESS
 
 /obj/item/rpd_upgrade
 	name = "RPD advanced design disk"
