@@ -49,7 +49,7 @@
 
 /// Makes the migo more likely to dodge around the more damaged it is
 /mob/living/basic/migo/proc/update_dodge_chance(health_ratio)
-	dodge_prob = LERP(50, 10, health_ratio)
+	dodge_prob = FLOOR_LERP(50, 10, health_ratio)
 
 /mob/living/basic/migo/proc/make_migo_sound()
 	playsound(src, pick(migo_sounds), 50, TRUE)

@@ -85,7 +85,7 @@
 			new_severity += rand() * severity_variation * (1 - severity / min_severity)
 		if (MAIN_STAGE)
 			// Tries to stay close to optimal severity
-			new_severity += LERP(-severity_variation * clamp(INVERSE_LERP(min_severity, optimal_severity, severity), 0, 1), severity_variation * clamp(INVERSE_LERP(max_severity, optimal_severity, severity), 0, 1), rand())
+			new_severity += FLOOR_LERP(-severity_variation * clamp(INVERSE_LERP(min_severity, optimal_severity, severity), 0, 1), severity_variation * clamp(INVERSE_LERP(max_severity, optimal_severity, severity), 0, 1), rand())
 			new_severity = clamp(new_severity, min(new_severity, min_severity), max_severity)
 		if (WIND_DOWN_STAGE)
 			// Slowly goes down to zero
@@ -152,7 +152,7 @@
 		return
 
 	var/wind = wind_strength * severity * wind_sign
-	spawning = LERP(min_spawn, max_spawn, severity)
+	spawning = FLOOR_LERP(min_spawn, max_spawn, severity)
 	// Might already be set on init, in which case we preserve y and z components
 	if (islist(gravity) && length(gravity))
 		gravity[1] = wind

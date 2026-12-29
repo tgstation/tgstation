@@ -68,16 +68,16 @@
 /// Update statistics based on provided interpolator between maximum and minimum values
 /datum/component/health_scaling_effects/proc/update_stats(mob/living/source, max_min_ratio)
 	if (max_health_attack_modifier_lower != 0 || min_health_attack_modifier_lower != 0)
-		var/lower_modifier = LERP(min_health_attack_modifier_lower, max_health_attack_modifier_lower, max_min_ratio)
+		var/lower_modifier = FLOOR_LERP(min_health_attack_modifier_lower, max_health_attack_modifier_lower, max_min_ratio)
 		source.melee_damage_lower = initial(source.melee_damage_lower) + lower_modifier
 	if (max_health_attack_modifier_upper != 0 || min_health_attack_modifier_upper != 0)
-		var/upper_modifier = LERP(min_health_attack_modifier_upper, max_health_attack_modifier_upper, max_min_ratio)
+		var/upper_modifier = FLOOR_LERP(min_health_attack_modifier_upper, max_health_attack_modifier_upper, max_min_ratio)
 		source.melee_damage_upper = initial(source.melee_damage_upper) + upper_modifier
 
 	if (max_health_slowdown != 0 || min_health_slowdown != 0)
 		source.add_or_update_variable_movespeed_modifier(
 			/datum/movespeed_modifier/health_scaling_speed_buff,
-			multiplicative_slowdown = LERP(min_health_slowdown, max_health_slowdown, max_min_ratio),
+			multiplicative_slowdown = FLOOR_LERP(min_health_slowdown, max_health_slowdown, max_min_ratio),
 		)
 
 	if (additional_status_callback)

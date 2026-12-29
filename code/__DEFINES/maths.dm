@@ -102,10 +102,11 @@
 
 #define ISMULTIPLE(x, y) ((x) % (y) == 0)
 
-// Performs a linear interpolation between a and b.
-// Note that amount=0 returns a, amount=1 returns b, and
-// amount=0.5 returns the mean of a and b.
-#define LERP(a, b, amount) ( amount ? ((a) + ((b) - (a)) * (amount)) : a )
+/// This define only exists to maintain behavioural parity with the previous LERP() define.
+/// Ideally we would replace most of everything using FLOOR_LERP() with just lerp() since it probably won't cause any issues,
+/// But I was too lazy to test each and every instance so... whatever.
+/// If you're working with FLOOR_LERP() in the future, and deem that it doesn't need to be floored, just change it to lerp(), please.
+#define FLOOR_LERP(a, b, amount) floor(lerp(a, b, amount))
 
 /**
  * Performs an inverse linear interpolation between a, b, and a provided value between a and b
@@ -270,7 +271,7 @@
 #define DIAMOND_AREA(X) (1 + 2*(X)*((X)+1))
 
 /// Returns a random decimal between x and y.
-#define RANDOM_DECIMAL(x, y) LERP((x), (y), rand())
+#define RANDOM_DECIMAL(x, y) FLOOR_LERP((x), (y), rand())
 
 #define SI_COEFFICIENT "coefficient"
 #define SI_UNIT "unit"

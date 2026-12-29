@@ -42,7 +42,7 @@
 	var/datum/action/cooldown/spell/spell = new /datum/action/cooldown/spell/spacetime_dist()
 	spell.cast(ritual_location)
 
-	var/duration = LERP((10 SECONDS), (15 SECONDS), potency/GRAND_RITUAL_FINALE_COUNT)
+	var/duration = FLOOR_LERP((10 SECONDS), (15 SECONDS), potency/GRAND_RITUAL_FINALE_COUNT)
 	QDEL_IN(spell, duration)
 
 /// Transform the surrounding area into something else.
@@ -52,7 +52,7 @@
 /datum/grand_side_effect/transmogrify_area/trigger(potency, turf/ritual_location, mob/invoker)
 	var/new_theme_path = pick(subtypesof(/datum/dimension_theme))
 	var/datum/dimension_theme/theme = new new_theme_path()
-	var/range = round(LERP(2, 4, potency/GRAND_RITUAL_FINALE_COUNT))
+	var/range = round(FLOOR_LERP(2, 4, potency/GRAND_RITUAL_FINALE_COUNT))
 
 	var/list/turfs_to_transform = list()
 
@@ -94,7 +94,7 @@
 
 /datum/grand_side_effect/create_anomalies/trigger(potency, turf/ritual_location, mob/invoker)
 	var/to_create = rand(MIN_ANOMALIES_CREATED, MAX_ANOMALIES_CREATED)
-	var/potency_add = LERP(-1, 1, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/potency_add = FLOOR_LERP(-1, 1, potency/GRAND_RITUAL_FINALE_COUNT)
 	to_create = clamp(round(to_create + potency_add), MIN_ANOMALIES_CREATED, MAX_ANOMALIES_CREATED)
 
 	var/list/can_create = permitted_anomalies.Copy()
@@ -121,8 +121,8 @@
 	abstract = FALSE
 
 /datum/grand_side_effect/emp/trigger(potency, turf/ritual_location, mob/invoker)
-	var/heavy = LERP(0, 3, potency/GRAND_RITUAL_FINALE_COUNT)
-	var/light = LERP(3, 6, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/heavy = FLOOR_LERP(0, 3, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/light = FLOOR_LERP(3, 6, potency/GRAND_RITUAL_FINALE_COUNT)
 	empulse(ritual_location, heavy, light, emp_source = src)
 
 /// Swap locations of nearby mobs arbitrarily and confuse them
@@ -169,7 +169,7 @@
 	abstract = FALSE
 
 /datum/grand_side_effect/slippery/trigger(potency, turf/ritual_location, mob/invoker)
-	var/range = LERP(2, 4, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/range = FLOOR_LERP(2, 4, potency/GRAND_RITUAL_FINALE_COUNT)
 	var/datum/reagents/lube = new(1000)
 	lube.add_reagent(/datum/reagent/lube, 100)
 	lube.my_atom = ritual_location
@@ -246,7 +246,7 @@
 
 /datum/grand_side_effect/smoke/trigger(potency, turf/ritual_location, mob/invoker)
 	playsound(src, 'sound/effects/magic/smoke.ogg', 50, TRUE)
-	var/range = LERP(2, 4, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/range = FLOOR_LERP(2, 4, potency/GRAND_RITUAL_FINALE_COUNT)
 	do_smoke(round(range), ritual_location, ritual_location, smoke_type = /datum/effect_system/fluid_spread/smoke/colourful)
 
 /// Spawns randomly coloured smoke
@@ -293,7 +293,7 @@
 	abstract = FALSE
 
 /datum/grand_side_effect/create_food/trigger(potency, turf/ritual_location, mob/invoker)
-	var/duration = LERP((10 SECONDS), (30 SECONDS), potency/GRAND_RITUAL_FINALE_COUNT)
+	var/duration = FLOOR_LERP((10 SECONDS), (30 SECONDS), potency/GRAND_RITUAL_FINALE_COUNT)
 	new /obj/effect/abstract/local_food_rain(ritual_location, duration)
 
 /// Makes food land near it until it expires
@@ -359,7 +359,7 @@
 	)
 
 /datum/grand_side_effect/spawn_delayed_mobs/trigger(potency, turf/ritual_location, mob/invoker)
-	var/count = LERP(1, 4, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/count = FLOOR_LERP(1, 4, potency/GRAND_RITUAL_FINALE_COUNT)
 	var/list/valid_turfs = list()
 	for (var/turf/turf in range(3, ritual_location))
 		if(turf.is_blocked_turf(exclude_mobs = TRUE))
@@ -405,7 +405,7 @@
 	abstract = FALSE
 
 /datum/grand_side_effect/orchestra/trigger(potency, turf/ritual_location, mob/invoker)
-	var/count = LERP(1, 4, potency/GRAND_RITUAL_FINALE_COUNT)
+	var/count = FLOOR_LERP(1, 4, potency/GRAND_RITUAL_FINALE_COUNT)
 	var/list/valid_turfs = list()
 	for (var/turf/turf in range(2, ritual_location))
 		if(turf.is_blocked_turf(exclude_mobs = TRUE))

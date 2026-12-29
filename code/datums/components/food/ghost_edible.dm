@@ -63,7 +63,7 @@
 		qdel(parent)
 		return
 
-	var/final_transform = matrix().Scale(LERP(minimum_scale, 1, atom_parent.reagents.total_volume / initial_reagent_volume))
+	var/final_transform = matrix().Scale(FLOOR_LERP(minimum_scale, 1, atom_parent.reagents.total_volume / initial_reagent_volume))
 	var/animate_transform = matrix(final_transform).Scale(0.8)
 	animate(parent, transform = animate_transform, time = 0.1 SECONDS)
 	animate(transform = final_transform, time = 0.1 SECONDS)

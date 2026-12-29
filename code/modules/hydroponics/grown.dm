@@ -117,7 +117,7 @@
 	var/purity_above_base = clamp((reagent_purity - 0.5) * 2, 0, 1)
 	var/quality_min = DRINK_NICE
 	var/quality_max = DRINK_FANTASTIC
-	var/quality = round(LERP(quality_min, quality_max, purity_above_base))
+	var/quality = round(FLOOR_LERP(quality_min, quality_max, purity_above_base))
 	for(var/datum/reagent/reagent in reagents.reagent_list)
 		if(reagent.type != /datum/reagent/consumable/nutriment && reagent.type != /datum/reagent/consumable/nutriment/vitamin)
 			continue
