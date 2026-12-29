@@ -292,3 +292,8 @@
 2026-12-29:
   Thunder12345:
   - map: 'Metastation: The storage and SMES area of engineering has been rearranged.'
+  necromanceranne:
+  - balance: Some martial arts moves cannot be used without the relevant limb. Punches
+      need arms, kicks need legs, headbutts need heads, etc.
+  - balance: Having a cerulean tail lets you use it for kicks while using martial
+      arts.
