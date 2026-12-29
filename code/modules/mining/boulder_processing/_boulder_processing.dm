@@ -414,7 +414,7 @@
 				new possible_mat.sheet_type(drop_location(), floor(quantity / SHEET_MATERIAL_AMOUNT))
 
 		//puts back materials that couldn't be processed
-		chosen_boulder.set_custom_materials(rejected_mats, refining_efficiency)
+		chosen_boulder.set_custom_materials(rejected_mats, 1)
 
 		//break the boulder down if we have processed all its materials
 		if(!length(chosen_boulder.custom_materials))

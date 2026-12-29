@@ -10,13 +10,19 @@ import {
   Table,
   Tooltip,
 } from 'tgui-core/components';
+
 import type { BooleanLike } from 'tgui-core/react';
 import { createSearch } from 'tgui-core/string';
 
 import { useBackend } from '../backend';
 import { COLORS } from '../constants';
 import { Window } from '../layouts';
-import { type MapData, StationMap } from './common/StationMap';
+import {
+  convertXCoordiate,
+  convertYCoordiate,
+  type MultizMapData,
+  StationMap,
+} from './common/StationMap';
 
 const HEALTH_COLOR_BY_LEVEL = [
   '#17d568',
@@ -161,20 +167,21 @@ type CrewConsoleData = {
   sensors: CrewSensor[];
   link_allowed: BooleanLike;
   has_map?: BooleanLike;
-  map_data?: Record<string, MapData>;
+  initial_sorting_index: number;
+  initial_map_state: BooleanLike;
+  initial_sort_asc: BooleanLike;
+  map_data?: MultizMapData;
 };
 
 export const CrewConsole = () => {
   const { act, data } = useBackend<CrewConsoleData>();
-  const { sensors = [], has_map = false, is_ai = false, map_data } = data;
+  const { sensors = [], has_map = false, is_ai = false, map_data, initial_map_state } = data;
 
   const hasMapBool = Boolean(has_map);
+  const initialMapState = Boolean(initial_map_state);
   const [hoveredRef, setHoveredRef] = useState<string | null>(null);
   const [trackedTarget, setTrackedTarget] = useState<CrewSensor | null>(null);
-  const [showMap, setShowMap] = useState(hasMapBool);
-  const [activeZ, setActiveZ] = useState<number>(
-    Number(Object.keys(map_data ?? {})[0]),
-  );
+  const [showMap, setShowMap] = useState(hasMapBool && initialMapState);
   const mapVisible = hasMapBool && showMap;
 
   return (
@@ -206,21 +213,30 @@ export const CrewConsole = () => {
                 title="&nbsp;"
                 allMapData={map_data}
                 targetZ={trackedTarget?.z_pos}
-                targetX={trackedTarget?.x_pos}
-                targetY={trackedTarget?.y_pos}
-                onChangeZ={setActiveZ}
+                targetX={convertXCoordiate(
+                  trackedTarget?.x_pos,
+                  map_data[trackedTarget?.z_pos ?? 0],
+                )}
+                targetY={convertYCoordiate(
+                  trackedTarget?.y_pos,
+                  map_data[trackedTarget?.z_pos ?? 0],
+                )}
               >
-                {(zoom) =>
+                {(zoom, activeZ) =>
                   sensors
-                    .filter(
-                      (sensor) =>
-                        sensor.x_pos !== undefined &&
-                        sensor.y_pos !== undefined &&
-                        sensor.z_pos === activeZ,
-                    )
+                    .filter((sensor) => sensor.z_pos === activeZ)
                     .map((sensor) => {
                       const isHovered = hoveredRef === sensor.ref;
                       const iconScale = 1 / zoom;
+
+                      const xPct = convertXCoordiate(
+                        sensor?.x_pos,
+                        map_data[activeZ],
+                      );
+                      const yPct = convertYCoordiate(
+                        sensor?.y_pos,
+                        map_data[activeZ],
+                      );
 
                       return (
                         <div
@@ -236,8 +252,8 @@ export const CrewConsole = () => {
                           onMouseLeave={() => setHoveredRef(null)}
                           style={{
                             position: 'absolute',
-                            left: `${sensor.x_pos}%`,
-                            bottom: `${sensor.y_pos}%`,
+                            left: `${xPct}%`,
+                            bottom: `${yPct}%`,
                             transform: `translate(-50%, 50%) scale(${iconScale})`,
                             transformOrigin: 'center center',
                             cursor: 'pointer',
@@ -284,8 +300,8 @@ type CrewTableProps = {
 };
 
 const CrewTable = (props: CrewTableProps) => {
-  const { data } = useBackend<CrewConsoleData>();
-  const { sensors = [], link_allowed, is_ai } = data;
+  const { act, data } = useBackend<CrewConsoleData>();
+  const { sensors = [], link_allowed, is_ai, initial_sorting_index, initial_sort_asc } = data;
   const {
     hoveredRef,
     setHoveredRef,
@@ -296,12 +312,26 @@ const CrewTable = (props: CrewTableProps) => {
     trackedTarget,
   } = props;
 
-  const [sortAsc, setSortAsc] = useState(true);
+  const initialSortAsc = Boolean(initial_sort_asc);
+
+  const [sortAsc, setSortAsc] = useState(initialSortAsc);
   const [searchQuery, setSearchQuery] = useState('');
-  const [indexOfSortingOption, setIndexOfSortingOption] = useState(0);
+  const [indexOfSortingOption, setIndexOfSortingOption] = useState(initial_sorting_index);
+
+  const setAndTrackSortAsc = (value) => {
+    setSortAsc(value);
+    act("set_asc", {value: value});
+  };
+
+  const setAndTrackShowMap = (show) => {
+    setShowMap(show);
+    act("set_show_map", { show: show })
+  };
 
   const cycleSortBy = () => {
-    setIndexOfSortingOption((indexOfSortingOption + 1) % SORT_OPTIONS.length);
+    const nextIndex = (indexOfSortingOption + 1) % SORT_OPTIONS.length;
+    setIndexOfSortingOption(nextIndex);
+    act('set_sorting_index', { index: nextIndex })
   };
 
   const nameSearch = createSearch(
@@ -334,7 +364,7 @@ const CrewTable = (props: CrewTableProps) => {
             </Button>
           </Stack.Item>
           <Stack.Item>
-            <Button onClick={() => setSortAsc(!sortAsc)}>
+            <Button onClick={() => setAndTrackSortAsc(!sortAsc)}>
               <Icon name={sortAsc ? 'chevron-up' : 'chevron-down'} />
             </Button>
           </Stack.Item>
@@ -353,7 +383,7 @@ const CrewTable = (props: CrewTableProps) => {
                 icon={showMap ? 'chevron-right' : 'chevron-left'}
                 tooltip={showMap ? 'Hide Map' : 'Show Map'}
                 selected={showMap}
-                onClick={() => setShowMap(!showMap)}
+                onClick={() => setAndTrackShowMap(!showMap)}
               />
             </Stack.Item>
           ) : null}

@@ -183,3 +183,109 @@
   - qol: Hovering over job icon shows job name
   - qol: '"Follow" button is hidden if map is hidden'
   - qol: Scroll bar is now positioned correctly
+  SyncIt21:
+  - bugfix: rejected materials inside boulders from boulder machines now have correct
+      values
+2026-12-22:
+  SyncIt21:
+  - bugfix: plumbing acclimator no longer gets stuck on heating/cooling after instant
+      reactions
+  oguzzzok123:
+  - balance: chemical bottler can now hold and fill up to 300 units
+2026-12-24:
+  EnterTheJake:
+  - bugfix: Knit Flesh can now actually insert organs.
+  - bugfix: Getting flashed now shows you who did it, and people nearby can see it.
+  - bugfix: Destroying a contractor's extraction pod no longer locks up their tablet,
+      they can call another pod or abort the contract.
+  - refactor: Contracts are now completed and aborted through shared procs on the
+      contractor hub.
+  - bugfix: Reverse bear trap victims no longer suffer from active psychosis.
+  - bugfix: Bola victims now get their own warning message when they're ensnared.
+  - bugfix: People nearby can now see when a cult bola ensnares someone who picked
+      it up.
+  Melbert:
+  - bugfix: Fixes some potential NaN issues
+  - bugfix: Fixed tesla cannon projectiles being almost invisible
+  trexter5555:
+  - rscadd: added some icebox-specific seeds to the exotic seeds crate
+2026-12-25:
+  Melbert:
+  - rscadd: Security camera consoles now have a map of the station. The map shows
+      all cameras in their true location. Instead of selecting a camera from a list
+      (which has been removed), you can just click the camera you want to view on
+      the map. (The NTOS camera app is unchanged.)
+  - bugfix: Fixes donk flechettes being stealthy embeds
+  - code_imp: Cleaned up chemical reaction code slightly. Note anything wrong with
+      reactions, particularly soup, slime extracts, and instant reactions like making
+      chocolate bars.
+  - rscadd: Witnessing the Aurora Caelus (by visiting a window when it occurs) improves
+      mood (for most personalities).
+  - balance: Wounds from elevated body temperature is now calculated based on your
+      species' heat damage limit, rather than based on a human's heat damage limit.
+      This means Ethereals and Lizards will get wounds from overheating less often.
+  - balance: Increases the heat damage limit of lizards from 340k to 373k.
+  - balance: Lizards regulate to the environment's temperature 10x faster. You get
+      a colder a lot faster from space and heat up a lot faster from fire, but you
+      also warm up a lot faster after leaving space and cool down a lot faster from
+      fire.
+  - balance: Lizards regulate to core 2x slower.
+  - rscadd: Cannons (including trash cannons) now accept and can fire 40mm shells
+      and rockets.
+  - bugfix: Death Commando MODsuits come with a noslip module
+  - qol: You can lean on significantly more dense tall objects, like water coolers
+      and vending machines
+  - rscadd: Bullets (not lasers) that deal enough damage to a window can over-penetrate,
+      continuing their flight.
+  - rscadd: Thrown mobs colliding with a window causes extra damage to it.
+  - rscadd: Throwing a mob into an un-anchored or moderately damaged window defenestrates
+      the mob, causing additional damage to the mob. If the window has a grille, the
+      mob'll collide with it; otherwise they will continue the throw to its conclusion
+      instead of stopping.
+  - rscdel: Tackling no longer has unique downsides when colliding with windows. This
+      was removed as you can now tackle through damaged windows, if you're bold enough.
+  - bugfix: Fixes a bug where bullets striking a window can hit its grille instead
+      of the window itself.
+  - balance: Gauze is applied faster.
+2026-12-26:
+  Melbert:
+  - qol: Obsession now prioritizes picking people who are currently on the station
+      when selecting targets
+  - qol: Slightly reduced the change of picking the clown, mime, or chaplain for Obsesseds
+      that are clown fans, mime fans, or spiritual
+  PapaMichael:
+  - qol: Cyborgs will get an audio notice when their laws update
+2026-12-27:
+  Absolucy:
+  - admin: worked around a byond bug where you can't use the in-game profiler until
+      you reconnect after readminning, if you had +DEBUG without +AUTOADMIN
+  Arturlang:
+  - bugfix: pda themes not saving
+  Cujo, sushi:
+  - qol: Makes changing the crew sorting, sort order, and map visibility persistent
+      in the crew monitor.
+  EnterTheJake:
+  - bugfix: Spawn Debug Full Crew no longer runtimes on every dummy.
+  Melbert:
+  - balance: Mech melee knockout / knockdown is now triggered based on damage dealt.
+      This means a Durand attack is no longer guaranteed to knockout, nor is a Gygax
+      attack guaranteed to knockdown, due to damage variance. Likewise, melee armor
+      may downgrade a knockout into a knockdown, or a knockdown into nothing.
+  - balance: Mech melee knockouts can no longer be extended, i.e. knocking out someone
+      who is already knocked out doesn't extend the knockout. This matches up with
+      how mech melee knockdowns work (which could not be extended).
+  - balance: When you are knocked out or knocked down by a mech's melee attack, you
+      now get thrown back, instead of being forced to crawl backwards. This is mainly
+      for flavor (mechs can now throw people onto tables). No, this throw cannot wallstun.
+  - balance: Halved the amount of damage variance on mech melee attacks
+  Twaticus:
+  - image: fixes sec/cap/centcom wintercoat hood hair masking
+  - image: fixes emergency welding inhand
+2026-12-28:
+  EnterTheJake:
+  - image: The advanced EMP shield MODsuit module has a new animated sprite.
+  - spellcheck: Updated the advanced EMP shield's description and uplink entry to
+      disclose the Cybersun affiliation.
+  iliyaxox:
+  - image: 'A total of 14 new hairstyles have been added: Simple, Strict, Bonnie,
+      Blunt Bang, Vee, Loose and Spicy, along with their alternatives.'
