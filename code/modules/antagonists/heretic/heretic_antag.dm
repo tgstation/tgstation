@@ -730,10 +730,10 @@
 				else
 					generate_objective = new /datum/objective/steal()
 
-			if(5 to 6)
+			if(4 to 5)
 				generate_objective = new /datum/objective/maroon()
 
-			if(7 to 9)
+			if(6 to 9)
 				generate_objective = new /datum/objective/assassinate()
 
 			if(10)
