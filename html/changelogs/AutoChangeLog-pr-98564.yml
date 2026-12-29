@@ -1,0 +1,5 @@
+author: "necromanceranne"
+delete-after: True
+changes:
+  - balance: "Some martial arts moves cannot be used without the relevant limb. Punches need arms, kicks need legs, headbutts need heads, etc."
+  - balance: "Having a cerulean tail lets you use it for kicks while using martial arts."
