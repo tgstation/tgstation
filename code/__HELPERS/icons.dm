@@ -1284,6 +1284,18 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 		bound_width = ICON_SIZE_X
 		bound_height = size * ICON_SIZE_Y
 
+// While /icon.Size() was added in 1690, it was broken until 1693.
+// Whenever you update the min compile version, delete ICON_SIZE_VECTOR. Do NOT leave it as just a Size() wrapper
+#if MIN_COMPILER_BUILD >= 1693
+	#warn This code can now be removed because the minimum BYOND version has /icon.Size() included
+#endif
+
+#if DM_VERSION >= 1693
+	#define ICON_SIZE_VECTOR(icon) icon.Size()
+#else
+	#define ICON_SIZE_VECTOR(icon) vector(icon.Width(), icon.Height())
+#endif
+
 /// Returns a vector of the width and height of an icon file
 /// The result is cached and shared, so do NOT mutate it!!!!!!!!!!!!!!!!!!
 /proc/get_icon_dimensions(icon_path) as /vector
@@ -1295,7 +1307,7 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 	// Check distinctly that this is something that has this unspecified concept, and thus that we should not cache.
 	if (!istext(icon_path) && (!isfile(icon_path) || !length("[icon_path]")))
 		var/icon/my_icon = icon(icon_path)
-		return vector(my_icon.Width(), my_icon.Height())
+		return ICON_SIZE_VECTOR(my_icon)
 	if (isnull(GLOB.icon_dimensions[icon_path]))
 		// Used cached icon metadata
 		var/list/metadata = icon_metadata(icon_path)
@@ -1305,7 +1317,7 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 		// Otherwise, we have to use the slower BYOND proc
 		else
 			var/icon/my_icon = icon(icon_path)
-			result = vector(my_icon.Width(), my_icon.Height())
+			result = ICON_SIZE_VECTOR(my_icon)
 		GLOB.icon_dimensions[icon_path] = result
 
 	return GLOB.icon_dimensions[icon_path]
@@ -1318,11 +1330,13 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 	// Check distinctly that this is something that has this unspecified concept, and thus that we should not cache.
 	if (!isfile(icon_path) || !length("[icon_path]"))
 		var/icon/my_icon = icon(icon_path)
-		return vector(my_icon.Width(), my_icon.Height())
+		return ICON_SIZE_VECTOR(my_icon)
 	if (isnull(GLOB.icon_dimensions[icon_path]))
 		var/icon/my_icon = icon(icon_path)
-		GLOB.icon_dimensions[icon_path] = vector(my_icon.Width(), my_icon.Height())
+		GLOB.icon_dimensions[icon_path] = ICON_SIZE_VECTOR(my_icon)
 	return GLOB.icon_dimensions[icon_path]
+
+#undef ICON_SIZE_VECTOR
 
 /// Fikou's fix for making toast alerts look nice - resets offsets, transforms to fit
 /proc/get_small_overlay(atom/source)
