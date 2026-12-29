@@ -433,7 +433,7 @@
 
 	incubation_time = round(world.time + (((ADV_ANNOUNCE_DELAY * 2) - 10) SECONDS))
 	properties["transmittable"] = rand(4,7)
-	spreading_modifier = max(CEILING(0.4 * properties["transmittable"], 1), 1)
+	spreading_modifier = max(ceil(0.4 * properties["transmittable"]), 1)
 	cure_chance = clamp(10 * (0.94 ** properties["resistance"]), 3.5, 12)
 	stage_prob = max(0.4 * properties["stage_rate"], 1) // Faster than regular advanced diseases
 	set_severity(properties["severity"])

@@ -39,7 +39,7 @@ clamping the Knockback_Force value below. */
 /datum/element/selfknockback/proc/Item_SelfKnockback(obj/item/I, atom/attacktarget, mob/usertarget)
 	SIGNAL_HANDLER
 
-	var/knockback_force = Get_Knockback_Force(clamp(CEILING((I.force / 10), 1), 1, 5))
+	var/knockback_force = Get_Knockback_Force(clamp(ceil(I.force / 10), 1, 5))
 	var/knockback_speed = Get_Knockback_Speed(clamp(knockback_force, 1, 5))
 
 	var/target_angle = get_angle(attacktarget, usertarget)
@@ -53,7 +53,7 @@ clamping the Knockback_Force value below. */
 	if(!proj.firer)
 		return
 
-	var/knockback_force = Get_Knockback_Force(clamp(CEILING((proj.damage / 10), 1), 1, 5))
+	var/knockback_force = Get_Knockback_Force(clamp(ceil(proj.damage / 10), 1, 5))
 	var/knockback_speed = Get_Knockback_Speed(clamp(knockback_force, 1, 5))
 
 	var/atom/movable/knockback_target = proj.firer

@@ -117,7 +117,7 @@
 
 	var/mob/picked_mobtype = pick(possible_mobtypes)
 	var/obj/item/master = comp.parent
-	var/max_mobs = max(CEILING(comp.quality / 2, 1), 1)
+	var/max_mobs = max(ceil(comp.quality / 2), 1)
 	var/spawn_delay = 30 SECONDS - (3 SECONDS * comp.quality)
 	comp.appliedComponents += master.AddComponent(\
 		/datum/component/summoning,\
@@ -171,12 +171,12 @@
 /datum/fantasy_affix/strength/apply(datum/component/fantasy/comp, newName)
 	. = ..()
 	var/obj/item/master = comp.parent
-	master.AddElement(/datum/element/knockback, CEILING(comp.quality/2, 1), FLOOR(comp.quality/10, 1))
+	master.AddElement(/datum/element/knockback, ceil(comp.quality/2), floor(comp.quality/10))
 	return "[newName] of strength"
 
 /datum/fantasy_affix/strength/remove(datum/component/fantasy/comp)
 	var/obj/item/master = comp.parent
-	master.RemoveElement(/datum/element/knockback, CEILING(comp.quality/2, 1), FLOOR(comp.quality/10, 1))
+	master.RemoveElement(/datum/element/knockback, ceil(comp.quality/2), floor(comp.quality/10))
 
 //////////// Bad suffixes
 

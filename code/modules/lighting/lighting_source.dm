@@ -166,7 +166,7 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 	if(!!GET_LOWEST_STACK_OFFSET(source_turf.z)) {                                                         \
 		_multiz_sheet = get_sheet(multiz = TRUE);                                                          \
 	}                                                                                                      \
-	var/_range_offset = CEILING(lighting_source.light_range, 1) + 0.5 + 1 + lighting_source.visual_offset; \
+	var/_range_offset = ceil(lighting_source.light_range) + 0.5 + 1 + lighting_source.visual_offset;       \
 	var/_multiz_offset = SSmapping.max_plane_offset + 1;                                                   \
 	var/_light_power = lighting_source.light_power;                                                        \
 	var/vector/_applied_lum = lighting_source.applied_lum;                                                 \

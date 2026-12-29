@@ -222,7 +222,7 @@ GLOBAL_LIST_INIT(save_file_chars, list(
 
 	//Step 0: Calculate the amount of letters we need (26 ^ n > turf count)
 	var/turfs_needed = width * height
-	var/layers = FLOOR(log(GLOB.save_file_chars.len, turfs_needed) + 0.999,1)
+	var/layers = floor(log(GLOB.save_file_chars.len, turfs_needed) + 0.999)
 
 	//Step 1: Run through the area and generate file data
 	var/list/header_data = list() //holds the data of a header -> to its key
@@ -353,7 +353,7 @@ GLOBAL_LIST_INIT(save_file_chars, list(
 	var/list/pull_from = GLOB.save_file_chars
 	var/length = length(pull_from)
 	for(var/i in key_length to 1 step -1)
-		var/calculated = FLOOR((index-1) / (length ** (i - 1)), 1)
+		var/calculated = floor((index-1) / (length ** (i - 1)))
 		calculated = (calculated % length) + 1
 		output += pull_from[calculated]
 	return output.Join()

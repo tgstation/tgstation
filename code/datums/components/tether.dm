@@ -313,7 +313,7 @@
 		location.balloon_alert(user, "too short!")
 		return
 
-	if (cur_dist > CEILING(get_dist(parent, tether_target), 1))
+	if (cur_dist > ceil(get_dist(parent, tether_target)))
 		cur_dist -= 1
 		location.balloon_alert(user, "tether shortened")
 		return

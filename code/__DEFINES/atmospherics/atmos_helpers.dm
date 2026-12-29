@@ -65,7 +65,7 @@ GLOBAL_LIST_INIT(nonoverlaying_gases, typecache_of_gases_with_no_overlays())
 			if(GLOB.nonoverlaying_gases[gas_id]) continue;\
 			if(amount <= _META_MOLES_VISIBLE[gas_id]) continue;\
 			var/_GAS_OVERLAY = _META_GAS_OVERLAY[gas_id][offset];\
-			out_var += _GAS_OVERLAY[min(TOTAL_VISIBLE_STATES, CEILING(amount / MOLES_GAS_VISIBLE_STEP, 1))];\
+			out_var += _GAS_OVERLAY[min(TOTAL_VISIBLE_STATES, ceil(amount / MOLES_GAS_VISIBLE_STEP))];\
 		}\
 	}\
 	while (FALSE)

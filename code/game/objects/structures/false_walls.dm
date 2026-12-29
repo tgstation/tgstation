@@ -445,7 +445,7 @@
 		new girder_type(loc)
 	for(var/material in custom_materials)
 		var/datum/material/material_datum = material
-		new material_datum.sheet_type(loc, FLOOR(custom_materials[material_datum] / SHEET_MATERIAL_AMOUNT, 1))
+		new material_datum.sheet_type(loc, floor(custom_materials[material_datum] / SHEET_MATERIAL_AMOUNT))
 
 /obj/structure/falsewall/material/finalize_material_effects(list/materials)
 	. = ..()

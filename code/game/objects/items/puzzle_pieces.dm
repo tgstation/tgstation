@@ -590,7 +590,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/puzzle/password/pin, 32)
 	var/obj/machinery/puzzle/password/pin/pad = locate() in partners
 	var/list/pass_digits = splittext(pad.password, "")
 	var/pass_len = length(pass_digits)
-	var/extra_rows = CEILING((pass_len/MAX_PUZZLE_DOTS_PER_ROW)-1, 1)
+	var/extra_rows = ceil((pass_len/MAX_PUZZLE_DOTS_PER_ROW)-1)
 	if(extra_rows)
 		pixel_y += round(extra_rows*(PUZZLE_DOTS_VERTICAL_OFFSET*0.5))
 		for(var/i in 1 to extra_rows)
@@ -601,7 +601,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/puzzle/password/pin, 32)
 		var/mutable_appearance/colored_dot = mutable_appearance(icon, "puzzle_dot_single")
 		colored_dot.color = pad.digit_to_color[pass_digits[i]]
 		colored_dot.pixel_w = PUZZLE_DOTS_HORIZONTAL_OFFSET * ((i-1)%MAX_PUZZLE_DOTS_PER_ROW)
-		colored_dot.pixel_z -= CEILING((i/MAX_PUZZLE_DOTS_PER_ROW)-1, 1)*PUZZLE_DOTS_VERTICAL_OFFSET
+		colored_dot.pixel_z -= ceil((i/MAX_PUZZLE_DOTS_PER_ROW)-1)*PUZZLE_DOTS_VERTICAL_OFFSET
 		add_overlay(colored_dot)
 
 #undef MAX_PUZZLE_DOTS_PER_ROW

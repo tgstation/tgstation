@@ -231,7 +231,7 @@
 		else
 			set_spread(DISEASE_SPREAD_BLOOD)
 
-		spreading_modifier = max(CEILING(0.4 * properties["transmittable"], 1), 1)
+		spreading_modifier = max(ceil(0.4 * properties["transmittable"]), 1)
 		cure_chance = clamp(10 * (0.94 ** properties["resistance"]), 3.5, 12) // Capped at between -3 and 17 resistance
 		stage_prob = max(0.2 * properties["stage_rate"], 0) + 1.5
 		set_severity(round(properties["severity"]), 1)

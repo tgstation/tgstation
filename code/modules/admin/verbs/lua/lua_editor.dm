@@ -63,7 +63,7 @@
 					logs[i] = log
 			data["stateLog"] = logs
 		data["page"] = page
-		data["pageCount"] = CEILING(current_state.log.len/50, 1)
+		data["pageCount"] = ceil(current_state.log.len/50)
 		data["tasks"] = current_state.get_tasks()
 		if(show_global_table)
 			current_state.get_globals()
@@ -268,7 +268,7 @@
 			current_state.supress_runtimes = !current_state.supress_runtimes
 			return TRUE
 		if("nextPage")
-			page = min(page+1, CEILING(current_state.log.len/50, 1)-1)
+			page = min(page+1, ceil(current_state.log.len/50)-1)
 			return TRUE
 		if("previousPage")
 			page = max(page-1, 0)

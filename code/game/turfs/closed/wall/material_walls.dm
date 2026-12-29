@@ -14,13 +14,13 @@
 /turf/closed/wall/material/break_wall()
 	for(var/i in custom_materials)
 		var/datum/material/M = i
-		new M.sheet_type(src, FLOOR(custom_materials[M] / SHEET_MATERIAL_AMOUNT, 1))
+		new M.sheet_type(src, floor(custom_materials[M] / SHEET_MATERIAL_AMOUNT))
 	return new girder_type(src)
 
 /turf/closed/wall/material/devastate_wall()
 	for(var/i in custom_materials)
 		var/datum/material/M = i
-		new M.sheet_type(src, FLOOR(custom_materials[M] / SHEET_MATERIAL_AMOUNT, 1))
+		new M.sheet_type(src, floor(custom_materials[M] / SHEET_MATERIAL_AMOUNT))
 
 /turf/closed/wall/material/finalize_material_effects(list/materials)
 	. = ..()

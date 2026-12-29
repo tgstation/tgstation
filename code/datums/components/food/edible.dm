@@ -546,7 +546,7 @@ Behavior that's still missing from this component that original food items had t
 
 	if(is_stack) //stacks use up sheets, which recalulates the materials already.
 		var/obj/item/stack/stack = owner
-		stack.use(CEILING(stack.amount * fraction, 1))
+		stack.use(ceil(stack.amount * fraction))
 	else if(owner.custom_materials)
 		owner.set_custom_materials(owner.custom_materials, 1 - fraction)
 

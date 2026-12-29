@@ -410,7 +410,7 @@
 		new buildstack(target_turf, buildstackamount)
 	else
 		for(var/datum/material/mat in custom_materials)
-			new mat.sheet_type(target_turf, FLOOR(custom_materials[mat] / SHEET_MATERIAL_AMOUNT, 1))
+			new mat.sheet_type(target_turf, floor(custom_materials[mat] / SHEET_MATERIAL_AMOUNT))
 
 	if(frame)
 		new frame(target_turf)
