@@ -984,7 +984,6 @@
 		unlinked_bot.laws.set_zeroth_law(null, null)
 		unlinked_bot.laws.clear_hacked_laws()
 		unlinked_bot.laws.clear_inherent_laws()
-		unlinked_bot.laws.clear_supplied_laws()
 		unlinked_bot.announce_law_change()
 		for(var/obj/item/ai_module/installed in ai_modules)
 			installed.silicon_unlinked_from_installed(unlinked_bot)
@@ -1047,7 +1046,6 @@
 	combined_lawset.clear_zeroth_law()
 	combined_lawset.clear_hacked_laws()
 	combined_lawset.clear_inherent_laws()
-	combined_lawset.clear_supplied_laws()
 
 	for(var/obj/item/ai_module/law/installed as anything in get_law_affecting_modules())
 		installed.apply_to_combined_lawset(combined_lawset)
@@ -1064,18 +1062,15 @@
 	var/old_zeroth_borg = linked_ref.laws.zeroth_borg
 	var/old_hacked = linked_ref.laws.hacked.Copy()
 	var/old_inherent = linked_ref.laws.inherent.Copy()
-	var/old_supplied = linked_ref.laws.supplied.Copy()
 
 	linked_ref.laws.set_zeroth_law(combined_lawset.zeroth, combined_lawset.zeroth_borg)
 	linked_ref.laws.hacked = combined_lawset.hacked.Copy()
 	linked_ref.laws.inherent = combined_lawset.inherent.Copy()
-	linked_ref.laws.supplied = combined_lawset.supplied.Copy()
 	// avoid spamming the ai if nothing changed
 	if(old_zeroth == combined_lawset.zeroth \
 		&& old_zeroth_borg == combined_lawset.zeroth_borg \
 		&& old_hacked ~= combined_lawset.hacked \
 		&& old_inherent ~= combined_lawset.inherent \
-		&& old_supplied ~= combined_lawset.supplied \
 	)
 		return
 

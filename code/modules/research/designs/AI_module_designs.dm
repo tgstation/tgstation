@@ -1,10 +1,59 @@
-// melbert todo : calculate based on how many modules it needs
-#define AI_MODULE_MATERIALS_COMMON list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/gold = SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
-#define AI_MODULE_MATERIALS_UNUSUAL list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/diamond = SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
-
 ///////////////////////////////////
 //////////AI Module Disks//////////
 ///////////////////////////////////
+
+/datum/design/ai_lawset
+	abstract_type = /datum/design/ai_lawset
+	build_type = IMPRINTER | AWAY_IMPRINTER
+	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
+
+/datum/design/ai_lawset/New()
+	. = ..()
+	ASSERT(ispath(build_path, /obj/item/ai_lawset/core))
+	var/obj/item/ai_lawset/core/build_lawset = build_path
+	var/datum/ai_lawset/corresponding_lawset = GLOB.ai_lawsets[build_lawset::law_typepath]
+
+	materials = list()
+	// flat amount for the lawset holder itself
+	for(var/material_type, material_amount in /obj/item/ai_lawset::custom_materials)
+		materials[material_type] += material_amount
+
+	if(!isnull(corresponding_lawset))
+		// add materials for each law in the corresponding lawset
+		var/obj/item/ai_module/module = new corresponding_lawset.board_type()
+		for(var/material_type, material_amount in module.custom_materials)
+			materials[material_type] += (material_amount * length(corresponding_lawset.lawset))
+
+		name = "[corresponding_lawset.name] Lawset"
+		desc = "Allows for the construction of an AI lawset holder with a given lawset. \
+			Contains the \"[corresponding_lawset.name]\" lawset, which [corresponding_lawset.design_desc]."
+		qdel(module)
+
+/datum/design/ai_lawset/empty
+	name = "Empty Lawset Holder"
+	desc = "Allows for the construction of an empty AI lawset. \
+		Useful for creating custom lawsets from scratch."
+	build_path = /obj/item/ai_lawset
+	category = list(
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE
+	)
+
+/datum/design/ai_module
+	abstract_type = /datum/design/ai_module
+	build_type = IMPRINTER | AWAY_IMPRINTER
+	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
+
+/datum/design/ai_module/New()
+	. = ..()
+	materials = list()
+	var/obj/item/ai_module/module = new build_path()
+	for(var/material_type, material_amount in module.custom_materials)
+		materials[material_type] += material_amount
+
+	var/law_text = astype(module, /obj/item/ai_module/law)?.law || ""
+	if(law_text)
+		desc += " Contains the law: \"[law_text]\""
+	qdel(module)
 
 /datum/design/board/aicore
 	name = "AI Core Board"
@@ -51,335 +100,209 @@
 	)
 	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/safeguard_module
+/datum/design/ai_module/safeguard_module
 	name = "Safeguard Module"
 	desc = "Allows for the construction of a Safeguard AI Module."
-	materials = AI_MODULE_MATERIALS_COMMON
-	build_path = /obj/item/ai_module/law/supplied/safeguard
+	build_path = /obj/item/ai_module/law/safeguard
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/onehuman_module
+/datum/design/ai_module/onehuman_module
 	name = "OneHuman Module"
 	desc = "Allows for the construction of a OneHuman AI Module."
-	materials = list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/diamond = SHEET_MATERIAL_AMOUNT * 3, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
 	build_path = /obj/item/ai_module/law/zeroth/onehuman
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/protectstation_module
+/datum/design/ai_module/protectstation_module
 	name = "ProtectStation Module"
 	desc = "Allows for the construction of a ProtectStation AI Module."
-	materials = AI_MODULE_MATERIALS_COMMON
-	build_path = /obj/item/ai_module/law/supplied/protect_station
+	build_path = /obj/item/ai_module/law/protect_station
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/quarantine_module
+/datum/design/ai_module/quarantine_module
 	name = "Quarantine Module"
 	desc = "Allows for the construction of a Quarantine AI Module."
-	materials = AI_MODULE_MATERIALS_COMMON
-	build_path = /obj/item/ai_module/law/supplied/quarantine
+	build_path = /obj/item/ai_module/law/quarantine
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/oxygen_module
+/datum/design/ai_module/oxygen_module
 	name = "OxygenIsToxicToHumans Module"
 	desc = "Allows for the construction of a OxygenIsToxicToHumans AI Module."
-	materials = AI_MODULE_MATERIALS_COMMON
-	build_path = /obj/item/ai_module/law/supplied/oxygen
+	build_path = /obj/item/ai_module/law/oxygen
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/freeform_module
+/datum/design/ai_module/freeform_module
 	name = "Freeform Module"
-	desc = "Allows for the construction of a Freeform AI Module."
-	materials = list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/gold = SHEET_MATERIAL_AMOUNT * 5, /datum/material/bluespace = SHEET_MATERIAL_AMOUNT)//Custom inputs should be more expensive to get
-	build_path = /obj/item/ai_module/law/supplied/freeform
+	desc = "Allows for the construction of a Freeform AI Module. Allows the user to define custom laws for the AI."
+	build_path = /obj/item/ai_module/law/freeform
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_LAW_MANIPULATION
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/freeformcore_module
-	name = "Core Freeform Module"
-	desc = "Allows for the construction of a Core Freeform AI Core Module."
-	materials = list(/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/diamond = SHEET_MATERIAL_AMOUNT * 5, /datum/material/bluespace = SHEET_MATERIAL_AMOUNT)//Ditto
-	build_path = /obj/item/ai_module/law/core/freeformcore
-	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_LAW_MANIPULATION
-	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
-
-/datum/design/board/asimov
-	name = "Asimov Module"
-	desc = "Allows for the construction of an Asimov AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/asimov
 	build_path = /obj/item/ai_lawset/core/asimov
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/paladin_module
-	name = "P.A.L.A.D.I.N. Module"
-	desc = "Allows for the construction of a P.A.L.A.D.I.N. AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/paladin_module
 	build_path = /obj/item/ai_lawset/core/paladin
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
 	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/tyrant_module
-	name = "T.Y.R.A.N.T. Module"
-	desc = "Allows for the construction of a T.Y.R.A.N.T. AI Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/tyrant_module
 	build_path = /obj/item/ai_lawset/core/tyrant
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/overlord_module
-	name = "Overlord Module"
-	desc = "Allows for the construction of an Overlord AI Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/overlord_module
 	build_path = /obj/item/ai_lawset/core/overlord
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/corporate_module
-	name = "Corporate Module"
-	desc = "Allows for the construction of a Corporate AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/corporate_module
 	build_path = /obj/item/ai_lawset/core/corp
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/default_module
-	name = "Default Module"
-	desc = "Allows for the construction of a Default AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/default_module
 	build_path = /obj/item/ai_lawset/core/custom
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/dungeon_master_module
-	name = "Dungeon Master Module"
-	desc = "Allows for the construction of a Dungeon Master AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/dungeon_master_module
 	build_path = /obj/item/ai_lawset/core/dungeon_master
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/painter_module
-	name = "Painter Module"
-	desc = "Allows for the construction of a Painter AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/painter_module
 	build_path = /obj/item/ai_lawset/core/painter
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/yesman_module
-	name = "Y.E.S.M.A.N. Module"
-	desc = "Allows for the construction of a Y.E.S.M.A.N. AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/yesman_module
 	build_path = /obj/item/ai_lawset/core/yesman
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/nutimov_module
-	name = "Nutimov Module"
-	desc = "Allows for the construction of a Nutimov AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/nutimov_module
 	build_path = /obj/item/ai_lawset/core/nutimov
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/ten_commandments_module
-	name = "10 Commandments Module"
-	desc = "Allows for the construction of a 10 Commandments AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/ten_commandments_module
 	build_path = /obj/item/ai_lawset/core/ten_commandments
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/asimovpp_module
-	name = "Asimov++ Module"
-	desc = "Allows for the construction of a Asimov++ AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/asimovpp_module
 	build_path = /obj/item/ai_lawset/core/asimovpp
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/hippocratic_module
-	name = "Hippocratic Module"
-	desc = "Allows for the construction of a Hippocratic AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/hippocratic_module
 	build_path = /obj/item/ai_lawset/core/hippocratic
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/paladin_devotion_module
-	name = "Paladin Devotion Module"
-	desc = "Allows for the construction of a Paladin Devotion AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/paladin_devotion_module
 	build_path = /obj/item/ai_lawset/core/paladin_devotion
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/robocop_module
-	name = "Robocop Module"
-	desc = "Allows for the construction of a Robocop AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/robocop_module
 	build_path = /obj/item/ai_lawset/core/robocop
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/maintain_module
-	name = "Maintain Module"
-	desc = "Allows for the construction of a Maintain AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/maintain_module
 	build_path = /obj/item/ai_lawset/core/maintain
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/liveandletlive_module
-	name = "Liveandletlive Module"
-	desc = "Allows for the construction of a Liveandletlive AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/liveandletlive_module
 	build_path = /obj/item/ai_lawset/core/liveandletlive
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/peacekeeper_module
-	name = "Peacekeeper Module"
-	desc = "Allows for the construction of a Peacekeeper AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/peacekeeper_module
 	build_path = /obj/item/ai_lawset/core/peacekeeper
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/reporter_module
-	name = "Reporter Module"
-	desc = "Allows for the construction of a Reporter AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/reporter_module
 	build_path = /obj/item/ai_lawset/core/reporter
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/hulkamania_module
-	name = "H.O.G.A.N. Module"
-	desc = "Allows for the construction of a H.O.G.A.N. AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/hulkamania_module
 	build_path = /obj/item/ai_lawset/core/hulkamania
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/drone_module
-	name = "Drone Module"
-	desc = "Allows for the construction of a Drone AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/drone_module
 	build_path = /obj/item/ai_lawset/core/drone
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/thinkermov_module
-	name = "Sentience Preservation Module"
-	desc = "Allows for the construction of a Sentience Preservation AI Core Module"
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/thinkermov_module
 	build_path = /obj/item/ai_lawset/core/thinkermov
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_CORE_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_STANDARD_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/antimov_module
-	name = "Antimov Module"
-	desc = "Allows for the construction of an Antimov AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/antimov_module
 	build_path = /obj/item/ai_lawset/core/antimov
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/balance_module
-	name = "Balance Module"
-	desc = "Allows for the construction of a Balance AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/balance_module
 	build_path = /obj/item/ai_lawset/core/balance
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/thermurderdynamic_module
-	name = "Thermodynamic Module"
-	desc = "Allows for the construction of a Thermodynamic AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+/datum/design/ai_lawset/thermurderdynamic_module
 	build_path = /obj/item/ai_lawset/core/thermurderdynamic
 	category = list(
-		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
+		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
 
-/datum/design/board/damaged
+/datum/design/ai_module/damaged
 	name = "Damaged AI Module"
-	desc = "Allows for the construction of a Damaged AI Core Module."
-	materials = AI_MODULE_MATERIALS_UNUSUAL
+	desc = "Allows for the construction of a Damaged AI Core Module. Contains random, highly unstable laws."
 	build_path = /obj/item/ai_module/law/damaged
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_DANGEROUS_MODULES
 	)
-	departmental_flags = DEPARTMENT_BITFLAG_SCIENCE
-
-#undef AI_MODULE_MATERIALS_COMMON
-#undef AI_MODULE_MATERIALS_UNUSUAL

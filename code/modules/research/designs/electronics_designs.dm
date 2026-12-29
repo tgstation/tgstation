@@ -29,14 +29,7 @@
 	name = "AI Surveillance Software Update"
 	desc = "A software package that will allow an AI to 'hear' from its cameras via lip reading."
 	build_type = PROTOLATHE | AWAY_LATHE
-	materials = list(
-		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2.5,
-		/datum/material/glass = SHEET_MATERIAL_AMOUNT * 2.5,
-		/datum/material/gold = SHEET_MATERIAL_AMOUNT * 7.5,
-		/datum/material/silver = SHEET_MATERIAL_AMOUNT * 7.5,
-		/datum/material/diamond = SHEET_MATERIAL_AMOUNT * 10,
-		/datum/material/plasma = SHEET_MATERIAL_AMOUNT * 5,
-	)
+	materials = /obj/item/ai_module/upgrade/surveillance::custom_materials
 	build_path = /obj/item/ai_module/upgrade/surveillance
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_UPGRADES
@@ -47,10 +40,7 @@
 	name = "AI Power Transfer Update"
 	desc = "An software package that allows an AI charge an APC, regardless of connection status."
 	build_type = PROTOLATHE | AWAY_LATHE
-	materials = list(
-		/datum/material/iron = SHEET_MATERIAL_AMOUNT * 2.5,
-		/datum/material/glass = SHEET_MATERIAL_AMOUNT * 2.5,
-	)
+	materials = /obj/item/ai_module/upgrade/power_transfer::custom_materials
 	build_path = /obj/item/ai_module/upgrade/power_transfer
 	category = list(
 		RND_CATEGORY_AI + RND_SUBCATEGORY_AI_UPGRADES

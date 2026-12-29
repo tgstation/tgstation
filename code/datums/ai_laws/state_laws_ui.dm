@@ -39,7 +39,7 @@
 	return list(
 		"text" = law_text,
 		"number" = law_number,
-		"type" = law_type
+		"type" = law_type,
 	)
 
 /datum/state_laws_ui/ui_close(mob/user)

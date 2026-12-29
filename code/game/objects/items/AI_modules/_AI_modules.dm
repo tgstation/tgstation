@@ -16,7 +16,7 @@
 	throwforce = 0
 	throw_speed = 3
 	throw_range = 7
-	custom_materials = list(/datum/material/gold = SMALL_MATERIAL_AMOUNT * 0.5)
+	custom_materials = AI_MODULE_BASE_MATERIALS
 
 	/// Whether it can be secured for tier one security
 	var/can_secure = TRUE
@@ -67,7 +67,9 @@
 /// When slotted into an AI law rack, adds laws! The bread and butter of AI modules.
 /obj/item/ai_module/law
 	desc = "An AI Module for programming laws to an AI."
-	///
+	custom_materials = AI_MODULE_SAFE_MATERIALS
+
+	/// The actual law programmed into the module
 	var/law
 	/// The laws list last time save_laws() was called
 	VAR_PRIVATE/saved_law
@@ -156,8 +158,12 @@
 	if(displayed)
 		to_chat(user, boxed_message(displayed))
 		. = TRUE
-	if(!ioned && user.is_holding(src))
+	if(can_configure(user) && user.is_holding(src))
 		. = configure(user)
+
+/// Determines if the user can configure this module.
+/obj/item/ai_module/law/proc/can_configure(mob/user)
+	return !ioned
 
 /// Allows users to configure aspects of the module, if applicable.
 /obj/item/ai_module/law/proc/configure(mob/user)
@@ -173,16 +179,13 @@
 	return SHOULD_QDEL_MODULE
 
 /obj/item/ai_module/law/proc/apply_to_combined_lawset(datum/ai_laws/combined_lawset)
-	return
-
-/obj/item/ai_module/law/core
-	desc = "An AI Module for programming a core law to an AI."
-	custom_materials = list(/datum/material/diamond = SHEET_MATERIAL_AMOUNT, /datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
-	var/parent_lawset_type
-
-/obj/item/ai_module/law/core/apply_to_combined_lawset(datum/ai_laws/combined_lawset)
 	if(law)
 		combined_lawset.add_inherent_law(law, ioned = ioned)
+
+/obj/item/ai_module/law/core
+	/// Tracks what lawset this module came from
+	/// Used for "grouping" core laws together for ion storms
+	var/parent_lawset_type
 
 /obj/item/ai_module/law/core/pre_user_uninstall_from_rack(mob/living/user, obj/machinery/ai_law_rack/rack)
 	var/obj/machinery/ai_law_rack/base/parent_rack = rack.get_parent_rack()
@@ -208,6 +211,10 @@
 	law = replacetext(base_law, "human being", subject)
 	return TRUE
 
+/obj/item/ai_module/law/core/ion_immune
+	custom_materials = AI_MODULE_DANGEROUS_MATERIALS
+	ion_storm_immune = TRUE
+
 /obj/effect/spawner/round_default_module
 	name = "ai default lawset spawner"
 	icon = 'icons/hud/screen_gen.dmi'
@@ -228,6 +235,16 @@
 	inhand_icon_state = "electronic"
 	lefthand_file = 'icons/mob/inhands/items/devices_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/items/devices_righthand.dmi'
+	custom_materials = list(
+		/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT,
+		/datum/material/gold = SMALL_MATERIAL_AMOUNT,
+		/datum/material/iron = SHEET_MATERIAL_AMOUNT,
+		/datum/material/silver = HALF_SHEET_MATERIAL_AMOUNT,
+	)
+	obj_flags = CONDUCTS_ELECTRICITY
+	force = 6
+	w_class = WEIGHT_CLASS_NORMAL
+	throw_range = 6
 	var/module_cap = 5
 	var/base_offset = 8
 	var/list/law_modules
@@ -249,9 +266,10 @@
 	return TRUE
 
 /obj/item/ai_lawset/core
-	var/law_typepath
+	/// Typepath to what lawset we spawn with
+	var/datum/ai_lawset/law_typepath
 
-/obj/item/ai_lawset/core/Initialize(mapload, new_law_typepath)
+/obj/item/ai_lawset/core/Initialize(mapload, datum/ai_lawset/new_law_typepath)
 	if(new_law_typepath)
 		src.law_typepath = new_law_typepath
 	return ..()
@@ -275,14 +293,18 @@
 
 /obj/item/ai_lawset/examine(mob/user)
 	. = ..()
-	var/list/module_info = list()
+	. += span_info("It currently carries the following modules:")
 	for(var/obj/item/ai_module/module as anything in law_modules)
-		module_info[module?.name || "Empty slot"] = astype(module, /obj/item/ai_module/law)?.law || ""
+		if(isnull(module))
+			. += span_info("&bull; Empty slot")
+		else
+			var/module_text = astype(module, /obj/item/ai_module/law)?.law || ""
+			. += span_info("&bull; [module.name][module_text ? " - [module_text]" : ""]")
 
-	if(length(module_info))
-		. += "It carries the following modules:"
-		for(var/module_name, module_text in module_info)
-			. += "&bull; [module_name][module_text ? " - [module_text]" : ""]"
+/obj/item/ai_lawset/core/examine(mob/user)
+	. = ..()
+	if(law_typepath)
+		. += span_notice("Built for the \"[law_typepath::name]\" lawset, which [law_typepath::design_desc].")
 
 /obj/item/ai_lawset/Exited(atom/movable/gone, direction)
 	. = ..()

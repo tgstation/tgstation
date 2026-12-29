@@ -101,9 +101,10 @@
 
 #define RND_CATEGORY_AI "/Artificial Intelligence"
 #define RND_SUBCATEGORY_AI_CORE "/AI Construction"
-#define RND_SUBCATEGORY_AI_CORE_MODULES "/Core AI Modules"
-#define RND_SUBCATEGORY_AI_DANGEROUS_MODULES "/Dangerous AI Modules"
-#define RND_SUBCATEGORY_AI_LAW_MANIPULATION "/AI Law Manipulation"
+#define RND_SUBCATEGORY_AI_STANDARD_LAWSETS "/AI Standard Lawsets"
+#define RND_SUBCATEGORY_AI_DANGEROUS_LAWSETS "/AI Dangerous Lawsets"
+#define RND_SUBCATEGORY_AI_STANDARD_MODULES "/AI Standard Law Modules"
+#define RND_SUBCATEGORY_AI_DANGEROUS_MODULES "/AI Dangerous Law Modules"
 #define RND_SUBCATEGORY_AI_MISC "/Miscellaneous AI Items"
 #define RND_SUBCATEGORY_AI_UPGRADES "/AI Upgrades"
 

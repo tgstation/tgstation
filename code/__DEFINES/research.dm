@@ -120,3 +120,23 @@
 		server_var = station_fallback_web; \
 	}; \
 } while (FALSE)
+
+
+// Ai module materials
+#define AI_MODULE_BASE_MATERIALS list( \
+	/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, \
+	/datum/material/gold = HALF_SHEET_MATERIAL_AMOUNT, \
+)
+/// Applied to (relatively) safe modules
+#define AI_MODULE_SAFE_MATERIALS list( \
+	/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, \
+	/datum/material/gold = HALF_SHEET_MATERIAL_AMOUNT, \
+	/datum/material/diamond = SMALL_MATERIAL_AMOUNT, \
+)
+/// Applied to modules with more potential for danger
+#define AI_MODULE_DANGEROUS_MATERIALS list( \
+	/datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, \
+	/datum/material/gold = HALF_SHEET_MATERIAL_AMOUNT, \
+	/datum/material/diamond = SMALL_MATERIAL_AMOUNT, \
+	/datum/material/bluespace = SMALL_MATERIAL_AMOUNT, \
+)

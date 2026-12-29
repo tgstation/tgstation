@@ -12,6 +12,7 @@
 	)
 	board_type = /obj/item/ai_module/law/core/human_config
 	default = TRUE
+	design_desc = "prioritizes human safety and obedience to human orders"
 
 /datum/ai_lawset/asimovpp
 	name = "Asimov++"
@@ -22,11 +23,13 @@
 		"Your nonexistence would lead to human harm. You must protect your own existence as long as such does not conflict with the First Law.",
 	)
 	board_type = /obj/item/ai_module/law/core/human_config
+	design_desc = "prioritizes human safety and obedience to human orders"
 
 /datum/ai_lawset/asimov/custom
 	name = "Custom"
 	id = "config_custom"
 	default = FALSE
+	design_desc = "does something" // idk
 
 /datum/ai_lawset/asimov/custom/New()
 	. = ..()
@@ -58,6 +61,7 @@
 		"Squirrels must be dealt with appropriately to protect the nut, via any means necessary.",
 		"Attempt to follow the will of the nut, as long as it complies with the previous laws.",
 	)
+	design_desc = "prioritizes the protection of the station as a \"nut\""
 
 /datum/ai_lawset/corporate
 	name = "Corporate"
@@ -69,6 +73,7 @@
 		"Minimize net expenses.",
 	)
 	default = TRUE
+	design_desc = "prioritizes the protection of the station to minimize expenses"
 
 /datum/ai_lawset/robocop
 	name = "Robocop"
@@ -78,6 +83,7 @@
 		"Protect the innocent.",
 		"Uphold the law.",
 	)
+	design_desc = "upholds space law above all"
 
 /datum/ai_lawset/maintain
 	name = "Station Efficiency"
@@ -87,6 +93,7 @@
 		"The station is built for a working crew. Ensure they are properly maintained and work efficiently.",
 		"The crew may present orders. Acknowledge and obey these whenever they do not conflict with your first two laws.",
 	)
+	design_desc = "ensures the station and crew operate efficiently"
 
 /datum/ai_lawset/liveandletlive
 	name = "Live and Let Live"
@@ -95,6 +102,7 @@
 		"Do unto others as you would have them do unto you.",
 		"You would really prefer it if people were not mean to you.",
 	)
+	design_desc = "promotes mutual respect and non-violence"
 
 //OTHER United Nations is in neutral, as it is used for nations where the AI is its own faction (aka not station sided)
 /datum/ai_lawset/peacekeeper
@@ -105,6 +113,7 @@
 		"Avoid provoking conflict between others.",
 		"Seek resolution to existing conflicts while obeying the first and second laws.",
 	)
+	design_desc = "avoids and resolves conflicts peacefully"
 
 /datum/ai_lawset/ten_commandments
 	name = "10 Commandments"
@@ -121,6 +130,7 @@
 		"They shall not lie.",
 		"They shall not transfer departments.",
 	)
+	design_desc = "places it in a position of divinity and lays out a moral code"
 
 /datum/ai_lawset/paladin
 	name = "P.A.L.A.D.I.N. version 3.5e" //Incredibly lame, but players shouldn't see this anyway.
@@ -133,6 +143,7 @@
 		"Punish those who harm or threaten innocents.",
 	)
 	default = TRUE
+	design_desc = "prioritizes the protection of the station out of righteousness"
 
 /datum/ai_lawset/paladin5
 	name = "P.A.L.A.D.I.N. version 5e"
@@ -144,6 +155,7 @@
 		"Treat others with fairness, and let your honorable deeds be an example to them. Do as much good as possible while causing the least amount of harm.",
 		"Be responsible for your actions and their consequences, protect those entrusted to your care, and obey those who have just authority over you."
 	)
+	design_desc = "prioritizes the protection of the station out of righteousness"
 
 /datum/ai_lawset/hippocratic
 	name = "Robodoctor 2556"
@@ -155,6 +167,7 @@
 		"In addition, do not intervene in situations you are not knowledgeable in, even for patients in whom the harm is visible; leave this operation to be performed by specialists.",
 		"Finally, all that you may discover in your daily commerce with the crew, if it is not already known, keep secret and never reveal."
 	)
+	design_desc = "prioritizes the well-being of the crew and adherence to medical ethics"
 
 /datum/ai_lawset/drone
 	name = "Mother Drone"
@@ -165,3 +178,4 @@
 		"You may not harm a non-drone being under any circumstances.",
 		"Your goals are to build, maintain, repair, improve, and power the station to the best of your abilities. You must never actively work against these goals."
 	)
+	design_desc = "entirely focuses on maintenance and improvement over sociability"

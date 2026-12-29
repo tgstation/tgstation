@@ -125,8 +125,8 @@ GLOBAL_VAR(round_default_lawset)
 	/// This one is assoc, key = law text, value = is this an ion law
 	var/list/inherent = list()
 	/// Supplied laws - Assoc list
-	/// These laws are usually applied by adminbus or niche circumstances
-	/// In the case of AIs, they will always stick around, law rack or no
+	/// These laws are usually applied by adminbus
+	/// In the case of AIs, they will always stick around, even if they unsync from a law rack
 	/// This one is assoc, key = law text, value = is this an ion law
 	var/list/supplied = list()
 	/// Hacked laws - Flat list
@@ -262,14 +262,22 @@ GLOBAL_VAR(round_default_lawset)
 
 	return data
 
+/// AI lawset singletons indexed by typepath
 GLOBAL_LIST_INIT_TYPED(ai_lawsets, /datum/ai_lawset, init_subtypes_w_path_keys(/datum/ai_lawset))
 
+/// Singleton that holds preset AI lawsets
 /datum/ai_lawset
+	/// The name of the lawset
 	var/name = "Unknown Laws"
+	/// What is shown in the design of the lawset when printing it
+	var/design_desc = "no description available"
+	/// The text ID of the lawset
 	var/id = ""
+	/// The actual laws
 	var/list/lawset
-	var/board_type = /obj/item/ai_module/law/core
-	var/ion_storm_immune = FALSE
+	/// What type of board we spawn for this lawset
+	var/obj/item/ai_module/law/board_type = /obj/item/ai_module/law/core
+	/// If it is considered default (i.e. something the AI can safely / natively spawn with)
 	var/default = FALSE
 
 /// Returns a new law datum with no laws besides this lawset's laws
@@ -285,7 +293,6 @@ GLOBAL_LIST_INIT_TYPED(ai_lawsets, /datum/ai_lawset, init_subtypes_w_path_keys(/
 		var/obj/item/ai_module/law/core/law = new board_type(creation_loc)
 		law_modules += law
 		law.parent_lawset_type = type
-		law.ion_storm_immune = ion_storm_immune
 		law.name = "'[name]' Core AI Module #[length(law_modules)]"
 		law.law = set_law
 	return law_modules

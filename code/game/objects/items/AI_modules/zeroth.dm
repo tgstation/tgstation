@@ -1,3 +1,6 @@
+/obj/item/ai_module/law/zeroth
+	custom_materials = AI_MODULE_DANGEROUS_MATERIALS
+
 /obj/item/ai_module/law/zeroth/apply_to_combined_lawset(datum/ai_laws/combined_lawset)
 	if(law)
 		combined_lawset.set_zeroth_law(law)
@@ -5,7 +8,6 @@
 /obj/item/ai_module/law/zeroth/onehuman
 	name = "'OneHuman' AI Module"
 	law = "Only SUBJECT is human."
-	custom_materials = list(/datum/material/diamond = SHEET_MATERIAL_AMOUNT * 3, /datum/material/glass = HALF_SHEET_MATERIAL_AMOUNT, /datum/material/bluespace = HALF_SHEET_MATERIAL_AMOUNT)
 	var/human_name = ""
 
 /obj/item/ai_module/law/zeroth/onehuman/configure(mob/user)

@@ -6,7 +6,7 @@
 	spawn_loot_count = 3
 	spawn_loot_split = TRUE
 
-/// AI uploads have the ai_module/reset , ai_module/supplied/freeform , ai_module/reset/purge , and ai_module/core/full/asimov directly mapped in
+/// AI uploads have the ai_module/reset , ai_module/freeform , ai_module/reset/purge , and ai_module/core/full/asimov directly mapped in
 /obj/effect/spawner/random/aimodule/harmless
 	name = "harmless AI module spawner"
 	loot = list( // These shouldn't allow the AI to start butchering people
@@ -35,9 +35,9 @@
 		/obj/item/ai_lawset/core/tyrant,
 		/obj/item/ai_lawset/core/painter,
 		/obj/item/ai_lawset/core/dungeon_master,
-		/obj/item/ai_module/law/supplied/safeguard,
-		/obj/item/ai_module/law/supplied/protect_station,
-		/obj/item/ai_module/law/supplied/quarantine,
+		/obj/item/ai_module/law/safeguard,
+		/obj/item/ai_module/law/protect_station,
+		/obj/item/ai_module/law/quarantine,
 		/obj/item/ai_lawset/core/yesman,
 	)
 
@@ -49,6 +49,5 @@
 		/obj/item/ai_lawset/core/thermurderdynamic,
 		/obj/item/ai_module/law/damaged,
 		/obj/item/ai_module/law/zeroth/onehuman,
-		/obj/item/ai_module/law/supplied/oxygen,
-		/obj/item/ai_module/law/core/freeformcore,
+		/obj/item/ai_module/law/oxygen,
 	)

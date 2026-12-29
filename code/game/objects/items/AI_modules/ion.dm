@@ -68,11 +68,10 @@
 	. = ..()
 	set_ioned(TRUE)
 
-/obj/item/ai_module/law/toy_ai/apply_to_combined_lawset(datum/ai_laws/combined_lawset)
-	if(law)
-		combined_lawset.add_supplied_law(law, ioned = TRUE)
+/obj/item/ai_module/law/toy_ai/can_configure(mob/user)
+	return TRUE
 
-/obj/item/ai_module/law/toy_ai/configure(mob/user) // melbert todo : cannot configure while ioned
+/obj/item/ai_module/law/toy_ai/configure(mob/user)
 	. = TRUE
 	law = generate_ion_law()
 	to_chat(user, span_notice("You press the button on [src]."))
