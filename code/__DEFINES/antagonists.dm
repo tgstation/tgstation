@@ -151,6 +151,9 @@
 /// A define used in ritual priority for heretics.
 #define MAX_KNOWLEDGE_PRIORITY 100
 
+/// A define for the amount of knowledge points granted by the Feast of Owls ritual when forsaking ascension.
+#define FEAST_OF_OWLS_KNOWLEDGE_REWARD_OOF_OW_OWIES_MY_AMBITION 5
+
 /// Checks if the passed mob can become a heretic ghoul.
 /// - Must be a human (type, not species)
 /// - Skeletons cannot be husked (they are snowflaked instead of having a trait)
