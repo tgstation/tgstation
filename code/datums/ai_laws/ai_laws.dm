@@ -293,7 +293,7 @@ GLOBAL_LIST_INIT_TYPED(ai_lawsets, /datum/ai_lawset, init_subtypes_w_path_keys(/
 		var/obj/item/ai_module/law/core/law = new board_type(creation_loc)
 		law_modules += law
 		law.parent_lawset_type = type
-		law.name = "'[name]' Core AI Module #[length(law_modules)]"
+		law.name = "\improper '[name]' Core AI Module #[length(law_modules)]"
 		law.law = set_law
 	return law_modules
 
