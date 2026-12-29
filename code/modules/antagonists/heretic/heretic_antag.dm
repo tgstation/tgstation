@@ -89,6 +89,8 @@
 	/// Lazylist of weakrefs of items we can track with the heart
 	var/list/tracked_items
 
+	var/ascension_disabled = TRUE
+
 /datum/antagonist/heretic/Destroy()
 	LAZYNULL(sac_targets)
 	return ..()
@@ -340,6 +342,9 @@
 	return ..()
 
 /datum/antagonist/heretic/on_gain()
+	if(ascension_disabled)
+		adjust_knowledge_points(5)
+
 	generate_heretic_starting_knowledge(heretic_shops[HERETIC_KNOWLEDGE_START])
 	if(!length(path_info))
 		for(var/datum/heretic_knowledge_tree_column/path as anything in subtypesof(/datum/heretic_knowledge_tree_column))
@@ -351,6 +356,7 @@
 		var/datum/objective/pick_path/pick_a_path = new()
 		pick_a_path.owner = owner
 		objectives += pick_a_path
+		forge_primary_objectives()
 
 	for(var/starting_knowledge in GLOB.heretic_start_knowledge)
 		gain_knowledge(starting_knowledge, HERETIC_KNOWLEDGE_START, update = FALSE)
@@ -693,31 +699,70 @@
  * Create our objectives for our heretic.
  */
 /datum/antagonist/heretic/proc/forge_primary_objectives()
-	for(var/datum/objective/pick_path/filler in objectives)
-		filler.owner = null
-		objectives -= filler
-		qdel(filler)
-
 	var/datum/objective/heretic_research/research_objective = new(heretic_research_tree = heretic_shops)
 	research_objective.owner = owner
 	objectives += research_objective
 
-	var/num_heads = 0
-	for(var/mob/player in GLOB.alive_player_list)
-		if(player.mind.assigned_role.job_flags & JOB_HEAD_OF_STAFF)
-			num_heads++
+	var/is_hijacker = prob(HIJACK_PROB)
+	var/is_dagd = !is_hijacker && prob(33)
+	var/has_sac = prob(10)
 
-	var/datum/objective/minor_sacrifice/sac_objective = new()
-	sac_objective.owner = owner
-	if(num_heads < 2) // They won't get major sacrifice, so bump up minor sacrifice a bit
-		sac_objective.target_amount = 5
+	if(has_sac)
+		var/datum/objective/minor_sacrifice/sac_objective = new()
+		sac_objective.owner = owner
+		sac_objective.target_amount = rand(3, 4)
 		sac_objective.update_explanation_text()
-	objectives += sac_objective
+		objectives += sac_objective
 
-	if(num_heads >= 2)
-		var/datum/objective/major_sacrifice/other_sac_objective = new()
-		other_sac_objective.owner = owner
-		objectives += other_sac_objective
+	var/list/blacklist = list()
+	var/list/active_ais = active_ais()
+	for(var/i in 1 to ((is_hijacker || has_sac) ? 1 : 2))
+		var/datum/objective/generate_objective
+		switch(rand(1, 10))
+			if(1)
+				generate_objective = new /datum/objective/protect()
+
+			if(2 to 3)
+				if(length(active_ais))
+					generate_objective = new /datum/objective/destroy()
+				else if(is_dagd)
+					generate_objective = new /datum/objective/assassinate()
+				else
+					generate_objective = new /datum/objective/steal()
+
+			if(5 to 6)
+				generate_objective = new /datum/objective/maroon()
+
+			if(7 to 9)
+				generate_objective = new /datum/objective/assassinate()
+
+			if(10)
+				if(is_dagd)
+					generate_objective = new /datum/objective/assassinate()
+				else
+					generate_objective = new /datum/objective/steal()
+
+		generate_objective.owner = owner
+		generate_objective.find_target(blacklist = blacklist)
+		objectives += generate_objective
+		blacklist += generate_objective.target
+
+	if(is_hijacker)
+		var/datum/objective/hijack/hijack_objective = new()
+		hijack_objective.owner = owner
+		objectives += hijack_objective
+	else if(is_dagd)
+		var/datum/objective/martyr/martyr_objective = new()
+		martyr_objective.owner = owner
+		objectives += martyr_objective
+	else if(prob(50))
+		var/datum/objective/survive/survive_objective = new()
+		survive_objective.owner = owner
+		objectives += survive_objective
+	else
+		var/datum/objective/escape/escape_objective = new()
+		escape_objective.owner = owner
+		objectives += escape_objective
 
 /**
  * Add [target] as a sacrifice target for the heretic.
@@ -782,6 +827,8 @@
 	if(length(objectives))
 		var/count = 1
 		for(var/datum/objective/objective as anything in objectives)
+			if(istype(objective, /datum/objective/pick_path))
+				continue
 			if(!objective.check_completion())
 				succeeded = FALSE
 			parts += "<b>Objective #[count]</b>: [objective.explanation_text] [objective.get_roundend_success_suffix()]"
@@ -1063,6 +1110,8 @@
  * Returns FALSE if not all of our objectives are complete, or TRUE otherwise.
  */
 /datum/antagonist/heretic/proc/can_ascend()
+	if(ascension_disabled)
+		return "Ascension is currently disabled."
 	if(feast_of_owls)
 		return "The owls have taken your right of ascension (denied ascension)." // We sold our ambition for immediate power :/
 	if(!can_assign_self_objectives)
@@ -1100,6 +1149,7 @@
 /datum/objective/pick_path
 	name = "pick a path"
 	explanation_text = "Pick a path to pursue."
+	no_failure = TRUE
 
 /// Heretic's minor sacrifice objective. "Minor sacrifices" includes anyone.
 /datum/objective/minor_sacrifice
@@ -1141,14 +1191,14 @@
 	. = ..()
 
 	// Factor in the length of the main path
-	target_amount += length(heretic_research_tree[HERETIC_KNOWLEDGE_TREE]) || 10
+	// target_amount += length(heretic_research_tree[HERETIC_KNOWLEDGE_TREE]) || 10
 	// Factor in base research we spawn with (otherwise it'd be too easy)
 	target_amount += length(GLOB.heretic_start_knowledge)
 	// Factor in free knowledge, no challenge there
 	target_amount += ceil(length(heretic_research_tree[HERETIC_KNOWLEDGE_DRAFT]) / 3) || 4
 
 	// The actual challenge factor is introduced here, adding a random amount of additional knowledge needed
-	target_amount += rand(2, 4)
+	target_amount += rand(4, 6)
 
 	update_explanation_text()
 

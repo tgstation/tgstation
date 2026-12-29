@@ -479,9 +479,10 @@
 		our_heretic.heretic_shops[HERETIC_KNOWLEDGE_DRAFT],
 	)
 	SEND_SIGNAL(src, COMSIG_HERETIC_SHOP_SETUP)
-	if(our_heretic.give_objectives)
-		our_heretic.forge_primary_objectives()
-		our_heretic.owner.announce_objectives()
+	for(var/datum/objective/pick_path/filler in our_heretic.objectives)
+		filler.owner = null
+		our_heretic.objectives -= filler
+		qdel(filler)
 
 /datum/heretic_knowledge/limited_amount/starting/on_gain(mob/user, datum/antagonist/heretic/our_heretic)
 	RegisterSignals(user, list(COMSIG_HERETIC_MANSUS_GRASP_ATTACK, COMSIG_LIONHUNTER_ON_HIT), PROC_REF(on_mansus_grasp))
