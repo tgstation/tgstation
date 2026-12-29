@@ -112,6 +112,26 @@
 	infusion_desc = "domestic"
 	tier = DNA_MUTANT_TIER_ZERO
 
+/datum/infuser_entry/pardine
+	name = "Leopard"
+	infuse_mob_name = "pardine"
+	desc = "I know what you're thinking. No, I don't know what a 'furry' is, and no, I don't really care. I just thought having a long tail would be beneficial in the workplace environment. I didn't think it would make me look like a leopard."
+	threshold_desc = DNA_INFUSION_NO_THRESHOLD
+	qualities = list(
+		"the crew doesn't like you anymore",
+		"if felinids were bad, wait 'till you see this",
+		"you're more agile than a felinid, but not by much",
+	)
+	input_obj_or_mob = list(
+		/mob/living/basic/pet/cat,
+	)
+	output_organs = list(
+		/obj/item/organ/ears/cat,
+		/obj/item/organ/tail/cat/leopard,
+	)
+	infusion_desc = "spotted"
+	tier = DNA_MUTANT_TIER_ZERO
+
 /datum/infuser_entry/penguin
 	name = "Penguin"
 	infuse_mob_name = "penguin"
