@@ -3,7 +3,7 @@
 #define MODULE_WELDED 2
 
 /// Formats a module name for display
-#define MODULE_NAME(all_modules, named_module) (all_modules[named_module] == MODULE_WELDED ? "unidentified welded module" : (named_module?.name || "Empty"))
+#define MODULE_NAME(all_modules, named_module) (all_modules[named_module] == MODULE_WELDED ? "unidentified welded module" : (format_text(named_module?.name) || "Empty"))
 
 /datum/armor/obj_machinery/law_rack
 	melee = 50

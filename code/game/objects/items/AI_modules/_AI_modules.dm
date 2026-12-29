@@ -363,7 +363,7 @@
 	data["modules"] = list()
 	for(var/obj/item/ai_module/module as anything in law_modules)
 		data["modules"] += list(list(
-			"name" = module?.name || "Empty slot",
+			"name" = format_text(module?.name) || "Empty",
 			"empty" = isnull(module),
 			"law" = astype(module, /obj/item/ai_module/law)?.law || "",
 			"is_law" = istype(module, /obj/item/ai_module/law),
