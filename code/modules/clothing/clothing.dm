@@ -215,8 +215,7 @@
 		zone_name = parse_zone(def_zone)
 
 	zones_disabled++
-	if(clothing_flags & NO_ZONE_DISABLING)
-		remove_bodypart_coverage(body_zone2cover_flags(def_zone))
+	remove_bodypart_coverage(body_zone2cover_flags(def_zone))
 
 	if(body_parts_covered == NONE) // if there are no more parts to break then the whole thing is kaput
 		atom_destruction((damage_type == BRUTE ? MELEE : LASER)) // melee/laser is good enough since this only procs from direct attacks anyway and not from fire/bombs
