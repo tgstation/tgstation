@@ -29,9 +29,10 @@
 /// Returns the integer closest to 0 from a division
 #define SIGNED_FLOOR_DIVISION(x, y) (sign(x) * floor(abs(x) / y))
 
-#define CEILING(x, y) ( -round(-(x) / (y)) * (y) )
+/// Like ceil() except it allows for values other than 1
+#define CEILING(x, y) ( -floor(-(x) / (y)) * (y) )
 
-#define ROUND_UP(x) ( -round(-(x)))
+#define ROUND_UP(x) ( -floor(-(x)))
 
 /// Probabilistic rounding: Adds 1 to the integer part of x with a probability equal to the decimal part of x.
 /// ie. ROUND_PROB(40.25) returns 40 with 75% probability, and 41 with 25% probability.
@@ -41,15 +42,15 @@
 /// This is marginally faster than string interpolation -> length
 #define DIGITS(x) (ROUND_UP(log(10, x)))
 
-// round() acts like floor(x, 1) by default but can't handle other values
-#define FLOOR(x, y) ( round((x) / (y)) * (y) )
+/// Like floor() except it allows for values other than 1
+#define FLOOR(x, y) ( floor((x) / (y)) * (y) )
 
 /// ICON_SIZE_X and ICON_SIZE_Y in a vector form.
 /// No it's not a global variable because I don't trust you freaks to not mutate it
 #define ICON_SIZE_VECTOR vector(ICON_SIZE_X, ICON_SIZE_Y)
 
 // Similar to clamp but the bottom rolls around to the top and vice versa. min is inclusive, max is exclusive
-#define WRAP(val, min, max) clamp(( min == max ? min : (val) - (round(((val) - (min))/((max) - (min))) * ((max) - (min))) ),min,max)
+#define WRAP(val, min, max) clamp(( min == max ? min : (val) - (floor(((val) - (min))/((max) - (min))) * ((max) - (min))) ),min,max)
 
 /// Wraps a number around a maximum and 0.
 #define WRAP0(val, max) (((val) % (max)) + (max)) % (max)
@@ -98,7 +99,7 @@
 // Same as above, exclusive.
 #define ISINRANGE_EX(val, min, max) (min < val && val < max)
 
-#define ISINTEGER(x) (round(x) == x)
+#define ISINTEGER(x) (floor(x) == x)
 
 #define ISMULTIPLE(x, y) ((x) % (y) == 0)
 
