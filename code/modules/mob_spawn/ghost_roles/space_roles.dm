@@ -85,7 +85,6 @@
 
 /obj/effect/mob_spawn/ghost_role/human/gregory
 	mob_name = "Gregory"
-	real_name = "Gregory"
 	desc = "Last thing you remember you were informing the space pirates who bought you how a cryopod actually works instead of their false perception on how it worked."
 	prompt_name = "that guy"
 	you_are_text = "You are an gregory you are annoying and insufferable and ever since you got a degree in space comm forum debating you've been being tossed around from place to place like a hot potato that nobody wants, However your father is an especially important centcom official, but if he cares about you still is another thing entirely."
