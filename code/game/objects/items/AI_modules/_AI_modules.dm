@@ -284,7 +284,7 @@
 
 	var/datum/ai_lawset/core_laws = GLOB.ai_lawsets[law_typepath]
 
-	name = "'[core_laws.name]' Core AI Module Set"
+	name = "\improper '[core_laws.name]' Core AI Module Set"
 	law_modules = GLOB.ai_lawsets[law_typepath].make_modules(src)
 	law_modules.len = max(module_cap, law_modules.len)
 	module_cap = law_modules.len
