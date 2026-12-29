@@ -28,7 +28,7 @@
 
 /// Makes the AI Malf, as well as give it syndicate laws.
 /obj/item/malf_board
-	name = "Infected AI Module"
+	name = "infected AI module"
 	desc = "A virus-infected AI Module."
 
 	icon = 'icons/obj/devices/circuitry_n_data.dmi'
