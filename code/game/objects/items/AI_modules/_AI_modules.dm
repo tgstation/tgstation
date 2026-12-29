@@ -223,12 +223,13 @@
 	name = "\improper AI module holder"
 	desc = "A large container designed to hold and load multiple AI modules at once."
 	icon = 'icons/obj/devices/circuitry_n_data.dmi'
-	icon_state = "std_mod"
-	base_icon_state = "std_mod"
+	icon_state = "lawset_holder"
+	base_icon_state = "lawset_holder"
 	inhand_icon_state = "electronic"
 	lefthand_file = 'icons/mob/inhands/items/devices_lefthand.dmi'
 	righthand_file = 'icons/mob/inhands/items/devices_righthand.dmi'
 	var/module_cap = 5
+	var/base_offset = 8
 	var/list/law_modules
 
 /obj/item/ai_lawset/Initialize(mapload)
@@ -269,6 +270,7 @@
 	law_modules = GLOB.ai_lawsets[law_typepath].make_modules(src)
 	law_modules.len = max(module_cap, law_modules.len)
 	module_cap = law_modules.len
+	update_appearance()
 	return TRUE
 
 /obj/item/ai_lawset/examine(mob/user)
@@ -285,7 +287,7 @@
 /obj/item/ai_lawset/Exited(atom/movable/gone, direction)
 	. = ..()
 	if(gone in law_modules)
-		law_modules[law_modules.Find(gone)] = null
+		set_module(law_modules.Find(gone), null)
 
 /obj/item/ai_lawset/ui_status(mob/user, datum/ui_state/state)
 	if(issilicon(user))
@@ -311,6 +313,28 @@
 	if(!ui)
 		ui = new(user, src, "LawHolder")
 		ui.open()
+
+/obj/item/ai_lawset/proc/set_module(index, obj/item/ai_module/module)
+	if(index < 1 || index > length(law_modules))
+		return FALSE
+	if(law_modules[index] && !isnull(module))
+		stack_trace("Attempting to set module in a slot that is already occupied.")
+		return FALSE
+
+	law_modules[index] = module
+	if(!QDELING(src))
+		update_appearance()
+	return TRUE
+
+/obj/item/ai_lawset/update_overlays()
+	. = ..()
+	for(var/i in 1 to min(length(law_modules), 5))
+		if(isnull(law_modules[i]))
+			continue
+
+		var/image/card = image(icon, "[base_icon_state]_card")
+		card.pixel_z = base_offset + ((i - 1) * -4)
+		. += card
 
 /obj/item/ai_lawset/ui_data(mob/user)
 	var/list/data = list()
@@ -348,7 +372,7 @@
 			else
 				inserting.forceMove(src)
 
-			law_modules[index] = inserting
+			set_module(index, inserting)
 			balloon_alert(user, "[isnull(in_the_way) ? "inserted" : "replaced"] slot [index]")
 			playsound(src, 'sound/items/deconstruct.ogg', 33, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 			return TRUE

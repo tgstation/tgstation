@@ -21,7 +21,7 @@
 	ADD_TRAIT(src, TRAIT_NO_TELEPORT, AI_ANCHOR_TRAIT)
 	status_flags &= ~CANPUSH //AI starts anchored, so dont push it
 
-	if(istype(base_laws, /datum/ai_laws)) // melbert todo
+	if(istype(base_laws, /datum/ai_laws))
 		var/datum/ai_laws/copied_laws = base_laws
 		laws = copied_laws.copy_lawset()
 	else if(ispath(base_laws, /datum/ai_lawset))

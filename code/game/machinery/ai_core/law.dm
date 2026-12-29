@@ -37,7 +37,7 @@
 	/// Visually, how many slots can we show
 	var/max_slot_overlays = 5
 	/// Pixel_z offset of the first slot (the topmost)
-	var/first_slot_offset = 18
+	var/first_slot_offset = 19
 	/// Assoc list of modules insalled in the rack to how secure they are
 	/// First slot is always reserved for core modules
 	VAR_FINAL/list/obj/item/ai_module/ai_modules
@@ -252,9 +252,8 @@
 	for(var/i in 1 to min(length(ai_modules), max_slot_overlays))
 		if(isnull(ai_modules[i]))
 			continue
-		// slot 1 is offset 0 - then 1 pixel break, and 1 slot every 2 pixels
-		var/image/card = image(icon, "pcie")
-		card.pixel_z = first_slot_offset + ((i == 1) ? 0 : -1) + ((i - 1) * -3) // melbert todo : adjust sprites
+		var/image/card = image(icon, istype(ai_modules[i], /obj/item/ai_module/law) ? "pcie" : "disk")
+		card.pixel_z = first_slot_offset + ((i - 1) * -3)
 		. += card
 
 /obj/machinery/ai_law_rack/proc/add_ai_module(obj/item/ai_module/module, slot = 1, security = MODULE_UNSECURED)
@@ -1097,7 +1096,7 @@
 	max_integrity = 500
 	law_slots = 10
 	max_slot_overlays = 10
-	first_slot_offset = 34
+	first_slot_offset = 35
 	drag_slowdown = 3
 	/// Designations for the core law rack, used to name it
 	VAR_PRIVATE/static/list/core_designations
