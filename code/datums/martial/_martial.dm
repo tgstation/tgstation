@@ -311,7 +311,7 @@
 			active_bodypart = martial_artist.get_bodypart(BODY_ZONE_HEAD)
 
 	// If we have some other fallback option for our unarmed attack, check that to instead use default values as a fallback
-	if(SEND_SIGNAL(martial_artist, COMSIG_LIVING_MARTIAL_ARTS_DAMAGE, active_bodypart) & USE_DEFAULT_DAMAGE)
+	if(SEND_SIGNAL(martial_artist, COMSIG_LIVING_MARTIAL_ARTS_DAMAGE, active_bodypart, martial_art_requirement) & USE_DEFAULT_DAMAGE)
 		upper_unarmed_damage = LIMB_DEFAULT_UNARMED_DAMAGE_UPPER_KICK
 		lower_unarmed_damage = LIMB_DEFAULT_UNARMED_DAMAGE_LOWER_KICK
 		pummel_bonus = LIMB_DEFAULT_UNARMED_PUMMELING_MULTIPLIER_NO_INCREASE

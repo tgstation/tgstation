@@ -226,7 +226,7 @@
 		defender.Unconscious(10 SECONDS)
 
 	var/attack_damage = determine_limb_damage(attacker, defender) || 10
-	defender.apply_damage(attack_damage*2, STAMINA)
+	defender.apply_damage(attack_damage * 2, STAMINA)
 	log_combat(attacker, defender, "[grab_log_description] (Sleeping Carp)")
 	return MARTIAL_ATTACK_INVALID // normal grab
 
@@ -280,7 +280,7 @@
 	playsound(defender, 'sound/items/weapons/punch1.ogg', 25, TRUE, -1)
 
 	var/attack_damage = determine_limb_damage(attacker, defender) || 10
-	defender.apply_damage(attack_damage*2, STAMINA)
+	defender.apply_damage(attack_damage * 2, STAMINA)
 	log_combat(attacker, defender, "disarmed (Sleeping Carp)")
 	return MARTIAL_ATTACK_INVALID // normal disarm
 

@@ -218,6 +218,8 @@
 	RegisterSignal(owner, COMSIG_LIVING_MARTIAL_ARTS_DAMAGE, PROC_REF(use_our_sealegs_to_kick))
 
 /obj/item/organ/tail/fish/cerulean/proc/use_our_sealegs_to_kick(mob/living/owner, obj/item/bodypart/active_bodypart, martial_art_requirement)
+	SIGNAL_HANDLER
+
 	if(!active_bodypart && martial_art_requirement == MARTIAL_ART_MOVE_REQUIRES_LEG)
 		return USE_DEFAULT_DAMAGE
 	return

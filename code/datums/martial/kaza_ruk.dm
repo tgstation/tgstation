@@ -157,7 +157,7 @@
 	if(tail_sweeping)
 		attacker.emote("spin")
 
-	defender.apply_damage(attack_damage*0.5, BRUTE, BODY_ZONE_CHEST)
+	defender.apply_damage(attack_damage * 0.5, BRUTE, BODY_ZONE_CHEST)
 	defender.Knockdown(6 SECONDS)
 	log_combat(attacker, defender, "leg sweeped")
 	return MARTIAL_ATTACK_SUCCESS

@@ -210,7 +210,7 @@
 		to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
 	)
 	to_chat(attacker, span_danger("You punch [defender]'s neck!"))
-	defender.apply_damage(attack_damage*6, STAMINA)
+	defender.apply_damage(attack_damage * 6, STAMINA)
 	playsound(attacker, 'sound/items/weapons/cqchit1.ogg', 50, TRUE, -1)
 	return TRUE
 
