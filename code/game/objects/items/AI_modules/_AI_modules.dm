@@ -228,7 +228,7 @@
 /// Holds multiple ai modules, inserting them all at once
 /obj/item/ai_lawset
 	name = "\improper AI module holder"
-	desc = "A large container designed to hold and load multiple AI modules at once."
+	desc = "A portable rack designed to hold, load, and withdraw multiple AI modules at once."
 	icon = 'icons/obj/devices/circuitry_n_data.dmi'
 	icon_state = "lawset_holder"
 	base_icon_state = "lawset_holder"
