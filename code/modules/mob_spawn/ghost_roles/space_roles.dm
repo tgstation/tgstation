@@ -84,7 +84,7 @@
 ///gregory the blackmarket ghost role
 
 /obj/effect/mob_spawn/ghost_role/human/gregory
-	mob_name  "Gregory"
+	mob_name = "Gregory"
 	desc = "Last thing you remember you were informing the space pirates who bought you how a cryopod actually works instead of their false perception on how it worked."
 	prompt_name = "that guy"
 	you_are_text = "You are an gregory you are annoying and insufferable and ever since you got a degree in space comm forum debating you've been being tossed around from place to place like a hot potato that nobody wants, However your father is an especially important centcom official, but if he cares about you still is another thing entirely."
@@ -98,8 +98,8 @@
 	gloves = /obj/item/clothing/gloves/color/yellow
 	head = /obj/item/clothing/head/soft/propeller_hat
 	glasses = /obj/item/clothing/glasses/regular/jamjar
-	neck = /obj/item/clothing/neck/bowtie/rainbow
-	uniform = /obj/item/clothing/under/suit/beige
+	neck = /obj/item/clothing/neck/bowtie
+	uniform = /obj/item/clothing/under/costume/buttondown/shorts
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/clipboard
 	r_pocket = /obj/item/pen/fourcolor
