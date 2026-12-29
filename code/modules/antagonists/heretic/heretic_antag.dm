@@ -1114,9 +1114,9 @@
 		return "The owls have taken your right of ascension (denied ascension)." // We sold our ambition for immediate power :/
 	if(!can_assign_self_objectives)
 		return "The Mansus has spurned you (denied ascension)."
-	for(var/datum/objective/must_be_done as anything in objectives)
-		if(!must_be_done.check_completion())
-			return "Must complete all objectives before ascending."
+	// for(var/datum/objective/must_be_done as anything in objectives)
+	// 	if(!must_be_done.check_completion())
+	// 		return "Must complete all objectives before ascending."
 	var/config_time = CONFIG_GET(number/minimum_ascension_time) MINUTES
 
 	var/time_passed = STATION_TIME_PASSED()
