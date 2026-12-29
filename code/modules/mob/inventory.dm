@@ -187,6 +187,8 @@
 		if(ret_item)
 			return ret_item
 
+/// Checks if we're holding an item via telekinesis that matches the given type
+/// Returns the item if found, or null otherwise
 /mob/proc/is_tk_focused_item_of_type(typepath)
 	for(var/obj/item/tk_grab/tk in held_items)
 		if(istype(tk.focus, typepath))
