@@ -579,4 +579,5 @@ SPY_EASY_REWARD_TC_THRESHOLD 5
 SPY_HARD_REWARD_TC_THRESHOLD 15
 
 ## Minimum time before a heretic can ascend, in minutes
+## Set to -1 to disable ascension entirely This grants any spawned heretics bonus points.
 # MINIMUM_ASCENSION_TIME 3

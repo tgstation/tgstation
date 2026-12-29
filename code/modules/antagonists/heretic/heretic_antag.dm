@@ -340,10 +340,10 @@
 	return ..()
 
 /datum/antagonist/heretic/on_gain()
-	// If our minimum time to ascend is less than 0, or infinity, we have effectively disabled ascension.
+	// If our minimum time to ascend is less than 0, we have effectively disabled ascension.
 	var/reasonable_ascension_time = CONFIG_GET(number/minimum_ascension_time)
 
-	if(reasonable_ascension_time < 0 || reasonable_ascension_time >= INFINITY) // Therefore, we provide the heretic feast of owls out the gate.
+	if(reasonable_ascension_time < 0) // Therefore, we provide the heretic feast of owls out the gate.
 		feast_of_owls = TRUE
 		adjust_knowledge_points(FEAST_OF_OWLS_KNOWLEDGE_REWARD_OOF_OW_OWIES_MY_AMBITION)
 
