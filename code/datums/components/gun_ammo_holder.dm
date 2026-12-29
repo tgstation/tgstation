@@ -26,6 +26,7 @@
 		rustle_sound = /datum/sound_effect/cig_pack_insert,
 		remove_rustle_sound = /datum/sound_effect/cig_pack_pickup,
 	)
+	parent_atom.atom_storage.attack_hand_interact = FALSE
 	parent_atom.atom_storage.set_real_location(holder)
 
 	src.overlay_limit = overlay_limit

@@ -561,25 +561,22 @@
 	recoil = 2
 	sawoff_bonus_recoil = 1
 
-	icon = 'icons/obj/weapons/guns/ballistic.dmi'
-	icon_state = "breakactionrifle"
-	base_icon_state = "breakactionrifle"
-	lefthand_file = 'icons/mob/inhands/weapons/64x_guns_left.dmi'
-	righthand_file = 'icons/mob/inhands/weapons/64x_guns_right.dmi'
-	inhand_x_dimension = 64
-	inhand_y_dimension = 64
-	inhand_icon_state = "breakactionrifle"
-	worn_icon_state = "cshotgun"
+	icon = 'icons/obj/weapons/guns/64x32_guns.dmi'
+	icon_state = "50calbreakaction"
+	base_icon_state = "50calbreakaction"
+	lefthand_file = 'icons/mob/inhands/weapons/guns_lefthand.dmi'
+	righthand_file = 'icons/mob/inhands/weapons/guns_righthand.dmi'
+	inhand_icon_state = "50calbreakaction"
+	worn_icon_state = "cshotgun" // good enough
+	SET_BASE_PIXEL(0, -8)
 
 	fire_sound_volume = 90
 	fire_sound = 'sound/items/weapons/gun/sniper/shot.ogg'
 	suppressed_sound = 'sound/items/weapons/gun/general/heavy_shot_suppressed.ogg'
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/break_action_sniper
 
-	// Maybe when it gets new sprites...
-	// can_suppress = TRUE
-	// can_unsuppress = TRUE
-	// suppressor_x_offset = 3
+	can_suppress = TRUE
+	can_unsuppress = TRUE
 
 	/// Tracks if the break action mechanism is open
 	VAR_PRIVATE/is_open = FALSE
@@ -615,6 +612,8 @@
 
 /obj/item/gun/ballistic/rifle/break_action_sniper/do_sawoff()
 	. = ..()
+	can_suppress = FALSE
+	suppressor?.forceMove(drop_location())
 	update_appearance()
 
 // SKS semi-automatic rifle //
