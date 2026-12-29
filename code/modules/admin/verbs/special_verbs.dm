@@ -5,7 +5,7 @@ GAME_VERB_PROC(/client, show_verbs, "Adminverbs - Show", ADMIN_CATEGORY_MAIN)
 	UNASSIGN_GAME_VERB(src, /client, show_verbs)
 	add_admin_verbs()
 
-	to_chat(src, span_interface("All of your adminverbs are now visible."), confidential = TRUE)
+	to_chat(src, span_interface("All of your adminverbs are now visible."))
 	BLACKBOX_LOG_ADMIN_VERB("Show Adminverbs")
 
 GAME_VERB_PROC_DESC(/client, readmin, "Readmin", "Regain your admin powers.", "Admin")
@@ -25,7 +25,7 @@ GAME_VERB_PROC_DESC(/client, readmin, "Readmin", "Regain your admin powers.", "A
 	if (!holder)
 		return //This can happen if an admin attempts to vv themself into somebody elses's deadmin datum by getting ref via brute force
 
-	to_chat(src, span_interface("You are now an admin."), confidential = TRUE)
+	to_chat(src, span_interface("You are now an admin."))
 	message_admins("[src] re-adminned themselves.")
 	log_admin("[src] re-adminned themselves.")
 	BLACKBOX_LOG_ADMIN_VERB("Readmin")

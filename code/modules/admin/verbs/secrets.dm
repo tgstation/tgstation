@@ -177,7 +177,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 				message_admins("[key_name_admin(holder)] [new_perma ? "stopped" : "started"] the arrivals shuttle")
 				log_admin("[key_name(holder)] [new_perma ? "stopped" : "started"] the arrivals shuttle")
 			else
-				to_chat(holder, span_admin("There is no arrivals shuttle."), confidential = TRUE)
+				to_chat(holder, span_admin("There is no arrivals shuttle."))
 		if("movelaborshuttle")
 			SSblackbox.record_feedback("nested tally", "admin_secrets_fun_used", 1, list("Send Labor Shuttle"))
 			if(!SSshuttle.toggleShuttle("laborcamp","laborcamp_home","laborcamp_away"))
@@ -338,7 +338,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 			if (!is_funmin)
 				return
 			if (SSshuttle.emergency.mode != SHUTTLE_ESCAPE)
-				to_chat(usr, span_warning("Emergency shuttle not currently in transit!"), confidential = TRUE)
+				to_chat(usr, span_warning("Emergency shuttle not currently in transit!"))
 				return
 			var/make_announcement = tgui_alert(usr, "Make a CentCom announcement?", "Emergency shuttle return", list("Yes", "Custom Text", "No")) || "No"
 			var/announcement_text = "Emergency shuttle trajectory overriden, rerouting course back to [station_name()]."
@@ -421,7 +421,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 			var/list/prefs = settings["mainsettings"]
 
 			if (prefs["amount"]["value"] < 1 || prefs["portalnum"]["value"] < 1)
-				to_chat(holder, span_warning("Number of portals and mobs to spawn must be at least 1."), confidential = TRUE)
+				to_chat(holder, span_warning("Number of portals and mobs to spawn must be at least 1."))
 				return
 
 			var/mob/path_to_spawn = prefs["typepath"]["value"]
@@ -429,7 +429,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 				path_to_spawn = text2path(path_to_spawn)
 
 			if (!ispath(path_to_spawn))
-				to_chat(holder, span_notice("Invalid path [path_to_spawn]."), confidential = TRUE)
+				to_chat(holder, span_notice("Invalid path [path_to_spawn]."))
 				return
 
 			var/list/candidates = list()
@@ -540,7 +540,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 				return
 			SSblackbox.record_feedback("nested tally", "admin_secrets_fun_used", 1, list("Mass Braindamage"))
 			for(var/mob/living/carbon/human/human_mob in GLOB.player_list)
-				to_chat(human_mob, span_bolddanger("You suddenly feel stupid."), confidential = TRUE)
+				to_chat(human_mob, span_bolddanger("You suddenly feel stupid."))
 				human_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, 60, 80)
 			message_admins("[key_name_admin(holder)] made everybody brain damaged")
 		if("floorlava")
@@ -583,7 +583,7 @@ ADMIN_VERB(secrets, R_NONE, "Secrets", "Abuse harder than you ever have before w
 						if(droptype == "Yes")
 							ADD_TRAIT(anime_uniform, TRAIT_NODROP, ADMIN_TRAIT)
 				else
-					to_chat(human_mob, span_warning("You're not kawaii enough for this!"), confidential = TRUE)
+					to_chat(human_mob, span_warning("You're not kawaii enough for this!"))
 		if("masspurrbation")
 			if(!is_funmin)
 				return

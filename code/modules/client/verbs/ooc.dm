@@ -173,7 +173,7 @@ GAME_VERB_DESC(/client, admin_notice, "Adminnotice", "Check the admin notice if 
 GAME_VERB_DESC(/client, motd, "MOTD", "Check the Message of the Day", "OOC")
 	var/motd = global.config.motd
 	if(motd)
-		to_chat(src, "<span class='infoplain'><div class=\"motd\">[motd]</div></span>", handle_whitespace=FALSE)
+		to_chat(src, "<span class='infoplain'><div class=\"motd\">[motd]</div></span>")
 	else
 		to_chat(src, span_notice("The Message of the Day has not been set."))
 

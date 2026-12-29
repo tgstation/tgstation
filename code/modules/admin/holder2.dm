@@ -294,7 +294,6 @@ GLOBAL_PROTECT(href_token)
 			client,
 			type = MESSAGE_TYPE_ADMINLOG,
 			html = ERROR_2FA_REQUEST_PERMISSIONS,
-			confidential = TRUE,
 		)
 
 		return
@@ -315,7 +314,6 @@ GLOBAL_PROTECT(href_token)
 				client,
 				type = MESSAGE_TYPE_ADMINLOG,
 				html = ERROR_2FA_REQUEST_PERMISSIONS,
-				confidential = TRUE,
 			)
 
 			return
@@ -331,7 +329,6 @@ GLOBAL_PROTECT(href_token)
 			<h2><b class='danger'>Please visit <a href='[url_for_2fa]'>[url_for_2fa]</a> to verify.</b></h2>
 			<h2><b class='danger'>When you are done, click the 'Verify Admin' button in your admin tab.</b></h2>
 		"},
-		confidential = TRUE,
 	)
 
 #undef ERROR_2FA_REQUEST_PERMISSIONS
@@ -377,7 +374,6 @@ GLOBAL_PROTECT(href_token)
 			admin_client,
 			type = MESSAGE_TYPE_ADMINLOG,
 			html = span_admin("[span_prefix("ADMIN 2FA:")] You have the ability to verify [key_name_admin(client)] by using the Permissions Panel."),
-			confidential = TRUE,
 		)
 
 /datum/admins/proc/backup_connections()
@@ -475,7 +471,7 @@ generally it would be used like so:
 /proc/admin_proc()
 	if(!check_rights(R_ADMIN))
 		return
-	to_chat(world, "you have enough rights!", confidential = TRUE)
+	to_chat(world, "you have enough rights!")
 
 NOTE: it checks usr! not src! So if you're checking somebody's rank in a proc which they did not call
 you will have to do something like if(client.rights & R_ADMIN) yourself.
@@ -486,7 +482,7 @@ you will have to do something like if(client.rights & R_ADMIN) yourself.
 			return TRUE
 		else
 			if(show_msg)
-				to_chat(usr, "<font color='red'>Error: You do not have sufficient rights to do that. You require one of the following flags:[rights2text(rights_required," ")].</font>", confidential = TRUE)
+				to_chat(usr, "<font color='red'>Error: You do not have sufficient rights to do that. You require one of the following flags:[rights2text(rights_required," ")].</font>")
 	return FALSE
 
 //probably a bit iffy - will hopefully figure out a better solution

@@ -27,7 +27,6 @@ ADMIN_VERB(cmd_admin_say, R_NONE, "ASay", "Send a message to other admins", ADMI
 			type = MESSAGE_TYPE_ADMINCHAT,
 			html = message,
 			avoid_highlighting = (admin == user),
-			confidential = TRUE,
 		)
 
 	BLACKBOX_LOG_ADMIN_VERB("Asay")

@@ -474,7 +474,7 @@
 
 	. = jointext(render_list, "")
 	if(tochat)
-		to_chat(user, custom_boxed_message("blue_box", .), trailing_newline = FALSE, type = MESSAGE_TYPE_INFO)
+		to_chat(user, custom_boxed_message("blue_box", .), type = MESSAGE_TYPE_INFO)
 	return .
 
 /obj/item/healthanalyzer/click_ctrl_shift(mob/user)
@@ -606,7 +606,7 @@
 
 		// we handled the last <br> so we don't need handholding
 		if(tochat)
-			to_chat(user, custom_boxed_message("blue_box", jointext(render_list, "")), trailing_newline = FALSE, type = MESSAGE_TYPE_INFO)
+			to_chat(user, custom_boxed_message("blue_box", jointext(render_list, "")), type = MESSAGE_TYPE_INFO)
 		else
 			return jointext(render_list, "")
 

@@ -3,15 +3,13 @@
 	msg = "<span class=\"admin\"><span class=\"prefix\">ADMIN LOG:</span> <span class=\"message\">[msg]</span></span>"
 	to_chat(GLOB.admins,
 		type = MESSAGE_TYPE_ADMINLOG,
-		html = msg,
-		confidential = TRUE)
+		html = msg)
 
 /proc/relay_msg_admins(msg)
 	msg = "<span class=\"admin\"><span class=\"prefix\">RELAY:</span> <span class=\"message\">[msg]</span></span>"
 	to_chat(GLOB.admins,
 		type = MESSAGE_TYPE_ADMINLOG,
-		html = msg,
-		confidential = TRUE)
+		html = msg)
 
 ///////////////////////////////////////////////////////////////////////////////////////////////Panels
 
@@ -121,7 +119,7 @@ ADMIN_VERB(create_or_modify_area, R_DEBUG, "Create Or Modify Area", "Create of m
 			if(kick_only_afk && !C.is_afk()) //Ignore clients who are not afk
 				continue
 			if(message)
-				to_chat(C, message, confidential = TRUE)
+				to_chat(C, message)
 			kicked_client_names.Add("[C.key]")
 			qdel(C)
 	return kicked_client_names
