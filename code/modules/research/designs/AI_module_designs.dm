@@ -9,16 +9,17 @@
 
 /datum/design/ai_lawset/New()
 	. = ..()
-	ASSERT(ispath(build_path, /obj/item/ai_lawset/core))
-	var/obj/item/ai_lawset/core/build_lawset = build_path
-	var/datum/ai_lawset/corresponding_lawset = GLOB.ai_lawsets[build_lawset::law_typepath]
+	ASSERT(ispath(build_path, /obj/item/ai_lawset))
 
 	materials = list()
 	// flat amount for the lawset holder itself
 	for(var/material_type, material_amount in /obj/item/ai_lawset::custom_materials)
 		materials[material_type] += material_amount
 
-	if(!isnull(corresponding_lawset))
+	if(ispath(build_path, /obj/item/ai_lawset/core))
+		var/obj/item/ai_lawset/core/build_lawset = build_path
+		var/datum/ai_lawset/corresponding_lawset = GLOB.ai_lawsets[build_lawset::law_typepath]
+		ASSERT(!isnull(corresponding_lawset))
 		// add materials for each law in the corresponding lawset
 		var/obj/item/ai_module/module = new corresponding_lawset.board_type()
 		for(var/material_type, material_amount in module.custom_materials)
