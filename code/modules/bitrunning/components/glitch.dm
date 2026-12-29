@@ -15,7 +15,7 @@
 		RegisterSignals(forge, list(COMSIG_MACHINERY_BROKEN, COMSIG_MACHINERY_POWER_LOST), PROC_REF(on_forge_broken))
 		forge_ref = WEAKREF(forge)
 		server.remove_threat(owner) // so the server doesn't dust us
-		health_boost = ROUND_UP(server.threat * 0.2)
+		health_boost = ceil(server.threat * 0.2)
 
 	owner.set_faction(list(ROLE_GLITCH))
 

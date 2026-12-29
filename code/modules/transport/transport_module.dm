@@ -301,8 +301,8 @@
 		destination = travel_direction
 		travel_direction = get_dir_multiz(loc, travel_direction)
 
-	var/x_offset = ROUND_UP(bound_width / ICON_SIZE_X) - 1 //how many tiles our horizontally farthest edge is from us
-	var/y_offset = ROUND_UP(bound_height / ICON_SIZE_Y) - 1 //how many tiles our vertically farthest edge is from us
+	var/x_offset = ceil(bound_width / ICON_SIZE_X) - 1 //how many tiles our horizontally farthest edge is from us
+	var/y_offset = ceil(bound_height / ICON_SIZE_Y) - 1 //how many tiles our vertically farthest edge is from us
 
 	var/destination_x = destination.x
 	var/destination_y = destination.y

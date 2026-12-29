@@ -32,15 +32,13 @@
 /// Like ceil() except it allows for values other than 1
 #define CEILING(x, y) ( -floor(-(x) / (y)) * (y) )
 
-#define ROUND_UP(x) ( -floor(-(x)))
-
 /// Probabilistic rounding: Adds 1 to the integer part of x with a probability equal to the decimal part of x.
 /// ie. ROUND_PROB(40.25) returns 40 with 75% probability, and 41 with 25% probability.
 #define ROUND_PROB(x) ( floor(x) + (prob(fract(x) * 100)) )
 
 /// Returns the number of digits in a number. Only works on whole numbers.
 /// This is marginally faster than string interpolation -> length
-#define DIGITS(x) (ROUND_UP(log(10, x)))
+#define DIGITS(x) (ceil(log(10, x)))
 
 /// Like floor() except it allows for values other than 1
 #define FLOOR(x, y) ( floor((x) / (y)) * (y) )

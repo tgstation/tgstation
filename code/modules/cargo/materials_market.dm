@@ -285,7 +285,7 @@
 					return
 
 				// Check if the order exceeded the purchase limit
-				var/prior_stacks = ROUND_UP(prior_sheets / MAX_STACK_SIZE)
+				var/prior_stacks = ceil(prior_sheets / MAX_STACK_SIZE)
 				if(prior_stacks >= MAX_STACK_LIMIT)
 					say("There are already 10 stacks of sheets on order! Please wait for them to arrive before ordering more.")
 					playsound(living_user, 'sound/machines/synth/synth_no.ogg', 35, FALSE)

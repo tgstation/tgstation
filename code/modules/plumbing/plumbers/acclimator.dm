@@ -71,7 +71,7 @@
 	var/energy = (target_temperature - reagents.chem_temp) * HEATER_COFFICIENT * seconds_per_tick * reagents.heat_capacity()
 	reagents.adjust_thermal_energy(energy)
 	reagents.handle_reactions()
-	use_energy(active_power_usage + abs(ROUND_UP(energy) / 120))
+	use_energy(active_power_usage + abs(ceil(energy) / 120))
 
 	if(reagents.is_reacting)
 		return

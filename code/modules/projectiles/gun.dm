@@ -588,8 +588,8 @@
 	var/modified_burst_delay = burst_delay
 	var/modified_fire_delay = fire_delay
 	if(user && HAS_TRAIT(user, TRAIT_DOUBLE_TAP))
-		modified_burst_delay = ROUND_UP(burst_delay * 0.5)
-		modified_fire_delay = ROUND_UP(fire_delay * 0.5)
+		modified_burst_delay = ceil(burst_delay * 0.5)
+		modified_fire_delay = ceil(fire_delay * 0.5)
 
 	if(burst_size > 1)
 		firing_burst = TRUE

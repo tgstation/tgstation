@@ -481,7 +481,7 @@
 ///Record the generated power supply and capacity for history
 /obj/machinery/power/solar_control/proc/record()
 	if(record_size == 0)
-		record_size = 1 + ROUND_UP(360 / (azimuth_rate * abs(SSsun.azimuth_mod))) //History contains full sun cycle
+		record_size = 1 + ceil(360 / (azimuth_rate * abs(SSsun.azimuth_mod))) //History contains full sun cycle
 
 	if(world.time >= next_record)
 		next_record = world.time + record_interval

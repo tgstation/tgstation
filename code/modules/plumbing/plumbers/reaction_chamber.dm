@@ -43,7 +43,7 @@
 		//adjust temperature of final solution
 		var/energy = (target_temperature - reagents.chem_temp) * HEATER_COEFFICIENT * seconds_per_tick * reagents.heat_capacity()
 		reagents.adjust_thermal_energy(energy)
-		use_energy(active_power_usage + abs(ROUND_UP(energy) / 120))
+		use_energy(active_power_usage + abs(ceil(energy) / 120))
 
 		//do other stuff with final solution
 		handle_reagents(seconds_per_tick)

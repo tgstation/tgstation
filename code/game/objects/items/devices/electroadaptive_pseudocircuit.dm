@@ -52,7 +52,7 @@
 	var/recharge_time = (circuit_cost - MIN_ENERGY_COST) / (MAX_ENERGY_COST - MIN_ENERGY_COST)
 	recharge_time = clamp(recharge_time, 0, 1)
 	recharge_time = (5 SECONDS) + (55 SECONDS) * recharge_time //anywhere between 5 seconds to 1 minute
-	addtimer(CALLBACK(src, PROC_REF(recharge)), ROUND_UP(recharge_time))
+	addtimer(CALLBACK(src, PROC_REF(recharge)), ceil(recharge_time))
 	return TRUE //The actual circuit magic itself is done on a per-object basis
 
 /obj/item/electroadaptive_pseudocircuit/interact_with_atom(atom/interacting_with, mob/living/user, list/modifiers)

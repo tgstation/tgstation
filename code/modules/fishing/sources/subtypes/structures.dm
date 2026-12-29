@@ -401,7 +401,7 @@
 			if(stocked.type == thing.type)
 				item_count += 1
 		//find what percentage of the total storage space this item occupies.
-		if(ROUND_UP((item_count / location.max_loaded_items) * 100) <= 20)
+		if(ceil((item_count / location.max_loaded_items) * 100) <= 20)
 			table[FISHING_DUD] += PAYCHECK_LOWER //it gets harder if it occupies less than 20% of the available space i.e the more free space is inside this machine
 			continue
 		if(!highest_record_price)

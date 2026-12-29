@@ -364,7 +364,7 @@
 		var/list/turfs_ordered = list(get_step(src, dir))
 
 		// Build ordered list of turfs starting from the front facing
-		for(var/i in 1 to ROUND_UP(dir_count/2) - 1)
+		for(var/i in 1 to ceil(dir_count/2) - 1)
 			cw_index++
 			if(cw_index > dir_count)
 				cw_index = 1

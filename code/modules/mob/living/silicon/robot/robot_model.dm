@@ -379,7 +379,7 @@
 		return
 	if(soap.uses < initial(soap.uses))
 		. = TRUE
-		soap.uses += ROUND_UP(initial(soap.uses) / 100) * coeff
+		soap.uses += ceil(initial(soap.uses) / 100) * coeff
 
 /obj/item/robot_model/engineering
 	name = "Engineering"
@@ -722,7 +722,7 @@
 		return
 	if(soap.uses < initial(soap.uses))
 		. = TRUE
-		soap.uses += ROUND_UP(initial(soap.uses) / 100) * coeff
+		soap.uses += ceil(initial(soap.uses) / 100) * coeff
 
 /obj/item/robot_model/medical
 	name = "Medical"

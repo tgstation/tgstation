@@ -141,7 +141,7 @@
 
 /datum/component/style/process(seconds_per_tick)
 	point_multiplier = round(max(point_multiplier - 0.2 * seconds_per_tick, 1), 0.1)
-	change_points(-5 * seconds_per_tick * ROUND_UP((style_points + 1) / 200), use_multiplier = FALSE)
+	change_points(-5 * seconds_per_tick * ceil((style_points + 1) / 200), use_multiplier = FALSE)
 	update_screen()
 
 /datum/component/style/proc/add_action(action, amount)
@@ -378,7 +378,7 @@
 	if(rock.mineral_type)
 		if(exp_multiplier)
 			add_action(ACTION_ORE_MINED, 40)
-		rock.mineral_amt = ROUND_UP(rock.mineral_amt * (1 + ((rank * 0.1) - 0.3))) // You start out getting 20% less ore, but it goes up to 20% more at S-tier
+		rock.mineral_amt = ceil(rock.mineral_amt * (1 + ((rank * 0.1) - 0.3))) // You start out getting 20% less ore, but it goes up to 20% more at S-tier
 
 /datum/component/style/proc/on_resonator_burst(datum/source, mob/creator, mob/living/hit_living)
 	SIGNAL_HANDLER

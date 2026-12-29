@@ -171,7 +171,7 @@
 	//heat the beaker and use some power. we want to use only a small amount of power since this proc gets called frequently
 	var/energy = (target_temperature - beaker.reagents.chem_temp) * heater_coefficient * seconds_per_tick * beaker.reagents.heat_capacity()
 	beaker.reagents.adjust_thermal_energy(energy)
-	use_energy(active_power_usage + abs(ROUND_UP(energy) / 120))
+	use_energy(active_power_usage + abs(ceil(energy) / 120))
 	return TRUE
 
 /obj/machinery/chem_heater/proc/on_reaction_step(datum/reagents/holder, num_reactions, seconds_per_tick)

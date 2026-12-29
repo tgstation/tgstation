@@ -4,7 +4,7 @@
 GLOBAL_LIST_EMPTY(pillars_by_z)
 #define Z_PILLAR_RADIUS 20
 // Takes a position, transforms it into a z pillar key
-#define Z_PILLAR_TRANSFORM(pos) (ROUND_UP(pos / Z_PILLAR_RADIUS))
+#define Z_PILLAR_TRANSFORM(pos) (ceil(pos / Z_PILLAR_RADIUS))
 // Takes a z pillar key, hands back the actual posiiton it represents
 // A key of 1 becomes 1, a key of 2 becomes Z_PILLAR_RADIUS + 1, etc.
 #define Z_KEY_TO_POSITION(key) (((key - 1) * Z_PILLAR_RADIUS) + 1)
