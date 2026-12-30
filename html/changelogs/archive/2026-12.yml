@@ -297,3 +297,20 @@
       need arms, kicks need legs, headbutts need heads, etc.
   - balance: Having a cerulean tail lets you use it for kicks while using martial
       arts.
+2026-12-30:
+  Melbert:
+  - qol: Standing near a lit fireplace or bonfire warms you up a bit.
+  - bugfix: MODsuit storage is no longer innately EMP shielded.
+  - rscdel: Removed chance for MODsuit buttons to fail while EMPed.
+  Melbert, EOBGames:
+  - rscadd: Adds "High Draconic" dialect of Draconic. Represents the dialect spoken
+      on the Lizardfolk home planet. High Draconic and Draconic speakers have a decent
+      degree of mutual understanding.
+  - rscadd: Foreigners can now choose to speak an alternative foreign language based
+      on their species. For now, this has been implemented only for Lizardfolk, who
+      may now choose to speak High Draconic instead of Draconic.
+  - rscadd: Silverscales now speak High Draconic instead of Uncommon. (Though they
+      still speak normal Draconic, for now?)
+  trexter5555:
+  - map: made the tram kitchen/botany elevator two tiles bigger and put the biogen
+      on it
