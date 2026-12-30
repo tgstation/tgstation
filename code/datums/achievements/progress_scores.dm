@@ -82,6 +82,7 @@
 	var/list/unlockable_themes
 
 /datum/award/score/progress/pda_themes/New()
+	. = ..()
 	unlockable_themes = valid_subtypesof(/datum/computer_file/program/maintenance/theme)
 
 	cheevo_icons = list()

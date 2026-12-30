@@ -147,6 +147,7 @@
 	var/turf/current_location = get_turf(src)
 	if(!grill)
 		current_location.hotspot_expose(1000, 250 * seconds_per_tick, 1)
+	emit_heat(radius = 3, temperature_amount = 20)
 	for(var/burn_target in current_location)
 		if(burn_target == src)
 			continue

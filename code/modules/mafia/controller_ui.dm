@@ -166,7 +166,7 @@
 						GLOB.mafia_early_votes -= ghost_client.ckey
 						to_chat(usr, span_notice("You are no longer voting to start the game early."))
 					else
-						GLOB.mafia_early_votes[ghost_client.ckey] = ghost_client
+						GLOB.mafia_early_votes[ghost_client.ckey] = TRUE
 						to_chat(usr, span_notice("You vote to start the game early ([length(GLOB.mafia_early_votes)] out of [max(round(length(GLOB.mafia_signup + GLOB.pda_mafia_signup) / 2), round(MAFIA_MIN_PLAYER_COUNT / 2))])."))
 						if(check_start_votes()) //See if we have enough votes to start
 							forced_setup()

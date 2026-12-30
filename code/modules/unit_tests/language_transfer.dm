@@ -113,15 +113,15 @@
 		"Dummy's new mob should not understand Draconic - it's an atom language!")
 
 	// transfer_target should NOT speak and understand uncommon
-	TEST_ASSERT(dummy.has_language(/datum/language/uncommon, SPOKEN_LANGUAGE), \
-		"Dummy should still understand Uncommon after losing their mind - it's a species language!")
-	TEST_ASSERT(!transfer_target.has_language(/datum/language/uncommon, SPOKEN_LANGUAGE), \
-		"Dummy's new mob should not understand Uncommon - it's a species language!")
+	TEST_ASSERT(dummy.has_language(/datum/language/draconic/imperial, SPOKEN_LANGUAGE), \
+		"Dummy should still understand High Draconic after losing their mind - it's a species language!")
+	TEST_ASSERT(!transfer_target.has_language(/datum/language/draconic/imperial, SPOKEN_LANGUAGE), \
+		"Dummy's new mob should not understand High Draconic - it's a species language!")
 
-	TEST_ASSERT(dummy.has_language(/datum/language/uncommon, UNDERSTOOD_LANGUAGE), \
-		"Dummy should still understand Uncommon after losing their mind - it's a species language!")
-	TEST_ASSERT(!transfer_target.has_language(/datum/language/uncommon, UNDERSTOOD_LANGUAGE), \
-		"Dummy's new mob should not understand Uncommon - it's a species language!")
+	TEST_ASSERT(dummy.has_language(/datum/language/draconic/imperial, UNDERSTOOD_LANGUAGE), \
+		"Dummy should still understand High Draconic after losing their mind - it's a species language!")
+	TEST_ASSERT(!transfer_target.has_language(/datum/language/draconic/imperial, UNDERSTOOD_LANGUAGE), \
+		"Dummy's new mob should not understand High Draconic - it's a species language!")
 
 /// Tests that mind bound languages are not lost when swapping with another person (wiz mindswap)
 /datum/unit_test/language_mind_swap

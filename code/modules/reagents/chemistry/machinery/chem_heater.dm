@@ -22,6 +22,7 @@
 
 /obj/machinery/chem_heater/Initialize(mapload)
 	. = ..()
+	AddComponent(/datum/component/leanable)
 	create_reagents(200, NO_REACT)
 	register_context()
 

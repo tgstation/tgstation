@@ -1289,7 +1289,7 @@ GAME_VERB_DESC(/mob/living/silicon/ai, deploy_to_shell, "Deploy to Shell", "Tran
 
 	for(var/mob/living/silicon/robot/bot as anything in connected_robots)
 		if(bot.try_sync_laws() && announce)
-			bot.show_laws()
+			bot.announce_law_change()
 			bot.law_change_counter++
 
 /mob/living/silicon/ai/point_at(atom/pointed_atom, intentional = FALSE)

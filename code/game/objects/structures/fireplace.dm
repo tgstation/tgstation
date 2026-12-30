@@ -131,6 +131,7 @@
 
 	var/turf/T = get_turf(src)
 	T.hotspot_expose(700, 2.5 * seconds_per_tick)
+	emit_heat(radius = 3, temperature_amount = 20)
 	update_appearance()
 	adjust_light()
 

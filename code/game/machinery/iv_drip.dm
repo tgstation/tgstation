@@ -444,6 +444,7 @@ GAME_VERB_SRC(/obj/machinery/iv_drip, toggle_mode, view(1), "Toggle Mode", null)
 /obj/machinery/iv_drip/saline/Initialize(mapload)
 	AddElement(/datum/element/update_icon_blocker)
 	. = ..()
+	AddComponent(/datum/component/leanable)
 
 /atom/movable/screen/alert/iv_connected
 	name = "IV Connected"
