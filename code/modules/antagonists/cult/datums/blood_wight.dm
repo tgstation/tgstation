@@ -74,6 +74,7 @@
 
 	return NONE
 
+/// Handles transferring a wight (src.owner) to an incomplete construct shell
 /datum/status_effect/ghoul/cult/proc/transfer_to_construct_shell(obj/structure/constructshell/shell)
 	ASSERT(istype(shell))
 	var/result = tgui_alert(owner, "Transfer your consciousness into the construct shell?", "Transfer Consciousness", list("Yes", "No"), timeout = 10 SECONDS)
@@ -103,6 +104,7 @@
 
 	return TRUE
 
+/// Handles transferring a wight (src.owner) to a construct
 /datum/status_effect/ghoul/cult/proc/transfer_to_construct(mob/living/basic/construct/construct)
 	ASSERT(istype(construct))
 	if(!isnull(construct.mind))
@@ -136,6 +138,7 @@
 	INVOKE_ASYNC(src, PROC_REF(transfer_from_construct), user)
 	return COMSIG_BASIC_ATTACK_CANCEL_CHAIN
 
+/// Handles transferring a construct into a wight (src)
 /datum/status_effect/ghoul/cult/proc/transfer_from_construct(mob/living/basic/construct/construct)
 	ASSERT(istype(construct))
 	if(!isnull(owner.mind))
