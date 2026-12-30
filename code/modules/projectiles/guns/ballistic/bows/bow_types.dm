@@ -25,12 +25,13 @@
 	weapon_weight = WEAPON_MEDIUM
 	w_class = WEIGHT_CLASS_NORMAL
 	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/bow/etherealsling
-	custom_materials = null
+	custom_materials = list(/datum/material/iron = SMALL_MATERIAL_AMOUNT * 0.5, /datum/material/glass = SMALL_MATERIAL_AMOUNT * 0.5)
 
 /obj/item/gun/ballistic/bow/etherealsling/foraged
 	name = "ashen trailwarden's sling"
 	desc = "A sling traditionally used by the Trailwardens of Sprout, you'd not catch one without it. Due to the sinew used, this one seems to be fireproof."
 	resistance_flags = FIRE_PROOF
+	custom_materials = null
 
 /obj/item/ammo_box/magazine/internal/bow/etherealsling
 	name = "trailwarden's sling"
