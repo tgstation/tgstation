@@ -1,0 +1,6 @@
+author: "Melbert, EOBGames"
+delete-after: True
+changes:
+  - rscadd: "Adds \"High Draconic\" dialect of Draconic. Represents the dialect spoken on the Lizardfolk home planet. High Draconic and Draconic speakers have a decent degree of mutual understanding."
+  - rscadd: "Foreigners can now choose to speak an alternative foreign language based on their species. For now, this has been implemented only for Lizardfolk, who may now choose to speak High Draconic instead of Draconic."
+  - rscadd: "Silverscales now speak High Draconic instead of Uncommon. (Though they still speak normal Draconic, for now?)"
