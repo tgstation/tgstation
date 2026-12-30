@@ -106,6 +106,14 @@ export const feature_lizard_tail: FeatureChoiced = {
   },
 };
 
+export const feature_lizard_dialect: FeatureChoiced = {
+  name: 'Draconic dialect',
+  description: `Choose which dialect of Draconic you speak.
+    You'll still largely understand other forms of Draconic regardless
+    of your selection.`,
+  component: FeatureDropdownInput,
+};
+
 export const feature_mcolor: Feature<string> = {
   name: 'Mutant color',
   component: FeatureColorInput,

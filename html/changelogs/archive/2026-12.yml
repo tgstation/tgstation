@@ -255,3 +255,62 @@
       that are clown fans, mime fans, or spiritual
   PapaMichael:
   - qol: Cyborgs will get an audio notice when their laws update
+2026-12-27:
+  Absolucy:
+  - admin: worked around a byond bug where you can't use the in-game profiler until
+      you reconnect after readminning, if you had +DEBUG without +AUTOADMIN
+  Arturlang:
+  - bugfix: pda themes not saving
+  Cujo, sushi:
+  - qol: Makes changing the crew sorting, sort order, and map visibility persistent
+      in the crew monitor.
+  EnterTheJake:
+  - bugfix: Spawn Debug Full Crew no longer runtimes on every dummy.
+  Melbert:
+  - balance: Mech melee knockout / knockdown is now triggered based on damage dealt.
+      This means a Durand attack is no longer guaranteed to knockout, nor is a Gygax
+      attack guaranteed to knockdown, due to damage variance. Likewise, melee armor
+      may downgrade a knockout into a knockdown, or a knockdown into nothing.
+  - balance: Mech melee knockouts can no longer be extended, i.e. knocking out someone
+      who is already knocked out doesn't extend the knockout. This matches up with
+      how mech melee knockdowns work (which could not be extended).
+  - balance: When you are knocked out or knocked down by a mech's melee attack, you
+      now get thrown back, instead of being forced to crawl backwards. This is mainly
+      for flavor (mechs can now throw people onto tables). No, this throw cannot wallstun.
+  - balance: Halved the amount of damage variance on mech melee attacks
+  Twaticus:
+  - image: fixes sec/cap/centcom wintercoat hood hair masking
+  - image: fixes emergency welding inhand
+2026-12-28:
+  EnterTheJake:
+  - image: The advanced EMP shield MODsuit module has a new animated sprite.
+  - spellcheck: Updated the advanced EMP shield's description and uplink entry to
+      disclose the Cybersun affiliation.
+  iliyaxox:
+  - image: 'A total of 14 new hairstyles have been added: Simple, Strict, Bonnie,
+      Blunt Bang, Vee, Loose and Spicy, along with their alternatives.'
+2026-12-29:
+  Thunder12345:
+  - map: 'Metastation: The storage and SMES area of engineering has been rearranged.'
+  necromanceranne:
+  - balance: Some martial arts moves cannot be used without the relevant limb. Punches
+      need arms, kicks need legs, headbutts need heads, etc.
+  - balance: Having a cerulean tail lets you use it for kicks while using martial
+      arts.
+2026-12-30:
+  Melbert:
+  - qol: Standing near a lit fireplace or bonfire warms you up a bit.
+  - bugfix: MODsuit storage is no longer innately EMP shielded.
+  - rscdel: Removed chance for MODsuit buttons to fail while EMPed.
+  Melbert, EOBGames:
+  - rscadd: Adds "High Draconic" dialect of Draconic. Represents the dialect spoken
+      on the Lizardfolk home planet. High Draconic and Draconic speakers have a decent
+      degree of mutual understanding.
+  - rscadd: Foreigners can now choose to speak an alternative foreign language based
+      on their species. For now, this has been implemented only for Lizardfolk, who
+      may now choose to speak High Draconic instead of Draconic.
+  - rscadd: Silverscales now speak High Draconic instead of Uncommon. (Though they
+      still speak normal Draconic, for now?)
+  trexter5555:
+  - map: made the tram kitchen/botany elevator two tiles bigger and put the biogen
+      on it
