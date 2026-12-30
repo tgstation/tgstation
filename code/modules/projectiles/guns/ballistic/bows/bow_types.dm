@@ -12,6 +12,25 @@
 	projectile_damage_multiplier = 0.5
 	custom_materials = list(/datum/material/wood = SHEET_MATERIAL_AMOUNT * 4, /datum/material/iron = SHEET_MATERIAL_AMOUNT)
 
+/// trailwarden's sling, made via a crafting recipe
+/obj/item/gun/ballistic/bow/etherealsling
+	name = "trailwarden's sling"
+	desc = "A sling traditionally used by the Trailwardens of Sprout, you'd not catch one without it."
+	icon_state = "slingbow"
+	inhand_icon_state = "slingbow"
+	base_icon_state = "slingbow"
+	worn_icon_state = "slingbow"
+	obj_flags = UNIQUE_RENAME
+	slot_flags = ITEM_SLOT_GLOVES
+	weapon_weight = WEAPON_MEDIUM
+	w_class = WEIGHT_CLASS_NORMAL
+	accepted_magazine_type = /obj/item/ammo_box/magazine/internal/bow/etherealsling
+
+/obj/item/ammo_box/magazine/internal/bow/etherealsling
+	name = "trailwarden's sling"
+	caliber = CALIBER_PEBBLE
+	ammo_type = /obj/item/ammo_casing/arrow/pebble
+
 ///chaplain's divine archer bow
 /obj/item/gun/ballistic/bow/divine
 	name = "divine bow"

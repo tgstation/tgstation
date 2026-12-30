@@ -377,6 +377,28 @@
 	category = CAT_WEAPON_RANGED
 	crafting_flags = CRAFT_CHECK_DENSITY | CRAFT_MUST_BE_LEARNED
 
+/datum/crafting_recipe/etherealsling
+	name = "Trailwarden's Sling"
+	result = /obj/item/gun/ballistic/bow/etherealsling
+	reqs = list(
+		/obj/item/stack/cable_coil = 5,
+		/obj/item/stack/sheet/leather = 2,
+	)
+	time = 30 SECONDS
+	category = CAT_WEAPON_RANGED
+	crafting_flags = CRAFT_CHECK_DENSITY
+
+/datum/crafting_recipe/etherealslingforaged
+	name = "Trailwarden's Sling (Foraged)"
+	result = /obj/item/gun/ballistic/bow/etherealsling
+	reqs = list(
+		/obj/item/stack/sheet/sinew = 2,
+		/obj/item/stack/sheet/leather = 2,
+	)
+	time = 30 SECONDS
+	category = CAT_WEAPON_RANGED
+	crafting_flags = CRAFT_CHECK_DENSITY
+
 /datum/crafting_recipe/ashenbow
 	name = "Ashen Bow"
 	result = /obj/item/gun/ballistic/bow/ashenbow

@@ -50,6 +50,8 @@
 #define CALIBER_FOAM "foam force"
 /// The caliber used by the bow and arrow.
 #define CALIBER_ARROW "arrow"
+/// The caliber used by the sling. pebble.
+#define CALIBER_PEBBLE "pebble"
 /// The caliber used by the harpoon gun.
 #define CALIBER_HARPOON "harpoon"
 /// The caliber used by the rebar crossbow.
