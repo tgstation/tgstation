@@ -390,7 +390,7 @@
 
 /datum/crafting_recipe/etherealslingforaged
 	name = "Trailwarden's Sling (Foraged)"
-	result = /obj/item/gun/ballistic/bow/etherealsling
+	result = /obj/item/gun/ballistic/bow/etherealsling/foraged
 	reqs = list(
 		/obj/item/stack/sheet/sinew = 2,
 		/obj/item/stack/sheet/leather = 2,

@@ -201,6 +201,7 @@
 	inhand_icon_state = "pebble"
 	projectile_type = /obj/projectile/bullet/arrow/pebble
 	caliber = CALIBER_PEBBLE
+	custom_materials = list(/datum/material/sand = SHEET_MATERIAL_AMOUNT * 2)
 
 /// pebble projectile
 /obj/projectile/bullet/arrow/pebble
