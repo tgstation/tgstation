@@ -33,11 +33,19 @@
 	else
 		switch(emote_tone)
 			if(TONE_INQUISITIVE)
-				speaker.visible_message(span_bold("quirks [speaker.p_their()] brows quizzically."), visible_message_flags = EMOTE_MESSAGE|BLOCK_SELF_HIGHLIGHT_MESSAGE)
+				var/question_emote = get_question_emote(speaker)
+				if(question_emote)
+					speaker.visible_message(span_bold(question_emote), visible_message_flags = EMOTE_MESSAGE|BLOCK_SELF_HIGHLIGHT_MESSAGE)
+
 			if(TONE_EMPHATIC)
-				speaker.visible_message(span_bold("widens [speaker.p_their()] eyes emphatically!"), visible_message_flags = EMOTE_MESSAGE|BLOCK_SELF_HIGHLIGHT_MESSAGE)
+				var/emphatic_emote = get_emphatic_emote(speaker)
+				if(emphatic_emote)
+					speaker.visible_message(span_bold(emphatic_emote), visible_message_flags = EMOTE_MESSAGE|BLOCK_SELF_HIGHLIGHT_MESSAGE)
+
 			if(TONE_INQUISITIVE_EMPHATIC)
-				speaker.visible_message(span_bold("wears an intense, befuddled expression!"), visible_message_flags = EMOTE_MESSAGE|BLOCK_SELF_HIGHLIGHT_MESSAGE)
+				var/interrobang_emote = get_interrobang_emote(speaker)
+				if(interrobang_emote)
+					speaker.visible_message(span_bold(interrobang_emote), visible_message_flags = EMOTE_MESSAGE|BLOCK_SELF_HIGHLIGHT_MESSAGE)
 
 	if(get_unfilled_hands(speaker) == 1)
 		message = stars(message)
@@ -46,6 +54,15 @@
 	message = replacetext(message, omissions, ".")
 
 	return message
+
+/datum/language/sign_language/proc/get_question_emote(atom/movable/speaker)
+	return "quirks [speaker.p_their()] brows quizzically."
+
+/datum/language/sign_language/proc/get_emphatic_emote(atom/movable/speaker)
+	return "widens [speaker.p_their()] eyes emphatically!"
+
+/datum/language/sign_language/proc/get_interrobang_emote(atom/movable/speaker)
+	return "wears an intense, befuddled expression!"
 
 /datum/language/sign_language/add_saymods(datum/saymod_selector/selector)
 	selector.add_saymod(SAY_MOD_SING, "rythmically signs", SAY_MOD_PRIORITY_DEFAULT + 1)
@@ -152,11 +169,21 @@
 	icon_state = "signlang_draconic"
 	key = /datum/language/draconic::key + "~"
 
-/datum/language/sign_language/lizard/get_unfilled_hands(mob/living/carbon/carbon_parent)
-	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL))
-		return ..()
+/datum/language/sign_language/lizard/can_atom_speak_language(atom/movable/some_atom, feedback)
+	if(!isliving(some_atom))
+		return FALSE
 
-	return ..() - 1
+	var/mob/living/lizard = some_atom
+	if(lizard.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL))
+		return TRUE
+
+	return FALSE
+
+/datum/language/sign_language/lizard/get_question_emote(atom/movable/speaker)
+	return "curls [speaker.p_their()] tail quizzically."
+
+/datum/language/sign_language/lizard/get_emphatic_emote(atom/movable/speaker)
+	return "thumps [speaker.p_their()] tail emphatically!"
 
 /datum/language/sign_language/moth
 	name = "Mothic Sign Language"
@@ -171,6 +198,32 @@
 	radio_language = /datum/language/moffic
 	icon_state = "signlang_moth"
 	key = /datum/language/moffic::key + "~"
+
+/datum/language/sign_language/moth/can_atom_speak_language(atom/movable/some_atom, feedback)
+	if(!isliving(some_atom))
+		return FALSE
+
+	var/mob/living/moth = some_atom
+	if(moth.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS))
+		return TRUE
+	if(moth.get_organ_slot(ORGAN_SLOT_EXTERNAL_ANTENNAE))
+		return TRUE
+
+	return FALSE
+
+/datum/language/sign_language/moth/get_question_emote(atom/movable/speaker)
+	var/obj/item/organ/antennae/moth_antennae = astype(speaker, /mob/living)?.get_organ_slot(ORGAN_SLOT_EXTERNAL_ANTENNAE)
+	if(isnull(moth_antennae) || moth_antennae.burnt)
+		return ""
+
+	return "flicks [speaker.p_their()] antennae quizzically."
+
+/datum/language/sign_language/moth/get_emphatic_emote(atom/movable/speaker)
+	var/obj/item/organ/wings/moth/moth_wings = astype(speaker, /mob/living)?.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS)
+	if(isnull(moth_wings) || moth_wings.burnt)
+		return ""
+
+	return "flaps [speaker.p_their()] wings emphatically!"
 
 /datum/language/sign_language/moth/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS) && carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_ANTENNAE))

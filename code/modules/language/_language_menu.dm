@@ -23,7 +23,7 @@
 	var/atom/movable/speaker = language_holder.owner
 
 	data["is_living"] = isliving(speaker)
-	data["admin_mode"] = check_rights_for(user.client, R_ADMIN) || isobserver(speaker)
+	data["admin_mode"] = check_rights_for(user.client, R_ADMIN)
 	data["omnitongue"] = HAS_MIND_TRAIT(speaker, TRAIT_OMNI_TONGUE)
 
 	return data
@@ -45,7 +45,7 @@
 		lang_data["icon_state"] = language::icon_state
 		if(speaker)
 			lang_data["can_speak"] = !!speaker.has_language(language, SPOKEN_LANGUAGE)
-			lang_data["could_speak"] = language_holder.can_speak_language(language)
+			lang_data["could_speak"] = language_holder.can_speak_language(language, feedback = FALSE, need_language = FALSE)
 			lang_data["can_understand"] = !!speaker.has_language(language, UNDERSTOOD_LANGUAGE)
 			lang_data["partial_understanding"] = partial_languages?[language] || 0
 

@@ -240,11 +240,11 @@ Key procs
 	return LAZYACCESS(best_mutual_languages, language) && !LAZYACCESS(blocked_understanding, language)
 
 /// Checks if you can speak the language. Tongue limitations should be supplied as an argument.
-/datum/language_holder/proc/can_speak_language(language_path, feedback = FALSE)
+/datum/language_holder/proc/can_speak_language(language_path, feedback = FALSE, need_language = TRUE)
 	var/datum/language/language_instance = GLOB.language_datum_instances[language_path]
 	if(!language_instance.can_atom_speak_language(owner, feedback))
 		return FALSE
-	if(!has_language(language_path, SPOKEN_LANGUAGE))
+	if(need_language && !has_language(language_path, SPOKEN_LANGUAGE))
 		return FALSE
 	return TRUE
 
