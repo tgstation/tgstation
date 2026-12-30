@@ -1,0 +1,5 @@
+author: "Melbert"
+delete-after: True
+changes:
+  - bugfix: "MODsuit storage is no longer innately EMP shielded."
+  - rscdel: "Removed chance for MODsuit buttons to fail while EMPed."
