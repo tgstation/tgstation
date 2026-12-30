@@ -209,18 +209,26 @@ GAME_VERB(/mob, me_verb, VERB_ME, null)
 			mods[RADIO_EXTENSION] = GLOB.department_radio_keys[mods[RADIO_KEY]]
 			chop_to = length(key) + 2
 		else if(key == "," && !mods[LANGUAGE_EXTENSION])
-			for(var/datum/language/LD as anything in GLOB.all_languages)
-				var/lang_key = LD::key
-				if(lang_key && (lang_key == message[1 + length(message[1])]))
-					// No, you cannot speak in xenocommon just because you know the key
-					if(!can_speak_language(LD))
-						return message
-					mods[LANGUAGE_EXTENSION] = LD
-					chop_to = length(key) + length(lang_key) + 1
-			if(!mods[LANGUAGE_EXTENSION])
-				return message
+			var/static/list/languages_by_key
+			if(isnull(languages_by_key))
+				languages_by_key = list()
+				for(var/datum/language/lang_type as anything in GLOB.all_languages)
+					languages_by_key[lang_type::key] = lang_type
+
+			var/key_len = length_char(key)
+			// search for two key languages first, then one key languages
+			for(var/i in 2 to 1 step -1)
+				var/checking = copytext_char(message, key_len + 1, key_len + i + 1)
+				if(!languages_by_key[checking])
+					continue
+				if(can_speak_language(languages_by_key[checking]))
+					mods[LANGUAGE_EXTENSION] = languages_by_key[checking]
+				chop_to = key_len + i + 1
+				break
+
 		else
 			return message
+
 		message = trim_left(copytext_char(message, chop_to))
 		if(!message)
 			return

@@ -118,6 +118,7 @@ Key procs
 		LAZYORASSOCLIST(spoken_languages, language, source)
 		. = TRUE
 
+	queue_ui_update()
 	return .
 
 /// Grants every language to understood and spoken
@@ -132,6 +133,7 @@ Key procs
 	LAZYINITLIST(mutual_understanding)
 	LAZYSET(mutual_understanding[language], source, amount)
 	calculate_best_mutual_language()
+	queue_ui_update()
 	return TRUE
 
 /// Removes a single language or source, removing all sources returns the pre-removal state of the language.
@@ -152,6 +154,7 @@ Key procs
 			LAZYREMOVEASSOC(spoken_languages, language, source)
 		. = TRUE
 
+	queue_ui_update()
 	return .
 
 /// Removes every language. If a non default source is supplied, only removes that source.
@@ -176,6 +179,7 @@ Key procs
 
 	if(.)
 		calculate_best_mutual_language()
+		queue_ui_update()
 	return .
 
 /// Removes all partial understandings of all languages.
@@ -195,6 +199,7 @@ Key procs
 		if(language_flags & UNDERSTOOD_LANGUAGE)
 			LAZYORASSOCLIST(blocked_understanding, language, source)
 	calculate_best_mutual_language()
+	queue_ui_update()
 	return TRUE
 
 /// Removes a single language or list of languages from the blocked language list.
@@ -214,6 +219,7 @@ Key procs
 			if(language_flags & UNDERSTOOD_LANGUAGE)
 				LAZYREMOVEASSOC(blocked_understanding, language, source)
 	calculate_best_mutual_language()
+	queue_ui_update()
 	return TRUE
 
 /// Checks if you have the language passed.
@@ -334,6 +340,11 @@ Key procs
 		get_selected_language()
 	if(to_holder.owner)
 		to_holder.get_selected_language()
+
+/datum/language_holder/proc/queue_ui_update(...)
+	if(isnull(language_menu))
+		return
+	addtimer(CALLBACK(language_menu, TYPE_PROC_REF(/datum, update_static_data_for_all_viewers)), 1, TIMER_UNIQUE)
 
 /// A global assoc list containing prototypes of all language holders
 /// [Language holder typepath] to [language holder instance]

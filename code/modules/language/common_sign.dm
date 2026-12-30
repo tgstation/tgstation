@@ -1,6 +1,6 @@
 /datum/language/sign_language
 	abstract_type = /datum/language/sign_language
-	flags = LANGUAGE_HIDE_ICON_IF_UNDERSTOOD | LANGUAGE_VISUAL
+	flags = LANGUAGE_VISUAL
 	/// Any symbols to sanitize from signed messages.
 	var/static/regex/omissions = new ("\[!?\]", "g")
 
@@ -121,6 +121,9 @@
 		/datum/language/sign_language/spacer = 20,
 	)
 	radio_language = /datum/language/common
+	icon_state = "signlang"
+	key = /datum/language/common::key + "~"
+	flags = parent_type::flags | LANGUAGE_HIDE_ICON_IF_UNDERSTOOD
 
 /datum/language/sign_language/uncommon
 	name = "Uncommon Sign Language"
@@ -132,6 +135,8 @@
 		/datum/language/sign_language/spacer = 20,
 	)
 	radio_language = /datum/language/uncommon
+	icon_state = "signlang_uncom"
+	key = /datum/language/uncommon::key + "~"
 
 /datum/language/sign_language/lizard
 	name = "Draconic Sign Language"
@@ -144,6 +149,8 @@
 		/datum/language/sign_language/spacer = 20,
 	)
 	radio_language = /datum/language/draconic
+	icon_state = "signlang_draconic"
+	key = /datum/language/draconic::key + "~"
 
 /datum/language/sign_language/lizard/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_TAIL))
@@ -161,7 +168,9 @@
 		/datum/language/sign_language/uncommon = 33,
 		/datum/language/sign_language/spacer = 20,
 	)
-	radio_language = /datum/language/moth
+	radio_language = /datum/language/moffic
+	icon_state = "signlang_moth"
+	key = /datum/language/moffic::key + "~"
 
 /datum/language/sign_language/moth/get_unfilled_hands(mob/living/carbon/carbon_parent)
 	if(carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_WINGS) && carbon_parent.get_organ_slot(ORGAN_SLOT_EXTERNAL_ANTENNAE))
@@ -178,7 +187,9 @@
 		/datum/language/sign_language/moth = 20,
 		/datum/language/sign_language/uncommon = 20,
 	)
-	radio_language = /datum/language/codewords // maybe temporary
+	radio_language = /datum/language/codespeak // maybe temporary
+	icon_state = "signlang_spacer"
+	key = /datum/language/codespeak::key + "~" // maybe temporary
 
 // Handles the tonal indicator overlay
 /datum/status_effect/tonal_indicator

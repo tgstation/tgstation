@@ -20,7 +20,8 @@ GLOBAL_LIST_INIT(most_common_words_frequency, init_common_words_by_frequency())
 /proc/init_all_languages()
 	var/list/lang_list = list()
 	for(var/datum/language/lang_type as anything in valid_subtypesof(/datum/language))
-		lang_list += lang_type
+		if(lang_type::key)
+			lang_list += lang_type
 	return lang_list
 
 /proc/init_language_types_by_name()
