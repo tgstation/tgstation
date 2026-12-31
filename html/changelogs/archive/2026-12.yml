@@ -317,16 +317,30 @@
 2026-12-31:
   Aliceee2ch:
   - bugfix: Plasmamen gasp silently again.
+  - bugfix: Holograms now respect your size.
   EnterTheJake:
   - bugfix: Cancelling the TC prompt when sending a nuclear operative reinforcement
       as an admin now cancels it.
   - refactor: ' refactor: Nuke teams now wait for a signal when their nuke spawns
       instead of addtimer'
+  - spellcheck: Fixed some typos in the nuclear operative roundend report and the
+      admin reinforcement popup.
   Fghj240:
   - code_imp: removed redundant check for crit damage
+  Melbert:
+  - bugfix: Fix throw damage not factoring in demolition modifier
+  Melbert, sprites by Simpleton:
+  - rscadd: Adds a break-action anti-materiel rifle to the spy rewards pool.
   QuiteLiterallyAnything:
   - qol: Settings on airlock electronics can now be copied between airlock electronics.
+  - bugfix: Star gazer beams no longer break both visually and mechanically when certain
+      actions are attempted mid-windup.
+  - bugfix: Star gazer beams no longer stop firing when their caster "changes" direction
+      to the same direction they're already facing.
+  - qol: Star gazers no longer produce a hovering cogwheel to indicate that they are
+      doing something noticeable during their giant death beam windup animation.
   SyncIt21:
   - bugfix: grinding stacks gives correct reagent amounts
+  - qol: you can lean on modular computers
   btcbuster:
   - qol: Monkey Mind Magnification Helmets no longer block surgery

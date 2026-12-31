@@ -1,6 +1,0 @@
-author: "QuiteLiterallyAnything"
-delete-after: True
-changes:
-  - bugfix: "Star gazer beams no longer break both visually and mechanically when certain actions are attempted mid-windup."
-  - bugfix: "Star gazer beams no longer stop firing when their caster \"changes\" direction to the same direction they're already facing."
-  - qol: "Star gazers no longer produce a hovering cogwheel to indicate that they are doing something noticeable during their giant death beam windup animation."
