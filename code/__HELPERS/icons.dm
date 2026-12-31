@@ -1297,7 +1297,6 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 #endif
 
 /// Returns a vector of the width and height of an icon file
-/// The result is cached and shared, so do NOT mutate it!!!!!!!!!!!!!!!!!!
 /proc/get_icon_dimensions(icon_path) as /vector
 	if(istype(icon_path, /datum/universal_icon))
 		var/datum/universal_icon/u_icon = icon_path
@@ -1320,7 +1319,8 @@ GLOBAL_LIST_EMPTY(transformation_animation_objects)
 			result = GET_ICON_SIZE(my_icon)
 		GLOB.icon_dimensions[icon_path] = result
 
-	return GLOB.icon_dimensions[icon_path]
+	// Returns a vector copy so that people don't accidentally mutate it
+	return vector(GLOB.icon_dimensions[icon_path])
 
 /// Returns a vector of the width and height of an icon file, without using rustg for pure function calls
 /// The result is cached and shared, so do NOT mutate it!!!!!!!!!!!!!!!!!!
