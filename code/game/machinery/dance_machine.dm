@@ -21,6 +21,7 @@
 	. = ..()
 	music_player = new(src)
 	register_context()
+	AddComponent(/datum/component/leanable)
 
 /obj/machinery/jukebox/add_context(atom/source, list/context, obj/item/held_item, mob/user)
 	. = ..()
@@ -39,11 +40,6 @@
 	. = ..()
 	if(music_player.active_song_sound)
 		. += "Now playing: [music_player.selection.song_name]"
-
-/obj/machinery/jukebox/mouse_drop_receive(mob/living/dropping, mob/user, params)
-	. = ..()
-	// We add the component only once here & not in Initialize() because there are tons of jukeboxs & we don't want to add to their init times
-	LoadComponent(/datum/component/leanable, dropping)
 
 /obj/machinery/jukebox/wrench_act(mob/living/user, obj/item/tool)
 	if(!isnull(music_player.active_song_sound))
