@@ -315,6 +315,8 @@
   - map: made the tram kitchen/botany elevator two tiles bigger and put the biogen
       on it
 2026-12-31:
+  Aliceee2ch:
+  - bugfix: Plasmamen gasp silently again.
   EnterTheJake:
   - bugfix: Cancelling the TC prompt when sending a nuclear operative reinforcement
       as an admin now cancels it.
@@ -322,6 +324,8 @@
       instead of addtimer'
   Fghj240:
   - code_imp: removed redundant check for crit damage
+  QuiteLiterallyAnything:
+  - qol: Settings on airlock electronics can now be copied between airlock electronics.
   SyncIt21:
   - bugfix: grinding stacks gives correct reagent amounts
   btcbuster:
