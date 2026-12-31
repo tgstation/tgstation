@@ -124,7 +124,7 @@
 
 /obj/item/organ/eyes/lizard/get_status_appendix(scanpower, add_tooltips)
 	. = ..()
-	if (owner.is_blind() || HAS_TRAIT(owner, TRAIT_REMOTE_TASTING))
+	if ((owner.is_blind() && !IS_UNCONSCIOUS(owner))|| HAS_TRAIT(owner, TRAIT_REMOTE_TASTING))
 		return
 
 	return conditional_tooltip("Subject has reduced colour vision due to inability to taste their environment.", "Installing a species-appropriate tongue is advised.", add_tooltips)
