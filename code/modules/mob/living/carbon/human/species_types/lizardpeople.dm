@@ -89,6 +89,18 @@
 		Roles range from combat to civil service and everything in between. As the old slogan goes: \"Your place will be found!\"",
 	)
 
+/datum/species/lizard/create_pref_unique_perks()
+	var/list/to_add = list()
+
+	to_add += list(list(
+		SPECIES_PERK_TYPE = SPECIES_NEUTRAL_PERK,
+		SPECIES_PERK_ICON = FA_ICON_GRIN_TONGUE,
+		SPECIES_PERK_NAME = "Chemoreceptors",
+		SPECIES_PERK_DESC = "[plural_form] can taste things from afar with their sensitive tongues, perceiving this information as colour.",
+	))
+
+	return to_add
+
 // Override for the default temperature perks, so we can give our specific "cold blooded" perk.
 /datum/species/lizard/create_pref_temperature_perks()
 	var/list/to_add = list()
