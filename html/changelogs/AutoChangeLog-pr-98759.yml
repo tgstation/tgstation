@@ -1,0 +1,5 @@
+author: "chowdermcarthor"
+delete-after: True
+changes:
+  - rscadd: "Added diploma subtype to plaques. Not craftable, only able to be gotten through the loadout. Show that you might have a legitimate degree!"
+  - qol: "Increased diploma description character limit from 48 to 280."
