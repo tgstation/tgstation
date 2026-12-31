@@ -243,6 +243,7 @@
 	)
 
 /obj/item/mod/control/pre_equipped/traitor
+	icon_state = "syndicate-control"
 	theme = /datum/mod_theme/syndicate
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/super
@@ -263,6 +264,7 @@
 	)
 
 /obj/item/mod/control/pre_equipped/traitor_elite
+	icon_state = "elite-control"
 	theme = /datum/mod_theme/elite
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/bluespace
@@ -321,6 +323,7 @@
 	req_access = null
 
 /obj/item/mod/control/pre_equipped/elite
+	icon_state = "elite-control"
 	theme = /datum/mod_theme/elite
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/bluespace
@@ -363,6 +366,7 @@
 	)
 
 /obj/item/mod/control/pre_equipped/infiltrator
+	icon_state = "infiltrator-control"
 	theme = /datum/mod_theme/infiltrator
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/super
@@ -593,6 +597,7 @@
 		/obj/item/mod/module/magnetic_harness,
 		/obj/item/mod/module/jetpack,
 		/obj/item/mod/module/quick_cuff,
+		/obj/item/mod/module/noslip,
 	)
 
 /obj/item/mod/control/pre_equipped/corporate
