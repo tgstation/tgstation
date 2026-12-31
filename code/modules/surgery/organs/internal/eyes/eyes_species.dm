@@ -117,19 +117,17 @@
 		owner.remove_client_colour(ORGAN_TRAIT)
 		if (had_trait && !HAS_TRAIT(owner, TRAIT_COLORBLIND))
 			to_chat(owner, span_notice("Your senses expand, filling in extra detail."))
-		UnregisterSignal(owner, COMSIG_LIVING_HEALTHSCAN)
 	else
 		if (!HAS_TRAIT(owner, TRAIT_COLORBLIND)) // Could already have it from another source
 			to_chat(owner, span_warning("You are no longer able to taste the air around you, your senses dull."))
 		owner.add_client_colour(/datum/client_colour/monochrome, ORGAN_TRAIT)
-		RegisterSignal(owner, COMSIG_LIVING_HEALTHSCAN,  PROC_REF(on_health_scan))
 
-/// Help the doctors out a little bit
-/obj/item/organ/eyes/lizard/proc/on_health_scan(datum/source, list/render_list, advanced, mob/user, mode, tochat)
-	SIGNAL_HANDLER
-	render_list += "<span class='info ml-1'>"
-	render_list += conditional_tooltip("Subject is experiencing diminished sensorium fidelity as a result of reduced olfactory ability.", "Installing a species-appropriate tongue is advised.", tochat)
-	render_list += "</span><br>"
+/obj/item/organ/eyes/lizard/get_status_appendix(scanpower, add_tooltips)
+	. = ..()
+	if (length(.) || HAS_TRAIT(owner, TRAIT_REMOTE_TASTING))
+		return
+
+	return conditional_tooltip("Subject has reduced colour vision.", "Installing a species-appropriate tongue is advised.", add_tooltips)
 
 /obj/item/organ/eyes/pod
 	name = "pod eyes"
