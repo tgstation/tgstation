@@ -123,7 +123,7 @@
 		new_window = new /obj/structure/window/cult/fulltile(place)
 	else
 		new_window = new /obj/structure/window/cult(place)
-		new_window.dir = src.dir
+		new_window.setDir(src.dir)
 
 	if(!src.anchored)
 		new_window.set_anchored(FALSE)
