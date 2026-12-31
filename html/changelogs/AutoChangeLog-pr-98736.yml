@@ -1,0 +1,4 @@
+author: "btcbuster"
+delete-after: True
+changes:
+  - qol: "Monkey Mind Magnification Helmets no longer block surgery"
