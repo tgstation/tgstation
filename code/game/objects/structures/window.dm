@@ -1120,15 +1120,15 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/bronze/spawner, 0)
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 1)
 
 /obj/structure/window/cult/proc/conceal()
-	icon_state = "rwindow"
-	name = "reinforced window"
-	desc = "A window that is reinforced with metal rods."
+	icon_state = /obj/structure/window/reinforced::icon_state
+	name = /obj/structure/window/reinforced::name
+	desc = /obj/structure/window/reinforced::desc
 	update_appearance()
 
 /obj/structure/window/cult/proc/reveal()
-	icon_state = initial(icon_state)
-	name = initial(name)
-	desc = initial(desc)
+	icon_state = /obj/structure/window/cult::icon_state
+	name = /obj/structure/window/cult::name
+	desc = /obj/structure/window/cult::desc
 	update_appearance()
 
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
@@ -1149,25 +1149,25 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 2)
 
 /obj/structure/window/cult/fulltile/conceal()
-	icon = 'icons/obj/smooth_structures/reinforced_window.dmi'
-	icon_state = replacetext(icon_state, "cult_window", "reinforced_window")
-	base_icon_state = "reinforced_window"
-	name = "full tile reinforced window"
-	desc = "A full tile window that is reinforced with metal rods."
+	icon = /obj/structure/window/reinforced/fulltile::icon
+	icon_state = /obj/structure/window/reinforced/fulltile::icon_state
+	base_icon_state = /obj/structure/window/reinforced/fulltile::base_icon_state
+	name = /obj/structure/window/reinforced/fulltile::name
+	desc = /obj/structure/window/reinforced/fulltile::desc
 	update_appearance()
-	set_smoothing_groups(SMOOTH_GROUP_WINDOW_FULLTILE)
-	set_can_smooth_with(SMOOTH_GROUP_WINDOW_FULLTILE)
+	set_smoothing_groups(/obj/structure/window/reinforced/fulltile::smoothing_groups)
+	set_can_smooth_with(/obj/structure/window/reinforced/fulltile::canSmoothWith)
 	QUEUE_SMOOTH(src)
 
 /obj/structure/window/cult/fulltile/reveal()
-	icon = initial(icon)
-	icon_state = replacetext(icon_state, "reinforced_window", "cult_window")
-	base_icon_state = initial(base_icon_state)
-	name = initial(name)
-	desc = initial(desc)
+	icon = /obj/structure/window/cult/fulltile::icon
+	icon_state = /obj/structure/window/cult/fulltile::icon_state
+	base_icon_state = /obj/structure/window/cult/fulltile::base_icon_state
+	name = /obj/structure/window/cult/fulltile::name
+	desc = /obj/structure/window/cult/fulltile::desc
 	update_appearance()
-	set_smoothing_groups(initial(smoothing_groups))
-	set_can_smooth_with(initial(canSmoothWith))
+	set_smoothing_groups(/obj/structure/window/cult/fulltile::smoothing_groups)
+	set_can_smooth_with(/obj/structure/window/cult/fulltile::canSmoothWith)
 	QUEUE_SMOOTH(src)
 
 /obj/structure/window/cult/fulltile/unanchored
