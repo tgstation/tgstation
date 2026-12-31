@@ -183,7 +183,10 @@
 	else if (old_part.name == "eyes")
 		to_chat(quirk_holder, span_bolddanger("You replaced your eyes with flashlights, not cameras. You can't see a thing!"))
 	else if (isorgan(old_part))
-		to_chat(quirk_holder, span_bolddanger("Your [slot_string] brings you one step closer to silicon perfection, but you feel you're not quite there yet."))
+		if (istype(old_part, /obj/item/organ/tongue) && islizard(quirk_holder) && HAS_TRAIT(quirk_holder, TRAIT_COLORBLIND))
+			to_chat(quirk_holder, span_bolddanger("Your [slot_string] brings you one step closer to silicon perfection, although unfortunately it means trading in your colour vision until you can similarly upgrade your eyes."))
+		else
+			to_chat(quirk_holder, span_bolddanger("Your [slot_string] brings you one step closer to silicon perfection, but you feel you're not quite there yet."))
 
 /datum/quirk/transhumanist/process(seconds_per_tick)
 	var/organics_nearby = 0
