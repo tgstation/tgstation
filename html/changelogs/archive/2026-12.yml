@@ -325,6 +325,7 @@
       instead of addtimer'
   - spellcheck: Fixed some typos in the nuclear operative roundend report and the
       admin reinforcement popup.
+  - bugfix: The crew monitor shows dead crew as dead again.
   Fghj240:
   - code_imp: removed redundant check for crit damage
   Melbert:
