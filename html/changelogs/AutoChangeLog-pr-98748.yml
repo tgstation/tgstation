@@ -1,0 +1,4 @@
+author: "EnterTheJake"
+delete-after: True
+changes:
+  - refactor: " refactor: Nuke teams now wait for a signal when their nuke spawns instead of addtimer"
