@@ -65,6 +65,7 @@ GLOBAL_VAR(station_nuke_source)
 	SSpoints_of_interest.make_point_of_interest(src)
 	previous_level = SSsecurity_level.get_current_level_as_text()
 	update_minimap_blip()
+	SEND_GLOBAL_SIGNAL(COMSIG_GLOB_NUKE_DEVICE_SPAWNED, src)
 
 /obj/machinery/nuclearbomb/Destroy()
 	safety = FALSE

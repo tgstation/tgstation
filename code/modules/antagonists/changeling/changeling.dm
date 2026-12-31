@@ -20,8 +20,6 @@
 
 	/// Whether to give this changeling objectives or not
 	var/give_objectives = TRUE
-	/// Weather we assign objectives which compete with other lings
-	var/competitive_objectives = FALSE
 
 	// Changeling Stuff.
 	// If you want good boy points,
@@ -38,6 +36,8 @@
 	var/absorbed_count = 0
 	/// The amount of DMA gained using absorb, not DNA sting. Start with one (your original DNA)
 	var/true_absorbs = 0
+	/// Counts the number of changelings absorbed
+	var/lings_absorbed = 0
 	/// The number of chemicals the changeling currently has.
 	var/chem_charges = 20
 	/// The max chemical storage the changeling currently has.
@@ -106,11 +106,6 @@
 /datum/antagonist/changeling/New()
 	. = ..()
 	hive_name = hive_name()
-	for(var/datum/antagonist/changeling/other_ling in GLOB.antagonists)
-		if(!other_ling.owner || other_ling.owner == owner)
-			continue
-		competitive_objectives = TRUE
-		break
 
 /datum/antagonist/changeling/Destroy()
 	QDEL_NULL(emporium_action)
@@ -667,21 +662,13 @@
 
 /datum/antagonist/changeling/forge_objectives()
 	var/escape_objective_possible = !(locate(/datum/objective/escape) in objectives)
+	var/list/found_targets = list()
 
-	switch(competitive_objectives ? rand(1,3) : 1)
-		if(1)
-			var/datum/objective/absorb/absorb_objective = new
-			absorb_objective.owner = owner
-			absorb_objective.gen_amount_goal(6, 8)
-			objectives += absorb_objective
-		if(2)
-			var/datum/objective/absorb_most/ac = new
-			ac.owner = owner
-			objectives += ac
-		if(3)
-			var/datum/objective/absorb_changeling/ac = new
-			ac.owner = owner
-			objectives += ac
+	var/datum/objective/assassinate/absorb_target/absorb = new
+	absorb.owner = owner
+	absorb.find_target(blacklist = found_targets)
+	objectives += absorb
+	found_targets += absorb.target
 
 	if(prob(60))
 		var/datum/objective/steal/steal_objective = new
@@ -699,14 +686,16 @@
 	if(active_ais.len && prob(100 / GLOB.joined_player_list.len))
 		var/datum/objective/destroy/destroy_objective = new
 		destroy_objective.owner = owner
-		destroy_objective.find_target()
+		destroy_objective.find_target(blacklist = found_targets)
 		objectives += destroy_objective
+		found_targets += destroy_objective.target
 
 	else if(prob(70))
 		var/datum/objective/assassinate/kill_objective = new
 		kill_objective.owner = owner
-		kill_objective.find_target()
+		kill_objective.find_target(blacklist = found_targets)
 		objectives += kill_objective
+		found_targets += kill_objective.target
 
 	else
 		var/datum/objective/maroon/maroon_objective = new
@@ -715,17 +704,20 @@
 		if (escape_objective_possible)
 			var/datum/objective/escape/escape_with_identity/identity_theft = new
 			identity_theft.owner = owner
-			identity_theft.find_target()
+			identity_theft.find_target(blacklist = found_targets)
 			identity_theft.update_explanation_text()
-			maroon_objective.target = identity_theft.target || maroon_objective.find_target()
+			maroon_objective.target = identity_theft.target || maroon_objective.find_target(blacklist = found_targets)
 			maroon_objective.update_explanation_text()
 			objectives += maroon_objective
 			objectives += identity_theft
 			escape_objective_possible = FALSE
+			found_targets += identity_theft.target
+			found_targets += maroon_objective.target
 
 		else
-			maroon_objective.find_target()
+			maroon_objective.find_target(blacklist = found_targets)
 			objectives += maroon_objective
+			found_targets += maroon_objective.target
 
 	if (escape_objective_possible)
 		if(prob(50))
@@ -735,8 +727,10 @@
 		else
 			var/datum/objective/escape/escape_with_identity/identity_theft = new
 			identity_theft.owner = owner
-			identity_theft.find_target()
+			identity_theft.find_target(blacklist = found_targets)
 			objectives += identity_theft
+			found_targets += identity_theft.target
+
 		escape_objective_possible = FALSE
 
 	if(absorb_shuttle)

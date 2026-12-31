@@ -1018,7 +1018,7 @@
 /datum/chemical_reaction/eigenstate/reaction_finish(datum/reagents/holder, datum/equilibrium/reaction, react_vol)
 	. = ..()
 	var/turf/open/location = get_turf(holder.my_atom)
-	if(reaction.data["ducts_teleported"] == TRUE) //If we teleported a duct, then we reconnect it at the end
+	if(LAZYACCESS(reaction.data, "ducts_teleported")) //If we teleported a duct, then we reconnect it at the end
 		for(var/obj/item/stack/ducts/duct in range(location, 3))
 			duct.check_attach_turf(duct.loc)
 
@@ -1056,7 +1056,7 @@
 	playsound(location, 'sound/effects/phasein.ogg', 80, TRUE)
 	for(var/obj/machinery/duct/duct in range(location, 3))
 		do_teleport(duct, location, 3, no_effects=TRUE)
-		equilibrium.data["ducts_teleported"] = TRUE //If we teleported a duct - call the process in
+		LAZYSET(equilibrium.data, "ducts_teleported", TRUE) //If we teleported a duct - call the process in
 	var/lets_not_go_crazy = 15 //Teleport 15 items at max
 	var/list/items = list()
 	for(var/obj/item/item in range(location, 3))

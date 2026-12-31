@@ -3,6 +3,7 @@
 #define CAN_HEAR_RECORD_MODE (1<<2)
 #define CAN_HEAR_HOLOCALL_USER (1<<3)
 #define CAN_HEAR_ALL_FLAGS (CAN_HEAR_MASTERS|CAN_HEAR_ACTIVE_HOLOCALLS|CAN_HEAR_RECORD_MODE|CAN_HEAR_HOLOCALL_USER)
+#define TURRET_TRANSFORMATION_ANIM_TIME 9
 
 /* Holograms!
  * Contains:
@@ -562,6 +563,8 @@ Possible to do for anyone motivated enough:
 			AI.eyeobj.setLoc(get_turf(src)) //ensure the AI camera moves to the holopad
 		else //make it like real life
 			hologram.Impersonation = user
+			hologram.transform = get_hologram_size_transform(user)
+			RegisterSignal(user, COMSIG_LIVING_POST_UPDATE_TRANSFORM, PROC_REF(on_caller_resize))
 		hologram.mouse_opacity = MOUSE_OPACITY_TRANSPARENT//So you can't click on it.
 		hologram.layer = FLY_LAYER //Above all the other objects/mobs. Or the vast majority of them.
 		SET_PLANE_EXPLICIT(hologram, ABOVE_GAME_PLANE, src)
@@ -672,7 +675,21 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	calling = FALSE
 	outgoing_call = null
 
+/obj/machinery/holopad/proc/get_hologram_size_transform(mob/living/source)
+	var/size = source.current_size
+	var/matrix/size_transform = matrix()
+	size_transform.Scale(size)
+	size_transform.Translate(0, source.get_transform_translation_size(size))
+	return size_transform
+
+/obj/machinery/holopad/proc/on_caller_resize(mob/living/source, resize)
+	SIGNAL_HANDLER
+	var/obj/effect/overlay/holo_pad_hologram/hologram = masters?[source]
+	if(hologram && resize != RESIZE_DEFAULT_SIZE)
+		animate(hologram, transform = get_hologram_size_transform(source), time = UPDATE_TRANSFORM_ANIMATION_TIME, easing = SINE_EASING)
+
 /obj/machinery/holopad/proc/unset_holo(mob/living/user)
+	UnregisterSignal(user, COMSIG_LIVING_POST_UPDATE_TRANSFORM)
 	var/mob/living/silicon/ai/AI = user
 	if(istype(AI) && AI.current == src)
 		AI.current = null
@@ -804,6 +821,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	var/image/work_off = record.caller_image
 	hologram.icon = work_off.icon
 	hologram.icon_state = work_off.icon_state
+	hologram.transform = work_off.transform
 	hologram.copy_overlays(work_off, TRUE)
 	hologram.makeHologram()
 
@@ -853,6 +871,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	record_start = world.time
 	record_user = user
 	disk.record.set_caller_image(user)
+	disk.record.caller_image.transform = get_hologram_size_transform(user)
 
 /obj/machinery/holopad/proc/record_message(mob/living/speaker,message,language)
 	if(!record_mode)
@@ -927,6 +946,15 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	if(disk?.record)
 		QDEL_NULL(disk.record)
 
+/obj/machinery/holopad/proc/turret_transformation()
+	flick("holopad_turret_intro",src)
+	playsound(src, 'sound/items/weapons/ring.ogg', 100)
+	addtimer(CALLBACK(src, PROC_REF(turret_resolve)), TURRET_TRANSFORMATION_ANIM_TIME)
+
+/obj/machinery/holopad/proc/turret_resolve()
+	new /obj/machinery/porta_turret/holopad(loc)
+	qdel(src)
+
 /obj/effect/overlay/holo_pad_hologram
 	// Adds KEEP_TOGETHER to ensure we render overlays right
 	appearance_flags = TILE_BOUND|PIXEL_SCALE|LONG_GLIDE|KEEP_TOGETHER
@@ -982,6 +1010,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	. = ..()
 	QDEL_NULL(glow)
 
+#undef TURRET_TRANSFORMATION_ANIM_TIME
 #undef CAN_HEAR_ACTIVE_HOLOCALLS
 #undef CAN_HEAR_ALL_FLAGS
 #undef CAN_HEAR_HOLOCALL_USER

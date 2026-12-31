@@ -141,6 +141,7 @@
 
 		// And of course however many they've absorbed, we've absorbed
 		changeling.absorbed_count += target_ling.absorbed_count
+		changeling.lings_absorbed += (target_ling.lings_absorbed + 1)
 
 		// Lastly, make them not a ling anymore. (But leave their objectives for round-end purposes).
 		var/list/copied_objectives = target_ling.objectives.Copy()
