@@ -1703,12 +1703,21 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	// Otherwise, check if their exotic blood is a valid typepath
 	else if(ispath(blood_type?.reagent_type))
-		to_add += list(list(
-			SPECIES_PERK_TYPE = SPECIES_NEUTRAL_PERK,
-			SPECIES_PERK_ICON = "tint",
-			SPECIES_PERK_NAME = initial(blood_type.reagent_type.name),
-			SPECIES_PERK_DESC = "[name] blood is [initial(blood_type.reagent_type.name)], which can make receiving medical treatment harder.",
-		))
+		var/reagent_name = initial(blood_type.reagent_type.name)
+		if (reagent_name == /datum/reagent/blood::name)
+			to_add += list(list(
+				SPECIES_PERK_TYPE = SPECIES_NEUTRAL_PERK,
+				SPECIES_PERK_ICON = "tint",
+				SPECIES_PERK_NAME = "Exotic Blood",
+				SPECIES_PERK_DESC = "[plural_form] have \"[initial(blood_type.name)]\" type blood, which can make receiving medical treatment harder.",
+			))
+		else
+			to_add += list(list(
+				SPECIES_PERK_TYPE = SPECIES_NEUTRAL_PERK,
+				SPECIES_PERK_ICON = "tint",
+				SPECIES_PERK_NAME = reagent_name,
+				SPECIES_PERK_DESC = "[name] blood is [reagent_name], which can make receiving medical treatment harder.",
+			))
 
 	// Otherwise otherwise, see if they have an exotic bloodtype set
 	else if(exotic_bloodtype)
