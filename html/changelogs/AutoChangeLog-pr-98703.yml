@@ -1,0 +1,4 @@
+author: "Melbert, sprites by Simpleton"
+delete-after: True
+changes:
+  - rscadd: "Adds a break-action anti-materiel rifle to the spy rewards pool."
