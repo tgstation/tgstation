@@ -262,6 +262,8 @@
 	return owner.dir == beam_dir
 
 /datum/action/cooldown/spell/stargazer_laser/proc/on_dir_change(datum/source, old_dir, new_dir)
+	SIGNAL_HANDLER
+
 	if(old_dir != new_dir)
 		stop_beaming()
 
