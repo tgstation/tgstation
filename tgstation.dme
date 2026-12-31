@@ -1370,6 +1370,7 @@
 #include "code\datums\components\grillable.dm"
 #include "code\datums\components\ground_sinking.dm"
 #include "code\datums\components\growth_and_differentiation.dm"
+#include "code\datums\components\gun_ammo_holder.dm"
 #include "code\datums\components\gunpoint.dm"
 #include "code\datums\components\happiness.dm"
 #include "code\datums\components\hat_stabilizer.dm"
