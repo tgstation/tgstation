@@ -2,6 +2,7 @@ import { perf } from 'common/perf';
 import type { ReactNode } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { createLogger } from './logging';
+import { reportUncaughtError } from './stack';
 
 const logger = createLogger('renderer');
 
@@ -29,7 +30,7 @@ export function render(component: ReactNode) {
   // Start rendering
   if (!reactRoot) {
     const element = document.getElementById('react-root');
-    reactRoot = createRoot(element!);
+    reactRoot = createRoot(element!, { onUncaughtError: reportUncaughtError });
   }
 
   reactRoot.render(component);
