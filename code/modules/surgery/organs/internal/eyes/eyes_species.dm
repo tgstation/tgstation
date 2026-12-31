@@ -127,7 +127,7 @@
 	if (length(.) || HAS_TRAIT(owner, TRAIT_REMOTE_TASTING))
 		return
 
-	return conditional_tooltip("Subject has reduced colour vision.", "Installing a species-appropriate tongue is advised.", add_tooltips)
+	return conditional_tooltip("Subject has reduced colour vision due to inability to taste their environment.", "Installing a species-appropriate tongue is advised.", add_tooltips)
 
 /obj/item/organ/eyes/pod
 	name = "pod eyes"
