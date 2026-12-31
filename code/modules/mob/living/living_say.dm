@@ -560,7 +560,7 @@ GLOBAL_LIST_INIT(message_modes_stat_limits, list(
  * forced - string source of what forced this speech to happen, also bypasses spam filter / mutes if supplied
  * filterproof - whether we ignore the word filter
  */
-/mob/living/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof)
+/mob/living/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof, list/message_mods)
 	if(!message)
 		return
-	say("#[message]", bubble_type, spans, sanitize, language, ignore_spam, forced, filterproof)
+	say("#[message]", bubble_type, spans, sanitize, language, ignore_spam, forced, filterproof, message_mods = message_mods)

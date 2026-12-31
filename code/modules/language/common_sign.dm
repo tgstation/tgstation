@@ -248,7 +248,7 @@
 /datum/status_effect/tonal_indicator
 	id = "tonal_indicator"
 	alert_type = null
-	duration = 2.5 SECONDS
+	duration = 2.4 SECONDS
 	tick_interval = STATUS_EFFECT_NO_TICK
 	status_type = STATUS_EFFECT_REPLACE
 	/// What type of tone are we conveying

@@ -29,6 +29,8 @@
 	give_item_to_holder(gloves_type, list(LOCATION_GLOVES, LOCATION_HANDS))
 
 /datum/quirk/item_quirk/signer/remove()
+	if(QDELETED(quirk_holder))
+		return
 	for(var/language_type in granted_languages)
 		quirk_holder.remove_language(language_type, ALL, LANGUAGE_QUIRK)
 	quirk_holder.get_selected_language()

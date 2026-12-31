@@ -29,10 +29,10 @@ GAME_VERB(/mob, whisper_verb, VERB_WHISPER, null)
  *
  * Basic level implementation just speaks the message, nothing else.
  */
-/mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof)
+/mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof, list/message_mods)
 	if(!message)
 		return
-	say(message, language = language)
+	say(message, language = language, message_mods = message_mods)
 
 ///The me emote verb
 GAME_VERB(/mob, me_verb, VERB_ME, null)
