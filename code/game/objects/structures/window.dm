@@ -126,7 +126,7 @@
 		new_window.dir = src.dir
 
 	if(!src.anchored)
-		new_window.anchored = FALSE
+		new_window.set_anchored(FALSE)
 
 	if(src.get_integrity() != src.max_integrity)
 		new_window.update_integrity(new_window.max_integrity * src.get_integrity_percentage())
