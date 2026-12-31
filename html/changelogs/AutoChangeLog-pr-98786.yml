@@ -1,4 +1,0 @@
-author: "QuiteLiterallyAnything"
-delete-after: True
-changes:
-  - bugfix: "Magboots and related things now properly account for tile placement."

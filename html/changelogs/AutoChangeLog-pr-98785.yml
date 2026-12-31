@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Dropping a held mob no longer prints the \"uncurls!\" message twice."

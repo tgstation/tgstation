@@ -326,10 +326,12 @@
   - spellcheck: Fixed some typos in the nuclear operative roundend report and the
       admin reinforcement popup.
   - bugfix: The crew monitor shows dead crew as dead again.
+  - bugfix: Dropping a held mob no longer prints the "uncurls!" message twice.
   Fghj240:
   - code_imp: removed redundant check for crit damage
   Melbert:
   - bugfix: Fix throw damage not factoring in demolition modifier
+  - bugfix: Fix zombie groans only being hearable from very very close
   Melbert, sprites by Simpleton:
   - rscadd: Adds a break-action anti-materiel rifle to the spy rewards pool.
   QuiteLiterallyAnything:
@@ -340,6 +342,7 @@
       to the same direction they're already facing.
   - qol: Star gazers no longer produce a hovering cogwheel to indicate that they are
       doing something noticeable during their giant death beam windup animation.
+  - bugfix: Magboots and related things now properly account for tile placement.
   SyncIt21:
   - bugfix: grinding stacks gives correct reagent amounts
   - qol: you can lean on modular computers
