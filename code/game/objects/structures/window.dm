@@ -876,8 +876,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	fire = 80
 	acid = 100
 
-/obj/structure/window/reinforced/shuttle/narsie_act()
-	add_atom_colour("#3C3434", FIXED_COLOUR_PRIORITY)
 
 /obj/structure/window/reinforced/shuttle/tinted
 	opacity = TRUE
