@@ -24,10 +24,10 @@
 /atom/proc/attempt_wire_interaction(mob/user)
 	if(isnull(wires))
 		return WIRE_INTERACTION_FAIL
-	if(!IsReachableBy(user))
-		return WIRE_INTERACTION_FAIL
-	INVOKE_ASYNC(wires, TYPE_PROC_REF(/datum/wires, interact), user)
-	return WIRE_INTERACTION_BLOCK
+	if(IsReachableBy(user) || (astype(user, /mob/living/carbon/human)?.dna?.check_mutation(/datum/mutation/telekinesis) && tkMaxRangeCheck(user, src)))
+		INVOKE_ASYNC(wires, TYPE_PROC_REF(/datum/wires, interact), user)
+		return WIRE_INTERACTION_BLOCK
+	return WIRE_INTERACTION_FAIL
 
 /datum/wires
 	/// The holder (atom that contains these wires).
@@ -335,6 +335,15 @@
 
 #undef STUDY_INTERACTION_KEY
 
+/// Helper to shock a mob, see [/obj/proc/shock]
+/datum/wires/proc/wire_shock(mob/to_shock, shock_chance)
+	if(!isliving(to_shock))
+		return FALSE
+	if(!to_shock.Adjacent(holder))
+		return FALSE
+
+	return astype(holder, /obj)?.shock(to_shock, shock_chance)
+
 /datum/wires/ui_host()
 	return holder
 
@@ -381,7 +390,7 @@
 	var/obj/item/I
 	switch(action)
 		if("cut")
-			I = L.is_holding_tool_quality(TOOL_WIRECUTTER)
+			I = L.is_holding_tool_quality(TOOL_WIRECUTTER) || L.is_tk_focused_tool_quality(TOOL_WIRECUTTER)
 			if(I || isAdminGhostAI(usr))
 				if(I && holder)
 					I.play_tool_sound(holder, 20)
@@ -390,7 +399,7 @@
 			else
 				to_chat(L, span_warning("You need wirecutters!"))
 		if("pulse")
-			I = L.is_holding_tool_quality(TOOL_MULTITOOL)
+			I = L.is_holding_tool_quality(TOOL_MULTITOOL) || L.is_tk_focused_tool_quality(TOOL_MULTITOOL)
 			if(I || isAdminGhostAI(usr))
 				if(I && holder)
 					I.play_tool_sound(holder, 20)

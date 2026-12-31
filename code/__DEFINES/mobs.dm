@@ -918,7 +918,7 @@ GLOBAL_ALIST_INIT(human_heights_to_offsets, alist(
 #define NEED_DEXTERITY (1<<3)
 /// If hands are required to perform action (can't use objects that require hands if you are a cyborg)
 #define NEED_HANDS (1<<4)
-/// If telekinesis is forbidden to perform action from a distance (ex. canisters are blacklisted from telekinesis manipulation)
+/// If telekinesis is forbidden to perform action from a distance (ex. the interaction requires adjacency)
 #define FORBID_TELEKINESIS_REACH (1<<5)
 /// If silicons are allowed to perform action from a distance (silicons can operate airlocks from far away)
 #define ALLOW_SILICON_REACH (1<<6)
@@ -1136,3 +1136,5 @@ GLOBAL_LIST_INIT(regal_rat_minion_commands, list(
 #define DAMAGE_NO_MULTIPLIERS (1<<3)
 /// Spreads the damage across all bodyparts for carbons, does nothing special for other types of mobs
 #define DAMAGE_SPREAD (1<<4)
+/// Rather than return the damage dealt (which is subject to damage caps), return the calculated damage value
+#define DAMAGE_RETURN_CALCULATED (1<<5)

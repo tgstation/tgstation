@@ -95,6 +95,11 @@
 	tank.add_fingerprint(user)
 	user.put_in_hands(tank)
 
+/obj/structure/tank_holder/attack_self_tk(mob/user)
+	to_chat(user, span_notice("You remove [tank] from [src]."))
+	tank.forceMove(drop_location())
+	return ITEM_INTERACT_SUCCESS
+
 /obj/structure/tank_holder/Exited(atom/movable/gone, direction)
 	. = ..()
 	if(gone == tank)

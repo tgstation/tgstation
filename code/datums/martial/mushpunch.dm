@@ -13,9 +13,13 @@
 		to_chat(attacker, span_spiderbroodmother("<b>Your attack was interrupted!</b>"))
 		return
 
-	var/final_damage = rand(15, 30)
+	var/final_damage = determine_limb_damage(attacker, defender)
+	if(!final_damage)
+		attacker.balloon_alert(attacker, "no arm!")
+		return MARTIAL_ATTACK_FAIL
+
 	var/atk_verb = pick("punch", "smash", "crack")
-	if(defender.check_block(attacker, final_damage, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
+	if(defender.check_block(attacker, final_damage * 3, "[attacker]'s [atk_verb]", UNARMED_ATTACK))
 		return
 
 	attacker.do_attack_animation(defender, ATTACK_EFFECT_PUNCH)
@@ -30,7 +34,8 @@
 		to_blind_viewers = "You hear a sickening sound of flesh hitting flesh!",
 		dangerous = TRUE,
 	)
-	defender.apply_damage(final_damage, attacker.get_attack_type())
+	to_chat(attacker, span_danger("You [atk_verb] [defender] with such inhuman strength that it sends [defender.p_them()] flying backwards!"))
+	defender.apply_damage(final_damage * 3, attacker.get_attack_type())
 	playsound(defender, 'sound/effects/meteorimpact.ogg', 25, TRUE, -1)
 	var/throwtarget = get_edge_target_turf(attacker, get_dir(attacker, get_step_away(defender, attacker)))
 	defender.throw_at(throwtarget, 4, 2, attacker)//So stuff gets tossed around at the same time.
