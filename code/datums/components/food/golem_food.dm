@@ -105,6 +105,9 @@
 	src.food_buff = food_buff
 	src.owner = owner
 	src.bite_consumption = food_buff.nutrition * nutrition_mod
+
+	AddComponentFrom(SOURCE_EDIBLE_INNATE, /datum/component/edible, bite_consumption = bite_consumption)
+
 	RegisterSignal(owner, COMSIG_QDELETING, PROC_REF(on_parent_destroyed))
 
 /// Clean ourselves up if our parent dies
