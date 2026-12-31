@@ -125,15 +125,24 @@
 	return FALSE
 
 /obj/structure/window/narsie_act()
+	if(src.resistance_flags & INDESTRUCTIBLE)
+		return
+
 	var/atom/place = loc
-	add_atom_colour(NARSIE_WINDOW_COLOUR, FIXED_COLOUR_PRIORITY)
+	var/obj/structure/window/cult/new_window
 	if(src.fulltile)
-		qdel(src)
-		new /obj/structure/window/cult/fulltile(place)
+		new_window = new /obj/structure/window/cult/fulltile(place)
 	else
-		qdel(src)
-		new /obj/structure/window/cult(place)
-	return
+		new_window = new /obj/structure/window/cult(place)
+		new_window.setDir(src.dir)
+
+	if(!src.anchored)
+		new_window.set_anchored(FALSE)
+
+	if(src.get_integrity() != src.max_integrity)
+		new_window.update_integrity(new_window.max_integrity * src.get_integrity_percentage())
+
+	qdel(src)
 
 /obj/structure/window/singularity_pull(atom/singularity, current_size)
 	..()
@@ -987,8 +996,6 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/reinforced/tinted/frosted/spaw
 	fire = 80
 	acid = 100
 
-/obj/structure/window/reinforced/shuttle/narsie_act()
-	add_atom_colour("#3C3434", FIXED_COLOUR_PRIORITY)
 
 /obj/structure/window/reinforced/shuttle/tinted
 	opacity = TRUE
@@ -1230,6 +1237,18 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/bronze/spawner, 0)
 	glass_type = /obj/item/stack/sheet/runed_metal
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 1)
 
+/obj/structure/window/cult/proc/conceal()
+	icon_state = /obj/structure/window/reinforced::icon_state
+	name = /obj/structure/window/reinforced::name
+	desc = /obj/structure/window/reinforced::desc
+	update_appearance()
+
+/obj/structure/window/cult/proc/reveal()
+	icon_state = /obj/structure/window/cult::icon_state
+	name = /obj/structure/window/cult::name
+	desc = /obj/structure/window/cult::desc
+	update_appearance()
+
 MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 
 /obj/structure/window/cult/unanchored
@@ -1246,6 +1265,28 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/structure/window/cult/spawner, 0)
 	max_integrity = 50
 	glass_amount = 2
 	custom_materials = list(/datum/material/runedmetal = SHEET_MATERIAL_AMOUNT * 2)
+
+/obj/structure/window/cult/fulltile/conceal()
+	icon = /obj/structure/window/reinforced/fulltile::icon
+	icon_state = /obj/structure/window/reinforced/fulltile::icon_state
+	base_icon_state = /obj/structure/window/reinforced/fulltile::base_icon_state
+	name = /obj/structure/window/reinforced/fulltile::name
+	desc = /obj/structure/window/reinforced/fulltile::desc
+	update_appearance()
+	set_smoothing_groups(/obj/structure/window/reinforced/fulltile::smoothing_groups)
+	set_can_smooth_with(/obj/structure/window/reinforced/fulltile::canSmoothWith)
+	QUEUE_SMOOTH(src)
+
+/obj/structure/window/cult/fulltile/reveal()
+	icon = /obj/structure/window/cult/fulltile::icon
+	icon_state = /obj/structure/window/cult/fulltile::icon_state
+	base_icon_state = /obj/structure/window/cult/fulltile::base_icon_state
+	name = /obj/structure/window/cult/fulltile::name
+	desc = /obj/structure/window/cult/fulltile::desc
+	update_appearance()
+	set_smoothing_groups(/obj/structure/window/cult/fulltile::smoothing_groups)
+	set_can_smooth_with(/obj/structure/window/cult/fulltile::canSmoothWith)
+	QUEUE_SMOOTH(src)
 
 /obj/structure/window/cult/fulltile/unanchored
 	anchored = FALSE
