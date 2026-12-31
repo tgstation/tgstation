@@ -1,4 +1,0 @@
-author: "EnterTheJake"
-delete-after: True
-changes:
-  - bugfix: "Cancelling the TC prompt when sending a nuclear operative reinforcement as an admin now cancels it."

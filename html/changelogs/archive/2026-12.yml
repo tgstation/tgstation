@@ -314,3 +314,15 @@
   trexter5555:
   - map: made the tram kitchen/botany elevator two tiles bigger and put the biogen
       on it
+2026-12-31:
+  EnterTheJake:
+  - bugfix: Cancelling the TC prompt when sending a nuclear operative reinforcement
+      as an admin now cancels it.
+  - refactor: ' refactor: Nuke teams now wait for a signal when their nuke spawns
+      instead of addtimer'
+  Fghj240:
+  - code_imp: removed redundant check for crit damage
+  SyncIt21:
+  - bugfix: grinding stacks gives correct reagent amounts
+  btcbuster:
+  - qol: Monkey Mind Magnification Helmets no longer block surgery
