@@ -128,7 +128,8 @@
 	var/slowdown = HAS_TRAIT(affected_mob, TRAIT_VIRUS_RESISTANCE) ? 0.5 : 1 // spaceacillin slows stage speed by 50%
 	var/recovery_prob = 0
 	var/cure_mod
-	var/bad_immune = HAS_TRAIT(affected_mob, TRAIT_IMMUNODEFICIENCY) ? 2 : 1
+	var/immunodeficient = HAS_TRAIT(affected_mob, TRAIT_IMMUNODEFICIENCY)
+	var/bad_immune = immunodeficient ? 2 : 1
 	var/is_sleeping = !!affected_mob.IsSleeping()
 	var/nutrition // How fed are we on a scale of -1 (starving) to 1 (fed)
 
@@ -254,7 +255,7 @@
 		recovery_prob = clamp(recovery_prob, 0, 100)
 
 		// Immunodeficient people don't recover on their own and we don't want to kill viruses right after infection with crazy luck
-		if(recovery_prob && bad_immune == 1 && (highest_stage > 1 || max_stages == 1))
+		if(recovery_prob && !immunodeficient && (highest_stage > 1 || max_stages == 1))
 			var/failure_chance = (1 - get_recovery_failure_chance() / 100)
 			if(SPT_PROB(recovery_prob * failure_chance, seconds_per_tick))
 				if(stage == 1) //if we reduce FROM stage == 1, cure the virus
