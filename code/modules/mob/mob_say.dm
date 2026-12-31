@@ -29,10 +29,10 @@ GAME_VERB(/mob, whisper_verb, VERB_WHISPER, null)
  *
  * Basic level implementation just speaks the message, nothing else.
  */
-/mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof)
+/mob/proc/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof, list/message_mods)
 	if(!message)
 		return
-	say(message, language = language)
+	say(message, language = language, message_mods = message_mods)
 
 ///The me emote verb
 GAME_VERB(/mob, me_verb, VERB_ME, null)
@@ -46,7 +46,7 @@ GAME_VERB(/mob, me_verb, VERB_ME, null)
 
 	QUEUE_OR_CALL_VERB_FOR(VERB_CALLBACK(src, TYPE_PROC_REF(/mob, emote), "me", NONE, message, TRUE), SSspeech_controller)
 
-/mob/try_speak(message, ignore_spam = FALSE, forced = null, filterproof = FALSE)
+/mob/try_speak(message, language = /datum/language/common, ignore_spam = FALSE, forced = null, filterproof = FALSE)
 	var/list/filter_result
 	var/list/soft_filter_result
 	if(client && !forced && !filterproof)
@@ -88,19 +88,9 @@ GAME_VERB(/mob, me_verb, VERB_ME, null)
 		return FALSE
 
 	if(!..()) // the can_speak check
-		if(HAS_MIND_TRAIT(src, TRAIT_MIMING))
-			to_chat(src, span_green("Your vow of silence prevents you from speaking!"))
-		else
-			to_chat(src, span_warning("You find yourself unable to speak!"))
 		return FALSE
 
 	return TRUE
-
-/mob/can_speak(allow_mimes = FALSE)
-	if(!allow_mimes && HAS_MIND_TRAIT(src, TRAIT_MIMING))
-		return FALSE
-
-	return ..()
 
 /**
  * say_dead
@@ -219,18 +209,26 @@ GAME_VERB(/mob, me_verb, VERB_ME, null)
 			mods[RADIO_EXTENSION] = GLOB.department_radio_keys[mods[RADIO_KEY]]
 			chop_to = length(key) + 2
 		else if(key == "," && !mods[LANGUAGE_EXTENSION])
-			for(var/datum/language/LD as anything in GLOB.all_languages)
-				var/lang_key = LD::key
-				if(lang_key && (lang_key == message[1 + length(message[1])]))
-					// No, you cannot speak in xenocommon just because you know the key
-					if(!can_speak_language(LD))
-						return message
-					mods[LANGUAGE_EXTENSION] = LD
-					chop_to = length(key) + length(lang_key) + 1
-			if(!mods[LANGUAGE_EXTENSION])
-				return message
+			var/static/list/languages_by_key
+			if(isnull(languages_by_key))
+				languages_by_key = list()
+				for(var/datum/language/lang_type as anything in GLOB.all_languages)
+					languages_by_key[lang_type::key] = lang_type
+
+			var/key_len = length_char(key)
+			// search for two key languages first, then one key languages
+			for(var/i in 2 to 1 step -1)
+				var/checking = copytext_char(message, key_len + 1, key_len + i + 1)
+				if(!languages_by_key[checking])
+					continue
+				if(can_speak_language(languages_by_key[checking]))
+					mods[LANGUAGE_EXTENSION] = languages_by_key[checking]
+				chop_to = key_len + i + 1
+				break
+
 		else
 			return message
+
 		message = trim_left(copytext_char(message, chop_to))
 		if(!message)
 			return

@@ -37,6 +37,10 @@
 #define MODE_WHISPER "whisper"
 #define MODE_WHISPER_CRIT "whispercrit"
 
+#define SHOUT_MODE "the type of shout"
+#define MODE_YELL "yell" // !!
+#define MODE_SHOUT "shout" // !
+
 #define MODE_DEPARTMENT "department"
 #define MODE_KEY_DEPARTMENT "h"
 #define MODE_TOKEN_DEPARTMENT ":h"
@@ -78,6 +82,10 @@
 #define MODE_RELAY "relayed"
 /// Message has a TTS identifier attached to it
 #define MODE_TTS_IDENTIFIER "tts_identifier"
+/// Overrides message to say this instead of whatever was originally inputted
+#define MODE_TTS_MESSAGE "tts_message"
+/// Filters applied to the TTS message
+#define MODE_TTS_FILTER "tts_filter"
 /// Override the mob's name
 #define MODE_SPEAKER_NAME_OVERRIDE "speaker_name_override"
 /// Override the mob's gender
@@ -154,8 +162,9 @@
 #define BLOCK_SELF_HIGHLIGHT_MESSAGE (1<<3)
 
 ///Defines for priorities for the bubble_icon_override comp
-#define BUBBLE_ICON_PRIORITY_ACCESSORY 2
-#define BUBBLE_ICON_PRIORITY_ORGAN 1
+#define BUBBLE_ICON_PRIORITY_ACCESSORY 3
+#define BUBBLE_ICON_PRIORITY_ORGAN 2
+#define BUBBLE_ICON_PRIORITY_LANGUAGE 1
 
 //These are the names of the commands, what you'd need to type to do the command (also used in winset)
 #define VERB_SAY "Say"

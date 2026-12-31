@@ -28,6 +28,7 @@
 	random_name_spacer = "-"
 
 	mutual_understanding = list(
+		/datum/language/sign_language/lizard = 100,
 		/datum/language/draconic/imperial = 80,
 	)
 
@@ -62,5 +63,6 @@
 	default_priority = 85
 
 	mutual_understanding = list(
+		/datum/language/sign_language/lizard = 100,
 		/datum/language/draconic = 80,
 	)

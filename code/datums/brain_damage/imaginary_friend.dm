@@ -301,10 +301,10 @@
 /mob/eye/imaginary_friend/proc/clear_saypopup(image/say_popup)
 	LAZYREMOVE(update_on_z, say_popup)
 
-/mob/eye/imaginary_friend/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof)
+/mob/eye/imaginary_friend/whisper(message, bubble_type, list/spans = list(), sanitize = TRUE, datum/language/language, ignore_spam = FALSE, forced, filterproof, list/message_mods)
 	if(!message)
 		return
-	say("#[message]", bubble_type, spans, sanitize, language, ignore_spam, forced, filterproof)
+	say("#[message]", bubble_type, spans, sanitize, language, ignore_spam, forced, filterproof, message_mods = message_mods)
 
 /datum/emote/imaginary_friend
 	mob_type_allowed_typecache = /mob/eye/imaginary_friend

@@ -9,7 +9,7 @@
 	mail_goodies = list(/obj/item/taperecorder) // for translation
 
 	VAR_PRIVATE/list/granted_languages = list()
-	VAR_PRIVATE/list/blocked_languages = list(/datum/language/common)
+	VAR_PRIVATE/list/blocked_languages = list(/datum/language/common, /datum/language/sign_language/common)
 
 /datum/quirk/foreigner/add(client/client_source)
 	var/language_holder_type = astype(quirk_holder, /mob/living/carbon)?.dna?.species?.species_language_holder || /datum/language_holder/human_basic
@@ -18,6 +18,9 @@
 	// if you wouldn't be able to speak any language, gain uncommon
 	if(length(language_holder.spoken_languages - blocked_languages) == 0 && length(granted_languages) == 0)
 		granted_languages |= /datum/language/uncommon
+		// mirrored in signer because we may have been added first
+		if(quirk_holder.has_quirk(/datum/quirk/item_quirk/signer))
+			granted_languages |= /datum/language/sign_language/uncommon
 
 	for(var/lang_type in (granted_languages & blocked_languages))
 		stack_trace("Foreigner quirk is granting a language it is also blocking: [lang_type]")

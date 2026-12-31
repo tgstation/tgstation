@@ -27,6 +27,7 @@ GLOBAL_LIST_INIT_TYPED(quirk_blacklist, /list/datum/quirk, list(
 	list(/datum/quirk/numb, /datum/quirk/selfaware),
 	list(/datum/quirk/empath, /datum/quirk/evil),
 	list(/datum/quirk/keen_nose, /datum/quirk/item_quirk/anosmia),
+	list(/datum/quirk/anti_signer, /datum/quirk/item_quirk/signer),
 	list(/datum/quirk/pyromania, /datum/quirk/pyrophobia),
 ))
 

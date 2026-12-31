@@ -60,7 +60,7 @@
 
 /datum/mutation/heckacious/proc/handle_caps(atom/movable/source, list/message_args)
 	SIGNAL_HANDLER
-	message_args[TREAT_CAPITALIZE_MESSAGE] = FALSE
+	return TREAT_MESSAGE_NO_CAPITALIZE
 
 /datum/mutation/heckacious/proc/handle_speech(datum/source, list/speech_args)
 
@@ -234,12 +234,12 @@
 	if(!.)
 		return
 	owner.grant_language(/datum/language/beachbum, source = LANGUAGE_STONER)
-	owner.add_blocked_language(subtypesof(/datum/language) - /datum/language/beachbum, source = LANGUAGE_STONER)
+	owner.add_blocked_language(valid_subtypesof(/datum/language) - /datum/language/beachbum, source = LANGUAGE_STONER)
 
 /datum/mutation/stoner/on_losing(mob/living/carbon/human/owner)
 	..()
 	owner.remove_language(/datum/language/beachbum, source = LANGUAGE_STONER)
-	owner.remove_blocked_language(subtypesof(/datum/language) - /datum/language/beachbum, source = LANGUAGE_STONER)
+	owner.remove_blocked_language(valid_subtypesof(/datum/language) - /datum/language/beachbum, source = LANGUAGE_STONER)
 
 /datum/mutation/medieval
 	name = "Medieval"
