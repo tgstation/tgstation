@@ -158,13 +158,13 @@
 	if(mind?.current)
 		var/mob/living/current_body = mind.current
 		to_chat(current_body, span_danger("You are surrounded by a vast abyss. \
-			You could describe it as complete and utter darkness, but that would be wrong as it would imply that it contains darkness. \
-			It is something more blinding than blindness. It is an incomprehensible, asphyxiating emptiness, devoid of all that was, is, and will be. \n\
-			Your body feels more than numb. You don't feel cold, nor hot, nor warm, nor cool. You don't feel the air, but you don't feel the lack of air. \
+			It is something more blinding than blindness. You could describe it as complete and utter darkness, but that would be wrong as it would imply that it contains darkness. \
+			It is an incomprehensible, asphyxiating emptiness, devoid of all that was, is, and ever will be. \n\
+			Your body feels numb. You don't feel cold, nor hot, nor warm, nor cool. You don't feel the air, but you don't feel the lack of air. \
 			You don't feel anything. You don't feel the lack of feeling.\n\n\
 			You want to scream, but you can't. You have no voice to scream with.\n\
 			You want to cry, but you can't. You have no eyes to cry with.\n\
 			You want to struggle, but you can't. You have no body to struggle with.\n\
 			You want to panic, but you can't. You have no mind to panic with.\n\n\
-			There is nothing. You are nothing."))
+			There is only nothing. You are nothing."))
 		current_body.ghostize(FALSE)
