@@ -42,6 +42,9 @@ GLOBAL_LIST_INIT(public_camera_networks, list(
 	// Stuff needed to render the map
 	var/atom/movable/screen/map_view/camera/cam_screen
 
+	var/list/mobile_cameras
+	var/no_minimap = FALSE
+
 /obj/machinery/computer/security/Initialize(mapload)
 	. = ..()
 	// Map name has to start and end with an A-Z character,
@@ -119,18 +122,44 @@ GLOBAL_LIST_INIT(public_camera_networks, list(
 	var/list/data = list()
 	data["activeCamera"] = null
 	if(active_camera)
-		data["activeCamera"] = list(
-			name = active_camera.c_tag,
-			ref = REF(active_camera),
-			status = active_camera.camera_enabled,
-		)
+		data["activeCamera"] = list("status" = active_camera.camera_enabled) + SScameras.get_camera_ui_data(active_camera)
+	data["mobileCameras"] = mobile_cameras
 	return data
+
+/obj/machinery/computer/security/process()
+	. = ..()
+	if(!.)
+		return
+	// updates the data of all mobile cameras - mainly getting new position
+	for(var/ref, camera_data in mobile_cameras)
+		var/obj/machinery/camera/real_camera = locate(ref) in SScameras.cameras
+		if(QDELETED(real_camera) || !real_camera.mobile || !SScameras.is_camera_available(real_camera, network))
+			continue // does not remove the data - keeps it as a ghost in the machine until next static data update.
+
+		LAZYSET(mobile_cameras, ref, SScameras.get_camera_ui_data(real_camera))
 
 /obj/machinery/computer/security/ui_static_data()
 	var/list/data = list()
 	data["network"] = network
 	data["mapRef"] = cam_screen.assigned_map
-	data["cameras"] = SScameras.get_available_cameras_data(get_viewable_networks())
+	data["default_z"] = loc?.z
+	if(no_minimap)
+		data["cameras"] = SScameras.get_available_cameras_data(get_viewable_networks())
+
+	else
+		var/list/all_zs = list()
+		var/list/available_cameras = SScameras.get_available_cameras_data(get_viewable_networks(), include_position = TRUE)
+
+		// resets the mobile camera list
+		LAZYCLEARLIST(mobile_cameras)
+		for(var/list/camera_data as anything in available_cameras)
+			all_zs |= camera_data["position"]["z"]
+			if(camera_data["mobile"])
+				LAZYSET(mobile_cameras, camera_data["ref"], camera_data)
+
+		data["cameras"] = available_cameras
+		data["mapData"] = GLOB.minimap_ui_data.get_data(all_zs)
+
 	return data
 
 /obj/machinery/computer/security/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)

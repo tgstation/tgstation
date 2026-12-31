@@ -578,6 +578,7 @@
 		/obj/item/mod/module/magnetic_harness,
 		/obj/item/mod/module/jetpack,
 		/obj/item/mod/module/quick_cuff,
+		/obj/item/mod/module/noslip,
 	)
 	default_pins = list(
 		/obj/item/mod/module/jetpack,

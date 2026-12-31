@@ -562,6 +562,8 @@ Possible to do for anyone motivated enough:
 			AI.eyeobj.setLoc(get_turf(src)) //ensure the AI camera moves to the holopad
 		else //make it like real life
 			hologram.Impersonation = user
+			hologram.transform = get_hologram_size_transform(user)
+			RegisterSignal(user, COMSIG_LIVING_POST_UPDATE_TRANSFORM, PROC_REF(on_caller_resize))
 		hologram.mouse_opacity = MOUSE_OPACITY_TRANSPARENT//So you can't click on it.
 		hologram.layer = FLY_LAYER //Above all the other objects/mobs. Or the vast majority of them.
 		SET_PLANE_EXPLICIT(hologram, ABOVE_GAME_PLANE, src)
@@ -672,7 +674,21 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	calling = FALSE
 	outgoing_call = null
 
+/obj/machinery/holopad/proc/get_hologram_size_transform(mob/living/source)
+	var/size = source.current_size
+	var/matrix/size_transform = matrix()
+	size_transform.Scale(size)
+	size_transform.Translate(0, source.get_transform_translation_size(size))
+	return size_transform
+
+/obj/machinery/holopad/proc/on_caller_resize(mob/living/source, resize)
+	SIGNAL_HANDLER
+	var/obj/effect/overlay/holo_pad_hologram/hologram = masters?[source]
+	if(hologram && resize != RESIZE_DEFAULT_SIZE)
+		animate(hologram, transform = get_hologram_size_transform(source), time = UPDATE_TRANSFORM_ANIMATION_TIME, easing = SINE_EASING)
+
 /obj/machinery/holopad/proc/unset_holo(mob/living/user)
+	UnregisterSignal(user, COMSIG_LIVING_POST_UPDATE_TRANSFORM)
 	var/mob/living/silicon/ai/AI = user
 	if(istype(AI) && AI.current == src)
 		AI.current = null
@@ -804,6 +820,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	var/image/work_off = record.caller_image
 	hologram.icon = work_off.icon
 	hologram.icon_state = work_off.icon_state
+	hologram.transform = work_off.transform
 	hologram.copy_overlays(work_off, TRUE)
 	hologram.makeHologram()
 
@@ -853,6 +870,7 @@ For the other part of the code, check silicon say.dm. Particularly robot talk.*/
 	record_start = world.time
 	record_user = user
 	disk.record.set_caller_image(user)
+	disk.record.caller_image.transform = get_hologram_size_transform(user)
 
 /obj/machinery/holopad/proc/record_message(mob/living/speaker,message,language)
 	if(!record_mode)
