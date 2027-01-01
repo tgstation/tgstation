@@ -1,4 +1,0 @@
-author: "Melbert"
-delete-after: True
-changes:
-  - qol: "Setting honorifics on your ID card remembers what you selected - and the next time you play that job, it'll automatically re-apply whatever you set."

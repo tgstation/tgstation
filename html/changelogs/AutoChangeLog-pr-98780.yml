@@ -1,7 +1,0 @@
-author: "Melbert"
-delete-after: True
-changes:
-  - rscdel: "Removed \"absorb [n] dna\" objective from Changeling"
-  - rscadd: "Changeling now gets an objective to \"kill and acquire [x]'s dna\"."
-  - rscdel: "Changeling shield no longer gets stronger per absorbed dna"
-  - rscadd: "Changeling shield now gets stronger per absorbed changeling"

@@ -1,5 +1,0 @@
-author: "QuiteLiterallyAnything"
-delete-after: True
-changes:
-  - rscadd: "Cult pylons now convert any window that can be seen through."
-  - qol: "Cult windows can now be concealed."

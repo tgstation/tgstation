@@ -1,4 +1,0 @@
-author: "FalloutFalcon"
-delete-after: True
-changes:
-  - bugfix: "Some AI wont get trapped in a flee loop with no target. This includes Ants now walking idly again."
