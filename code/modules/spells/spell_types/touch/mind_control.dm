@@ -125,6 +125,6 @@
 		if(4)
 			return "Unstoppable"
 		if(5)
-			return "Clown's Own "
+			return "All-Powerful "
 
 	return ""
