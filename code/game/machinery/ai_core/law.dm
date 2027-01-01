@@ -3,7 +3,7 @@
 #define MODULE_WELDED 2
 
 /// Formats a module name for display
-#define MODULE_NAME(all_modules, named_module) (all_modules[named_module] == MODULE_WELDED ? "unidentified welded module" : (named_module?.name || "Empty"))
+#define MODULE_NAME(all_modules, named_module) (all_modules[named_module] == MODULE_WELDED ? "unidentified welded module" : (format_text(named_module?.name) || "Empty"))
 
 /datum/armor/obj_machinery/law_rack
 	melee = 50
@@ -37,9 +37,7 @@
 	/// Visually, how many slots can we show
 	var/max_slot_overlays = 5
 	/// Pixel_z offset of the first slot (the topmost)
-	var/first_slot_offset = 18
-	/// If TRUE, the first slot slot is dedicated to the core module
-	var/has_core_slot = FALSE
+	var/first_slot_offset = 19
 	/// Assoc list of modules insalled in the rack to how secure they are
 	/// First slot is always reserved for core modules
 	VAR_FINAL/list/obj/item/ai_module/ai_modules
@@ -113,10 +111,6 @@
 		affecting_modules += module
 
 	return affecting_modules
-
-/// Returns the core module if it exists, otherwise returns null
-/obj/machinery/ai_law_rack/proc/get_core_module()
-	return has_core_slot ? ai_modules[1] : null
 
 /obj/machinery/ai_law_rack/Exited(atom/movable/gone, direction)
 	. = ..()
@@ -204,10 +198,6 @@
 
 		ai_modules.len = var_value
 
-	if(var_name == NAMEOF(src, has_core_slot) && !var_value)
-		for(var/obj/item/ai_module/law/core/core in ai_modules)
-			core.forceMove(get_turf(src))
-
 /// Range at which you can see all the modules by name
 #define LAW_EXAMINE_RANGE 3
 
@@ -224,8 +214,6 @@
 	for(var/obj/item/ai_module/module in ai_modules)
 		filled++
 	. += span_info("Otherwise, you can see that [filled] out of [length(ai_modules)] slots are filled.")
-	if(has_core_slot && isnull(get_core_module()))
-		. += span_warning("You also note that the core slot is empty!")
 	if(anchored)
 		. += span_notice("It is [EXAMINE_HINT("anchored")] to the floor[secured ? " and [EXAMINE_HINT("secured with metal cables")]" : ", but not [EXAMINE_HINT("secured by metal cables")]"].")
 
@@ -242,7 +230,7 @@
 /obj/machinery/ai_law_rack/proc/get_slot_examine(slot)
 	var/obj/item/ai_module/module = ai_modules[slot]
 	var/list/text = list()
-	text += span_info("&bull; [slot == 1 && has_core_slot ? "Core" : "Slot [slot - 1]"]: [MODULE_NAME(ai_modules, module)]")
+	text += span_info("&bull; Slot [slot]: [MODULE_NAME(ai_modules, module)]")
 	if(module)
 		var/secure_desc = "Bugged (report this)"
 		switch(ai_modules[module])
@@ -264,9 +252,8 @@
 	for(var/i in 1 to min(length(ai_modules), max_slot_overlays))
 		if(isnull(ai_modules[i]))
 			continue
-		// slot 1 is offset 0 - then 1 pixel break, and 1 slot every 2 pixels
-		var/image/card = image(icon, "pcie")
-		card.pixel_z = first_slot_offset + ((i == 1 || !has_core_slot) ? 0 : -1) + ((i - 1) * -3)
+		var/image/card = image(icon, istype(ai_modules[i], /obj/item/ai_module/law) ? "pcie" : "disk")
+		card.pixel_z = first_slot_offset + ((i - 1) * -3)
 		. += card
 
 /obj/machinery/ai_law_rack/proc/add_ai_module(obj/item/ai_module/module, slot = 1, security = MODULE_UNSECURED)
@@ -274,6 +261,11 @@
 	ASSERT(isnum(slot))
 	if(slot < 1 || slot > length(ai_modules))
 		return FALSE
+
+	if(!module.can_weld && security == MODULE_WELDED)
+		security = MODULE_SCREWED
+	if(!module.can_secure && security == MODULE_SCREWED)
+		security = MODULE_UNSECURED
 
 	var/obj/machinery/ai_law_rack/base/parent_rack = get_parent_rack()
 
@@ -305,7 +297,7 @@
 	return TRUE
 
 /obj/machinery/ai_law_rack/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
-	if(istype(tool, /obj/item/ai_module))
+	if(istype(tool, /obj/item/ai_module) || istype(tool, /obj/item/ai_lawset))
 		ui_interact(user)
 		return ITEM_INTERACT_SUCCESS
 	return NONE
@@ -327,10 +319,10 @@
 
 	var/obj/item/holding = user.get_active_held_item()
 	data["holding_module"] = istype(holding, /obj/item/ai_module)
+	data["holding_lawset"] = istype(holding, /obj/item/ai_lawset)
 	data["holding_screwdriver"] = holding?.tool_behaviour == TOOL_SCREWDRIVER
 	data["holding_welder"] = holding?.tool_behaviour == TOOL_WELDER
 	data["holding_multitool"] = holding?.tool_behaviour == TOOL_MULTITOOL
-	data["has_core_slot"] = has_core_slot
 	data["depowered"] = !is_operational
 	data["refresh_cooldown"] = COOLDOWN_TIMELEFT(src, refresh_cooldown)
 
@@ -343,6 +335,12 @@
 			"name" = MODULE_NAME(ai_modules, module),
 			"security" = ai_modules[module] || MODULE_UNSECURED,
 			"ioned" = astype(module, /obj/item/ai_module/law)?.ioned || FALSE,
+			"core" = istype(module, /obj/item/ai_module/law/core),
+			"can_secure" = module?.can_secure || FALSE,
+			"can_weld" = module?.can_weld || TRUE,
+			"can_remove_by_hand" = module?.can_remove_by_hand || FALSE,
+			"is_law" = istype(module, /obj/item/ai_module/law),
+			"law_text" = astype(module, /obj/item/ai_module/law)?.law || ""
 		)
 
 	return data
@@ -357,36 +355,112 @@
 	switch(action)
 		if("insert_module")
 			var/index = clamp(text2num(params["slot"]), 1, length(ai_modules))
-			var/obj/item/ai_module/module = user.get_active_held_item()
-			if(!istype(module))
-				to_chat(user, span_warning("You need to hold an AI module to insert it!"))
-				return TRUE
-			if(!module.can_install_to_rack(user, src))
-				return TRUE
-			if(istype(module, /obj/item/ai_module/law/core))
-				if(!has_core_slot)
-					to_chat(user, span_warning("[src] has no slots for core modules!"))
+			var/obj/item/held = user.get_active_held_item()
+			if(istype(held, /obj/item/ai_module))
+				var/obj/item/ai_module/module = held
+				if(!module.can_install_to_rack(user, src))
 					return TRUE
-				if(index != 1)
-					to_chat(user, span_warning("You can't install a core module in a non-core slot!"))
+				if(!user.transferItemToLoc(module, src))
+					balloon_alert(user, "can't insert [module.name]")
 					return TRUE
-			else if(has_core_slot)
-				if(index == 1)
-					to_chat(user, span_warning("You can only install core modules in the core slot!"))
+				balloon_alert_to_viewers("inserted slot [index]")
+				playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
+				module.pre_user_install_to_rack(user, src)
+				module.log_install(user, src)
+				return add_ai_module(module, index)
+
+			if(istype(held, /obj/item/ai_lawset))
+				var/obj/item/ai_lawset/lawset = held
+				if(!(locate(/obj/item/ai_module) in lawset.law_modules))
+					balloon_alert(user, "no AI modules loaded!")
 					return TRUE
-			if(!user.transferItemToLoc(module, src))
-				to_chat(user, span_warning("You can't seem to insert [module.name] into [src]!"))
-				return TRUE
-			balloon_alert_to_viewers("inserted slot [index]")
-			playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
-			module.pre_user_install_to_rack(user, src)
-			module.log_install(user, src)
-			return add_ai_module(module, index)
+
+				var/success_tracker = FALSE
+				var/drop_tracker = FALSE
+				var/start_index = index
+				var/lawset_module = 1
+				// insert in as many free slots as possible
+				while(lawset_module <= length(lawset.law_modules) && index <= length(ai_modules))
+					var/obj/item/ai_module/module = lawset.law_modules[lawset_module]
+					if(isnull(module) || !module.can_install_to_rack(user, src))
+						lawset_module += 1
+						continue
+					if(!ai_modules[index])
+						success_tracker = TRUE
+						module.forceMove(src)
+						module.pre_user_install_to_rack(user, src)
+						module.log_install(user, src)
+						add_ai_module(module, index)
+						lawset_module += 1
+					index += 1
+
+				// drop leftovers
+				while(lawset_module <= length(lawset.law_modules))
+					var/obj/item/ai_module/module = lawset.law_modules[lawset_module]
+					if(!isnull(module))
+						module.forceMove(drop_location())
+						drop_tracker = TRUE
+					lawset_module += 1
+
+				if(success_tracker)
+					if(drop_tracker)
+						balloon_alert_to_viewers("inserted slots [start_index] to [index - 1] - dropped the rest!")
+					else if(start_index == index - 1) // ??
+						balloon_alert_to_viewers("inserted slot [start_index]")
+					else
+						balloon_alert_to_viewers("inserted slots [start_index] to [index - 1]")
+					playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
+
+				else if(drop_tracker) // ??
+					balloon_alert_to_viewers("dropped AI module!")
+
+				else
+					balloon_alert(user, "failed to insert any AI modules!")
+				return success_tracker
+
+			balloon_alert(user, "you need an AI module!")
+			return FALSE
 
 		if("remove_module")
 			var/index = clamp(text2num(params["slot"]), 1, length(ai_modules))
+			var/obj/item/ai_lawset/held_lawset = user.get_active_held_item()
+			if(istype(held_lawset))
+				// grabs as many ai modules in the rack from index to length(held_lawset.law_modules)
+				// stores them in nullspace temporarily
+				// puts ai modules in the lawset into the rack, if possible
+				// transfers the nullspaced modules to the lawset
+				var/alist/to_transfer = alist()
+				for(var/i in index to min(length(held_lawset.law_modules) + index - 1, length(ai_modules)))
+					var/obj/item/ai_module/module = ai_modules[i]
+					if(module?.can_remove_by_hand && ai_modules[module] == MODULE_UNSECURED)
+						to_transfer[i] = module
+						module.pre_user_uninstall_from_rack(user, src)
+						module.log_uninstall(user, src)
+						module.moveToNullspace()
+					else
+						to_transfer[i] = null
+
+				var/corresponding_index = 1
+				var/replaced_slots = FALSE
+				for(var/transfer_slot, transfer_module in to_transfer)
+					var/obj/item/ai_module/installing = held_lawset.law_modules[corresponding_index]
+					if(!isnull(installing))
+						installing.forceMove(src)
+						installing.pre_user_install_to_rack(user, src)
+						installing.log_install(user, src)
+						add_ai_module(installing, transfer_slot)
+						replaced_slots = TRUE
+
+					held_lawset.law_modules[corresponding_index] = transfer_module
+					astype(transfer_module, /obj/item)?.forceMove(held_lawset)
+					corresponding_index += 1
+
+				balloon_alert_to_viewers("[replaced_slots ? "replaced" : "removed"] slots [index] to [index + corresponding_index - 2]")
+				playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
+				return TRUE
+
 			var/obj/item/ai_module/module = ai_modules[index]
-			if(isnull(module) || ai_modules[module])
+			if(isnull(module) || ai_modules[module] || !module.can_remove_by_hand)
 				// These have feedback in the UI, the checks are only for sanity
 				return TRUE
 			module.pre_user_uninstall_from_rack(user, src)
@@ -395,12 +469,13 @@
 			try_put_in_hand(module, user)
 			balloon_alert_to_viewers("removed slot [index]")
 			playsound(src, 'sound/items/deconstruct.ogg', 50, TRUE)
+
 			return TRUE
 
 		if("screw_module")
 			var/index = clamp(text2num(params["slot"]), 1, length(ai_modules))
 			var/obj/item/ai_module/module = ai_modules[index]
-			if(isnull(module) || ai_modules[module] == MODULE_WELDED)
+			if(isnull(module) || !module.can_secure || ai_modules[module] == MODULE_WELDED)
 				// These have feedback in the UI, the checks are only for sanity
 				return TRUE
 			var/obj/item/screwer = user.get_active_held_item()
@@ -423,7 +498,7 @@
 		if("weld_module")
 			var/index = clamp(text2num(params["slot"]), 1, length(ai_modules))
 			var/obj/item/ai_module/module = ai_modules[index]
-			if(isnull(module) || ai_modules[module] == MODULE_UNSECURED)
+			if(isnull(module) || !module.can_weld || ai_modules[module] == MODULE_UNSECURED)
 				// These have feedback in the UI, the checks are only for sanity
 				return TRUE
 			var/obj/item/welder = user.get_active_held_item()
@@ -483,11 +558,11 @@
  *
  * the crew will have to remove the modules and use a multitool on them to restore their laws to normal
  *
- * * new_lawset_prob - chance the core lawset is replaced with a new lawset entirely
- * * remove_law_prob - chance a random law is removed from the core lawset / chance a supplied law is removed entirely
- * * shuffle_prob - chance the core lawset is shuffled
- * * base_ion_prob - chance the first law in the core lawset is replaced with an ion law
- * * sub_ion_prob - chance a random law in the core lawset is replaced with an ion law / chance a supplied law is replaced with an ion law entirely
+ * * new_lawset_prob - chance all core modules are substituted with an other lawset's core modules
+ * * remove_law_prob - chance a law module has its text wiped entirely
+ * * shuffle_prob - chance the core lawset is shuffled around
+ * * base_ion_prob - chance we damage one of the unfilled slots (adding a new ion law)
+ * * sub_ion_prob - chance a random law is replaced with an ion law entirely
  * * ion_limit - max number of ion laws that can be added. does nothing if "base_ion_prob" and a "sub_ion_prob" are both 0
  * * ion_message - if set, uses this message instead of a random ion law. does nothing if "base_ion_prob" and a "sub_ion_prob" are both 0
  *
@@ -505,92 +580,89 @@
 
 	. = FALSE
 
-	// Core lawset is affected primarily, but other laws can be touched as well.
-	var/obj/item/ai_module/law/core/core = get_core_module()
-	var/core_sub_ion = prob(sub_ion_prob)
 	var/ions_added = 0
-	if(istype(core) && !core.ion_storm_immune)
-		// Chance the core lawset's laws are overwritten with a new lawset
-		if(prob(new_lawset_prob))
-			var/ion_lawset_type = pick_weighted_lawset()
-			var/datum/ai_laws/ion_lawset = new ion_lawset_type()
-			core.set_ioned(TRUE)
-			core.laws = ion_lawset.inherent.Copy()
-			log_law_change(null, "ion replaced core lawset entirely in [src] ([log_status()]) with [ion_lawset] ([ion_lawset.id])")
-			qdel(ion_lawset)
-			. = TRUE
-		// Chance a random law is removed from the core lawset
-		if(prob(remove_law_prob))
-			var/removed_index = rand(1, length(core.laws))
-			var/removed_law = core.laws[removed_index]
-			core.set_ioned(TRUE)
-			core.laws.Cut(removed_index, removed_index + 1)
-			log_law_change(null, "ion removed law from [src] ([log_status()], text: \"[removed_law]\")")
-			. = TRUE
-		// Chance the core lawset is shuffled entirely
-		if(prob(shuffle_prob))
-			core.set_ioned(TRUE)
-			core.laws = shuffle(core.laws)
-			log_law_change(null, "ion shuffled laws in [src] ([log_status()])")
-			. = TRUE
-		// Chance the first law in the core lawset is replaced with an ion law
-		// Don't add this one if we're replacing a random law later
-		if(!core_sub_ion && prob(base_ion_prob))
-			core.set_ioned(TRUE)
-			var/final_ion_message = ion_message || generate_ion_law()
-			core.laws.Insert(1, final_ion_message)
-			core.laws[final_ion_message] = TRUE
-			ion_message = null
-			log_law_change(null, "ion added law to [src] ([log_status()], text: \"[core.laws[1]]\")")
-			ions_added++
-		. = TRUE
+	var/list/core_modules = list()
+	var/list/parent_lawsets = list()
+	for(var/obj/item/ai_module/law/core/core in ai_modules)
+		if(!core.ion_storm_immune)
+			core_modules += core
+			parent_lawsets |= core.parent_lawset_type
 
-	// This can double dip and affect the core lawset again - that's fine
+	if(length(core_modules))
+		// Finds another lawset with the same number of laws, replaces all of our core modules with the new laws
+		if(prob(new_lawset_prob))
+			var/list/possible_lawsets = list()
+			for(var/lawset_type in GLOB.ai_lawsets)
+				if(lawset_type in parent_lawsets)
+					continue
+
+				var/datum/ai_lawset/lawset_datum = GLOB.ai_lawsets[lawset_type]
+				if(length(lawset_datum.lawset) != length(core_modules))
+					continue
+				possible_lawsets += lawset_datum
+
+			if(length(possible_lawsets))
+				var/datum/ai_lawset/picked_datum = pick(possible_lawsets)
+				var/law_index = 1
+				for(var/obj/item/ai_module/law/core/core as anything in core_modules)
+					core.set_ioned(TRUE)
+					core.law = picked_datum.lawset[law_index]
+					law_index++
+				log_law_change(null, "ion replaced core lawset entirely in [src] ([log_status()]) with [picked_datum] ([picked_datum.id])")
+				. = TRUE
+
+		// Shuffles around the laws of the core modules only
+		if(prob(shuffle_prob))
+			var/list/obj/item/ai_module/law/core/shuffled_core_modules = shuffle(core_modules)
+			for(var/i in 1 to length(core_modules))
+				var/obj/item/ai_module/law/core/changing_core = core_modules[i]
+				changing_core.set_ioned(TRUE)
+				changing_core.law = shuffled_core_modules[i].law
+			log_law_change(null, "ion shuffled core modules in [src] ([log_status()])")
+			. = TRUE
+
 	for(var/obj/item/ai_module/law/law in ai_modules)
 		if(law.ion_storm_immune)
 			continue
-		// For core lawsets: Chance that a random law (EXCEPT the newly added ion law) is replaced with another ion law.
-		// For supplied laws: Chance the entire supplied law is replaced with a new ion law.
-		// If we had no core law and thus added no ion law, this is guaranteed to replace the first supplied law
-		if(ions_added < ion_limit && (ion_message || (law == core && core_sub_ion) || prob(sub_ion_prob)))
-			var/picked_law_index = length(law.laws) <= 1 ? 1 : rand(2, length(law.laws))
-			var/replaced_law = law.laws[picked_law_index]
+
+		// Substitutes the law's text entirely
+		if(ions_added < ion_limit && (ion_message || prob(sub_ion_prob)))
+			var/replaced_law = law.law
 			var/final_ion_message = ion_message || generate_ion_law()
 			law.set_ioned(TRUE)
-			law.laws[picked_law_index] = final_ion_message
-			law.laws[final_ion_message] = TRUE
+			law.law = final_ion_message
 			ion_message = null
 			log_law_change(null, "ion replaced law in [src] ([log_status()], text: \"[replaced_law]\" -> \"[final_ion_message]\")")
 			ions_added++
 			. = TRUE
 
-		/// Chance for any supplied law to be lost entirely
-		else if(law != core && prob(remove_law_prob))
-			var/wiped = law.laws[1]
+		// Chance for any supplied law to be lost entirely
+		else if(prob(remove_law_prob))
+			var/wiped = law.law
 			law.set_ioned(TRUE)
-			law.laws.Cut(1, 2)
+			law.law = null
 			log_law_change(null, "ion wiped law from [src] ([log_status()], text: \"[wiped]\")")
+			. = TRUE
+
+	if(prob(base_ion_prob) && ions_added < ion_limit)
+		var/alist/empty_slots = alist()
+		for(var/i in 1 to length(ai_modules))
+			if(!ai_modules[i])
+				empty_slots[i] = i <= 2 ? 5 : 1
+
+		if(length(empty_slots))
+			var/obj/item/ai_module/law/dead_slot/damage = new(src)
+			var/final_ion_message = ion_message || generate_ion_law()
+			damage.law = final_ion_message
+			add_ai_module(damage, pick_weight(empty_slots))
+			log_law_change(null, "ion damaged a module slot in [src] ([log_status()], text: \"[final_ion_message]\")")
+			ions_added++
 			. = TRUE
 
 	if(.)
 		var/obj/machinery/ai_law_rack/base/parent_rack = get_parent_rack()
 		parent_rack?.update_lawset()
 	return .
-
-/obj/item/paper/law_rack_tutorial
-	name = "read me, confused captain"
-	default_raw_text = "This is a brand new way to interact with the wild, untamed silicon.<br><br>\
-		How it works: Laws go in. Ai gets laws. Laws are in order of laws in rack. Simple, right?<br><br>\
-		The top law there is ALL of Asimov, all 3 laws. Additional laws are supplied by the single, using freeform law boards.<br><br>\
-		Modules can be screwed and welded in for extra security. You can see Asimov, there, is welded - \
-		concealing the name, but making it harder to remove.<br><br>\
-		You can also install AI upgrades here if you have any. Either from RND or Lavaland.<br><br>\
-		Any number of silicons can be linked to this single rack, and they will all share the same laws. Cyborgs can still be linked to AIs as an intermediary.<br><br>\
-		Ion storms can damage rack modules. If damaged, you need to use a multitool on them. You can multitool them while they're still in the rack.<br><br>\
-		Silicons can be manually linked and unlinked from this location (rack). \
-		Newly constructed silicons will automatically link to this rack unless they are supplied another rack via multitool.<br><br>\
-		People can still subvert the AI by constructing \"broadcast module racks\", so don't get complacent.<br><br>\
-		Refer any further questions to Central Command. Godspeed."
 
 // Broadcasts laws to another law rack, can't link directly to AIs
 /obj/machinery/ai_law_rack/broadcaster
@@ -717,7 +789,6 @@
 /obj/machinery/ai_law_rack/base
 	name = "standard module rack"
 	desc = "A simple module rack. It has a slot for a core module, but far fewer slots than a core module rack."
-	has_core_slot = TRUE
 	drag_slowdown = 2
 	/// List of law racks which are linked to this law rack, contributing to our lawset
 	VAR_FINAL/list/obj/machinery/ai_law_rack/broadcaster/linked_racks
@@ -913,7 +984,6 @@
 		unlinked_bot.laws.set_zeroth_law(null, null)
 		unlinked_bot.laws.clear_hacked_laws()
 		unlinked_bot.laws.clear_inherent_laws()
-		unlinked_bot.laws.clear_supplied_laws()
 		unlinked_bot.announce_law_change()
 		for(var/obj/item/ai_module/installed in ai_modules)
 			installed.silicon_unlinked_from_installed(unlinked_bot)
@@ -976,7 +1046,6 @@
 	combined_lawset.clear_zeroth_law()
 	combined_lawset.clear_hacked_laws()
 	combined_lawset.clear_inherent_laws()
-	combined_lawset.clear_supplied_laws()
 
 	for(var/obj/item/ai_module/law/installed as anything in get_law_affecting_modules())
 		installed.apply_to_combined_lawset(combined_lawset)
@@ -993,18 +1062,15 @@
 	var/old_zeroth_borg = linked_ref.laws.zeroth_borg
 	var/old_hacked = linked_ref.laws.hacked.Copy()
 	var/old_inherent = linked_ref.laws.inherent.Copy()
-	var/old_supplied = linked_ref.laws.supplied.Copy()
 
 	linked_ref.laws.set_zeroth_law(combined_lawset.zeroth, combined_lawset.zeroth_borg)
 	linked_ref.laws.hacked = combined_lawset.hacked.Copy()
 	linked_ref.laws.inherent = combined_lawset.inherent.Copy()
-	linked_ref.laws.supplied = combined_lawset.supplied.Copy()
 	// avoid spamming the ai if nothing changed
 	if(old_zeroth == combined_lawset.zeroth \
 		&& old_zeroth_borg == combined_lawset.zeroth_borg \
 		&& old_hacked ~= combined_lawset.hacked \
 		&& old_inherent ~= combined_lawset.inherent \
-		&& old_supplied ~= combined_lawset.supplied \
 	)
 		return
 
@@ -1025,7 +1091,7 @@
 	max_integrity = 500
 	law_slots = 10
 	max_slot_overlays = 10
-	first_slot_offset = 34
+	first_slot_offset = 35
 	drag_slowdown = 3
 	/// Designations for the core law rack, used to name it
 	VAR_PRIVATE/static/list/core_designations
@@ -1041,18 +1107,21 @@
 		secured = TRUE
 		load_config_law()
 		designation = popleft(core_designations)
-		new /obj/item/paper/law_rack_tutorial(loc)
 	else
 		designation = pick_n_take(core_designations)
 
 	name = "\proper [name] '[LOWER_TEXT(designation)]'"
 
 /obj/machinery/ai_law_rack/base/core/proc/load_config_law()
-	var/datum/ai_laws/default_laws = get_round_default_lawset()
-
-	for(var/obj/item/ai_module/law/core/full/core as anything in subtypesof(/obj/item/ai_module/law/core/full))
-		if(core::law_id == default_laws::id)
-			add_ai_module(new core(src), 1, MODULE_WELDED)
+	var/list/config_modules = GLOB.ai_lawsets[get_round_default_lawset()].make_modules(src)
+	var/module_index = (length(config_modules) >= law_slots - 2) ? 1 : pick(2, 3)
+	for(var/obj/item/ai_module/new_module as anything in config_modules)
+		if(module_index > law_slots)
+			stack_trace("Exceeded available law slots while loading default law modules.")
+			new_module.forceMove(drop_location())
+		else
+			add_ai_module(new_module, module_index, MODULE_WELDED)
+			module_index += 1
 
 /obj/machinery/ai_law_rack/base/small
 	name = "portable module rack"
@@ -1064,7 +1133,6 @@
 	law_slots = 3
 	max_slot_overlays = 3
 	first_slot_offset = 12
-	has_core_slot = FALSE
 
 #undef MODULE_UNSECURED
 #undef MODULE_SCREWED

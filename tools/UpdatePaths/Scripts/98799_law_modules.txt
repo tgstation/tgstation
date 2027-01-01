@@ -1,0 +1,4 @@
+/obj/item/ai_module/law/core/freeformcore : /obj/item/ai_module/law/freeform{@OLD}
+/obj/item/ai_module/law/core/full/damaged : /obj/item/ai_module/law/damaged{@OLD}
+/obj/item/ai_module/law/core/full/@SUBTYPES : /obj/item/ai_lawset/core/@SUBTYPES{@OLD}
+/obj/item/ai_module/law/supplied/@SUBTYPES : /obj/item/ai_module/law/@SUBTYPES{@OLD}

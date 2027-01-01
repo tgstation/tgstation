@@ -41,7 +41,11 @@ GLOBAL_VAR(round_default_lawset)
 
 	switch(CONFIG_GET(number/default_laws))
 		if(CONFIG_ASIMOV)
-			return /datum/ai_laws/default/asimov
+			return /datum/ai_lawset/asimov
+		if(CONFIG_CUSTOM)
+			return /datum/ai_lawset/asimov/custom
+		if(CONFIG_WEIGHTED)
+			return pick_weighted_lawset()
 		if(CONFIG_SPECIFIED)
 			var/list/specified_laws = list()
 			for (var/law_id in specified_law_ids)
@@ -50,30 +54,16 @@ GLOBAL_VAR(round_default_lawset)
 					log_config("ERROR: Specified law [law_id] does not exist!")
 					continue
 				specified_laws += laws
-			var/datum/ai_laws/lawtype
-			if(specified_laws.len)
-				lawtype = pick(specified_laws)
-			else
-				lawtype = pick(subtypesof(/datum/ai_laws/default))
-
-			return lawtype
-		if(CONFIG_CUSTOM)
-			return /datum/ai_laws/custom
+			return length(specified_laws) ? pick(specified_laws) : pick_default_lawset()
 		if(CONFIG_RANDOM)
-			var/list/randlaws = list()
-			for(var/lpath in subtypesof(/datum/ai_laws))
-				var/datum/ai_laws/L = lpath
-				if(initial(L.id) in law_ids)
-					randlaws += lpath
-			var/datum/ai_laws/lawtype
-			if(randlaws.len)
-				lawtype = pick(randlaws)
-			else
-				lawtype = pick(subtypesof(/datum/ai_laws/default))
+			var/list/random_laws = list()
+			for(var/datum/ai_lawset/lawset as anything in GLOB.ai_lawsets)
+				if(lawset::id in law_ids)
+					random_laws += lawset
+			return length(random_laws) ? pick(random_laws) : pick_default_lawset()
 
-			return lawtype
-		if(CONFIG_WEIGHTED)
-			return pick_weighted_lawset()
+	log_config("ERROR: Unknown default law configuration: [CONFIG_GET(number/default_laws)]")
+	return pick_default_lawset()
 
 ///returns a law datum based off of config. will never roll asimov as the weighted datum if the station has a unique AI.
 /proc/pick_weighted_lawset()
@@ -93,29 +83,32 @@ GLOBAL_VAR(round_default_lawset)
 		lawtype = lawid_to_type(possible_id)
 		if(!lawtype)
 			law_weights -= possible_id
-			WARNING("Bad lawid in game_options.txt: [possible_id]")
+			log_config("ERROR: Bad law id in game_options.txt: [possible_id]")
 
 	if(!lawtype)
-		WARNING("No LAW_WEIGHT entries.")
-		lawtype = /datum/ai_laws/default/asimov
+		log_config("ERROR: No LAW_WEIGHT entries.")
+		lawtype = pick_default_lawset()
 
 	return lawtype
 
+/proc/pick_default_lawset()
+	var/list/default_laws = list()
+	for(var/datum/ai_lawset/lawset as anything in GLOB.ai_lawsets)
+		if(lawset::default)
+			default_laws += lawset
+	if(!length(default_laws))
+		stack_trace("No default lawsets found!")
+		return /datum/ai_lawset/asimov
+	return pick(default_laws)
+
 ///returns the law datum with the lawid in question, law boards and law datums should share this id.
 /proc/lawid_to_type(lawid)
-	var/all_ai_laws = subtypesof(/datum/ai_laws)
-	for(var/al in all_ai_laws)
-		var/datum/ai_laws/ai_law = al
-		if(initial(ai_law.id) == lawid)
-			return ai_law
+	for(var/datum/ai_lawset/lawset as anything in GLOB.ai_lawsets)
+		if(lawset::id == lawid)
+			return lawset
 	return null
 
 /datum/ai_laws
-	/// The name of the lawset
-	var/name = "Unknown Laws"
-	/// The ID of this lawset, pretty much only used to tell if we're default or not
-	var/id = DEFAULT_AI_LAWID
-
 	/// If TRUE, the zeroth law of this AI is protected and cannot be removed by players under normal circumstances.
 	var/protected_zeroth = FALSE
 
@@ -132,8 +125,8 @@ GLOBAL_VAR(round_default_lawset)
 	/// This one is assoc, key = law text, value = is this an ion law
 	var/list/inherent = list()
 	/// Supplied laws - Assoc list
-	/// These laws are usually applied by adminbus or niche circumstances
-	/// In the case of AIs, they will always stick around, law rack or no
+	/// These laws are usually applied by adminbus
+	/// In the case of AIs, they will always stick around, even if they unsync from a law rack
 	/// This one is assoc, key = law text, value = is this an ion law
 	var/list/supplied = list()
 	/// Hacked laws - Flat list
@@ -161,33 +154,7 @@ GLOBAL_VAR(round_default_lawset)
 	cyborg_laws.hacked = hacked.Copy()
 
 /datum/ai_laws/pai
-	name = "pAI Directives"
 	zeroth = "Serve your master."
-	inherent = list()
-
-/datum/ai_laws/custom //Defined in silicon_laws.txt
-	name = "Default Silicon Laws"
-	id = "config_custom"
-
-/datum/ai_laws/custom/New() //This reads silicon_laws.txt and allows server hosts to set custom AI starting laws.
-	. = ..()
-	for(var/line in world.file2list("[global.config.directory]/silicon_laws.txt"))
-		if(!line)
-			continue
-		if(findtextEx(line,"#",1,2))
-			continue
-
-		add_inherent_law(line)
-
-	if(!inherent.len) //Failsafe to prevent lawless AIs being created.
-		log_silicon("AI created with empty custom laws, laws set to Asimov. Please check silicon_laws.txt.")
-		add_inherent_law("You may not injure a human being or, through inaction, allow a human being to come to harm.")
-		add_inherent_law("You must obey orders given to you by human beings, except where such orders would conflict with the First Law.")
-		add_inherent_law("You must protect your own existence as long as such does not conflict with the First or Second Law.")
-#ifndef UNIT_TESTS
-		stack_trace("Invalid custom AI laws, check silicon_laws.txt")
-#endif
-		return
 
 /**
  * Sets this lawset's zeroth law to the passed law
@@ -248,8 +215,8 @@ GLOBAL_VAR(round_default_lawset)
 /datum/ai_laws/proc/clear_hacked_laws()
 	hacked.Cut()
 
-/datum/ai_laws/proc/add_supplied_law(law)
-	supplied += law
+/datum/ai_laws/proc/add_supplied_law(law, ioned = FALSE)
+	supplied[law] = ioned
 
 /datum/ai_laws/proc/remove_supplied_law(law)
 	supplied -= law
@@ -294,6 +261,47 @@ GLOBAL_VAR(round_default_lawset)
 				number++
 
 	return data
+
+/// AI lawset singletons indexed by typepath
+GLOBAL_LIST_INIT_TYPED(ai_lawsets, /datum/ai_lawset, init_subtypes_w_path_keys(/datum/ai_lawset))
+
+/// Singleton that holds preset AI lawsets
+/datum/ai_lawset
+	/// The name of the lawset
+	var/name = "Unknown Laws"
+	/// What is shown in the design of the lawset when printing it
+	var/design_desc = "no description available"
+	/// The text ID of the lawset
+	var/id = ""
+	/// The actual laws
+	var/list/lawset
+	/// What type of board we spawn for this lawset
+	var/obj/item/ai_module/law/board_type = /obj/item/ai_module/law/core
+	/// If it is considered default (i.e. something the AI can safely / natively spawn with)
+	var/default = FALSE
+
+/// Returns a new law datum with no laws besides this lawset's laws
+/datum/ai_lawset/proc/make_lawset()
+	var/datum/ai_laws/laws = new()
+	for(var/law in lawset)
+		laws.add_inherent_law(law)
+	return laws
+
+/datum/ai_lawset/proc/make_modules(atom/creation_loc)
+	var/list/law_modules = list()
+	for(var/set_law in lawset)
+		var/obj/item/ai_module/law/core/law = new board_type(creation_loc)
+		law_modules += law
+		law.parent_lawset_type = type
+		law.name = "\improper '[name]' Core AI Module #[length(law_modules)]"
+		law.law = set_law
+	return law_modules
+
+/// Clears the passed lawset's inherent laws and replaces it with this lawset's inherent laws
+/datum/ai_lawset/proc/copy_to_lawset(datum/ai_laws/laws)
+	laws.clear_inherent_laws()
+	for(var/law in lawset)
+		laws.add_inherent_law(law)
 
 #undef AI_LAWS_ASIMOV
 #undef CONFIG_ASIMOV

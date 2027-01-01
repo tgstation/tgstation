@@ -31,7 +31,7 @@ other types of metals and chemistry for reagents).
 	/// The amount of time required to create one unit of the product.
 	var/construction_time = 3.2 SECONDS
 	/// The typepath of the object produced by this design
-	var/build_path = null
+	var/atom/build_path = null
 	/// Reagent produced by this design. Currently only supported by the biogenerator.
 	var/make_reagent
 	/// What categories this design falls under. Used for sorting in production machines.

@@ -44,7 +44,6 @@
 
 /mob/living/silicon/proc/make_laws()
 	laws = new()
-	laws.name = "Inherent Laws"
 
 /// Find the first law rack we can link to and link to it
 /mob/living/silicon/proc/link_to_first_rack()
@@ -76,7 +75,7 @@
  */
 /mob/living/silicon/proc/replace_law_set(new_law_type)
 	unlink_from_law_rack()
-	laws = new new_law_type()
+	GLOB.ai_lawsets[new_law_type].copy_to_lawset(laws)
 	announce_law_change()
 
 /mob/living/silicon/ai/replace_law_set(new_law_type)

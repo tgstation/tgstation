@@ -216,7 +216,7 @@
 
 /obj/item/brain_processor/organic/syndie/Initialize(mapload)
 	. = ..()
-	laws = new /datum/ai_laws/syndicate_override()
+	laws = GLOB.ai_lawsets[/datum/ai_lawset/syndicate_override].make_lawset()
 	radio.set_on(FALSE)
 
 /obj/item/brain_processor/organic/syndie/examine(mob/user)
