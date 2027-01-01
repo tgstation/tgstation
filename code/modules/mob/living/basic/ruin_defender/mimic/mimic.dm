@@ -432,4 +432,171 @@ GLOBAL_LIST_INIT(animatable_blacklist, typecacheof(list(
 	SIGNAL_HANDLER
 	ai_controller?.set_blackboard_key(BB_GUNMIMIC_GUN_EMPTY, FALSE)
 
+/// Specific handling for bringing a fish to life
+/mob/living/basic/mimic/copy/fish
+	var/fish_flops = FALSE
+
+/mob/living/basic/mimic/copy/fish/CopyObject(obj/item/fish/original, mob/living/creator, destroy_original = 0)
+	. = ..()
+	if (!istype(original))
+		return
+
+	ADD_TRAIT(original, TRAIT_FISH_STASIS, REF(src))
+	RegisterSignal(original, COMSIG_FISH_STATUS_CHANGED, PROC_REF(death))
+
+	base_pixel_w = original.pixel_w
+	pixel_w = original.pixel_w
+
+	health = maxHealth * original.get_health_percentage()
+	melee_attack_cooldown = original.attack_speed
+	attack_sound = original.hitsound
+	if (length(original.attack_verb_continuous))
+		attack_verb_continuous = pick(original.attack_verb_continuous)
+	if (length(original.attack_verb_simple))
+		attack_verb_simple = pick(original.attack_verb_simple)
+
+	for(var/fish_trait_type in original.fish_traits)
+		var/datum/fish_trait/trait = GLOB.fish_traits[fish_trait_type]
+		trait.apply_to_mob(src)
+
+	if(original.fish_flags & FISH_DO_FLOP_ANIM)
+		fish_flops = TRUE
+		check_flopping()
+
+/mob/living/basic/mimic/copy/fish/Exited(atom/movable/gone, direction) // if our object gets deleted it calls Exited
+	var/atom/movable/copied = copied_ref?.resolve()
+	if (copied == gone)
+		REMOVE_TRAIT(copied, TRAIT_FISH_STASIS, REF(src))
+	return ..()
+
+/mob/living/basic/mimic/copy/fish/Life(seconds_per_tick)
+	. = ..()
+	var/obj/item/fish/source_fish = copied_ref?.resolve()
+	if (!istype(source_fish))
+		return
+
+	check_environment(source_fish, seconds_per_tick)
+
+/mob/living/basic/mimic/copy/fish/set_health(new_value)
+	var/obj/item/fish/source_fish = copied_ref?.resolve()
+	if (!source_fish)
+		return ..()
+
+	var/multiplier = (source_fish.max_integrity * source_fish.integrity_failure) / maxHealth
+	var/delta = (health - new_value) * multiplier
+	if (delta > 0)
+		source_fish.damage_fish(delta)
+	else if (delta < 0)
+		source_fish.repair_damage(-delta)
+	return ..()
+
+/mob/living/basic/mimic/copy/fish/Moved(atom/old_loc, movement_dir, forced, list/old_locs, momentum_change)
+	. = ..()
+	check_flopping()
+
+/mob/living/basic/mimic/copy/fish/on_stasis_trait_gain(datum/source)
+	. = ..()
+	var/obj/item/fish/source_fish = copied_ref?.resolve()
+	source_fish?.stop_flopping(src)
+
+/mob/living/basic/mimic/copy/fish/on_stasis_trait_loss(datum/source)
+	. = ..()
+	check_flopping()
+
+/mob/living/basic/mimic/copy/fish/proc/check_flopping()
+	if(QDELETED(src) || !fish_flops)
+		return
+	var/obj/item/fish/source_fish = copied_ref?.resolve()
+	if (!source_fish)
+		return
+
+	if (!loc || HAS_TRAIT(loc, TRAIT_STOP_FISH_FLOPPING))
+		source_fish.stop_flopping(src)
+	else
+		source_fish.start_flopping(src)
+
+/// Checks if we're in a valid fish living area
+/mob/living/basic/mimic/copy/fish/proc/check_environment(obj/item/fish/fish, seconds_per_tick)
+	if (!loc || HAS_TRAIT(src, TRAIT_STASIS))
+		return
+
+	var/health_change = 0
+
+	 // Ignore all other checks if we're on a valid tile, and slowly heal
+	if (is_type_in_typecache(loc, SSfishing.fish_safe_turfs_by_type[fish.type]))
+		clear_alert(ALERT_NOT_ENOUGH_WATER)
+		clear_alert(ALERT_TEMPERATURE)
+		clear_alert(ALERT_PRESSURE)
+
+		health_change += adjust_brute_loss(-seconds_per_tick / 2, updating_health = FALSE)
+		health_change += adjust_fire_loss(-seconds_per_tick / 2, updating_health = FALSE)
+	else
+		var/datum/gas_mixture/air = loc.return_air()
+
+		if (check_breathable(fish, air))
+			clear_alert(ALERT_NOT_ENOUGH_WATER)
+		else
+			throw_alert(ALERT_NOT_ENOUGH_WATER, /atom/movable/screen/alert/fish_drowning)
+			health_change += adjust_brute_loss(seconds_per_tick, updating_health = FALSE, forced = TRUE)
+
+		if (check_temperature(fish, air))
+			clear_alert(ALERT_TEMPERATURE)
+		else
+			health_change += adjust_fire_loss(seconds_per_tick, updating_health = FALSE, forced = TRUE)
+
+		if (check_pressure(fish, air))
+			clear_alert(ALERT_PRESSURE)
+		else
+			health_change += adjust_brute_loss(seconds_per_tick, updating_health = FALSE, forced = TRUE)
+
+	if (health_change != 0)
+		updatehealth()
+
+/// Can we breathe the air here?
+/mob/living/basic/mimic/copy/fish/proc/check_breathable(obj/item/fish/fish, datum/gas_mixture/air)
+	if (fish.required_fluid_type != AQUARIUM_FLUID_AIR && !HAS_TRAIT(fish, TRAIT_FISH_AMPHIBIOUS))
+		return FALSE // Can't survive off valid turf
+	if (!length(fish.safe_air_limits))
+		return TRUE // Doesn't actually care
+	if (!air)
+		return FALSE // No air mix here
+	return air.check_gases(fish.safe_air_limits)
+
+/mob/living/basic/mimic/copy/fish/proc/check_temperature(obj/item/fish/fish, datum/gas_mixture/air)
+	var/invalid_temp = 0
+	if (!air)
+		if (!fish.required_temperature_min)
+			return TRUE
+		invalid_temp--
+	else
+		if (air.temperature < fish.required_temperature_min)
+			invalid_temp--
+		else if (air.temperature > fish.required_temperature_max)
+			invalid_temp++
+
+	if (invalid_temp == 0)
+		return TRUE
+
+	throw_alert(ALERT_TEMPERATURE, invalid_temp > 0 ? /atom/movable/screen/alert/hot : /atom/movable/screen/alert/cold)
+	return FALSE
+
+/mob/living/basic/mimic/copy/fish/proc/check_pressure(obj/item/fish/fish, datum/gas_mixture/air)
+	var/invalid_pressure = 0
+	if (!air)
+		if (!fish.min_pressure)
+			return TRUE
+		invalid_pressure--
+	else
+		var/pressure = air.return_pressure()
+		if (pressure < fish.min_pressure)
+			invalid_pressure--
+		else if (pressure > fish.max_pressure)
+			invalid_pressure++
+
+	if (invalid_pressure == 0)
+		return TRUE
+
+	throw_alert(ALERT_PRESSURE, invalid_pressure > 0 ? /atom/movable/screen/alert/highpressure : /atom/movable/screen/alert/lowpressure)
+	return FALSE
+
 #undef CANT_INSERT_FULL
