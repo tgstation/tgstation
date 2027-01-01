@@ -7,7 +7,7 @@
 
 /// Handles taking damage when hit by a thrown movable
 /obj/proc/hit_by_damage(atom/movable/hitting_us, datum/thrownthing/throwingdatum)
-	take_damage(hitting_us.throwforce, BRUTE, MELEE, TRUE, get_dir(src, hitting_us), 0)
+	take_damage(hitting_us.throwforce * (astype(hitting_us, /obj/item)?.demolition_mod || 1), BRUTE, MELEE, TRUE, get_dir(src, hitting_us), 0)
 
 /obj/ex_act(severity, target)
 	if(resistance_flags & (INDESTRUCTIBLE|BOMB_PROOF))

@@ -129,9 +129,16 @@
 	if(iscarbon(cast_on))
 		var/mob/living/carbon/carbon_cast_on = cast_on
 		discovered_info += "...Intent to <b>[carbon_cast_on.combat_mode ? "harm" : "help"]</b>."
-		discovered_info += "...True identity of <b>[carbon_cast_on.mind.name]</b>."
+		var/revealed_name = carbon_cast_on.mind.name
+		if(revealed_name != carbon_cast_on.real_name)
+			// having a hivemind member of the correct name allows you to sneak past detection
+			for(var/mob/eye/imaginary_friend/hivemind/hivemind_member in carbon_cast_on.imaginary_group)
+				if(hivemind_member.real_name == carbon_cast_on.real_name)
+					revealed_name = hivemind_member.real_name
+
+		discovered_info += "...True identity of <b>[revealed_name]</b>."
 		log_info += "Intent: \"[carbon_cast_on.combat_mode ? "harm" : "help"]\""
-		log_info += "Identity: \"[carbon_cast_on.mind.name]\""
+		log_info += "Identity: \"[revealed_name]\""
 
 	to_chat(owner, boxed_message(span_notice(jointext(discovered_info, "<br>"))))
 	log_combat(owner, cast_on, "mind read (cast intentionally)", null, "info: [english_list(log_info, and_text = ", ")]")

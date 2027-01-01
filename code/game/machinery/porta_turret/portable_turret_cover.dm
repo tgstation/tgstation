@@ -6,7 +6,7 @@
 /obj/machinery/porta_turret_cover
 	name = "turret"
 	icon = 'icons/obj/weapons/turrets.dmi'
-	icon_state = "turretCover"
+	icon_state = "standard_turretCover"
 	layer = HIGH_OBJ_LAYER
 	density = FALSE
 	max_integrity = 80

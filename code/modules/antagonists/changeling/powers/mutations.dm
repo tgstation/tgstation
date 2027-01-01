@@ -489,12 +489,9 @@
 	weapon_name_simple = "shield"
 
 /datum/action/changeling/weapon/shield/sting_action(mob/user)
-	var/datum/antagonist/changeling/changeling = IS_CHANGELING(user) //So we can read the absorbed_count.
-	if(!changeling)
-		return
-
-	var/obj/item/shield/changeling/S = ..(user)
-	S.remaining_uses = round(changeling.absorbed_count * 3)
+	var/datum/antagonist/changeling/changeling = IS_CHANGELING(user)
+	var/obj/item/shield/changeling/new_shield = ..()
+	new_shield.remaining_uses = round((changeling?.lings_absorbed + 1) * 3)
 	return TRUE
 
 /obj/item/shield/changeling

@@ -103,6 +103,7 @@
 			strict_mode = TRUE,
 			assets = list(
 				get_asset_datum(/datum/asset/simple/tgui),
+				get_asset_datum(/datum/asset/simple/tgui_source_maps),
 			))
 	else
 		initialization_deadline = world.time + TGUI_PING_TIMEOUT

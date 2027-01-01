@@ -289,3 +289,62 @@
   iliyaxox:
   - image: 'A total of 14 new hairstyles have been added: Simple, Strict, Bonnie,
       Blunt Bang, Vee, Loose and Spicy, along with their alternatives.'
+2026-12-29:
+  Thunder12345:
+  - map: 'Metastation: The storage and SMES area of engineering has been rearranged.'
+  necromanceranne:
+  - balance: Some martial arts moves cannot be used without the relevant limb. Punches
+      need arms, kicks need legs, headbutts need heads, etc.
+  - balance: Having a cerulean tail lets you use it for kicks while using martial
+      arts.
+2026-12-30:
+  Melbert:
+  - qol: Standing near a lit fireplace or bonfire warms you up a bit.
+  - bugfix: MODsuit storage is no longer innately EMP shielded.
+  - rscdel: Removed chance for MODsuit buttons to fail while EMPed.
+  Melbert, EOBGames:
+  - rscadd: Adds "High Draconic" dialect of Draconic. Represents the dialect spoken
+      on the Lizardfolk home planet. High Draconic and Draconic speakers have a decent
+      degree of mutual understanding.
+  - rscadd: Foreigners can now choose to speak an alternative foreign language based
+      on their species. For now, this has been implemented only for Lizardfolk, who
+      may now choose to speak High Draconic instead of Draconic.
+  - rscadd: Silverscales now speak High Draconic instead of Uncommon. (Though they
+      still speak normal Draconic, for now?)
+  trexter5555:
+  - map: made the tram kitchen/botany elevator two tiles bigger and put the biogen
+      on it
+2026-12-31:
+  Aliceee2ch:
+  - bugfix: Plasmamen gasp silently again.
+  - bugfix: Holograms now respect your size.
+  EnterTheJake:
+  - bugfix: Cancelling the TC prompt when sending a nuclear operative reinforcement
+      as an admin now cancels it.
+  - refactor: ' refactor: Nuke teams now wait for a signal when their nuke spawns
+      instead of addtimer'
+  - spellcheck: Fixed some typos in the nuclear operative roundend report and the
+      admin reinforcement popup.
+  - bugfix: The crew monitor shows dead crew as dead again.
+  - bugfix: Dropping a held mob no longer prints the "uncurls!" message twice.
+  Fghj240:
+  - code_imp: removed redundant check for crit damage
+  Melbert:
+  - bugfix: Fix throw damage not factoring in demolition modifier
+  - bugfix: Fix zombie groans only being hearable from very very close
+  Melbert, sprites by Simpleton:
+  - rscadd: Adds a break-action anti-materiel rifle to the spy rewards pool.
+  QuiteLiterallyAnything:
+  - qol: Settings on airlock electronics can now be copied between airlock electronics.
+  - bugfix: Star gazer beams no longer break both visually and mechanically when certain
+      actions are attempted mid-windup.
+  - bugfix: Star gazer beams no longer stop firing when their caster "changes" direction
+      to the same direction they're already facing.
+  - qol: Star gazers no longer produce a hovering cogwheel to indicate that they are
+      doing something noticeable during their giant death beam windup animation.
+  - bugfix: Magboots and related things now properly account for tile placement.
+  SyncIt21:
+  - bugfix: grinding stacks gives correct reagent amounts
+  - qol: you can lean on modular computers
+  btcbuster:
+  - qol: Monkey Mind Magnification Helmets no longer block surgery
