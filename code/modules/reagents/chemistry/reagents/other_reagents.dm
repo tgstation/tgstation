@@ -3691,6 +3691,7 @@
 
 /// Base type which basically just exists to hold the consequences of eating cement mix
 /datum/reagent/cement
+	abstract_type = /datum/reagent/cement
 	name = "Bugged Cement"
 	description = "An abstract kind of cement which should never exist and doesn't really do anything."
 	var/golem_nutrition = 2
