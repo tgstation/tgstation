@@ -836,7 +836,10 @@
 
 	if(EMERGENCY_IDLE_OR_RECALLED)
 		SSshuttle.call_evac_shuttle("Critical reality rupture detected on long-range supranatural casuality scanners. Mass crew fatality and station destru&#99;@(^f&%r'chz5*_4 -BZZZT")
-		addtimer(CALLBACK(src, PROC_REF(announce_ascension), user), HERETIC_ASCENSION_ANNOUNCEMENT_DELAY)
+
+		// Station traits can provide different announcers and so make this duration vary.
+		var/shuttle_announcement_duration = floor(rustg_sound_length("[SSstation.announcer.event_sounds[ANNOUNCER_SHUTTLERECALLED]]"))
+		addtimer(CALLBACK(src, PROC_REF(announce_ascension), user), shuttle_announcement_duration - 1 SECONDS)
 	else
 		announce_ascension(user)
 	SSshuttle.emergency_no_recall = TRUE
