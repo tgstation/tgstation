@@ -88,7 +88,7 @@
 
 /datum/market_item/hostage/gregory
 	name = "Guy who couldn't keep their mouth shut"
-	desc = "This guy fucking sucks just fucking take him we dont want him, but the cryopod hes in will set  you back a little."
+	desc = "This guy fucking sucks. Just fucking take him, we don't want him. The cryopod he's in will set you back a little, however."
 	item = /obj/effect/mob_spawn/ghost_role/human/gregory
 	stock_min = 1
 	stock_max = 1
