@@ -3689,16 +3689,11 @@
 	exposed_mob.Stun(4 SECONDS)
 	exposed_mob.petrify(reac_volume * reagent_to_time_conversion)
 
+/// Base type which basically just exists to hold the consequences of eating cement mix
 /datum/reagent/cement
-	name = "Cement"
-	description = "A sophisticated binding agent used to produce concrete."
-	color = "#c4c0bc"
-	taste_description = "cement"
-	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
-	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
-	var/potency = 2
-	var/concrete_type = /datum/reagent/concrete
-	var/units_per_aggregate = 5
+	name = "Bugged Cement"
+	description = "An abstract kind of cement which should never exist and doesn't really do anything."
+	var/potency = 0.2
 
 /datum/reagent/cement/expose_mob(mob/living/exposed_mob, methods, reac_volume, show_message, touch_protection)
 	. = ..()
@@ -3708,46 +3703,71 @@
 
 /datum/reagent/cement/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
+
 	var/rate = potency * seconds_per_tick * metabolization_ratio
+
+	if (HAS_TRAIT(affected_mob, TRAIT_ROCK_EATER))
+		affected_mob.adjust_nutrition(rate * 8 * REAGENTS_METABOLISM)
+		return
+
 	var/need_mob_update = 0
 
-	if(prob(min(current_cycle/2, 5)))
-		need_mob_update += affected_mob.adjust_tox_loss(rate)
+	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_STOMACH, rate, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
+	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, rate / 3, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
 
-	if(prob(min(current_cycle/4, 10)))
-		need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, rate)
+	var/obj/item/organ/tummy = affected_mob.get_organ_slot(ORGAN_SLOT_STOMACH)
+	// Petrify the stomach if it is destroyed, we don't do this to the brain because it would be too mean
+	if (tummy?.organ_flags & ORGAN_FAILING && !(tummy?.organ_flags & ORGAN_MINERAL))
+		var/obj/item/organ/stomach/new_stomach = new()
+		new_stomach.AddComponent(/datum/component/arbitrary_item_organ, new /obj/item/boulder/shabby())
+		new_stomach.replace_into(affected_mob)
+		new_stomach.name = "cement mass"
+		new_stomach.organ_flags |= ORGAN_MINERAL // So that we don't just keep doing it
 
 	if(need_mob_update)
 		return UPDATE_MOB_HEALTH
 
-/datum/reagent/cement/hexement
+/// Cement mix which can be combined with other things to make concrete
+/datum/reagent/cement/mix
+	name = "Cement"
+	description = "A sophisticated binding agent used to produce concrete."
+	color = "#c4c0bc"
+	taste_description = "cement"
+	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
+	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
+	var/concrete_type = /datum/reagent/cement/concrete
+	var/units_per_aggregate = 5
+
+/datum/reagent/cement/mix/hexement
 	name = "Hexement"
 	description = "An advanced, space-age binding agent used to produce reinforced concrete."
 	color = "#969390"
-	potency = 4
-	concrete_type = /datum/reagent/concrete/hexacrete
+	potency = 0.6
+	concrete_type = /datum/reagent/cement/concrete/hexacrete
 	units_per_aggregate = 2
 
-/datum/reagent/cement/pavement
+/datum/reagent/cement/mix/pavement
 	name = "Pavement Cement"
 	description = "A mix of cement and asphalt. Looks less tasty than normal cement."
 	color = "#5c6361"
-	potency = 3
-	concrete_type = /datum/reagent/concrete/pavement
+	potency = 0.4
+	concrete_type = /datum/reagent/cement/concrete/pavement
 
-/datum/reagent/concrete
+/// Concrete which you can actually use to make something
+/datum/reagent/cement/concrete
 	name = "Concrete"
 	description = "A mix of cement and aggregate, commonly used as a bulk building material."
 	color = "#a8988a"
 	taste_description = "rocks"
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
+	potency = 1
 	var/units_per_wall = 10
 	var/units_per_floor = 2
 	var/turf/closed/wall/concrete/wall_type = /turf/closed/wall/concrete
 	var/turf/open/floor/concrete/floor_type = /turf/open/floor/concrete
 
-/datum/reagent/concrete/expose_atom(atom/exposed_atom, reac_volume, methods)
+/datum/reagent/cement/concrete/expose_atom(atom/exposed_atom, reac_volume, methods)
 	. = ..()
 	// VAPOR (foam, spray), TOUCH (splashing) allowed, SMOKE_MACHINE (TOUCH|INHALE) not allowed
 	if(!((methods & (TOUCH|INHALE)) == TOUCH) && !(methods & VAPOR))
@@ -3759,14 +3779,14 @@
 		return concify_catwalk(exposed_atom, volume)
 	return
 
-/datum/reagent/concrete/proc/pour_amount(atom/target, mob/user)
+/datum/reagent/cement/concrete/proc/pour_amount(atom/target, mob/user)
 	if(istype(target, initial(wall_type.girder_type)))
 		return units_per_wall
 	else if(istype(target, /turf/open/floor/catwalk_floor))
 		return units_per_floor
 	return 0
 
-/datum/reagent/concrete/proc/concify_girder(obj/exposed_obj, volume)
+/datum/reagent/cement/concrete/proc/concify_girder(obj/exposed_obj, volume)
 	if(volume < units_per_wall)
 		return FALSE
 	var/turf/open/wall_turf = get_turf(exposed_obj)
@@ -3779,7 +3799,7 @@
 	qdel(exposed_obj)
 	return TRUE
 
-/datum/reagent/concrete/proc/concify_catwalk(turf/open/floor/catwalk_floor/catwalk, volume)
+/datum/reagent/cement/concrete/proc/concify_catwalk(turf/open/floor/catwalk_floor/catwalk, volume)
 	if(volume < units_per_floor)
 		return FALSE
 	var/turf/open/floor/plating = catwalk.make_plating()
@@ -3788,21 +3808,22 @@
 	concrete_floor.check_harden()
 	return TRUE
 
-/datum/reagent/concrete/hexacrete
+/datum/reagent/cement/concrete/hexacrete
 	name = "Hexacrete"
 	description = "Made with fortified cement, this mix of binder and aggregate is a useful, sturdy building material."
 	color = "#7b6e60"
 	wall_type = /turf/closed/wall/concrete/reinforced
 	floor_type = /turf/open/floor/concrete/reinforced
 
-/datum/reagent/concrete/pavement
+/datum/reagent/cement/concrete/pavement
 	name = "Pavement Concrete"
 	description = "Road surface, blacktop, asphalt concrete - whatever you call it, it's the most common material used in constructing runways for ships and roadways for vehicles."
 	color = "#3f4543"
 	floor_type = /turf/open/floor/concrete/pavement
 
-/datum/reagent/concrete_mix
+/datum/reagent/cement/concrete_mix
 	name = "Concrete Mix"
 	description = "Pre-made concrete mix. Ideal for lazy engineers."
 	color = "#c4c0bc"
 	taste_description = "chalky concrete"
+	potency = 1

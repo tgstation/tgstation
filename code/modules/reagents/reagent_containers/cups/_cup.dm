@@ -197,7 +197,7 @@
 /// QoL helper for pouring concrete directly from container just by clicking.
 /// Easier than splashing onto turf or object, but requires a little delay.
 /obj/item/reagent_containers/cup/proc/pour_concrete(atom/target, mob/living/user)
-	var/datum/reagent/concrete/concrete = reagents.has_reagent(/datum/reagent/concrete, check_subtypes=TRUE)
+	var/datum/reagent/cement/concrete/concrete = reagents.has_reagent(/datum/reagent/cement/concrete, check_subtypes=TRUE)
 	if (!concrete)
 		return NONE
 	var/pour_amount = concrete.pour_amount(target, user)

@@ -175,14 +175,14 @@
 	label_type = LABEL_CONCRETE
 	cap_type = CAP_BLACK
 	desc = "A large can of ready-to-use concrete mix. Just add water."
-	list_reagents = list(/datum/reagent/concrete_mix = 200)
+	list_reagents = list(/datum/reagent/cement/concrete_mix = 200)
 
 /obj/item/reagent_containers/cup/jerrycan/hexacrete
 	name = "hexacrete can"
 	label_type = LABEL_HEXACRETE
 	cap_type = CAP_RED
 	desc = "A large canister of hexacrete."
-	list_reagents = list(/datum/reagent/concrete/hexacrete = 200)
+	list_reagents = list(/datum/reagent/cement/concrete/hexacrete = 200)
 
 #undef LABEL_TEXT
 #undef LABEL_TEXT_OLD

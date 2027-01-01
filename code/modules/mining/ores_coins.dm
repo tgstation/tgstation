@@ -175,7 +175,7 @@ GLOBAL_LIST_INIT(sand_recipes, list(\
 	if(!target.is_dunkable())
 		return NONE
 
-	var/datum/reagent/cement/cement = target.reagents?.has_reagent(/datum/reagent/cement, check_subtypes=TRUE)
+	var/datum/reagent/cement/mix/cement = target.reagents?.has_reagent(/datum/reagent/cement/mix, check_subtypes=TRUE)
 	if (!cement)
 		return NONE
 
