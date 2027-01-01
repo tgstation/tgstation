@@ -96,6 +96,8 @@
 		return
 
 	magnification.PossessByPlayer(chosen_one.key)
+	RegisterSignal(magnification, COMSIG_MOB_MIND_TRANSFERRED_OUT_OF, PROC_REF(on_mind_transfer))
+
 	playsound(src, 'sound/machines/microwave/microwave-end.ogg', 100, FALSE)
 	to_chat(magnification, span_notice("You're a mind magnified monkey! Protect your helmet with your life- if you lose it, your sentience goes with it!"))
 	var/policy = get_policy(ROLE_MONKEY_HELMET)
@@ -104,20 +106,18 @@
 	icon_state = "[icon_state]up"
 
 /obj/item/clothing/head/helmet/monkey_sentience/Destroy()
-	disconnect()
+	disconnect() //FIXME: this runs even in situations like gib() which can spawn a gorilla from thin air
 	return ..()
 
 /obj/item/clothing/head/helmet/monkey_sentience/proc/disconnect()
 	if(!magnification) //not put on a viable head
 		return
 	if(!polling)//put on a viable head, but taken off after polling finished.
-		if(magnification.client)
-			to_chat(magnification, span_userdanger("You feel your flicker of sentience ripped away from you, as everything becomes dim..."))
-			magnification.ghostize(FALSE)
+		destroy_mind(magnification.mind)
 		if(prob(10))
 			malfunction(magnification)
 	//either used up correctly or taken off before polling finished (punish this by destroying the helmet)
-	UnregisterSignal(magnification, COMSIG_SPECIES_LOSS)
+	UnregisterSignal(magnification, list(COMSIG_SPECIES_LOSS, COMSIG_MOB_MIND_TRANSFERRED_OUT_OF))
 	playsound(src, 'sound/machines/buzz/buzz-sigh.ogg', 30, TRUE)
 	playsound(src, /datum/sound_effect/sparks, 100, TRUE, SHORT_RANGE_SOUND_EXTRARANGE)
 	visible_message(span_warning("[src] fizzles and breaks apart!"))
@@ -140,10 +140,31 @@
 /obj/item/clothing/head/helmet/monkey_sentience/dropped(mob/user)
 	. = ..()
 	if(magnification || polling)
-		qdel(src)//runs disconnect code
+		qdel(src) //runs disconnect code
 
 /obj/item/clothing/head/helmet/monkey_sentience/proc/make_fall_off()
 	SIGNAL_HANDLER
 	if(magnification)
 		visible_message(span_warning("[src] falls off of [magnification]'s head as it changes shape!"))
 		magnification.dropItemToGround(src)
+
+/// This exists to prevent people from infinitely respawning players through monkeys via debraining
+/obj/item/clothing/head/helmet/monkey_sentience/proc/on_mind_transfer(mob/living/source, mob/living/new_body, datum/mind/mind)
+	SIGNAL_HANDLER
+	INVOKE_ASYNC(src, PROC_REF(destroy_mind), mind) // incase we're doing something that depends on the mind still existing
+	qdel(src) // but I'm sure we don't need this thing anymore
+
+/obj/item/clothing/head/helmet/monkey_sentience/proc/destroy_mind(datum/mind/mind)
+	if(mind?.current)
+		var/mob/living/current_body = mind.current
+		to_chat(current_body, span_danger("You are surrounded by a vast abyss. \
+			It is something more blinding than blindness, so dark that it hides the darkness. \
+			It is an asphyxiating and desolate emptiness, devoid of all that was, is, and ever will be. \n\
+			Your body feels numb. You don't feel cold, nor hot, nor warm, nor cool. You don't feel the air. you don't feel the lack of air. \
+			You don't feel anything. You don't feel the lack of feeling.\n\n\
+			You want to scream, but you can't. You have no voice to scream with.\n\
+			You want to cry, but you can't. You have no eyes to cry with.\n\
+			You want to struggle, but you can't. You have no body to struggle with.\n\
+			You want to panic, but you can't. You have no mind to panic with.\n\n\
+			There is only nothing. You are nothing."))
+		current_body.ghostize(FALSE)
