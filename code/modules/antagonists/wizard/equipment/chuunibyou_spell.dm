@@ -31,7 +31,7 @@
 		var/eyepatch_text = "An eyepatch pops into existence over one of your eyes."
 		var/obj/item/clothing/head/wizard/wizhat = human_cast_on.head
 		if(istype(wizhat))
-			eyepatch_text += " You don't feel as reliant on your [wizhat] to cast spells."
+			eyepatch_text += " You don't feel as reliant on [wizhat] to cast spells."
 		to_chat(human_cast_on, span_notice(eyepatch_text))
 		human_cast_on.equip_to_slot_or_del(new /obj/item/clothing/glasses/eyepatch/medical/chuuni(human_cast_on), ITEM_SLOT_EYES)
 
