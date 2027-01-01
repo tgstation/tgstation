@@ -833,15 +833,15 @@
 		source = user,
 		header = "A Heretic is Ascending!",
 	)
-	priority_announce(
-		text = replacetext(replacetext(announcement_text, "%NAME%", user.real_name), "%SPOOKY%", GLOBAL_PROC_REF(generate_heretic_text)),
-		title = generate_heretic_text(),
-		sound = announcement_sound,
-		color_override = "pink",
-	)
 
 	if(EMERGENCY_IDLE_OR_RECALLED)
-		SSshuttle.call_evac_shuttle("Critical reality rupture detected on supranatural casuality long-range scanners. Mass crew casualty and possible station destruction determined to be beyond acceptable probability. Priority evacuation shuttle dispatched.")
+		SSshuttle.call_evac_shuttle("Critical reality rupture detected on long-range supranatural casuality scanners. Mass crew fatality and station destru&#99;@(^f&%r'chz5*_4 -BZZZT")
+
+		// Station traits can provide different announcers and so make this duration vary.
+		var/shuttle_announcement_duration = floor(rustg_sound_length("[SSstation.announcer.event_sounds[ANNOUNCER_SHUTTLERECALLED]]"))
+		addtimer(CALLBACK(src, PROC_REF(announce_ascension), user), shuttle_announcement_duration - 1 SECONDS)
+	else
+		announce_ascension(user)
 	SSshuttle.emergency_no_recall = TRUE
 
 	if(!isnull(ascension_achievement))
@@ -856,3 +856,11 @@
 		sacrifice.gib(DROP_ALL_REMAINS)
 
 	return ..()
+
+/datum/heretic_knowledge/ultimate/proc/announce_ascension(mob/living/user)
+	priority_announce(
+		text = replacetext(replacetext(announcement_text, "%NAME%", user.real_name), "%SPOOKY%", GLOBAL_PROC_REF(generate_heretic_text)),
+		title = generate_heretic_text(),
+		sound = announcement_sound,
+		color_override = "pink",
+	)
