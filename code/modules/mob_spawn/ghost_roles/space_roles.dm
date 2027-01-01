@@ -85,15 +85,15 @@
 
 /obj/effect/mob_spawn/ghost_role/human/gregory
 	mob_name = "Gregory"
-	desc = "Last thing you remember you were informing the space pirates who bought you how a cryopod actually works instead of their false perception on how it worked."
+	desc = "Last thing you remember, you were informing the space pirates who bought you how a cryopod actually works instead of their false perception on how it worked."
 	prompt_name = "that guy"
-	you_are_text = "You are an gregory you are annoying and insufferable and ever since you got a degree in space comm forum debating you've been being tossed around from place to place like a hot potato that nobody wants, However your father is an especially important centcom official, but if he cares about you still is another thing entirely."
-	important_text = "Be as annoying and insufferable as possible, do not change your outfit."
+	you_are_text = "You are a \"Gregory\". You are annoying, insufferable, and ever since you got a degree in space-comm forum debate, you've been being tossed around from place to place like a hot potato that nobody wants. Your father, however, is an especially important centcom official, but whether he still cares about you is another thing entirely."
+	important_text = "Be as annoying and insufferable as possible, but do not change your outfit."
 	mob_type = /mob/living/carbon/human
 	outfit = /datum/outfit/nerd
 
 /datum/outfit/nerd
-	name = "Gregories outfit"
+	name = "Gregory\'s outfit"
 	back = /obj/item/storage/backpack/satchel/leather
 	gloves = /obj/item/clothing/gloves/color/yellow
 	head = /obj/item/clothing/head/soft/propeller_hat
