@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/touch/mind_control
 	name = "Dominate Mind"
-	desc = "This spell instills a directive in the mind of an injured victim that they must follow. Right click to change the directive."
+	desc = "This spell heals and instills a directive in the mind of an injured victim that they must follow. Right click to change the directive."
 	button_icon_state = "mind_control"
 	sound = 'sound/effects/magic/staff_healing.ogg'
 
@@ -18,7 +18,7 @@
 	// Action buttons really really really don't like being overwritten so we have to do this instead.
 	var/right_clicked = FALSE
 	// What we heal on our victims so we aren't left with just a hypnotized corpse.
-	var/heal_flags = (HEAL_DAMAGE|HEAL_LIMBS|HEAL_ORGANS|HEAL_WOUNDS|HEAL_BLOOD)
+	var/heal_flags = (HEAL_DAMAGE|HEAL_LIMBS|HEAL_ORGANS|HEAL_WOUNDS|HEAL_BLOOD|HEAL_TEMP)
 
 /datum/action/cooldown/spell/touch/mind_control/Trigger(mob/clicker, trigger_flags, atom/target)
 	right_clicked = trigger_flags & TRIGGER_SECONDARY_ACTION
@@ -106,7 +106,7 @@
 		cyborg_victim.Paralyze(6 SECONDS)
 		return TRUE
 
-	victim.balloon_alert(caster, "spell fails!") // You're trying to brainwash something that can't be brainwashed
+	victim.balloon_alert(caster, "invalid mob!") // You're trying to brainwash something that can't be brainwashed
 	return
 
 /obj/item/melee/touch_attack/mind_control
