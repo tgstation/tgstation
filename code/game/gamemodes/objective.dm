@@ -766,94 +766,28 @@ GLOBAL_LIST_EMPTY(possible_items)
 	SIGNAL_HANDLER
 	protect_target = null
 
-//Changeling Objectives
-
-/datum/objective/absorb
-	name = "absorb"
+/datum/objective/assassinate/absorb_target
+	name = "absorb target"
 	admin_grantable = TRUE
 
-/datum/objective/absorb/proc/gen_amount_goal(lowbound = 4, highbound = 6)
-	target_amount = rand (lowbound,highbound)
-	var/n_p = 1 //autowin
-	var/list/datum/mind/owners = get_owners()
-	if (SSticker.current_state == GAME_STATE_SETTING_UP)
-		for(var/i in GLOB.new_player_list)
-			var/mob/dead/new_player/P = i
-			if(P.ready == PLAYER_READY_TO_PLAY && !(P.mind in owners))
-				n_p ++
-	else if (SSticker.IsRoundInProgress())
-		for(var/mob/living/carbon/human/P in GLOB.player_list)
-			if(!(IS_CHANGELING(P)) && !(P.mind in owners))
-				n_p ++
-	target_amount = min(target_amount, n_p)
+/datum/objective/assassinate/absorb_target/check_completion()
+	if(completed || isnull(target))
+		return TRUE
 
-	update_explanation_text()
-	return target_amount
-
-/datum/objective/absorb/update_explanation_text()
-	. = ..()
-	explanation_text = "Extract [target_amount] compatible genome\s."
-
-/datum/objective/absorb/admin_edit(mob/admin)
-	var/count = input(admin,"How many people to absorb?","absorb",target_amount) as num|null
-	if(count)
-		target_amount = count
-	update_explanation_text()
-
-/datum/objective/absorb/check_completion()
-	var/list/datum/mind/owners = get_owners()
-	var/absorbed_count = 0
-	for(var/datum/mind/M in owners)
-		if(!M)
-			continue
-		var/datum/antagonist/changeling/changeling = M.has_antag_datum(/datum/antagonist/changeling)
-		if(!changeling || !changeling.stored_profiles)
-			continue
-		absorbed_count += changeling.absorbed_count
-	return absorbed_count >= target_amount
-
-/datum/objective/absorb_most
-	name = "absorb most"
-	explanation_text = "Extract more compatible genomes than any other Changeling."
-
-/datum/objective/absorb_most/check_completion()
-	var/list/datum/mind/owners = get_owners()
-	var/absorbed_count = 0
-	for(var/datum/mind/M in owners)
-		if(!M)
-			continue
-		var/datum/antagonist/changeling/changeling = M.has_antag_datum(/datum/antagonist/changeling)
-		if(!changeling || !changeling.stored_profiles)
-			continue
-		absorbed_count += changeling.absorbed_count
-
-	for(var/datum/antagonist/changeling/changeling2 in GLOB.antagonists)
-		if(!changeling2.owner || changeling2.owner == owner || !changeling2.stored_profiles || changeling2.absorbed_count < absorbed_count)
-			continue
+	if(!considered_alive(target) && !considered_afk(target))
 		return FALSE
-	return TRUE
 
-/datum/objective/absorb_changeling
-	name = "absorb changeling"
-	explanation_text = "Absorb another Changeling."
+	for(var/datum/mind/ling_mind as anything in get_owners())
+		var/datum/antagonist/changeling/ling = ling_mind.has_antag_datum(/datum/antagonist/changeling)
+		for(var/datum/changeling_profile/profile as anything in ling?.stored_profiles)
+			if(profile.name == target.name)
+				return TRUE
+	return FALSE
 
-/datum/objective/absorb_changeling/check_completion()
-	var/list/datum/mind/owners = get_owners()
-	for(var/datum/mind/ling_mind as anything in owners)
-		var/datum/antagonist/changeling/changeling = ling_mind.has_antag_datum(/datum/antagonist/changeling)
-		if(!changeling)
-			continue
-
-		var/total_genetic_points = changeling.genetic_points
-		for(var/power_path in changeling.purchased_powers)
-			var/datum/action/changeling/power = changeling.purchased_powers[power_path]
-			total_genetic_points += power.dna_cost
-
-		if(total_genetic_points > initial(changeling.genetic_points))
-			return TRUE
-	return completed
-
-//End Changeling Objectives
+/datum/objective/assassinate/absorb_target/update_explanation_text()
+	..()
+	if(!isnull(target))
+		explanation_text = "Kill and acquire the DNA of [target.name], the [target_role_type ? english_list(target.get_special_roles()) : target.assigned_role.title]."
 
 /datum/objective/destroy
 	name = "destroy AI"

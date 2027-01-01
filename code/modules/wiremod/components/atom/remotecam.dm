@@ -109,6 +109,7 @@
 	shell_camera.use_power = NO_POWER_USE
 	shell_camera.start_active = TRUE
 	shell_camera.internal_light = FALSE
+	shell_camera.mobile = TRUE
 	current_camera_name = ""
 	if(camera_range_settable)
 		current_camera_range = camera_range.value

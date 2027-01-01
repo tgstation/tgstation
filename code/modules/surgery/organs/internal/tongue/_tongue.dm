@@ -88,6 +88,7 @@
 		/datum/language/uncommon,
 		/datum/language/spinwarder,
 		/datum/language/draconic,
+		/datum/language/draconic/imperial,
 		/datum/language/codespeak,
 		/datum/language/monkey,
 		/datum/language/narsie,
@@ -193,7 +194,7 @@
 	say_mod = "hisses"
 	taste_sensitivity = 10 // combined nose + tongue, extra sensitive
 	modifies_speech = TRUE
-	languages_native = list(/datum/language/draconic)
+	languages_native = list(/datum/language/draconic, /datum/language/draconic/imperial)
 	liked_foodtypes = GORE | MEAT | SEAFOOD | NUTS | BUGS
 	disliked_foodtypes = GRAIN | DAIRY | CLOTH | GROSS
 	voice_filter = @{"[0:a] asplit [out0][out2]; [out0] asetrate=%SAMPLE_RATE%*0.9,aresample=%SAMPLE_RATE%,atempo=1/0.9,aformat=channel_layouts=mono,volume=0.2 [p0]; [out2] asetrate=%SAMPLE_RATE%*1.1,aresample=%SAMPLE_RATE%,atempo=1/1.1,aformat=channel_layouts=mono,volume=0.2[p2]; [p0][0][p2] amix=inputs=3"}
@@ -516,7 +517,7 @@
 /obj/item/organ/tongue/zombie/on_life(seconds_per_tick)
 	. = ..()
 	if(!IS_UNCONSCIOUS_OR_CRIT(owner) && SPT_PROB(2, seconds_per_tick))
-		playsoundtoken(owner, pick(spooks), 50, TRUE, 10)
+		playsoundtoken(owner, pick(spooks), 50, 10)
 
 /obj/item/organ/tongue/alien
 	name = "alien tongue"
@@ -592,6 +593,8 @@
 	organ_flags = parent_type::organ_flags | ORGAN_ORGANIC
 	languages_native = list(/datum/language/calcic)
 	emote_sounds = list(
+		/datum/emote/living/gasp::key = null,
+		/datum/emote/living/gasp/shock::key = null,
 		/datum/emote/living/scream::key = list(
 			'sound/mobs/humanoids/plasmaman/plasmeme_scream_1.ogg',
 			'sound/mobs/humanoids/plasmaman/plasmeme_scream_2.ogg',

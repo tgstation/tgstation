@@ -1,0 +1,31 @@
+2027-01-01:
+  Absolucy:
+  - bugfix: tgui/ntos crash reports should have more useful information now.
+  Capsandi:
+  - rscadd: 'New Malf AI ability: Weaponize Holopad'
+  FalloutFalcon:
+  - bugfix: Some AI wont get trapped in a flee loop with no target. This includes
+      Ants now walking idly again.
+  Melbert:
+  - admin: Logs user input when not using TGUI inputs
+  - rscdel: Removed "absorb [n] dna" objective from Changeling
+  - rscadd: Changeling now gets an objective to "kill and acquire [x]'s dna".
+  - rscdel: Changeling shield no longer gets stronger per absorbed dna
+  - rscadd: Changeling shield now gets stronger per absorbed changeling
+  - qol: Setting honorifics on your ID card remembers what you selected - and the
+      next time you play that job, it'll automatically re-apply whatever you set.
+  - rscadd: Changelings can fool mind reading via their hivemind - having the identity
+      of whomever you're impersonating active in your hivemind will report their name
+      rather than your's.
+  QuiteLiterallyAnything:
+  - rscadd: Cult pylons now convert any window that can be seen through.
+  - qol: Cult windows can now be concealed.
+  - bugfix: All turrets on the Lavaland Syndicate Base can now be properly toggled
+      by the base's main turret control panel.
+  chowdermcarthor:
+  - rscadd: Added diploma subtype to plaques. Not craftable, only able to be gotten
+      through the loadout. Show that you might have a legitimate degree!
+  - qol: Increased diploma description character limit from 48 to 280.
+  lelandkemble:
+  - bugfix: Mechs can no longer push every single mob without exception, including
+      necropolis tendrils
