@@ -152,6 +152,7 @@ GLOBAL_LIST_EMPTY(roundstart_station_closets)
 	if(is_station_level(z) && mapload)
 		add_to_roundstart_list()
 
+	init_mousedrop_behavior()
 	closet_see_inside = new(src)
 	obj_flags |= UNIQUE_RENAME
 
@@ -167,7 +168,6 @@ GLOBAL_LIST_EMPTY(roundstart_station_closets)
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
 	register_context()
-
 	if(opened)
 		opened = FALSE //necessary because open() proc will early return if its true
 		if(open(special_effects = FALSE)) //closets which are meant to be open by default don't need to be animated open
@@ -197,6 +197,10 @@ GLOBAL_LIST_EMPTY(roundstart_station_closets)
 		else
 			internal_air = new()
 		START_PROCESSING(SSobj, src)
+
+/// Inits what behavior to slap on the closet that pertains to mousedrop input
+/obj/structure/closet/proc/init_mousedrop_behavior()
+	AddComponent(/datum/component/leanable)
 
 /obj/structure/closet/return_air()
 	if(sealed)

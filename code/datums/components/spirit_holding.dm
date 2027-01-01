@@ -22,7 +22,9 @@
 	src.allow_channeling = allow_channeling
 	src.allow_exorcism = allow_exorcism
 	if(soul_to_bind)
-		bind_the_soule(soul_to_bind, awakener, soul_to_bind.name)
+		bound_spirit = new(parent)
+		soul_to_bind.transfer_to(bound_spirit)
+		enrich_the_soule(awakener, soul_to_bind.name)
 
 /datum/component/spirit_holding/Destroy(force)
 	. = ..()
@@ -92,7 +94,9 @@
 		to_chat(ghost, span_userdanger("The new vessel for your spirit has been destroyed! You remain an unbound ghost."))
 		return
 
-	bind_the_soule(ghost.mind, awakener)
+	bound_spirit = new(parent)
+	bound_spirit.PossessByPlayer(ghost.ckey)
+	enrich_the_soule(awakener)
 
 	attempting_awakening = FALSE
 
@@ -103,11 +107,13 @@
 	if(valid_input_name)
 		bound_spirit.fully_replace_character_name(null, "The spirit of [valid_input_name]", log_new_name = TRUE)
 
-/datum/component/spirit_holding/proc/bind_the_soule(datum/mind/chosen_spirit, mob/awakener, name_override)
-	bound_spirit = new(parent)
-	chosen_spirit.transfer_to(bound_spirit)
+/// Called to set up a few (all rather unrelated but nonetheless important)
+/// things once bound_spirit is controlled by a player
+/datum/component/spirit_holding/proc/enrich_the_soule(mob/awakener, name_override)
 	bound_spirit.fully_replace_character_name(null, "The spirit of [name_override || parent]")
 	bound_spirit.get_language_holder().omnitongue = TRUE //Grants omnitongue
+	if(awakener)
+		bound_spirit.copy_languages(awakener, LANGUAGE_MASTER)
 
 	RegisterSignal(parent, COMSIG_ATOM_RELAYMOVE, PROC_REF(block_buckle_message))
 	if(allow_exorcism)
@@ -124,7 +130,7 @@
 		return "indecision" // The spirit of indecision
 	var/chosen_name = sanitize_name(tgui_input_text(bound_spirit, "What are you named?", "Spectral Nomenclature", max_length = MAX_NAME_LEN))
 	if(!chosen_name) // with the way that sanitize_name works, it'll actually send the error message to the awakener as well.
-		to_chat(awakener, span_warning("Your blade did not select a valid name! Please wait as they try again.")) // more verbose than what sanitize_name might pass in it's error message
+		to_chat(awakener, span_warning("Your blade did not select a valid name! Please wait as they try again.")) // more verbose than what sanitize_name might pass in its error message
 		return custom_name(awakener, iteration++)
 	return chosen_name
 

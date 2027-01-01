@@ -260,7 +260,7 @@
 	SEND_SIGNAL(target_mob, COMSIG_ATOM_AFTER_ATTACKEDBY, src, user, modifiers, attack_modifiers)
 	afterattack(target_mob, user, modifiers, attack_modifiers)
 	if(final_force > 0)
-		log_combat(user, target_mob, "attacked", src.name, "(COMBAT MODE: [uppertext(user.combat_mode)]) (DAMTYPE: [uppertext(damtype)])")
+		log_combat(user, target_mob, "attacked", src.name, "(COMBAT MODE: [user.combat_mode ? "On" : "Off"]) (DAMTYPE: [uppertext(damtype)])")
 	add_fingerprint(user)
 	return FALSE // unhandled
 

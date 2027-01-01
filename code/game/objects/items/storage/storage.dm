@@ -25,6 +25,8 @@
 	list/canhold,
 	list/canthold,
 	storage_type,
+	rustle_sound,
+	remove_rustle_sound
 )
 	// If no type was passed in, default to what we already have
 	storage_type ||= src.storage_type

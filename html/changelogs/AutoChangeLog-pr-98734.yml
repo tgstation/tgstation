@@ -1,0 +1,4 @@
+author: "lelandkemble"
+delete-after: True
+changes:
+  - bugfix: "Mechs can no longer push every single mob without exception, including necropolis tendrils"
