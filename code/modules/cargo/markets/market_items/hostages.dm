@@ -84,14 +84,3 @@
 		//FUCKING SLAVES, GET YOUR CLOTHES BACK ON!
 		humie.equip_to_slot_or_del(new /obj/item/clothing/under/costume/jabroni(humie), ITEM_SLOT_ICLOTHING, indirect_action = TRUE)
 	return ..()
-
-
-/datum/market_item/hostage/gregory
-	name = "Guy who couldn't keep their mouth shut"
-	desc = "This guy fucking sucks. Just fucking take him, we don't want him. The cryopod he's in will set you back a little, however."
-	item = /obj/effect/mob_spawn/ghost_role/human/gregory
-	stock_min = 1
-	stock_max = 1
-	price_min = CARGO_CRATE_VALUE * 0.1
-	price_max = CARGO_CRATE_VALUE * 0.2
-	availability_prob = 10
