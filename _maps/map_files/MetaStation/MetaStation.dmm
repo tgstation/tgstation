@@ -57959,7 +57959,6 @@
 /turf/open/floor/circuit/red,
 /area/station/ai/upload/chamber)
 "tGy" = (
-/obj/machinery/firealarm/directional/west,
 /obj/effect/turf_decal/tile/green/fourcorners,
 /obj/effect/turf_decal/tile/green/fourcorners,
 /turf/open/floor/iron,
