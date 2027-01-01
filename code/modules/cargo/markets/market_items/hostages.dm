@@ -94,4 +94,4 @@
 	stock_max = 1
 	price_min = CARGO_CRATE_VALUE * 0.1
 	price_max = CARGO_CRATE_VALUE * 0.2
-	availability_prob = 100
+	availability_prob = 10
