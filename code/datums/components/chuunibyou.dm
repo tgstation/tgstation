@@ -102,9 +102,8 @@
 	COOLDOWN_START(src, heal_cooldown, CHUUNIBYOU_COOLDOWN_TIME)
 
 	source.heal_overall_damage(heal_amount)
-
 	playsound(source, 'sound/effects/magic/staff_healing.ogg', 30)
-	to_chat(source, span_nicegreen("You feel slightly healed by your chuuni powers."))
+	to_chat(source, span_danger("You feel slightly healed by your chuuni powers."))
 
 /datum/component/chuunibyou/no_healing
 	heal_amount = 0

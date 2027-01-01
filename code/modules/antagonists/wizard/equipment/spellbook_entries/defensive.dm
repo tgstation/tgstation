@@ -62,7 +62,6 @@
 	desc = "Makes all your spells shout invocations, and the invocations become... stupid. You heal slightly after casting a spell."
 	spell_type =  /datum/action/cooldown/spell/chuuni_invocations
 	category = SPELLBOOK_CATEGORY_DEFENSIVE
-	cost = 2
 
 /datum/spellbook_entry/spacetime_dist
 	name = "Spacetime Distortion"
