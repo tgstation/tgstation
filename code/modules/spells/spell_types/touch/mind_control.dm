@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/touch/mind_control
 	name = "Dominate Mind"
-	desc = "This spell instills a directive in the mind of your victim that they must follow."
+	desc = "This spell instills a directive in the mind of your victim that they must follow. Right click to change the directive."
 	button_icon_state = "mind_control"
 	sound = 'sound/effects/magic/staff_healing.ogg'
 
@@ -9,12 +9,24 @@
 	cooldown_reduction_per_rank = 10 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 
-	invocation = "Mine Mine Mine!"
+	invocation = "Fe'lun Ver Sliipii!"
 
 	hand_path = /obj/item/melee/touch_attack/mind_control
 	antimagic_flags = MAGIC_RESISTANCE|MAGIC_RESISTANCE_MIND
 
 	var/hypnophrase = ""
+	// Action buttons really really really don't like being overwritten so we have to do this instead.
+	var/right_clicked = FALSE
+
+/datum/action/cooldown/spell/touch/mind_control/Trigger(mob/clicker, trigger_flags, atom/target)
+	right_clicked = trigger_flags & TRIGGER_SECONDARY_ACTION
+	return ..()
+
+/datum/action/cooldown/spell/touch/mind_control/PreActivate(atom/caster)
+	if(right_clicked)
+		hypnophrase = tgui_input_text(caster, "What command would you like to prepare?","Hypnosis phrase", hypnophrase, 400) || hypnophrase
+		return
+	. = ..()
 
 /datum/action/cooldown/spell/touch/mind_control/on_antimagic_triggered(obj/item/melee/touch_attack/hand, mob/living/victim, mob/living/carbon/caster)
 	caster.adjust_drugginess(3 SECONDS)
