@@ -23,6 +23,18 @@
       of whomever you're impersonating active in your hivemind will report their name
       rather than your's.
   - qol: Adds Mouse4 and Mouse5 to mod select keybind options
+  - rscdel: Wizard MODsuit no longer comes with a noslip module
+  - rscdel: Wizard MODsuit no longer comes with a radiation immunity module
+  - rscdel: Wizard MODsuit no longer comes with an energy shield
+  - rscadd: Wizard MODsuit now comes with a permanent "projectile timestopper" which
+      stop all projectiles - even thrown items - in a two tile radius around them.
+  - rscadd: Nullrods are no longer stopped by time stop (i.e. if you throw a nullrod
+      at a timestop)
+  - rscadd: Projectile based nullrods now shoot time stop immune projectiles (the
+      chaplain's bow and revolver, respectively)
+  - rscadd: Mjolnir is now immune to timestop
+  - refactor: Refactored projectile dampeners (Security MODsuit / peaceborg), report
+      anything weird with it
   QuiteLiterallyAnything:
   - rscadd: Cult pylons now convert any window that can be seen through.
   - qol: Cult windows can now be concealed.
