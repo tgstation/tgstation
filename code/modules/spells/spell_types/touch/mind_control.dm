@@ -5,7 +5,7 @@
 	sound = 'sound/effects/magic/staff_healing.ogg'
 
 	school = SCHOOL_TRANSMUTATION
-	cooldown_time = 1 MINUTES
+	cooldown_time = 50 SECONDS
 	cooldown_reduction_per_rank = 10 SECONDS
 	spell_requirements = SPELL_REQUIRES_NO_ANTIMAGIC
 
@@ -39,20 +39,10 @@
 	else
 		to_chat(caster, span_danger("The spell rebounds and explodes in your face!"))
 
-/datum/action/cooldown/spell/touch/mind_control/is_valid_target(atom/victim, mob/living/caster)
-	. = FALSE
-	if(iscarbon(victim) || iscyborg(victim))
-		var/mob/living/living_victim = victim
-		if(!IS_UNCONSCIOUS_OR_CRIT(living_victim))
-			victim.balloon_alert(caster, "must be unconscious or crit!")
-		else
-			return TRUE
-
-	else if isliving(victim)
-		victim.balloon_alert(caster, "invalid mob!")
-
 /datum/action/cooldown/spell/touch/mind_control/cast_on_hand_hit(obj/item/melee/touch_attack/hand, mob/living/victim, mob/living/carbon/caster)
-	. = TRUE // So that you get feedback even if the spell fails
+	if(!IS_UNCONSCIOUS_OR_CRIT(victim))
+		victim.balloon_alert(caster, "must be unconscious or crit!")
+		return
 
 	if(HAS_TRAIT(victim, TRAIT_MINDSHIELD))
 		victim.Paralyze(3 SECONDS)
@@ -78,6 +68,7 @@
 			return
 		carbon_victim.revive(heal_flags) // Do this first so we don't remove the unconsciousness or the brain trauma
 		carbon_victim.Unconscious(6 SECONDS, TRUE)
+		carbon_victim.adjust_jitter(6 SECONDS)
 		caster.log_message("dominated [key_name(carbon_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		carbon_victim.log_message("has been dominated by the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
 		var/trauma_resilience
@@ -89,7 +80,7 @@
 			else
 				trauma_resilience = TRAUMA_RESILIENCE_MAGIC
 		carbon_victim.gain_trauma(new /datum/brain_trauma/hypnosis(hypnophrase), trauma_resilience)
-		return
+		return TRUE
 
 	if(iscyborg(victim))
 		if(spell_level < 2)
@@ -109,7 +100,8 @@
 		caster.log_message("magically relawed [key_name(cyborg_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		cyborg_victim.log_message("has been magically relawed with the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
 		cyborg_victim.revive(heal_flags)
-		return
+		cyborg_victim.Paralyze(6 SECONDS)
+		return TRUE
 
 	victim.balloon_alert(caster, "spell fails!") // You're trying to brainwash something that can't be brainwashed
 	return
