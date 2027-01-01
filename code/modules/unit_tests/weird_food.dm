@@ -30,8 +30,11 @@
 	eatability.eat_time = 0
 
 	var/mob/living/carbon/human/species/golem/rock_enjoyer = allocate(/mob/living/carbon/human/species/golem)
-	rock_enjoyer.nutrition = 0 // We need to be sufficiently hungry
 	rock_enjoyer.put_in_active_hand(dinner)
+
+	// We need to be sufficiently hungry
+	rock_enjoyer.nutrition = 0
+	ADD_TRAIT(rock_enjoyer, TRAIT_GLUTTON, INNATE_TRAIT)
 
 	var/status_applied = golem_food_data.snack_type.status_effect
 	var/times_to_bite = dinner.amount
