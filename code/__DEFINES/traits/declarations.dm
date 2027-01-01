@@ -1605,6 +1605,8 @@ Remember to update _globalvars/traits.dm if you're adding/removing/renaming trai
 #define TRAIT_CAN_MOUNT_HUMANS "can_mount_humans"
 /// Apply this trait to mobs which can "buckle" to cyborgs
 #define TRAIT_CAN_MOUNT_CYBORGS "can_mount_cyborgs"
+/// Apply to trait to a cyborg to prevent it from being mounted
+#define TRAIT_CYBORG_CANNOT_BE_MOUNTED "cyborg_cannot_be_mounted"
 
 /// Trait that is added to fishes that someone already caught, be it in-game or just theoretically, such as when they're bought
 /// Prevents fishing achievement from being granted by catching one of these

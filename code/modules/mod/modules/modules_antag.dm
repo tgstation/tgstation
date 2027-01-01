@@ -71,23 +71,6 @@
 		return SUCCESSFUL_BLOCK
 	return NONE
 
-/obj/item/mod/module/energy_shield/wizard
-	name = "\improper MOD battlemage shield module"
-	desc = "The caster wielding this spell gains a visible barrier around them, channeling arcane power through \
-		specialized runes engraved onto the surface of the suit to generate a wall of force. \
-		This shield can perfectly nullify attacks ranging from high-caliber rifles to magic missiles, \
-		though can also be drained by more mundane attacks. It will not protect the caster from social ridicule."
-	icon_state = "battlemage_shield"
-	idle_power_cost = 0 //magic
-	use_energy_cost = 0 //magic too
-	max_charges = 5
-	recharge_start_delay = 20 SECONDS
-	charge_increment_delay = 3 SECONDS
-	block_overwhelming_attacks = TRUE // It's magic, bitch
-	shield_icon_file = 'icons/effects/magic.dmi'
-	shield_icon = "mageshield"
-	required_slots = list()
-
 ///Magic Nullifier - Protects you from magic.
 /obj/item/mod/module/anti_magic
 	name = "\improper MOD magic nullifier module"

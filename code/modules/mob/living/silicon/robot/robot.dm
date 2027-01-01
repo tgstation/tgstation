@@ -25,7 +25,7 @@
 	AddElement(/datum/element/ridable, /datum/component/riding/creature/cyborg)
 	RegisterSignal(src, COMSIG_PROCESS_BORGCHARGER_OCCUPANT, PROC_REF(charge))
 	RegisterSignal(src, COMSIG_LIGHT_EATER_ACT, PROC_REF(on_light_eater))
-	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_GOT_DAMPENED), PROC_REF(on_dampen))
+	RegisterSignal(src, SIGNAL_ADDTRAIT(TRAIT_CYBORG_CANNOT_BE_MOUNTED), PROC_REF(on_block_mount))
 
 	if(ispath(cell))
 		cell = new cell(src)
@@ -941,7 +941,7 @@
 	if(!HAS_TRAIT(target, TRAIT_CAN_MOUNT_CYBORGS))
 		target.visible_message(span_warning("[target] really can't seem to mount [src]..."))
 		return FALSE
-	if(model && !model.allow_riding)
+	if(HAS_TRAIT(src, TRAIT_CYBORG_CANNOT_BE_MOUNTED))
 		target.visible_message(span_boldwarning("Unfortunately, [target] just can't seem to hold onto [src]!"))
 		return FALSE
 
@@ -950,10 +950,6 @@
 /mob/living/silicon/robot/buckle_mob(mob/living/M, force, check_loc, buckle_mob_flags)
 	buckle_mob_flags = RIDER_NEEDS_ARM // just in case
 	return ..()
-
-/mob/living/silicon/robot/post_buckle_mob(mob/living/victim_to_boot)
-	if(HAS_TRAIT(src, TRAIT_GOT_DAMPENED))
-		eject_riders()
 
 /mob/living/silicon/robot/can_resist()
 	if(lockcharge)
@@ -1032,18 +1028,9 @@
 /mob/living/silicon/robot/proc/draw_power(power_to_draw)
 	cell?.use(power_to_draw)
 
-/mob/living/silicon/robot/proc/on_dampen()
+/mob/living/silicon/robot/proc/on_block_mount(...)
 	SIGNAL_HANDLER
-	eject_riders()
-
-/mob/living/silicon/robot/proc/eject_riders()
-	if(!length(buckled_mobs))
-		return
-	for(var/mob/living/buckled_mob as anything in buckled_mobs)
-		buckled_mob.visible_message(span_warning("[buckled_mob] is knocked off of [src] by the charge in [src]'s chassis induced by the hyperkinetic dampener field!"))
-		buckled_mob.Paralyze(1 SECONDS)
-		unbuckle_mob(buckled_mob)
-	do_sparks(5, 0, src)
+	unbuckle_all_mobs(TRUE)
 
 /mob/living/silicon/robot/get_unconscious_appearance()
 	var/image/static_overlay = image('icons/effects/effects.dmi', null, "static_base")
