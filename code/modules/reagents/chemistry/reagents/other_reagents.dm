@@ -3712,15 +3712,18 @@
 
 	var/need_mob_update = 0
 
-	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_STOMACH, 1.2 * rate, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
-	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, 0.5 * rate, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
-
 	var/obj/item/organ/tummy = affected_mob.get_organ_slot(ORGAN_SLOT_STOMACH)
-	// Petrify the stomach if it is destroyed, we don't do this to the brain because it would be too mean
-	if (tummy?.organ_flags & ORGAN_FAILING && !(tummy?.organ_flags & ORGAN_MINERAL))
-		to_chat(affected_mob, span_warning("You feel heavy."))
-		var/obj/item/organ/stomach/concrete/new_stomach = new()
-		new_stomach.replace_into(affected_mob)
+	if (tummy && !(tummy.organ_flags & ORGAN_MINERAL))
+		need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_STOMACH, 1.2 * rate)
+		// Petrify the stomach if it is destroyed, we don't do this to the brain because it would be too mean
+		if (tummy.organ_flags & ORGAN_FAILING)
+			to_chat(affected_mob, span_warning("You feel heavy."))
+			var/obj/item/organ/stomach/concrete/new_stomach = new()
+			new_stomach.replace_into(affected_mob)
+
+	var/obj/item/organ/brain = affected_mob.get_organ_slot(ORGAN_SLOT_BRAIN)
+	if (brain && !(brain.organ_flags & ORGAN_MINERAL))
+		need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, 0.5 * rate)
 
 	if(need_mob_update)
 		return UPDATE_MOB_HEALTH
