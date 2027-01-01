@@ -292,6 +292,7 @@ GLOBAL_LIST_INIT(preference_entries_by_key, init_preference_entries_by_key())
 	var/success = preference.write(save_data, new_value, src)
 	if (success)
 		value_cache[preference.type] = new_value
+		pending_save = TRUE
 	return success
 
 /// Will perform an update on the preference, but not write to the savefile.
