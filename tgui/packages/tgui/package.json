@@ -8,7 +8,7 @@
 		"@codemirror/lint": "^6.9.8",
 		"@codemirror/state": "^6.7.6",
 		"@codemirror/theme-one-dark": "^6.1.3",
-		"@codemirror/view": "^6.44.3",
+		"@codemirror/view": "^6.44.5",
 		"@jridgewell/trace-mapping": "^0.3.31",
 		"codemirror": "^6.0.2",
 		"color-blend": "4.0.0",
