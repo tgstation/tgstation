@@ -1,5 +1,0 @@
-author: "Fghj240"
-delete-after: True
-changes:
-  - bugfix: "uplinks show the correct modsuit icons"
-  - bugfix: "death commando officers have noslip modules in their suits"

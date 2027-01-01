@@ -11,6 +11,12 @@
   FalloutFalcon:
   - bugfix: Some AI wont get trapped in a flee loop with no target. This includes
       Ants now walking idly again.
+  Fghj240:
+  - bugfix: uplinks show the correct modsuit icons
+  - bugfix: death commando officers have noslip modules in their suits
+  Jacquerel:
+  - bugfix: The character selection screen is now more specific when warning you that
+      Lizardpeople have Blood and that this is a problem for some reason.
   Melbert:
   - admin: Logs user input when not using TGUI inputs
   - rscdel: Removed "absorb [n] dna" objective from Changeling
