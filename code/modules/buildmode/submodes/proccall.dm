@@ -29,11 +29,11 @@
 		return
 
 	if(!hascall(object, proc_name))
-		to_chat(target_client, span_warning("Error: callproc_datum(): type [object.type] has no proc named [proc_name]."), confidential = TRUE)
+		to_chat(target_client, span_warning("Error: callproc_datum(): type [object.type] has no proc named [proc_name]."))
 		return
 
 	if(!is_valid_src(object))
-		to_chat(target_client, span_warning("Error: callproc_datum(): owner of proc no longer exists."), confidential = TRUE)
+		to_chat(target_client, span_warning("Error: callproc_datum(): owner of proc no longer exists."))
 		return
 
 
@@ -46,4 +46,4 @@
 	var/returnval = WrapAdminProcCall(object, proc_name, proc_args) // Pass the lst as an argument list to the proc
 	. = target_client.get_callproc_returnval(returnval, proc_name)
 	if(.)
-		to_chat(target_client, ., confidential = TRUE)
+		to_chat(target_client, .)

@@ -86,7 +86,7 @@
 		else
 			message += jointext(subject.laws.get_law_list(include_zeroth = TRUE), "<br>")
 
-		to_chat(usr, message, confidential = TRUE)
+		to_chat(usr, message)
 
 	if(!law_bound_entities)
-		to_chat(usr, "<b>No law bound entities located</b>", confidential = TRUE)
+		to_chat(usr, "<b>No law bound entities located</b>")

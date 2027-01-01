@@ -54,7 +54,7 @@ ADMIN_VERB(jump_to_key, R_ADMIN, "Jump To Key", "Jump to a specific player.", AD
 		keys += M.client
 	var/client/selection = input(user, "Please, select a player!", "Admin Jumping") as null|anything in sort_key(keys)
 	if(!selection)
-		to_chat(user, "No keys found.", confidential = TRUE)
+		to_chat(user, "No keys found.")
 		return
 	var/mob/M = selection.mob
 	log_admin("[key_name(user)] jumped to [key_name(M)]")
@@ -68,7 +68,7 @@ ADMIN_VERB(jump_to_ghost, R_ADMIN, "Jump To Ghost", "Jump your body to your Agho
 		return
 	var/mob/living/body = ghost?.mind?.current
 	if(!body)
-		to_chat(user, "No valid body to bring to ghost.", confidential = TRUE)
+		to_chat(user, "No valid body to bring to ghost.")
 		return
 	log_admin("[key_name(user)] jumped to their Aghost at [AREACOORD(ghost.loc)]")
 	message_admins("[key_name_admin(user)] jumped to their Aghost [ADMIN_FLW(body)] at [AREACOORD(ghost.loc)]")
@@ -140,7 +140,7 @@ ADMIN_VERB_AND_CONTEXT_MENU(send_mob, R_ADMIN, "Send Mob", "Teleport the specifi
 	VERB_ARG_TYPED(jumper, VERB_ARG_TYPE_MOB, VERB_ARG_SOURCE_WORLD, /mob)
 	var/list/sorted_areas = get_sorted_areas()
 	if(!length(sorted_areas))
-		to_chat(user, "No areas found.", confidential = TRUE)
+		to_chat(user, "No areas found.")
 		return
 	var/area/target_area = tgui_input_list(user, "Pick an area", "Send Mob", sorted_areas)
 	if(isnull(target_area))
@@ -154,5 +154,5 @@ ADMIN_VERB_AND_CONTEXT_MENU(send_mob, R_ADMIN, "Send Mob", "Teleport the specifi
 		message_admins(msg)
 		admin_ticket_log(jumper, msg)
 	else
-		to_chat(user, "Failed to move mob to a valid location.", confidential = TRUE)
+		to_chat(user, "Failed to move mob to a valid location.")
 	BLACKBOX_LOG_ADMIN_VERB("Send Mob")

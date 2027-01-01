@@ -31,12 +31,12 @@ GLOBAL_DATUM(triple_ai_controller, /datum/triple_ai_controller)
 GAME_VERB_PROC(/client, triple_ai, "Toggle AI Triumvirate", "Admin.Events")
 
 	if(SSticker.current_state > GAME_STATE_PREGAME)
-		to_chat(usr, "This option is currently only usable during pregame. This may change at a later date.", confidential = TRUE)
+		to_chat(usr, "This option is currently only usable during pregame. This may change at a later date.")
 		return
 
 	var/datum/job/job = SSjob.get_job_type(/datum/job/ai)
 	if(!job)
-		to_chat(usr, "Unable to locate the AI job", confidential = TRUE)
+		to_chat(usr, "Unable to locate the AI job")
 		CRASH("triple_ai() called, no /datum/job/ai to be found.")
 
 	if(!GLOB.triple_ai_controller)

@@ -20,7 +20,6 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_pm_context, R_NONE, "Admin PM Mob", /mob)
 			src,
 			type = MESSAGE_TYPE_ADMINPM,
 			html = span_danger("Error: Admin-PM-Context: Target mob is not a mob, somehow."),
-			confidential = TRUE,
 		)
 		return
 	user.cmd_admin_pm(target.client, null)
@@ -57,8 +56,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(prefs.muted & MUTE_ADMINHELP)
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Reply: You are unable to use admin PM-s (muted)."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Reply: You are unable to use admin PM-s (muted)."))
 		return
 
 	// We use the ckey here rather then keeping the client to ensure resistance to client logouts mid execution
@@ -71,8 +69,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		if(holder)
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Reply: Client not found."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Reply: Client not found."))
 		return
 
 	// Existing client case
@@ -130,12 +127,10 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		else
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Reply: Client not found."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Reply: Client not found."))
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = "[span_danger("<b>Message not sent:</b>")]<br>[message]",
-				confidential = TRUE)
+				html = "[span_danger("<b>Message not sent:</b>")]<br>[message]")
 			if(recipient_ticket)
 				recipient_ticket.AddInteraction("<b>No client found, message not sent:</b><br>[message]")
 			return
@@ -148,19 +143,16 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(prefs.muted & MUTE_ADMINHELP)
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM: You are unable to use admin PM-s (muted)."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM: You are unable to use admin PM-s (muted)."))
 		return
 
 	if(!holder && !current_ticket) //no ticket? https://www.youtube.com/watch?v=iHSPf6x1Fdo
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("You can no longer reply to this ticket, please open another one by using the Adminhelp verb if need be."),
-			confidential = TRUE)
+			html = span_danger("You can no longer reply to this ticket, please open another one by using the Adminhelp verb if need be."))
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_notice("Message: [message]"),
-			confidential = TRUE)
+			html = span_notice("Message: [message]"))
 		return
 
 	// We use the ckey here rather then keeping the client to ensure resistance to client logouts mid execution
@@ -192,8 +184,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		if(!externalreplyamount) //to prevent people from spamming irc/discord
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Message: External reply cap hit."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Message: External reply cap hit."))
 			return null
 		var/msg = ""
 		if(existing_message)
@@ -204,23 +195,20 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		if(!msg)
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Message: No message input."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Message: No message input."))
 			return null
 
 		if(holder)
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Message: Use the admin IRC/Discord channel, nerd."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Message: Use the admin IRC/Discord channel, nerd."))
 			return null
 		return msg
 
 	if(!istype(ambiguious_recipient, /client))
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Message: Client not found."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Message: Client not found."))
 		return null
 
 	var/client/recipient = ambiguious_recipient
@@ -254,8 +242,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(!msg)
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Message: No message input."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Message: No message input."))
 		return null
 
 	if(recipient)
@@ -270,12 +257,10 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(holder)
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Message: Client not found."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Message: Client not found."))
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = "[span_danger("<b>Message not sent:</b>")]<br>[msg]",
-			confidential = TRUE)
+			html = "[span_danger("<b>Message not sent:</b>")]<br>[msg]")
 		if(recipient_ticket)
 			recipient_ticket.AddInteraction("<b>No client found, message not sent:</b><br>[msg]")
 		return null
@@ -330,8 +315,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(!istype(ambiguious_recipient, /client))
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Send: Client not found."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Send: Client not found."))
 		return FALSE
 
 	var/client/recipient = ambiguious_recipient
@@ -395,8 +379,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_notice("Admin PM to-<b>[their_name_with_link]</b>: [span_linkify(send_message)]"),
-			confidential = TRUE)
+			html = span_notice("Admin PM to-<b>[their_name_with_link]</b>: [span_linkify(send_message)]"))
 
 		admin_ticket_log(recipient,
 			"<font color='purple'>PM From [name_key_with_link]: [keyword_parsed_msg]</font>",
@@ -416,12 +399,10 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		if(!ticket)
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Send: Non-admin to non-admin PM communication is forbidden."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Send: Non-admin to non-admin PM communication is forbidden."))
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = "[span_danger("<b>Message not sent:</b>")]<br>[send_message]",
-				confidential = TRUE)
+				html = "[span_danger("<b>Message not sent:</b>")]<br>[send_message]")
 			return FALSE
 		ticket.MessageNoRecipient(send_message)
 		return TRUE
@@ -433,12 +414,10 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(!ticket)
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Send: Attempted to send a reply to a closed ticket."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Send: Attempted to send a reply to a closed ticket."))
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_notice("Relaying message to a new admin help."),
-			confidential = TRUE)
+			html = span_notice("Relaying message to a new admin help."))
 		GLOB.admin_help_ui_handler.perform_adminhelp(src, raw_message, FALSE)
 		return FALSE
 
@@ -458,8 +437,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_notice("Admin PM to-<b>[their_name_with_link]</b>: [span_linkify(keyword_parsed_msg)]"),
-			confidential = TRUE)
+			html = span_notice("Admin PM to-<b>[their_name_with_link]</b>: [span_linkify(keyword_parsed_msg)]"))
 
 		//omg this is dumb, just fill in both their logs
 		var/interaction_message = "<font color='purple'>PM from-<b>[name_key_with_link]</b> to-<b>[their_name_with_link]</b>: [keyword_parsed_msg]</font>"
@@ -486,8 +464,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		player_message = player_replymsg)
 	to_chat(recipient,
 		type = MESSAGE_TYPE_ADMINPM,
-		html = span_danger("[replymsg]"),
-		confidential = TRUE)
+		html = span_danger("[replymsg]"))
 
 	ticket.reply_to_admins_notification(send_message)
 	SSblackbox.LogAhelp(ticket_id, "Reply", send_message, recip_ckey, our_ckey)
@@ -532,14 +509,12 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		for(var/client/lad in GLOB.admins)
 			to_chat(lad,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_notice("<B>PM: [our_linked_ckey]-&gt;External:</B> [keyword_parsed_msg]"),
-				confidential = TRUE)
+				html = span_notice("<B>PM: [our_linked_ckey]-&gt;External:</B> [keyword_parsed_msg]"))
 		return
 	if(!istype(ambiguious_recipient, /client))
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Notify: Client not found."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Notify: Client not found."))
 		return
 
 	var/client/recipient = ambiguious_recipient
@@ -561,8 +536,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 			continue
 		to_chat(lad,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_notice("<B>PM: [our_linked_ckey]-&gt;[recipient_linked_ckey]:</B> [keyword_parsed_msg]") ,
-			confidential = TRUE)
+			html = span_notice("<B>PM: [our_linked_ckey]-&gt;[recipient_linked_ckey]:</B> [keyword_parsed_msg]") )
 
 /// Accepts a message and an ambiguious recipient (some sort of client representative, or [EXTERNAL_PM_USER])
 /// Returns the filtered message if it passes all checks, or null if the send fails
@@ -570,8 +544,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 	if(prefs.muted & MUTE_ADMINHELP)
 		to_chat(src,
 			type = MESSAGE_TYPE_ADMINPM,
-			html = span_danger("Error: Admin-PM-Filter: You are unable to use admin PM-s (muted)."),
-			confidential = TRUE)
+			html = span_danger("Error: Admin-PM-Filter: You are unable to use admin PM-s (muted)."))
 		return
 
 	//clean the message if it's not sent by a high-rank admin
@@ -580,8 +553,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 		if(!message)
 			to_chat(src,
 				type = MESSAGE_TYPE_ADMINPM,
-				html = span_danger("Error: Admin-PM-Filter: Your message contained only HTML, it's been sanitized away and the message disregarded."),
-				confidential = TRUE)
+				html = span_danger("Error: Admin-PM-Filter: Your message contained only HTML, it's been sanitized away and the message disregarded."))
 			return
 	return message
 
@@ -753,8 +725,7 @@ ADMIN_VERB(cmd_admin_pm_panel, R_NONE, "Admin PM", "Show a list of clients to PM
 			"<span class='[span_class]'>Admin PM from-<b>[reply_to]</b></span>\n\n\
 			<span class='[span_class]'>[message]</span>\n\n\
 			<i class='adminsay'>Click on the administrator's name to reply.</i>",
-			"boxed_message red_box"),
-		confidential = TRUE
+			"boxed_message red_box")
 	)
 
 	current_ticket?.player_replied = FALSE

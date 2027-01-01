@@ -12,7 +12,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_subtle_message, R_ADMIN, "Subtle Message"
 	msg = user.reformat_narration(msg)
 
 	target.balloon_alert(target, "you hear a voice")
-	to_chat(target, "<i>You hear a voice in your head... <b>[msg]</i></b>", confidential = TRUE)
+	to_chat(target, "<i>You hear a voice in your head... <b>[msg]</i></b>")
 
 	log_admin("SubtlePM: [key_name(user)] -> [key_name(target)] : [msg]")
 	msg = span_adminnotice("<b> SubtleMessage: [key_name_admin(user)] -> [key_name_admin(target)] :</b> [msg]")
@@ -35,15 +35,15 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_headset_message, R_ADMIN, "Headset Messag
 	if(ishuman(target))
 		human_recipient = target
 		if(!istype(human_recipient.ears, /obj/item/radio/headset))
-			to_chat(usr, "The person you are trying to contact is not wearing a headset.", confidential = TRUE)
+			to_chat(usr, "The person you are trying to contact is not wearing a headset.")
 			return
 	else if(issilicon(target))
 		silicon_recipient = target
 		if(!istype(silicon_recipient.radio, /obj/item/radio))
-			to_chat(usr, "The silicon you are trying to contact does not have a radio installed.", confidential = TRUE)
+			to_chat(usr, "The silicon you are trying to contact does not have a radio installed.")
 			return
 	else
-		to_chat(usr, "This can only be used on instances of type /mob/living/carbon/human or /mob/living/silicon", confidential = TRUE)
+		to_chat(usr, "This can only be used on instances of type /mob/living/carbon/human or /mob/living/silicon")
 		return
 
 	if (!sender)
@@ -62,7 +62,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_headset_message, R_ADMIN, "Headset Messag
 	log_directed_talk(mob, target, input, LOG_ADMIN, "reply")
 	message_admins("[key_name_admin(src)] replied to [key_name_admin(target)]'s [sender] message with: \"[input]\"")
 	target.balloon_alert(target, "you hear a voice")
-	to_chat(target, span_hear("You hear something crackle in your [human_recipient ? "ears" : "radio receiver"] for a moment before a voice speaks. \"Please stand by for a message from [sender == "Syndicate" ? "your benefactor" : "Central Command"]. Message as follows[sender == "Syndicate" ? ", agent." : ":"] <b>[input].</b> Message ends.\""), confidential = TRUE)
+	to_chat(target, span_hear("You hear something crackle in your [human_recipient ? "ears" : "radio receiver"] for a moment before a voice speaks. \"Please stand by for a message from [sender == "Syndicate" ? "your benefactor" : "Central Command"]. Message as follows[sender == "Syndicate" ? ", agent." : ":"] <b>[input].</b> Message ends.\""))
 
 	BLACKBOX_LOG_ADMIN_VERB("Headset Message")
 
@@ -71,7 +71,7 @@ ADMIN_VERB(cmd_admin_world_narrate, R_ADMIN, "Global Narrate", "Send a direct na
 	if (!msg)
 		return
 	msg = user.reformat_narration(msg)
-	to_chat(world, "[msg]", confidential = TRUE)
+	to_chat(world, "[msg]")
 	log_admin("GlobalNarrate: [key_name(user)] : [msg]")
 	message_admins(span_adminnotice("[key_name_admin(user)] Sent a global narrate"))
 	BLACKBOX_LOG_ADMIN_VERB("Global Narrate")
@@ -86,7 +86,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_local_narrate, R_ADMIN, "Local Narrate", 
 		return
 	msg = user.reformat_narration(msg)
 	for(var/mob/M in view(range, locale))
-		to_chat(M, msg, confidential = TRUE)
+		to_chat(M, msg)
 
 	log_admin("LocalNarrate: [key_name(user)] at [AREACOORD(locale)]: [msg]")
 	message_admins(span_adminnotice("<b> LocalNarrate: [key_name_admin(user)] at [ADMIN_VERBOSEJMP(locale)]:</b> [msg]<BR>"))
@@ -101,7 +101,7 @@ ADMIN_VERB_ONLY_CONTEXT_MENU(cmd_admin_direct_narrate, R_ADMIN, "Direct Narrate"
 
 	msg = user.reformat_narration(msg)
 
-	to_chat(target, msg, confidential = TRUE)
+	to_chat(target, msg)
 	log_admin("DirectNarrate: [key_name(user)] to ([key_name(target)]): [msg]")
 	msg = span_adminnotice("<b> DirectNarrate: [key_name_admin(user)] to ([key_name_admin(target)]):</b> [msg]<BR>")
 	message_admins(msg)
