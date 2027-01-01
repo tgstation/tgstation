@@ -5,7 +5,7 @@
 		TRAIT_USES_SKINTONES,
 	)
 	skinned_type = /obj/item/stack/sheet/animalhide/carbon/human
-	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT
+	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_MAGIC | MIRROR_PRIDE | ERT_SPAWN | RACE_SWAP | SLIME_EXTRACT | SAFE_RANDOM_GAIN
 	payday_modifier = 1.1
 	mutantbrain = /obj/item/organ/brain/human
 

@@ -188,9 +188,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /**
  * Gets a list of all species id's available to choose in roundstart.
  *
- * * safe_only - If TRUE, filters out species IDs for species that are considered "unsafe".
- * Unsafe is defined as species that have generally requires special conditions to survive or play as,
- * such as having special breathing requirements or spawning with fewer body parts than usual.
+ * * safe_only - If TRUE, filters out species IDs for species that are considered "unsafe" (checking for [SAFE_RANDOM_GAIN])
  */
 /proc/get_selectable_species(safe_only = FALSE)
 	RETURN_TYPE(/list)
@@ -213,13 +211,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	for(var/species_id in roundstart_races)
 		var/species_type = GLOB.species_list[species_id]
 		var/datum/species/species_datum = GLOB.species_prototypes[species_type]
-		if(species_datum.outfit_important_for_life)
-			continue
-		if(length(species_datum.bodypart_overrides) != BODYPARTS_DEFAULT_MAXIMUM)
-			continue
-		if(species_datum.get_breath_type() != GAS_O2)
-			continue
-		safe_roundstart_species += species_id
+		if(species_datum.changesource_flags & SAFE_RANDOM_GAIN)
+			safe_roundstart_species += species_id
 
 	return safe_roundstart_species
 
