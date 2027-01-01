@@ -20,6 +20,8 @@
   QuiteLiterallyAnything:
   - rscadd: Cult pylons now convert any window that can be seen through.
   - qol: Cult windows can now be concealed.
+  - bugfix: All turrets on the Lavaland Syndicate Base can now be properly toggled
+      by the base's main turret control panel.
   chowdermcarthor:
   - rscadd: Added diploma subtype to plaques. Not craftable, only able to be gotten
       through the loadout. Show that you might have a legitimate degree!
