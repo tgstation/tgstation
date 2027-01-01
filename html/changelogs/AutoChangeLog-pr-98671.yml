@@ -1,0 +1,5 @@
+author: "Absolucy"
+delete-after: True
+changes:
+  - admin: "Updated dreamluau to 0.3."
+  - admin: "Overhauled the Lua editor with syntax highlighting, autocomplete, function definitions, and such!"

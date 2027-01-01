@@ -80,13 +80,13 @@
 			qdel(src)
 		return FALSE
 	var/mob/living/released_mob = held_mob
+	held_mob = null
 	if(isliving(loc))
 		var/mob/living/captor = loc
 		if(display_messages)
 			to_chat(captor, span_warning("[released_mob] wriggles free!"))
 		captor.dropItemToGround(src)
-	else
-		released_mob.forceMove(drop_location())
+	released_mob.forceMove(drop_location())
 	released_mob.reset_perspective()
 	released_mob.setDir(SOUTH)
 	if(display_messages)

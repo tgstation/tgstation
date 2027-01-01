@@ -337,7 +337,7 @@
 
 /datum/loadout_item/pocket_items/plaque
 	name = "Diploma"
-	item_path = /obj/item/plaque
+	item_path = /obj/item/plaque/diploma
 	loadout_flags = LOADOUT_FLAG_ALLOW_NAMING
 
 /datum/loadout_item/pocket_items/plaque/get_ui_buttons()
@@ -359,7 +359,7 @@
 		message = "What description do you want to give [name]? Leave blank to clear.",
 		title = "[name] description",
 		default = their_loadout?[item_path]?[INFO_DESCRIPTION],
-		max_length = MAX_NAME_LEN,
+		max_length = MAX_DESC_LEN,
 	)
 	their_loadout = manager.preferences.read_preference(/datum/preference/loadout)
 	if(their_loadout?[item_path])
@@ -371,6 +371,6 @@
 	. = ..()
 	if(isnull(equipped_item))
 		return .
-	var/obj/item/plaque/plaque_item = equipped_item
+	var/obj/item/plaque/diploma/plaque_item = equipped_item
 	plaque_item.update_text(new_name = plaque_item.name, new_desc = item_details[INFO_DESCRIPTION])
 	return .

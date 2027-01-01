@@ -1,10 +1,12 @@
-import hljs from 'highlight.js/lib/core';
-import lua from 'highlight.js/lib/languages/lua';
+import '../../styles/interfaces/LuaEditor.scss';
+
+import type { Completion } from '@codemirror/autocomplete';
 import {
   type ReactNode,
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
 } from 'react';
@@ -17,7 +19,6 @@ import {
   Section,
   Stack,
   Tabs,
-  TextArea,
 } from 'tgui-core/components';
 
 import { useBackend } from '../../backend';
@@ -26,16 +27,18 @@ import { CallModal } from './CallModal';
 import { ChunkViewModal } from './ChunkViewModal';
 import { ListMapper } from './ListMapper';
 import { Log } from './Log';
+import { LuaCodeEditor } from './LuaCodeEditor';
 import { StateSelectModal } from './StateSelectModal';
+import { StatsTab } from './StatsTab';
 import { TaskManager } from './TaskManager';
 import type { CallInfo, LuaEditorData, LuaEditorModal } from './types';
-
-hljs.registerLanguage('lua', lua);
 
 export const LuaEditor = () => {
   const { act, data } = useBackend<LuaEditorData>();
   const {
     noStateYet,
+    stateId,
+    draftCode,
     globals,
     tasks,
     showGlobalTable,
@@ -43,18 +46,21 @@ export const LuaEditor = () => {
     pageCount,
     lastError,
     supressRuntimes,
+    stateConfig,
   } = data;
 
   const modalState = useState<LuaEditorModal>(
     noStateYet ? 'states' : undefined,
   );
   const [modal, setModal] = modalState;
-  const [activeTab, setActiveTab] = useState<'tasks' | 'log' | 'globals'>(
-    'log',
-  );
+  const [activeTab, setActiveTab] = useState<
+    'tasks' | 'log' | 'globals' | 'stats'
+  >('log');
   const [showJumpToBottomButton, setShowJumpToBottomButton] =
     useState<boolean>();
   const [scriptInput, setScriptInput] = useState<string>('');
+  const [shownError, setShownError] = useState<string | undefined>(undefined);
+  const [lintError, setLintError] = useState<string | undefined>(undefined);
   const [openMenuBar, setOpenMenuBar] = useState<string | null>(null);
   const [openOnHover, setOpenOnHover] = useState<boolean>(false);
 
@@ -64,6 +70,29 @@ export const LuaEditor = () => {
 
   const sectionRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const loadedStateIdRef = useRef<number | undefined>(undefined);
+  const lastSavedRef = useRef('');
+  const latestScriptRef = useRef(scriptInput);
+  latestScriptRef.current = scriptInput;
+  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearSaveTimer = useCallback(() => {
+    if (saveTimerRef.current !== null) {
+      clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+  }, []);
+
+  const flushDraft = useCallback(() => {
+    clearSaveTimer();
+    if (
+      loadedStateIdRef.current !== undefined &&
+      latestScriptRef.current !== lastSavedRef.current
+    ) {
+      lastSavedRef.current = latestScriptRef.current;
+      act('saveDraft', { code: latestScriptRef.current });
+    }
+  }, [act, clearSaveTimer]);
 
   useLayoutEffect(() => {
     const { data } = useBackend<LuaEditorData>();
@@ -74,8 +103,58 @@ export const LuaEditor = () => {
     }
     if (forceInput) {
       setScriptInput(forceInput);
+      lastSavedRef.current = forceInput;
+      loadedStateIdRef.current = data.stateId;
     }
   }, []);
+
+  const clearErrors = useCallback(() => {
+    setShownError(undefined);
+    setLintError(undefined);
+  }, []);
+
+  useEffect(() => {
+    if (lastError) {
+      setShownError(lastError);
+      setLintError(lastError);
+    }
+  }, [data, lastError]);
+
+  useEffect(() => {
+    if (stateId === undefined || stateId === loadedStateIdRef.current) {
+      return;
+    }
+    clearSaveTimer();
+    const nextDraft = draftCode ?? '';
+    loadedStateIdRef.current = stateId;
+    lastSavedRef.current = nextDraft;
+    setScriptInput(nextDraft);
+    clearErrors();
+  }, [stateId, draftCode, clearSaveTimer, clearErrors]);
+
+  useEffect(() => {
+    clearSaveTimer();
+    if (
+      loadedStateIdRef.current === undefined ||
+      scriptInput === lastSavedRef.current
+    ) {
+      return;
+    }
+    saveTimerRef.current = setTimeout(() => {
+      saveTimerRef.current = null;
+      lastSavedRef.current = scriptInput;
+      act('saveDraft', { code: scriptInput });
+    }, 1000);
+    return clearSaveTimer;
+  }, [scriptInput, act, clearSaveTimer]);
+
+  useEffect(() => {
+    window.addEventListener('beforeunload', flushDraft);
+    return () => {
+      window.removeEventListener('beforeunload', flushDraft);
+      flushDraft();
+    };
+  }, [flushDraft]);
 
   const handleSectionScroll = useCallback(() => {
     const scrollableCurrent = sectionRef.current;
@@ -137,6 +216,10 @@ export const LuaEditor = () => {
       tabContent = <Log setViewedChunk={setViewedChunk} setModal={setModal} />;
       break;
     }
+    case 'stats': {
+      tabContent = <StatsTab />;
+      break;
+    }
   }
 
   const menuBarProps = {
@@ -154,15 +237,58 @@ export const LuaEditor = () => {
     };
   };
 
-  async function onDropHandler(event: React.DragEvent<HTMLTextAreaElement>) {
+  async function onDropHandler(event: React.DragEvent<HTMLDivElement>) {
     if (event.dataTransfer?.files.length) {
       event.preventDefault();
       setScriptInput(await event.dataTransfer.files[0].text());
     }
   }
 
+  function runCurrentScript() {
+    clearSaveTimer();
+    lastSavedRef.current = scriptInput;
+    clearErrors();
+    act('runCode', { code: scriptInput });
+  }
+
+  function saveScript() {
+    const rawName = stateConfig?.name?.trim() || 'script';
+    const safeName = rawName.replace(/[<>:"/\\|?*]/g, '_');
+    const blob = new Blob([scriptInput], { type: 'text/plain' });
+    Byond.saveBlob(blob, `${safeName}.luau`, '.luau');
+  }
+
+  const stateGlobals = useMemo<Completion[]>(() => {
+    if (!showGlobalTable || !globals?.values) {
+      return [];
+    }
+    const items: Completion[] = [];
+    globals.values.forEach((entry, idx) => {
+      if (typeof entry?.key !== 'string') {
+        return;
+      }
+      const variant = globals.variants?.[idx]?.value;
+      const type =
+        variant === 'function'
+          ? 'function'
+          : Array.isArray(variant) && variant[0] === 'list'
+            ? 'namespace'
+            : 'variable';
+      items.push({
+        label: entry.key,
+        type,
+        detail: 'state global',
+      });
+    });
+    return items;
+  }, [showGlobalTable, globals]);
+
+  const windowTitle = stateConfig?.name
+    ? `Lua - ${stateConfig.name}${stateConfig.isolated ? ' [isolated]' : ''}`
+    : 'Lua';
+
   return (
-    <Window width={1280} height={720}>
+    <Window width={1280} height={720} title={windowTitle}>
       <Window.Content>
         <input
           type="file"
@@ -186,6 +312,7 @@ export const LuaEditor = () => {
             <MenuBar.Dropdown.MenuItem
               displayText="States"
               onClick={closeMenuAndThen(() => {
+                flushDraft();
                 setModal('states');
               })}
             />
@@ -193,6 +320,12 @@ export const LuaEditor = () => {
               displayText="Open"
               onClick={closeMenuAndThen(() => fileInputRef.current?.click())}
             />
+            {!noStateYet && (
+              <MenuBar.Dropdown.MenuItem
+                displayText="Save"
+                onClick={closeMenuAndThen(saveScript)}
+              />
+            )}
             <MenuBar.Dropdown.MenuItem
               displayText="Upload and Run"
               onClick={closeMenuAndThen(() => act('runCodeFile'))}
@@ -213,21 +346,41 @@ export const LuaEditor = () => {
             <Stack.Item grow shrink basis="55%">
               <Stack fill vertical>
                 <Stack.Item grow>
-                  <Section fill>
+                  <Section
+                    fill
+                    title={
+                      stateConfig?.name ? (
+                        <>
+                          {stateConfig.name}
+                          {!!stateConfig.isolated && (
+                            <Box inline ml="0.5rem" color="label">
+                              [isolated]
+                            </Box>
+                          )}
+                        </>
+                      ) : undefined
+                    }
+                  >
                     <Stack fill vertical>
                       <Stack.Item grow>
-                        <TextArea
-                          width="100%"
-                          height="100%"
+                        <LuaCodeEditor
                           value={scriptInput}
-                          fontFamily="Consolas"
-                          onChange={setScriptInput}
+                          onChange={(next) => {
+                            setScriptInput(next);
+                            setLintError(undefined);
+                          }}
                           onDrop={onDropHandler}
+                          onRun={runCurrentScript}
+                          onSave={saveScript}
+                          isolated={!!stateConfig?.isolated}
+                          errorMessage={lintError}
+                          stateGlobals={stateGlobals}
                         />
                       </Stack.Item>
                       <Stack.Item>
                         <Button
-                          onClick={() => act('runCode', { code: scriptInput })}
+                          tooltip="Run Script (Ctrl+Enter)"
+                          onClick={runCurrentScript}
                         >
                           Run
                         </Button>
@@ -235,11 +388,25 @@ export const LuaEditor = () => {
                     </Stack>
                   </Section>
                 </Stack.Item>
-                <Stack.Item>
-                  <Box bold textColor="red" mb="1rem">
-                    {lastError}
-                  </Box>
-                </Stack.Item>
+                {shownError && (
+                  <Stack.Item>
+                    <Stack align="start" mb="0.5rem">
+                      <Stack.Item grow>
+                        <Box bold textColor="red">
+                          {shownError}
+                        </Box>
+                      </Stack.Item>
+                      <Stack.Item>
+                        <Button
+                          color="transparent"
+                          icon="times"
+                          tooltip="Clear Error"
+                          onClick={clearErrors}
+                        />
+                      </Stack.Item>
+                    </Stack>
+                  </Stack.Item>
+                )}
               </Stack>
             </Stack.Item>
             <Stack.Item grow shrink basis="45%">
@@ -272,12 +439,21 @@ export const LuaEditor = () => {
                       >
                         Log
                       </Tabs.Tab>
+                      <Tabs.Tab
+                        selected={activeTab === 'stats'}
+                        onClick={() => {
+                          setActiveTab('stats');
+                          act('refreshStats');
+                        }}
+                      >
+                        Stats
+                      </Tabs.Tab>
                     </Tabs>
                   </Stack.Item>
                   <Stack.Item>
                     <Button.Checkbox
                       inline
-                      checked={showGlobalTable}
+                      checked={!!showGlobalTable}
                       tooltip="WARNING: Displaying the global table can cause significant lag for the entire server, especially when there is a large number of global variables."
                       onClick={() => {
                         if (showGlobalTable && activeTab === 'globals') {
@@ -303,7 +479,7 @@ export const LuaEditor = () => {
                         activeTab === 'log' && (
                           <Box position="relative" bottom="1.25rem">
                             <Button.Checkbox
-                              checked={supressRuntimes}
+                              checked={!!supressRuntimes}
                               onClick={() => act('toggleSupressRuntimes')}
                             >
                               Supress Runtime Logging
@@ -314,7 +490,10 @@ export const LuaEditor = () => {
                               icon="trash-alt"
                               confirmIcon="trash-alt"
                               confirmContent={null}
-                              onClick={() => act('nukeLog')}
+                              onClick={() => {
+                                clearErrors();
+                                act('nukeLog');
+                              }}
                             />
                           </Box>
                         )
@@ -395,6 +574,10 @@ export const LuaEditor = () => {
           viewedChunk={viewedChunk ?? ''}
           setViewedChunk={setViewedChunk}
           setModal={setModal}
+          onLoad={(chunk) => {
+            setScriptInput(chunk);
+            clearErrors();
+          }}
         />
       )}
       {modal === 'call' && toCall && (

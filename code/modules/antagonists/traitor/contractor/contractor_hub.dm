@@ -67,3 +67,15 @@
 	// If the threshold for TC payouts isn't reached, boost the lowest paying contract
 	if (total < lowest_TC_threshold)
 		lowest_paying_contract.contract.payout_bonus += (lowest_TC_threshold - total)
+
+/// Marks a contract as done and frees up the tablet if it was the one in progress
+/datum/contractor_hub/proc/complete_contract(datum/syndicate_contract/contract)
+	contract.status = CONTRACT_STATUS_COMPLETE
+	if(current_contract == contract)
+		current_contract = null
+
+/// Marks a contract as failed and frees up the tablet if it was the one in progress
+/datum/contractor_hub/proc/abort_contract(datum/syndicate_contract/contract)
+	contract.status = CONTRACT_STATUS_ABORTED
+	if(current_contract == contract)
+		current_contract = null

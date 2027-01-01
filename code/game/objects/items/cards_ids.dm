@@ -941,6 +941,18 @@
 				honorific_position = HONORIFIC_POSITION_LAST_FULL
 				balloon_alert(user, "honorific set: end of full name")
 
+	// Update the user's preferred honorifics to whatever they just set.
+	// *only* update if it's the user's roundstart ID card, or else
+	// you'd get in annoying situations where changing the honorific
+	// on a temporary, replacement, or stolen ID would mess with your preference
+	if(!isnull(user.client) && registered_name == user.real_name && HAS_TRAIT(src, TRAIT_JOB_FIRST_ID_CARD))
+		var/list/preferred_honorifics = user.client.prefs.read_preference(/datum/preference/honorifics) || list()
+		if(honorific_position == HONORIFIC_POSITION_NONE)
+			preferred_honorifics -= trim.type
+		else
+			preferred_honorifics[trim.type] = list((HONORIFIC_TITLE) = chosen_honorific, (HONORIFIC_POSITION) = honorific_position)
+		user.client.prefs.write_preference(GLOB.preference_entries[/datum/preference/honorifics], preferred_honorifics)
+
 	update_label()
 
 /obj/item/card/id/away

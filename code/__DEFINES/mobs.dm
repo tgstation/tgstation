@@ -1136,3 +1136,5 @@ GLOBAL_LIST_INIT(regal_rat_minion_commands, list(
 #define DAMAGE_NO_MULTIPLIERS (1<<3)
 /// Spreads the damage across all bodyparts for carbons, does nothing special for other types of mobs
 #define DAMAGE_SPREAD (1<<4)
+/// Rather than return the damage dealt (which is subject to damage caps), return the calculated damage value
+#define DAMAGE_RETURN_CALCULATED (1<<5)

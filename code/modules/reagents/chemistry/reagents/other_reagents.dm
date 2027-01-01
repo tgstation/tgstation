@@ -2138,7 +2138,7 @@
 			if(SPT_PROB(2.5, seconds_per_tick))
 				affected_mob.say(pick("Peasants..","This carpet is worth more than your contracts!","I could fire you at any time..."), forced = "royal carpet")
 
-		// The quartermaster, as a semi-head, has a "pretender royal" metabolism
+		// The warden and the bridge assistant have a "pretender royal" metabolism
 		else if(HAS_TRAIT(liver, TRAIT_PRETENDER_ROYAL_METABOLISM))
 			if(SPT_PROB(8, seconds_per_tick))
 				to_chat(affected_mob, "You feel like an impostor...")

@@ -1,0 +1,4 @@
+author: "QuiteLiterallyAnything"
+delete-after: True
+changes:
+  - bugfix: "RPD upgrade disks can once again be installed by hitting RPDs with a disk."

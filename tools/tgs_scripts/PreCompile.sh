@@ -77,7 +77,7 @@ else
 	~/.cargo/bin/rustup target add i686-unknown-linux-gnu
 fi
 
-echo "Deploying Dreamlaua..."
+echo "Deploying dreamluau..."
 git checkout "$DREAMLUAU_VERSION"
 env PKG_CONFIG_ALLOW_CROSS=1 ~/.cargo/bin/cargo build --ignore-rust-version --release --target=i686-unknown-linux-gnu
 cp -f target/i686-unknown-linux-gnu/release/libdreamluau.so "$1/libdreamluau.so"

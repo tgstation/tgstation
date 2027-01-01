@@ -383,6 +383,8 @@
 	to_chat(wearer, span_notice("[severity > 1 ? "Light" : "Strong"] electromagnetic pulse detected!"))
 	if(. & EMP_PROTECT_CONTENTS)
 		return
+	for(var/obj/item/mod/module/module as anything in modules)
+		module.emp_act(severity)
 	selected_module?.deactivate(display_message = TRUE)
 	wearer.apply_damage(5 / severity, BURN, damage_flags = DAMAGE_SPREAD)
 	to_chat(wearer, span_danger("You feel [src] heat up from the EMP, burning you slightly."))
@@ -572,9 +574,15 @@
 /obj/item/mod/control/proc/click_on(mob/source, atom/A, list/modifiers)
 	SIGNAL_HANDLER
 
-	if (LAZYACCESS(modifiers, CTRL_CLICK) && LAZYACCESS(modifiers, source.client?.prefs.read_preference(/datum/preference/choiced/mod_select) || MIDDLE_CLICK))
-		INVOKE_ASYNC(src, PROC_REF(quick_module), source, get_turf(A))
-		return COMSIG_MOB_CANCEL_CLICKON
+	if(!LAZYACCESS(modifiers, CTRL_CLICK))
+		return NONE
+
+	var/select_key = source.client?.prefs.read_preference(/datum/preference/choiced/mod_select) || MIDDLE_CLICK
+	if (!LAZYACCESS(modifiers, select_key))
+		return NONE
+
+	INVOKE_ASYNC(src, PROC_REF(quick_module), source, get_turf(A))
+	return COMSIG_MOB_CANCEL_CLICKON
 
 /obj/item/mod/control/proc/quick_module(mob/user, anchor_override = null)
 	if(!length(modules))
