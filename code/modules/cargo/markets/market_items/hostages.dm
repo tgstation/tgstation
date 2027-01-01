@@ -90,7 +90,8 @@
 	name = "Guy who couldn't keep their mouth shut"
 	desc = "This guy fucking sucks. Just fucking take him, we don't want him. The cryopod he's in will set you back a little, however."
 	item = /obj/effect/mob_spawn/ghost_role/human/gregory
-	flavour_text = "You are a nerd, of the annoying variety."
+	you_are_text = "You are a very annoying nerd."
+	flavour_text = "The station has offered you 'refuge' although the last thing you remember is annoying your captors so much they put you in a cryo pod."
 	stock_min = 1
 	stock_max = 1
 	price_min = CARGO_CRATE_VALUE * 0.1
