@@ -43,3 +43,6 @@
 
 /datum/movespeed_modifier/lance_charge
 	multiplicative_slowdown = -0.5
+
+/datum/movespeed_modifier/heavy_stomach
+	multiplicative_slowdown = 1.5

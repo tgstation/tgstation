@@ -3693,7 +3693,7 @@
 /datum/reagent/cement
 	name = "Bugged Cement"
 	description = "An abstract kind of cement which should never exist and doesn't really do anything."
-	var/potency = 0.2
+	var/golem_nutrition = 2
 
 /datum/reagent/cement/expose_mob(mob/living/exposed_mob, methods, reac_volume, show_message, touch_protection)
 	. = ..()
@@ -3704,25 +3704,23 @@
 /datum/reagent/cement/on_mob_life(mob/living/carbon/affected_mob, seconds_per_tick, metabolization_ratio)
 	. = ..()
 
-	var/rate = potency * seconds_per_tick * metabolization_ratio
+	var/rate = seconds_per_tick * metabolization_ratio
 
 	if (HAS_TRAIT(affected_mob, TRAIT_ROCK_EATER))
-		affected_mob.adjust_nutrition(rate * 8 * REAGENTS_METABOLISM)
+		affected_mob.adjust_nutrition(golem_nutrition * rate * REAGENTS_METABOLISM)
 		return
 
 	var/need_mob_update = 0
 
-	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_STOMACH, rate, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
-	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, rate / 3, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
+	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_STOMACH, 1.2 * rate, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
+	need_mob_update += affected_mob.adjust_organ_loss(ORGAN_SLOT_BRAIN, 0.5 * rate, required_organ_flag = ORGAN_ORGANIC | ORGAN_ROBOTIC)
 
 	var/obj/item/organ/tummy = affected_mob.get_organ_slot(ORGAN_SLOT_STOMACH)
 	// Petrify the stomach if it is destroyed, we don't do this to the brain because it would be too mean
 	if (tummy?.organ_flags & ORGAN_FAILING && !(tummy?.organ_flags & ORGAN_MINERAL))
-		var/obj/item/organ/stomach/new_stomach = new()
-		new_stomach.AddComponent(/datum/component/arbitrary_item_organ, new /obj/item/boulder/shabby())
+		to_chat(affected_mob, span_warning("You feel heavy."))
+		var/obj/item/organ/stomach/concrete/new_stomach = new()
 		new_stomach.replace_into(affected_mob)
-		new_stomach.name = "cement mass"
-		new_stomach.organ_flags |= ORGAN_MINERAL // So that we don't just keep doing it
 
 	if(need_mob_update)
 		return UPDATE_MOB_HEALTH
@@ -3742,7 +3740,7 @@
 	name = "Hexement"
 	description = "An advanced, space-age binding agent used to produce reinforced concrete."
 	color = "#969390"
-	potency = 0.6
+	golem_nutrition = 4
 	concrete_type = /datum/reagent/cement/concrete/hexacrete
 	units_per_aggregate = 2
 
@@ -3750,7 +3748,7 @@
 	name = "Pavement Cement"
 	description = "A mix of cement and asphalt. Looks less tasty than normal cement."
 	color = "#5c6361"
-	potency = 0.4
+	golem_nutrition = 3
 	concrete_type = /datum/reagent/cement/concrete/pavement
 
 /// Concrete which you can actually use to make something
@@ -3761,7 +3759,7 @@
 	taste_description = "rocks"
 	chemical_flags = REAGENT_CAN_BE_SYNTHESIZED
 	randomized_spawns = REAGENT_SPAWN_ALL_RANDOM_SPAWNS
-	potency = 1
+	golem_nutrition = 6
 	var/units_per_wall = 10
 	var/units_per_floor = 2
 	var/turf/closed/wall/concrete/wall_type = /turf/closed/wall/concrete
@@ -3826,4 +3824,4 @@
 	description = "Pre-made concrete mix. Ideal for lazy engineers."
 	color = "#c4c0bc"
 	taste_description = "chalky concrete"
-	potency = 1
+	golem_nutrition = 6
