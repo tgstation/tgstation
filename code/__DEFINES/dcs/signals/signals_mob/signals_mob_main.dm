@@ -23,6 +23,10 @@
 	#define COMSIG_MOB_CANCEL_CLICKON (1<<0)
 ///from base of mob/alt_click_on_secodary(): (atom/A)
 #define COMSIG_MOB_ALTCLICKON_SECONDARY "mob_altclickon_secondary"
+///from base of mob/ClickOn(): (atom/clicked, list/modifiers)
+#define COMSIG_MOB_BUTTON4ON "mob_button4on"
+///from base of mob/ClickOn(): (atom/clicked, list/modifiers)
+#define COMSIG_MOB_BUTTON5ON "mob_button5on"
 /// From base of /mob/living/basic/bot/proc/bot_step()
 #define COMSIG_MOB_BOT_PRE_STEP "mob_bot_pre_step"
 	/// Should always match COMPONENT_MOVABLE_BLOCK_PRE_MOVE as these are interchangeable and used to block movement.
