@@ -48,7 +48,7 @@
 		victim.Paralyze(3 SECONDS)
 		victim.adjust_jitter(3 SECONDS)
 		if(iscarbon(victim))
-			victim.adjust_organ_loss(ORGAN_SLOT_BRAIN, 20)
+			victim.adjust_organ_loss(ORGAN_SLOT_BRAIN, 40)
 			to_chat(victim, span_userdanger("A wave of pain fills your head as [caster] reaches towards it!"))
 		else
 			to_chat(victim, span_userdanger("You are momentarily overwhelmed by a flood of sensation."))
