@@ -503,6 +503,7 @@ GLOBAL_LIST_INIT(animatable_blacklist, typecacheof(list(
 	. = ..()
 	check_flopping()
 
+/// Make sure to check whether you should be flopping at this particular time and then do it
 /mob/living/basic/mimic/copy/fish/proc/check_flopping()
 	if(QDELETED(src) || !fish_flops)
 		return
@@ -522,7 +523,7 @@ GLOBAL_LIST_INIT(animatable_blacklist, typecacheof(list(
 
 	var/health_change = 0
 
-	 // Ignore all other checks if we're on a valid tile, and slowly heal
+	// Ignore all other checks if we're on a valid tile, and slowly heal
 	if (is_type_in_typecache(loc, SSfishing.fish_safe_turfs_by_type[fish.type]))
 		clear_alert(ALERT_NOT_ENOUGH_WATER)
 		clear_alert(ALERT_TEMPERATURE)
@@ -562,6 +563,7 @@ GLOBAL_LIST_INIT(animatable_blacklist, typecacheof(list(
 		return FALSE // No air mix here
 	return air.check_gases(fish.safe_air_limits)
 
+/// Do we need to put a jacket on?
 /mob/living/basic/mimic/copy/fish/proc/check_temperature(obj/item/fish/fish, datum/gas_mixture/air)
 	var/invalid_temp = 0
 	if (!air)
@@ -580,6 +582,7 @@ GLOBAL_LIST_INIT(animatable_blacklist, typecacheof(list(
 	throw_alert(ALERT_TEMPERATURE, invalid_temp > 0 ? /atom/movable/screen/alert/hot : /atom/movable/screen/alert/cold)
 	return FALSE
 
+/// Am I going to implode?
 /mob/living/basic/mimic/copy/fish/proc/check_pressure(obj/item/fish/fish, datum/gas_mixture/air)
 	var/invalid_pressure = 0
 	if (!air)
