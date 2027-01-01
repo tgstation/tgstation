@@ -1,0 +1,4 @@
+author: "Jacquerel"
+delete-after: True
+changes:
+  - bugfix: "The character selection screen is now more specific when warning you that Lizardpeople have Blood and that this is a problem for some reason."
