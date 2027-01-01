@@ -1,6 +1,6 @@
 /datum/action/cooldown/spell/touch/mind_control
 	name = "Dominate Mind"
-	desc = "This spell instills a directive in the mind of your victim that they must follow. Right click to change the directive."
+	desc = "This spell instills a directive in the mind of an injured victim that they must follow. Right click to change the directive."
 	button_icon_state = "mind_control"
 	sound = 'sound/effects/magic/staff_healing.ogg'
 
@@ -17,6 +17,8 @@
 	var/hypnophrase = ""
 	// Action buttons really really really don't like being overwritten so we have to do this instead.
 	var/right_clicked = FALSE
+	// What we heal on our victims so we aren't left with just a hypnotized corpse.
+	var/heal_flags = (HEAL_DAMAGE|HEAL_LIMBS|HEAL_ORGANS|HEAL_WOUNDS|HEAL_BLOOD)
 
 /datum/action/cooldown/spell/touch/mind_control/Trigger(mob/clicker, trigger_flags, atom/target)
 	right_clicked = trigger_flags & TRIGGER_SECONDARY_ACTION
@@ -37,11 +39,24 @@
 	else
 		to_chat(caster, span_danger("The spell rebounds and explodes in your face!"))
 
+/datum/action/cooldown/spell/touch/mind_control/is_valid_target(atom/victim, mob/living/caster)
+	. = FALSE
+	if(iscarbon(victim) || iscyborg(victim))
+		var/mob/living/living_victim = victim
+		if(!IS_UNCONSCIOUS_OR_CRIT(living_victim))
+			victim.balloon_alert(caster, "must be unconscious or crit!")
+		else
+			return TRUE
+
+	else if isliving(victim)
+		victim.balloon_alert(caster, "invalid mob!")
+
 /datum/action/cooldown/spell/touch/mind_control/cast_on_hand_hit(obj/item/melee/touch_attack/hand, mob/living/victim, mob/living/carbon/caster)
-	victim.Paralyze(6 SECONDS) // As compensation in case the spell fails
 	. = TRUE // So that you get feedback even if the spell fails
 
 	if(HAS_TRAIT(victim, TRAIT_MINDSHIELD))
+		victim.Paralyze(3 SECONDS)
+		victim.adjust_jitter(3 SECONDS)
 		if(iscarbon(victim))
 			victim.adjust_organ_loss(ORGAN_SLOT_BRAIN, 20)
 			to_chat(victim, span_userdanger("A wave of pain fills your head as [caster] reaches towards it!"))
@@ -61,6 +76,7 @@
 			carbon_victim.balloon_alert(caster, "already permanently hypnotized!")
 			to_chat(carbon_victim, span_hypnophrase("Pretty colors fill your head..."))
 			return
+		carbon_victim.revive(heal_flags) // Do this first so we don't remove the unconsciousness or the brain trauma
 		carbon_victim.Unconscious(6 SECONDS, TRUE)
 		caster.log_message("dominated [key_name(carbon_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		carbon_victim.log_message("has been dominated by the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
@@ -92,6 +108,7 @@
 		cyborg_victim.lawsync()
 		caster.log_message("magically relawed [key_name(cyborg_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		cyborg_victim.log_message("has been magically relawed with the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
+		cyborg_victim.revive(heal_flags)
 		return
 
 	victim.balloon_alert(caster, "spell fails!") // You're trying to brainwash something that can't be brainwashed

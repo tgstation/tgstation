@@ -107,9 +107,9 @@
 
 /datum/spellbook_entry/mind_control
 	name = "Dominate Mind"
-	desc = "Charges your hand with the power to instill a directive in the mind of your victim. \
-	The directive cannot be changed once the spell is learned. Upgrades make the effect harder \
-	to undo and let the spell affect silicons."
+	desc = "Charges your hand with the power to heal and instill a directive in the mind of an \
+	injured victim. The directive cannot be changed once the spell is learned. \
+	Upgrades make the effect harder to undo and let the spell affect silicons."
 	spell_type = /datum/action/cooldown/spell/touch/mind_control
 	category = SPELLBOOK_CATEGORY_ASSISTANCE
 
