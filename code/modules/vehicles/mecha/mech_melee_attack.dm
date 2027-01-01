@@ -138,11 +138,10 @@
 
 /mob/living/mech_melee_attack(obj/vehicle/sealed/mecha/mecha_attacker, mob/living/user)
 	if(!user?.combat_mode)
-		if(!isnull(user))
-			log_combat(user, src, "pushed", mecha_attacker)
-		step_away(src, mecha_attacker)
+		if(!mecha_attacker.try_push(src, user))
+			return FALSE
 		combat_message(
-			attacker = mecha_attacker,
+			attacker = user,
 			defender = src,
 			to_attacker = "You push [src] out of the way.",
 			to_defender = "[mecha_attacker] pushes you out of the way.",

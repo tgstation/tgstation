@@ -978,3 +978,23 @@
 				victim.reagents.add_reagent(/datum/reagent/cryptobiolin, force / 2 * bio_armor)
 			if((victim.reagents.get_reagent_amount(/datum/reagent/toxin) + force) < force * 2)
 				victim.reagents.add_reagent(/datum/reagent/toxin, force / 2.5 * bio_armor)
+
+/// Attempts to push the passed mob. returns TRUE if successful, FALSE otherwise.
+/obj/vehicle/sealed/mecha/proc/try_push(mob/living/victim, mob/living/user)
+	if(victim.move_resist >= MOVE_FORCE_OVERPOWERING || !step_away(victim, src))
+		combat_message(
+			attacker = user,
+			defender = victim,
+			to_attacker = "You try to push [victim], but [victim.p_they()] [victim.p_do()]n't move.",
+			to_defender = "[src] tries to push you, but fails.",
+			to_blind_attacker = "You try to push something out of the way, but it doesn't move.",
+			to_blind_defender = "Something tries to push you, but it can't move you.",
+			to_viewers = "[src] tries to push [victim], but [victim.p_they()] [victim.p_do()]n't move.",
+			to_blind_viewers = "You hear creaking.",
+			dangerous = FALSE,
+			blocked = TRUE,
+		)
+		return FALSE
+
+	log_combat(user, victim, "pushed", src)
+	return TRUE
