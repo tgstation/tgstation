@@ -96,10 +96,13 @@
 			cyborg_victim.laws.add_hacked_law(hypnophrase)
 		else
 			cyborg_victim.laws.add_inherent_law(hypnophrase, 1, ioned = TRUE)
-		cyborg_victim.lawsync()
+
+		cyborg_victim.show_laws()
 		caster.log_message("magically relawed [key_name(cyborg_victim)] with the phrase '[hypnophrase]'", LOG_ATTACK, color="red")
 		cyborg_victim.log_message("has been magically relawed with the phrase '[hypnophrase]' casted by [key_name(caster)]", LOG_VICTIM, color="orange", log_globally = FALSE)
 		cyborg_victim.revive(heal_flags)
+		// Carbons get a whole antagonist popup so we should at least give cyborgs some hypnotic looking text.
+		to_chat(cyborg_victim, span_hypnophrase("You detect something messing with your circuitry..."))
 		cyborg_victim.Paralyze(6 SECONDS)
 		return TRUE
 
@@ -112,3 +115,16 @@
 	icon = 'icons/obj/weapons/hand.dmi'
 	icon_state = "mind_control"
 	inhand_icon_state = "mind_control"
+
+/datum/action/cooldown/spell/pointed/untie_shoes/get_spell_title()
+	switch(spell_level)
+		if(2)
+			return "Potent"
+		if(3)
+			return "Irresistable"
+		if(4)
+			return "Unstoppable"
+		if(5)
+			return "Clown's Own "
+
+	return ""
