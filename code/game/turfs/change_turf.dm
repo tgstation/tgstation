@@ -208,7 +208,7 @@ GLOBAL_LIST_INIT(blacklisted_automated_baseturfs, typecacheof(list(
 
 	// we need to update gravity for any mob on a tile that is being created or destroyed
 	for(var/mob/living/target in new_turf.contents)
-		target.refresh_gravity()
+		target.gravity_setup()
 
 	return new_turf
 

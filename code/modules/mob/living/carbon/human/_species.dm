@@ -118,12 +118,14 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	/// The natural temperature for a body
 	var/bodytemp_normal = BODYTEMP_NORMAL
-	/// Minimum amount of kelvin moved toward normal body temperature per tick.
-	var/bodytemp_autorecovery_min = BODYTEMP_AUTORECOVERY_MINIMUM
 	/// The body temperature limit the body can take before it starts taking damage from heat.
 	var/bodytemp_heat_damage_limit = BODYTEMP_HEAT_DAMAGE_LIMIT
 	/// The body temperature limit the body can take before it starts taking damage from cold.
 	var/bodytemp_cold_damage_limit = BODYTEMP_COLD_DAMAGE_LIMIT
+	/// Multiplier to how fast our skin changes temperature from the environment.
+	var/bodytemp_area_skin_modifier = BODYTEMP_AREA_SKIN_CHANGE_RATE
+	/// Multiplier to how fast our core changes temperature from the environment.
+	var/bodytemp_core_skin_modifier = BODYTEMP_CORE_SKIN_CHANGE_RATE
 
 	/// The icon_state of the fire overlay added when sufficently ablaze and standing. see onfire.dmi
 	var/fire_overlay = "human"
@@ -1104,7 +1106,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 	var/area_skin_diff = area_temp - humi.bodytemperature
 	if(!humi.on_fire || area_skin_diff > 0)
 		// change rate near full speed as area temp has large impact on the surface
-		var/area_skin_change = get_temp_change_amount(area_skin_diff, BODYTEMP_AREA_SKIN_CHANGE_RATE * seconds_per_tick)
+		var/area_skin_change = get_temp_change_amount(area_skin_diff, bodytemp_area_skin_modifier * seconds_per_tick)
 
 		// We need to apply the thermal protection of the clothing when applying area to surface change
 		// If the core bodytemp goes over the normal body temp you are overheating and becom sweaty
@@ -1123,7 +1125,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		// Get the changes to the skin from the core temp
 		var/core_skin_diff = humi.coretemperature - humi.bodytemperature
 		// change rate to reflect temp back to the skin at a slightly higher rate than skin to core
-		var/core_skin_change = (1 + thermal_protection) * get_temp_change_amount(core_skin_diff, BODYTEMP_CORE_SKIN_CHANGE_RATE * seconds_per_tick)
+		var/core_skin_change = (1 + thermal_protection) * get_temp_change_amount(core_skin_diff, bodytemp_core_skin_modifier * seconds_per_tick)
 
 		// We do not want to over shoot after using protection
 		if(core_skin_diff > 0)
@@ -1195,7 +1197,7 @@ GLOBAL_LIST_EMPTY(features_by_species)
 /datum/species/proc/body_temperature_damage(mob/living/carbon/human/humi, seconds_per_tick)
 
 	//If the body temp is above the wound limit start adding exposure stacks
-	if(humi.bodytemperature > BODYTEMP_HEAT_WOUND_LIMIT)
+	if(humi.bodytemperature > humi.get_body_temp_heat_damage_limit() + BODYTEMP_MODERATE_HEAT_WOUND)
 		humi.heat_exposure_stacks = min(humi.heat_exposure_stacks + (0.5 * seconds_per_tick), 40)
 	else //When below the wound limit, reduce the exposure stacks fast.
 		humi.heat_exposure_stacks = max(humi.heat_exposure_stacks - (2 * seconds_per_tick), 0)
@@ -1259,7 +1261,8 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		return
 
 	// If our body temp is to low for a wound exit
-	if(humi.bodytemperature < BODYTEMP_HEAT_WOUND_LIMIT)
+	var/heat_limit = humi.get_body_temp_heat_damage_limit()
+	if(humi.bodytemperature < heat_limit + BODYTEMP_MODERATE_HEAT_WOUND)
 		return
 
 	// Lets pick a random body part and check for an existing burn
@@ -1270,15 +1273,16 @@ GLOBAL_LIST_EMPTY(features_by_species)
 		if (pregen_data.wound_series in GLOB.wounding_types_to_series[WOUND_BURN])
 			existing_burn = iterated_wound
 			break
+
 	// If we have an existing burn try to upgrade it
 	var/severity
 	if(existing_burn)
 		switch(existing_burn.severity)
 			if(WOUND_SEVERITY_MODERATE)
-				if(humi.bodytemperature > BODYTEMP_HEAT_WOUND_LIMIT + 400) // 800k
+				if(humi.bodytemperature > heat_limit + BODYTEMP_SEVERE_HEAT_WOUND) // 800k
 					severity = WOUND_SEVERITY_SEVERE
 			if(WOUND_SEVERITY_SEVERE)
-				if(humi.bodytemperature > BODYTEMP_HEAT_WOUND_LIMIT + 2800) // 3200k
+				if(humi.bodytemperature > heat_limit + BODYTEMP_CRITICAL_HEAT_WOUND) // 3200k
 					severity = WOUND_SEVERITY_CRITICAL
 	else // If we have no burn apply the lowest level burn
 		severity = WOUND_SEVERITY_MODERATE
@@ -1287,9 +1291,9 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	// always take some burn damage
 	var/burn_damage = HEAT_DAMAGE_LEVEL_1
-	if(humi.bodytemperature > BODYTEMP_HEAT_WOUND_LIMIT + 400)
+	if(humi.bodytemperature > heat_limit + BODYTEMP_SEVERE_HEAT_WOUND)
 		burn_damage = HEAT_DAMAGE_LEVEL_2
-	if(humi.bodytemperature > BODYTEMP_HEAT_WOUND_LIMIT + 2800)
+	if(humi.bodytemperature > heat_limit + BODYTEMP_CRITICAL_HEAT_WOUND)
 		burn_damage = HEAT_DAMAGE_LEVEL_3
 
 	humi.apply_damage(burn_damage * seconds_per_tick, BURN, bodypart, damage_flags = DAMAGE_SKIP_CLOTHING_DAMAGE)

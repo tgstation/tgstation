@@ -31,3 +31,10 @@ export const csl_strength: FeatureChoiced = {
   description: 'The percentage of Common you can understand.',
   component: FeatureDropdownInput,
 };
+
+export const alt_foreigner_language: FeatureToggle = {
+  name: 'Alternative Foreign Language',
+  description: `If checked, you'll use your species'
+    alternative foreign language instead (if your species has one).`,
+  component: CheckboxInput,
+};
