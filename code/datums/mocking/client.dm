@@ -18,6 +18,9 @@
 	/// The mob the client controls
 	var/mob/mob
 
+	/// Admin holder datum for tests that check admin rights
+	var/datum/admins/holder
+
 	/// The ckey for this mock interface
 	var/ckey = "mockclient"
 
