@@ -105,9 +105,17 @@
 			target.visible_message(span_danger("[chassis] tosses [target] like a piece of paper!"), \
 				span_userdanger("[chassis] tosses you like a piece of paper!"))
 		else
-			to_chat(source, "[icon2html(src, source)][span_notice("You push [target] out of the way.")]")
-			chassis.visible_message(span_notice("[chassis] pushes [target] out of the way."), \
-			span_notice("[chassis] pushes you aside."))
+			combat_message(
+				attacker = source,
+				defender = target,
+				to_attacker = "You push [target] out of the way.",
+				to_defender = "[chassis] pushes you out of the way.",
+				to_blind_attacker = "You push something out of the way.",
+				to_blind_defender = "Something pushes you out of the way.",
+				to_viewers = "[chassis] pushes [target] out of the way.",
+				to_blind_viewers = "You hear aggressive shuffling.",
+				dangerous = FALSE
+			)
 		return ..()
 
 	if(victim.check_block(chassis, clamp_damage, name, attack_type = OVERWHELMING_ATTACK))

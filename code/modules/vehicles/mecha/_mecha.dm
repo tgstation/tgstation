@@ -982,10 +982,18 @@
 /// Attempts to push the passed mob. returns TRUE if successful, FALSE otherwise.
 /obj/vehicle/sealed/mecha/proc/try_push(mob/living/victim, mob/living/user)
 	if(victim.move_resist >= MOVE_FORCE_OVERPOWERING || !step_away(victim, src))
-		victim.visible_message(span_warning("[src] tries to push [victim], but [victim.p_they()] [victim.p_do()]n't budge."),
-							span_warning("[src] tries to push you, but fails."),
-							span_hear("You hear creaking."), 5, list(user))
-		to_chat(user, span_danger("You try to push [victim], but [victim.p_they()] stand[victim.p_s()] firm."))
+		combat_message(
+			attacker = user,
+			defender = victim,
+			to_attacker = "You try to push [victim], but [victim.p_they()] [victim.p_do()]n't move.",
+			to_defender = "[src] tries to push you, but fails.",
+			to_blind_attacker = "You try to push something out of the way, but it doesn't move.",
+			to_blind_defender = "Something tries to push you, but it can't move you.",
+			to_viewers = "[src] tries to push [victim], but [victim.p_they()] [victim.p_do()]n't move.",
+			to_blind_viewers = "You hear creaking.",
+			dangerous = FALSE,
+			blocked = TRUE,
+		)
 		return FALSE
 
 	log_combat(user, victim, "pushed", src)
