@@ -185,43 +185,49 @@ GLOBAL_LIST_EMPTY(features_by_species)
 
 	return ..()
 
-/// Gets a list of all species id's available to choose in roundstart.
-/proc/get_selectable_species()
+/**
+ * Gets a list of all species id's available to choose in roundstart.
+ *
+ * * safe_only - If TRUE, filters out species IDs for species that are considered "unsafe".
+ * Unsafe is defined as species that have generally requires special conditions to survive or play as,
+ * such as having special breathing requirements or spawning with fewer body parts than usual.
+ */
+/proc/get_selectable_species(safe_only = FALSE)
 	RETURN_TYPE(/list)
 
-	if (!GLOB.roundstart_races.len)
-		GLOB.roundstart_races = generate_selectable_species_and_languages()
+	var/static/list/roundstart_races
+	if (!length(roundstart_races))
+		roundstart_races = list()
+		for(var/species_type in valid_subtypesof(/datum/species))
+			var/datum/species/species_datum = GLOB.species_prototypes[species_type]
+			if(species_datum.check_roundstart_eligible())
+				roundstart_races += species_datum.id
 
-	return GLOB.roundstart_races
+		if(!length(roundstart_races))
+			roundstart_races += SPECIES_HUMAN
 
-/**
- * Generates species available to choose in character setup at roundstart
- *
- * This proc generates which species are available to pick from in character setup.
- * If there are no available roundstart species, defaults to human.
- */
-/proc/generate_selectable_species_and_languages()
-	var/list/selectable_species = list()
+	if(!safe_only)
+		return roundstart_races
 
-	for(var/species_type in subtypesof(/datum/species))
-		var/datum/species/species = GLOB.species_prototypes[species_type]
-		if(species.check_roundstart_eligible())
-			selectable_species += species.id
-			var/datum/language_holder/temp_holder = GLOB.prototype_language_holders[species.species_language_holder]
-			for(var/datum/language/spoken_language as anything in temp_holder.understood_languages)
-				GLOB.uncommon_roundstart_languages |= spoken_language
+	var/list/safe_roundstart_species = list()
+	for(var/species_id in roundstart_races)
+		var/species_type = GLOB.species_list[species_id]
+		var/datum/species/species_datum = GLOB.species_prototypes[species_type]
+		if(species_datum.outfit_important_for_life)
+			continue
+		if(length(species_datum.bodypart_overrides) != BODYPARTS_DEFAULT_MAXIMUM)
+			continue
+		if(species_datum.get_breath_type() != GAS_O2)
+			continue
+		safe_roundstart_species += species_id
 
-	GLOB.uncommon_roundstart_languages -= /datum/language/common
-	if(!selectable_species.len)
-		selectable_species += SPECIES_HUMAN
-
-	return selectable_species
+	return safe_roundstart_species
 
 /**
  * Checks if a species is eligible to be picked at roundstart.
  *
  * Checks the config to see if this species is allowed to be picked in the character setup menu.
- * Used by [/proc/generate_selectable_species_and_languages].
+ * Used by [/proc/get_selectable_species].
  */
 /datum/species/proc/check_roundstart_eligible()
 	if(id in (CONFIG_GET(keyed_list/roundstart_races)))

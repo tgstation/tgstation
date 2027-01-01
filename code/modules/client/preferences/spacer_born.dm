@@ -10,7 +10,7 @@
 	return ..() && (/datum/quirk/spacer_born::name in preferences.all_quirks)
 
 /datum/preference/choiced/spacer_height/create_default_value()
-	return init_possible_values()[1]
+	return get_choices()[1]
 
 /datum/quirk_constant_data/spacer_height
 	associated_typepath = /datum/quirk/spacer_born
