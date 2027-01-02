@@ -17,7 +17,7 @@
 	/// "raw" color values as an (r, g, b) vector, changed by the ADD_CORNER_LUM() macro
 	var/vector/lum
 	/// true color values as an (r, g, b) vector, guaranteed to be between 0 and 1
-	var/vector/cache = vector(LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD)
+	var/vector/cache
 
 	///the largest component of lum. if this is > 1 then the cached color values are divided by this
 	var/largest_color_luminosity = 0
@@ -30,6 +30,8 @@
 	src.x = x + 0.5
 	src.y = y + 0.5
 	src.z = z
+
+	cache = vector(LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD)
 
 	// Alright. We're gonna take a set of coords, and from them do a loop clockwise
 	// To build out the turfs adjacent to us. This is pretty fast
