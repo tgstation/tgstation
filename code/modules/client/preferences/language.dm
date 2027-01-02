@@ -31,17 +31,25 @@
 	return unknown
 
 /datum/preference/choiced/language/init_possible_values()
-	if(!GLOB.uncommon_roundstart_languages.len)
-		generate_selectable_species_and_languages()
-
 	var/list/languages = list()
-	for(var/datum/language/language_type as anything in GLOB.uncommon_roundstart_languages | bonus_languages)
+	for(var/datum/language/language_type as anything in get_selectable_languages())
 		languages |= language_type::name
 
 	return list("Random") + sortTim(languages, GLOBAL_PROC_REF(cmp_text_asc))
 
 /datum/preference/choiced/language/apply_to_human(mob/living/carbon/human/target, value, datum/preferences/preferences)
 	return
+
+/datum/preference/choiced/language/proc/get_selectable_languages()
+	var/list/uncommon_roundstart_languages = list()
+	for(var/species_id in get_selectable_species())
+		var/datum/species/species_type = GLOB.species_list[species_id]
+		var/datum/language_holder/temp_holder = GLOB.prototype_language_holders[species_type::species_language_holder]
+		uncommon_roundstart_languages |= assoc_to_keys(temp_holder.spoken_languages)
+
+	uncommon_roundstart_languages |= bonus_languages
+	uncommon_roundstart_languages -= /datum/language/common
+	return uncommon_roundstart_languages
 
 /datum/preference/toggle/language_speakable
 	category = PREFERENCE_CATEGORY_MANUALLY_RENDERED
@@ -92,7 +100,7 @@
 	should_update_preview = FALSE
 
 /datum/preference/choiced/csl_strength/create_default_value()
-	return init_possible_values()[1]
+	return get_choices()[1]
 
 /datum/preference/choiced/csl_strength/is_accessible(datum/preferences/preferences)
 	return ..() && (/datum/quirk/csl::name in preferences.all_quirks)

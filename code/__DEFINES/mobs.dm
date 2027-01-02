@@ -578,22 +578,24 @@
 
 //Flags that control what things can spawn species (whitelist)
 // These flags unlock the Lepton Violet shuttle, hardcoded in wabbajack()
-//Standard magic mirror (wizard)
+/// Standard magic mirror (wizard)
 #define MIRROR_MAGIC (1<<1)
-//Pride ruin mirror
+/// Pride ruin mirror
 #define MIRROR_PRIDE (1<<2)
-//Race swap wizard event
+/// Race swap wizard event
 #define RACE_SWAP (1<<3)
-//Wabbacjack staff projectiles
+// /Wabbacjack staff projectiles
 #define WABBAJACK (1<<4)
+/// Denotes species that can be randomly gained without immediately causing issues
+#define SAFE_RANDOM_GAIN (1<<5)
 
 // These flags do NOT unlock the Lepton Violet shuttle, hardcoded in wabbajack() - use for things like xenobio, admins, etc.
-//Badmin magic mirror
-#define MIRROR_BADMIN (1<<5)
-//ERT spawn template (avoid races that don't function without correct gear)
-#define ERT_SPAWN (1<<6)
-//xenobio black crossbreed
-#define SLIME_EXTRACT (1<<7)
+/// Badmin magic mirror
+#define MIRROR_BADMIN (1<<6)
+/// ERT spawn template (avoid races that don't function without correct gear)
+#define ERT_SPAWN (1<<7)
+/// xenobio black crossbreed
+#define SLIME_EXTRACT (1<<8)
 
 // Randomization keys for calling wabbajack with.
 // Note the contents of these keys are important, as they're displayed to the player

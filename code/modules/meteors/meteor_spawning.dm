@@ -96,6 +96,13 @@
 	var/obj/effect/meteor/meaty/changeling/changeling_meteor = new(picked_start, get_random_station_turf())
 	var/mob/living/carbon/human/new_changeling = new(picked_start)
 
+	if(prob(20))
+		var/list/species_pool = get_selectable_species(safe_only = TRUE) - SPECIES_HUMAN
+		if(length(species_pool))
+			new_changeling.set_species(GLOB.species_list[pick(species_pool)])
+			new_changeling.real_name = new_changeling.generate_random_mob_name()
+			new_changeling.name = new_changeling.real_name
+
 	new_changeling.forceMove(changeling_meteor) //Place our payload inside of its vessel
 
 	player_mind.transfer_to(new_changeling, force_key_move = TRUE)

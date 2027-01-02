@@ -15,7 +15,7 @@
 		TRAIT_HATED_BY_DOGS,
 		TRAIT_USES_SKINTONES,
 	)
-	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_PRIDE | MIRROR_MAGIC | RACE_SWAP | ERT_SPAWN | SLIME_EXTRACT
+	changesource_flags = MIRROR_BADMIN | WABBAJACK | MIRROR_PRIDE | MIRROR_MAGIC | RACE_SWAP | ERT_SPAWN | SLIME_EXTRACT | SAFE_RANDOM_GAIN
 	species_language_holder = /datum/language_holder/felinid
 	payday_modifier = 1.0
 	family_heirlooms = list(/obj/item/toy/cattoy)
