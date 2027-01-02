@@ -82,3 +82,9 @@
 /mob/living/silicon/ai/replace_law_set(new_law_type)
 	. = ..()
 	try_sync_laws()
+
+/mob/living/silicon/proc/print_laws()
+	. = "<b>[src] has the following laws:</b>\n"
+	for(var/law in laws.get_law_list(include_zeroth = TRUE))
+		. += law + "\n"
+

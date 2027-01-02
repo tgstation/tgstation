@@ -162,7 +162,7 @@
 	var/brute_loss = target.get_brute_loss()
 	var/mob_status = (IS_DEAD_OR_FAKING(target) ? span_alert("<b>Deceased</b>") : "<b>[round(target.health / target.maxHealth, 0.01) * 100]% healthy</b>")
 
-	if(HAS_TRAIT(target, TRAIT_FAKEDEATH) && target.stat != DEAD)
+	if(HAS_TRAIT(target, TRAIT_FAKEDEATH) && target.stat != DEAD && scanpower < SCANPOWER_SUPER)
 		// if we don't appear to actually be in a "dead state", add fake oxyloss
 		if(oxy_loss + tox_loss + fire_loss + brute_loss < 200)
 			oxy_loss += 200 - (oxy_loss + tox_loss + fire_loss + brute_loss)
@@ -465,6 +465,10 @@
 			Stage: [disease.stage]/[disease.max_stages].<br>\
 			Cure: [cure_text]</div>\
 			</span>"
+
+	if(scanpower >= SCANPOWER_SUPER && issilicon(target))
+		var/mob/living/silicon/silicon_target = target
+		render_list += silicon_target.print_laws()
 
 	// Time of death
 	if(target.station_timestamp_timeofdeath && IS_DEAD_OR_FAKING(target))
