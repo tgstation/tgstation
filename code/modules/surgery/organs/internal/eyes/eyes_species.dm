@@ -90,11 +90,44 @@
 
 /obj/item/organ/eyes/lizard
 	name = "reptile eyes"
-	desc = "A pair of reptile eyes with thin vertical slits for pupils."
+	desc = "A pair of reptile eyes with thin vertical slits for pupils. Poor colour vision when not supported by other senses."
 	icon_state = "lizard_eyes"
 	synchronized_blinking = FALSE
 	pupils_name = "slit pupils"
 	penlight_message = "have vertically slit pupils and tinted whites"
+
+/obj/item/organ/eyes/lizard/on_mob_insert(mob/living/carbon/receiver, special, movement_flags)
+	. = ..()
+	on_colour_vision_update()
+	RegisterSignal(receiver, SIGNAL_ADDTRAIT(TRAIT_REMOTE_TASTING), PROC_REF(on_colour_vision_update))
+	RegisterSignal(receiver, SIGNAL_REMOVETRAIT(TRAIT_REMOTE_TASTING), PROC_REF(on_colour_vision_update))
+
+/obj/item/organ/eyes/lizard/on_mob_remove(mob/living/carbon/organ_owner, special, movement_flags)
+	. = ..()
+	organ_owner.remove_client_colour(ORGAN_TRAIT)
+	UnregisterSignal(organ_owner, list(SIGNAL_ADDTRAIT(TRAIT_REMOTE_TASTING), SIGNAL_REMOVETRAIT(TRAIT_REMOTE_TASTING)))
+
+/// Check if we should have colour vision right now
+/obj/item/organ/eyes/lizard/proc/on_colour_vision_update()
+	SIGNAL_HANDLER
+	if (!owner)
+		return
+	if (HAS_TRAIT(owner, TRAIT_REMOTE_TASTING))
+		var/had_trait = HAS_TRAIT(owner, TRAIT_COLORBLIND)
+		owner.remove_client_colour(ORGAN_TRAIT)
+		if (had_trait && !HAS_TRAIT(owner, TRAIT_COLORBLIND))
+			to_chat(owner, span_notice("Your senses expand, filling in extra detail."))
+	else
+		if (!HAS_TRAIT(owner, TRAIT_COLORBLIND)) // Could already have it from another source
+			to_chat(owner, span_warning("You are no longer able to taste the air around you, your senses dull."))
+		owner.add_client_colour(/datum/client_colour/monochrome, ORGAN_TRAIT)
+
+/obj/item/organ/eyes/lizard/get_status_appendix(scanpower, add_tooltips)
+	. = ..()
+	if ((owner.is_blind() && !IS_UNCONSCIOUS(owner))|| HAS_TRAIT(owner, TRAIT_REMOTE_TASTING))
+		return
+
+	return conditional_tooltip("Subject has reduced colour vision due to inability to taste their environment.", "Installing a species-appropriate tongue is advised.", add_tooltips)
 
 /obj/item/organ/eyes/pod
 	name = "pod eyes"
