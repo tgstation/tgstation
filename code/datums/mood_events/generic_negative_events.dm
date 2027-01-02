@@ -698,6 +698,11 @@
 	mood_change = -6
 	timeout = 4 MINUTES
 
+/datum/mood_event/cement/add_effects()
+	if (HAS_TRAIT(owner, TRAIT_ROCK_EATER))
+		mood_change = 2
+		description = "Yum, cement!"
+
 /datum/mood_event/compound_fracture
 	description = "I'm pretty sure that bone is not supposed to be there!"
 	mood_change = -8

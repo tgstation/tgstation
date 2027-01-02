@@ -248,6 +248,8 @@ GLOBAL_LIST_INIT(golem_stack_food_directory, list(
 	/obj/item/stack/sheet/iron = GLOB.golem_stack_food_types[GOLEM_FOOD_IRON],
 	/obj/item/stack/ore/iron = GLOB.golem_stack_food_types[GOLEM_FOOD_IRON],
 	/obj/item/stack/sheet/glass = GLOB.golem_stack_food_types[GOLEM_FOOD_GLASS],
+	/obj/item/stack/ore/glass = GLOB.golem_stack_food_types[GOLEM_FOOD_GLASS],
+	/obj/item/stack/ore/glass/concrete_powder = GLOB.golem_stack_food_types[GOLEM_FOOD_GLASS],
 	/obj/item/stack/sheet/mineral/uranium = GLOB.golem_stack_food_types[GOLEM_FOOD_URANIUM],
 	/obj/item/stack/ore/uranium = GLOB.golem_stack_food_types[GOLEM_FOOD_URANIUM],
 	/obj/item/stack/sheet/mineral/silver = GLOB.golem_stack_food_types[GOLEM_FOOD_SILVER],

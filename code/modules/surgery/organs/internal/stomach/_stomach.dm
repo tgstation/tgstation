@@ -583,4 +583,85 @@
 	disgust_metabolism = 2.5
 	metabolism_efficiency = 0.08
 
+/obj/item/organ/stomach/concrete
+	name = "concrete mass"
+	desc = "More concrete than tissue at this point, obviously does not function as a stomach."
+	icon_state = "ore"
+	icon = 'icons/obj/ore.dmi'
+	maxHealth = 0
+	organ_flags = ORGAN_MINERAL | ORGAN_FAILING
+	reagent_vol = 0
+	disgust_metabolism = 0
+	metabolism_efficiency = 0.025 // the lowest we should go is 0.025
+	slowdown = 1.5
+	drag_slowdown = 1.5
+
+/obj/item/organ/stomach/concrete/on_mob_insert(mob/living/carbon/receiver, special, movement_flags)
+	. = ..()
+	receiver.add_movespeed_modifier(/datum/movespeed_modifier/heavy_stomach)
+
+/obj/item/organ/stomach/concrete/on_mob_remove(mob/living/carbon/stomach_owner, special, movement_flags)
+	. = ..()
+	stomach_owner.remove_movespeed_modifier(/datum/movespeed_modifier/heavy_stomach)
+
+/obj/item/organ/stomach/concrete/get_status_appendix(scanpower, add_tooltips)
+	return conditional_tooltip("Subject's stomach cavity contains a large, solid mass.", "Irreparable, remove and replace.", add_tooltips)
+
+/obj/item/organ/stomach/concrete/attack_self(mob/user, list/modifiers)
+	. = ..()
+	if(.)
+		return
+	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
+		break_apart(null, user, INNATE_BOULDER_SPEED_MULTIPLIER)
+		return
+
+/obj/item/organ/stomach/concrete/attack_hand_secondary(mob/user, list/modifiers)
+	. = ..()
+	if(.)
+		return
+	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
+		break_apart(null, user, INNATE_BOULDER_SPEED_MULTIPLIER)
+		return SECONDARY_ATTACK_CANCEL_ATTACK_CHAIN
+
+/obj/item/organ/stomach/concrete/attack_basic_mob(mob/user, list/modifiers)
+	. = ..()
+	if(.)
+		return
+	if(HAS_TRAIT(user, TRAIT_BOULDER_BREAKER))
+		break_apart(null, user, INNATE_BOULDER_SPEED_MULTIPLIER)
+		return TRUE
+
+/obj/item/organ/stomach/concrete/item_interaction(mob/living/user, obj/item/tool, list/modifiers)
+	if (HAS_TRAIT(tool, TRAIT_BOULDER_BREAKER))
+		break_apart(tool, user, INNATE_BOULDER_SPEED_MULTIPLIER)
+		return ITEM_INTERACT_SUCCESS
+	if (tool.tool_behaviour == TOOL_MINING)
+		break_apart(tool, user)
+		return ITEM_INTERACT_SUCCESS
+	return NONE
+
+/// The entirely over-elaborate process of smashing the object into useless powder
+/obj/item/organ/stomach/concrete/proc/break_apart(obj/item/weapon, mob/living/user, override_speed_multiplier)
+	var/process_speed = 0
+	var/skill_modifier = user.mind?.get_skill_modifier(/datum/skill/mining, SKILL_SPEED_MODIFIER) || 1
+
+	if (weapon)
+		process_speed = HAS_TRAIT(weapon, TRAIT_INSTANTLY_PROCESSES_BOULDERS) ? 0 : weapon.toolspeed
+		weapon.play_tool_sound(src, 50)
+		to_chat(user, span_notice("You swing at \the [src]..."))
+	else
+		process_speed = HAS_TRAIT(user, TRAIT_INSTANTLY_PROCESSES_BOULDERS) ? 0 : (override_speed_multiplier || INNATE_BOULDER_SPEED_MULTIPLIER)
+		playsound(src, 'sound/effects/rock/rocktap1.ogg', 50)
+		to_chat(user, span_notice("You scrape away at \the [src]..."))
+
+	if (!do_after(user, (2 * process_speed * skill_modifier SECONDS), target = src) || !user.Adjacent(src))
+		return
+
+	new /obj/item/stack/ore/glass/concrete_powder(drop_location())
+	to_chat(user, span_notice("You smash \the [src] into dust."))
+	playsound(src, 'sound/effects/rock/rock_break.ogg', 50)
+	user.mind?.adjust_experience(/datum/skill/mining, MINING_SKILL_BOULDER_SIZE_XP * 0.2)
+	user.mind?.adjust_experience(/datum/skill/athletics, MINING_SKILL_BOULDER_SIZE_XP * 0.2)
+	qdel(src)
+
 #undef STOMACH_METABOLISM_CONSTANT

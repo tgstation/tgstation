@@ -32,20 +32,20 @@
 // Things related to cement and concrete
 
 /datum/crafting_recipe/concrete_wall
-	result = /datum/reagent/concrete::wall_type
+	result = /datum/reagent/cement/concrete::wall_type
 	reqs = list(
 		/obj/structure/grille = 1,
-		/datum/reagent/concrete = /datum/reagent/concrete::units_per_wall,
+		/datum/reagent/cement/concrete = /datum/reagent/cement/concrete::units_per_wall,
 	)
 	category = CAT_CONSTRUCTION
 	non_craftable = TRUE
 	steps = list("Pour concrete over a grille")
 
 /datum/crafting_recipe/concrete_wall/hexacrete
-	result = /datum/reagent/concrete/hexacrete::wall_type
+	result = /datum/reagent/cement/concrete/hexacrete::wall_type
 	reqs = list(
 		/obj/structure/girder = 1,
-		/datum/reagent/concrete/hexacrete = /datum/reagent/concrete/hexacrete::units_per_wall,
+		/datum/reagent/cement/concrete/hexacrete = /datum/reagent/cement/concrete/hexacrete::units_per_wall,
 	)
 	category = CAT_CONSTRUCTION
 	non_craftable = TRUE
@@ -55,7 +55,7 @@
 	result = /turf/open/floor/concrete
 	reqs = list(
 		/turf/open/floor/catwalk_floor = 1,
-		/datum/reagent/concrete = /datum/reagent/concrete::units_per_floor,
+		/datum/reagent/cement/concrete = /datum/reagent/cement/concrete::units_per_floor,
 	)
 	category = CAT_CONSTRUCTION
 	non_craftable = TRUE
@@ -75,7 +75,7 @@
 	result = /turf/open/floor/concrete/reinforced
 	reqs = list(
 		/turf/open/floor/catwalk_floor = 1,
-		/datum/reagent/concrete/hexacrete = /datum/reagent/concrete/hexacrete::units_per_floor,
+		/datum/reagent/cement/concrete/hexacrete = /datum/reagent/cement/concrete/hexacrete::units_per_floor,
 	)
 	category = CAT_CONSTRUCTION
 	non_craftable = TRUE
@@ -85,16 +85,16 @@
 	result = /turf/open/floor/concrete/pavement
 	reqs = list(
 		/turf/open/floor/catwalk_floor = 1,
-		/datum/reagent/concrete/pavement = /datum/reagent/concrete/pavement::units_per_floor,
+		/datum/reagent/cement/concrete/pavement = /datum/reagent/cement/concrete/pavement::units_per_floor,
 	)
 	category = CAT_CONSTRUCTION
 	non_craftable = TRUE
 	steps = list("Pour pavement concrete onto a catwalk floor")
 
 /datum/crafting_recipe/concrete
-	result = /datum/reagent/concrete
+	result = /datum/reagent/cement/concrete
 	reqs = list(
-		/datum/reagent/cement = /datum/reagent/cement::units_per_aggregate,
+		/datum/reagent/cement/mix = /datum/reagent/cement/mix::units_per_aggregate,
 		/obj/item/stack/ore/glass = 1
 	)
 	category = CAT_CONSTRUCTION
@@ -102,9 +102,9 @@
 	steps = list("Add sand to the cement")
 
 /datum/crafting_recipe/concrete/hexacrete
-	result = /datum/reagent/concrete/hexacrete
+	result = /datum/reagent/cement/concrete/hexacrete
 	reqs = list(
-		/datum/reagent/cement/hexement = /datum/reagent/cement/hexement::units_per_aggregate,
+		/datum/reagent/cement/mix/hexement = /datum/reagent/cement/mix/hexement::units_per_aggregate,
 		/obj/item/stack/ore/glass = 1
 	)
 	category = CAT_CONSTRUCTION
@@ -112,9 +112,9 @@
 	steps = list("Add sand to the hexement")
 
 /datum/crafting_recipe/concrete/pavement
-	result = /datum/reagent/concrete/pavement
+	result = /datum/reagent/cement/concrete/pavement
 	reqs = list(
-		/datum/reagent/cement/pavement = /datum/reagent/cement/pavement::units_per_aggregate,
+		/datum/reagent/cement/mix/pavement = /datum/reagent/cement/mix/pavement::units_per_aggregate,
 		/obj/item/stack/ore/glass = 1
 	)
 	category = CAT_CONSTRUCTION
