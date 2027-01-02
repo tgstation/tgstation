@@ -1,0 +1,385 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><base href="../../"><link rel="stylesheet" href="dmdoc.css"><title>code/__HELPERS/_dreamluau.dm - /tg/ Station 13</title></head><body><header><a href="index.html">/tg/ Station 13</a> - <a href="index.html#modules">Modules</a> - <a href="index.html#types">Types</a> — <a href="code/__HELPERS/_dreamluau.html#define">Define Details</a></header><main><h1>code/__HELPERS/_dreamluau.dm <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm"></a></h1><table class="summary" cellspacing="0"><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_AWAKEN">DREAMLUAU_AWAKEN</a></th><td>Awaken the thread at the front of the state's sleeping thread queue.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CALL_FUNCTION">DREAMLUAU_CALL_FUNCTION</a></th><td>Call a function reachable from the state's global table.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_EXECUTION_LIMIT">DREAMLUAU_CLEAR_EXECUTION_LIMIT</a></th><td>Clear the global execution limit, allowing scripts to run arbitrarily long.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_REF_USERDATA">DREAMLUAU_CLEAR_REF_USERDATA</a></th><td>Disassociate ref-counted DM objects from cached userdata across all Luau states.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_STATE_EXECUTION_LIMIT">DREAMLUAU_CLEAR_STATE_EXECUTION_LIMIT</a></th><td>Clear a state's execution limit override, falling back to the global limit.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_STATE_MEMORY_LIMIT">DREAMLUAU_CLEAR_STATE_MEMORY_LIMIT</a></th><td>Clear a state's memory limit, allowing unbounded allocation.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_STATE_STEP_BUDGET">DREAMLUAU_CLEAR_STATE_STEP_BUDGET</a></th><td>Clear a state's step budget override, falling back to the global step budget.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_STEP_BUDGET">DREAMLUAU_CLEAR_STEP_BUDGET</a></th><td>Clear the global step budget.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_CLEAR_TICK_DEADLINE">DREAMLUAU_CLEAR_TICK_DEADLINE</a></th><td>Clear the shared game-tick deadline set by <code>DREAMLUAU_SET_TICK_DEADLINE_MILLIS</code>.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_COLLECT_GARBAGE">DREAMLUAU_COLLECT_GARBAGE</a></th><td>Run full garbage collection cycles on the state to release unreachable userdata references.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_COMPILE">DREAMLUAU_COMPILE</a></th><td>Compile Luau source to bytecode, returned as a base64 string, without running it.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_DEFINE_API">DREAMLUAU_DEFINE_API</a></th><td>Define (or replace) a named reusable API template of functions and nested read-only tables.
+Pass null as <code>spec</code> to remove an existing template.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_DEFINE_CONSTANTS">DREAMLUAU_DEFINE_CONSTANTS</a></th><td>Define (or replace) a named library of compile-time constants (<code>name.MEMBER</code>).
+Pass null as <code>constants</code> to remove an existing template.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_DEFINE_OBJECT_API">DREAMLUAU_DEFINE_OBJECT_API</a></th><td>Define (or replace) a named limited object proxy template for a DM typepath.
+Pass null as <code>spec</code> to remove an existing template.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_GET_ALL_STATS">DREAMLUAU_GET_ALL_STATS</a></th><td>Return memory, execution time, and thread statistics for every live state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_GET_GLOBALS">DREAMLUAU_GET_GLOBALS</a></th><td>Copy the state's global table into DM as <code>list(&quot;values&quot; = ..., &quot;variants&quot; = ...)</code>.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_GET_STATE_MEMORY_USAGE">DREAMLUAU_GET_STATE_MEMORY_USAGE</a></th><td>Return the memory currently used by a state, in bytes.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_GET_STATE_STATS">DREAMLUAU_GET_STATE_STATS</a></th><td>Return memory, execution time, and thread statistics for a state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_GET_TRACEBACK">DREAMLUAU_GET_TRACEBACK</a></th><td>Retrieve the Luau callstack for the specified re-entry level (1 = innermost Luau caller),
+or null if <code>index</code> is out of range.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_IS_ISOLATED">DREAMLUAU_IS_ISOLATED</a></th><td>Returns whether the state was created in isolated mode.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_KILL_SLEEPING_THREAD">DREAMLUAU_KILL_SLEEPING_THREAD</a></th><td>Remove a sleeping thread from the sleep queue without awakening it.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_KILL_STATE">DREAMLUAU_KILL_STATE</a></th><td>Destroy a state and free its handle for reuse.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_KILL_YIELDED_THREAD">DREAMLUAU_KILL_YIELDED_THREAD</a></th><td>Remove a yielded thread from the yield table without resuming it.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_LIST_THREADS">DREAMLUAU_LIST_THREADS</a></th><td>List all sleeping and yielded threads for the state as <code>list(&quot;yields&quot; = ..., &quot;sleeps&quot; = ...)</code>.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_LOAD">DREAMLUAU_LOAD</a></th><td>Load and execute a Luau script in the state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_LOAD_API">DREAMLUAU_LOAD_API</a></th><td>Mount a previously defined API template onto a state's globals.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_LOAD_BYTECODE">DREAMLUAU_LOAD_BYTECODE</a></th><td>Load and execute bytecode produced by <code>DREAMLUAU_COMPILE</code> or <code>DREAMLUAU_TRY_COMPILE</code>, skipping
+the parse and compile.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_LOAD_CONSTANTS">DREAMLUAU_LOAD_CONSTANTS</a></th><td>Attach a previously defined constant library to a state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_LOAD_OBJECT_API">DREAMLUAU_LOAD_OBJECT_API</a></th><td>Attach a previously defined object API template to a state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_NEW_STATE">DREAMLUAU_NEW_STATE</a></th><td>Create a new Luau state and return its handle.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_RESET_STATE_STATS">DREAMLUAU_RESET_STATE_STATS</a></th><td>Reset cumulative execution counters and peak memory tracking for a state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_RESUME">DREAMLUAU_RESUME</a></th><td>Resume a yielded thread in the state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_EXECUTION_LIMIT_MILLIS">DREAMLUAU_SET_EXECUTION_LIMIT_MILLIS</a></th><td>Set the global execution limit, in milliseconds.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_EXECUTION_LIMIT_SECS">DREAMLUAU_SET_EXECUTION_LIMIT_SECS</a></th><td>Set the global execution limit, in seconds.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_GLOBAL">DREAMLUAU_SET_GLOBAL</a></th><td>Set a global value in a state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_GLOBAL_CALL_WRAPPER">DREAMLUAU_SET_GLOBAL_CALL_WRAPPER</a></th><td>Set the wrapper proc for calling global procs, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_NEW_WRAPPER">DREAMLUAU_SET_NEW_WRAPPER</a></th><td>Set the wrapper proc for instantiating new datums with <code>dm.new</code>, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_OBJECT_CALL_WRAPPER">DREAMLUAU_SET_OBJECT_CALL_WRAPPER</a></th><td>Set the wrapper proc for calling object procs, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_PRINT_WRAPPER">DREAMLUAU_SET_PRINT_WRAPPER</a></th><td>Set the wrapper proc for Luau's <code>print</code>, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_EXECUTION_LIMIT_MILLIS">DREAMLUAU_SET_STATE_EXECUTION_LIMIT_MILLIS</a></th><td>Set a per-state execution limit override, in milliseconds.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_EXECUTION_LIMIT_SECS">DREAMLUAU_SET_STATE_EXECUTION_LIMIT_SECS</a></th><td>Set a per-state execution limit override, in seconds.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_FORBID_YIELD">DREAMLUAU_SET_STATE_FORBID_YIELD</a></th><td>Forbid a state from ever parking a thread, for callers that need the result right away.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_MEMORY_LIMIT">DREAMLUAU_SET_STATE_MEMORY_LIMIT</a></th><td>Set a state's memory limit in bytes. Pass 0 to remove the limit.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_MUTABLE_GLOBALS">DREAMLUAU_SET_STATE_MUTABLE_GLOBALS</a></th><td>Replace the host's mutable global names for future compilations in this state.
+Pass <code>list()</code> to restore the built-in defaults.
+Set this before <code>DREAMLUAU_COMPILE</code>, even when another state will load the bytecode.
+This keeps field reads like <code>memory.x</code> live, but the table itself can still be cached.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_OPTIMIZATION_LEVEL">DREAMLUAU_SET_STATE_OPTIMIZATION_LEVEL</a></th><td>Set a state's Luau compiler optimization level for subsequently loaded chunks (<code>0</code>, <code>1</code>, or <code>2</code>).</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_PREEMPTIVE">DREAMLUAU_SET_STATE_PREEMPTIVE</a></th><td>Enable or disable preemptive yielding when a state hits its execution limit.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STATE_STEP_BUDGET">DREAMLUAU_SET_STATE_STEP_BUDGET</a></th><td>Override the global step budget for this state. Each Luau interrupt check costs one step.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_STEP_BUDGET">DREAMLUAU_SET_STEP_BUDGET</a></th><td>Set the global step budget per run. Per-state budgets override it.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_TICK_DEADLINE_MILLIS">DREAMLUAU_SET_TICK_DEADLINE_MILLIS</a></th><td>Set a shared wall-clock deadline for the current game tick, in milliseconds from now.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_USR_TO">DREAMLUAU_SET_USR_TO</a></th><td>Pass a mob/value to be exposed as <code>dm.usr</code> on the next Luau invocation.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_USR">DREAMLUAU_SET_USR</a></th><td>Pass the current <code>usr</code> into Dreamluau so Luau scripts can read <code>dm.usr</code>.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_VAR_GET_WRAPPER">DREAMLUAU_SET_VAR_GET_WRAPPER</a></th><td>Set the wrapper proc for reading object vars, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_VAR_SET_WRAPPER">DREAMLUAU_SET_VAR_SET_WRAPPER</a></th><td>Set the wrapper proc for writing object vars, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_SET_WARN_WRAPPER">DREAMLUAU_SET_WARN_WRAPPER</a></th><td>Set the wrapper proc for Luau's <code>warn</code>, or clear it with null.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_STEP_GARBAGE">DREAMLUAU_STEP_GARBAGE</a></th><td>Perform one incremental garbage collection step on the state.</td></tr><tr><th><a href="code/__HELPERS/_dreamluau.html#define/DREAMLUAU_TRY_COMPILE">DREAMLUAU_TRY_COMPILE</a></th><td>Like <code>DREAMLUAU_COMPILE</code>, but a compile error comes back as a list instead of a runtime error.</td></tr></table><h2 id="define">Define Details</h2><h3 id="define/DREAMLUAU_AWAKEN"><aside class="declaration">#define </aside>DREAMLUAU_AWAKEN<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L25"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 25"></a></h3><p>Awaken the thread at the front of the state's sleeping thread queue.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn awaken(state: usize) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_CALL_FUNCTION"><aside class="declaration">#define </aside>DREAMLUAU_CALL_FUNCTION<aside>(state, function, arguments ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L36"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 36"></a></h3><p>Call a function reachable from the state's global table.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>function - list of nested keys from <code>_G</code> to the target function</li>
+<li>arguments - (optional) list of arguments passed to the function</li>
+</ul>
+<p>Rust: <code>fn call_function(state: usize, function: Vec&lt;Value&gt;, arguments: Option&lt;Vec&lt;Value&gt;&gt;) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_CLEAR_EXECUTION_LIMIT"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_EXECUTION_LIMIT<aside>(__VA_ARGS__ ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L44"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 44"></a></h3><p>Clear the global execution limit, allowing scripts to run arbitrarily long.</p>
+<p>WARNING: infinite loops will block Dream Daemon indefinitely when no limit is set.</p>
+<p>Rust: <code>fn clear_execution_limit()</code></p><h3 id="define/DREAMLUAU_CLEAR_REF_USERDATA"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_REF_USERDATA<aside>(refs)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L55"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 55"></a></h3><p>Disassociate ref-counted DM objects from cached userdata across all Luau states.</p>
+<p>Call this before hard-deleting DM objects that may still be referenced from Luau.</p>
+<p>Arguments:</p>
+<ul>
+<li>refs - list of DM objects to clear from userdata caches</li>
+</ul>
+<p>Rust: <code>fn clear_ref_userdata(refs: Vec&lt;UserdataCacheKey&gt;) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_CLEAR_STATE_EXECUTION_LIMIT"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_STATE_EXECUTION_LIMIT<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L64"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 64"></a></h3><p>Clear a state's execution limit override, falling back to the global limit.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn clear_state_execution_limit(state: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_CLEAR_STATE_MEMORY_LIMIT"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_STATE_MEMORY_LIMIT<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L73"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 73"></a></h3><p>Clear a state's memory limit, allowing unbounded allocation.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn clear_state_memory_limit(state: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_CLEAR_STATE_STEP_BUDGET"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_STATE_STEP_BUDGET<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L82"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 82"></a></h3><p>Clear a state's step budget override, falling back to the global step budget.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn clear_state_step_budget(state: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_CLEAR_STEP_BUDGET"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_STEP_BUDGET<aside>(__VA_ARGS__ ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L88"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 88"></a></h3><p>Clear the global step budget.</p>
+<p>Rust: <code>fn clear_step_budget()</code></p><h3 id="define/DREAMLUAU_CLEAR_TICK_DEADLINE"><aside class="declaration">#define </aside>DREAMLUAU_CLEAR_TICK_DEADLINE<aside>(__VA_ARGS__ ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L94"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 94"></a></h3><p>Clear the shared game-tick deadline set by <code>DREAMLUAU_SET_TICK_DEADLINE_MILLIS</code>.</p>
+<p>Rust: <code>fn clear_tick_deadline()</code></p><h3 id="define/DREAMLUAU_COLLECT_GARBAGE"><aside class="declaration">#define </aside>DREAMLUAU_COLLECT_GARBAGE<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L103"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 103"></a></h3><p>Run full garbage collection cycles on the state to release unreachable userdata references.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn collect_garbage(state: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_COMPILE"><aside class="declaration">#define </aside>DREAMLUAU_COMPILE<aside>(state, code)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L116"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 116"></a></h3><p>Compile Luau source to bytecode, returned as a base64 string, without running it.</p>
+<p>Uses the state's compiler settings (optimization level, mutable globals, loaded constants), which end up
+baked into the bytecode, so load the result into a state set up the same way.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>code - Luau source code to compile</li>
+</ul>
+<p>Rust: <code>fn compile(state: usize, code: String) -&gt; ByondResult&lt;String&gt;</code></p><h3 id="define/DREAMLUAU_DEFINE_API"><aside class="declaration">#define </aside>DREAMLUAU_DEFINE_API<aside>(name, spec)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L131"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 131"></a></h3><p>Define (or replace) a named reusable API template of functions and nested read-only tables.
+Pass null as <code>spec</code> to remove an existing template.</p>
+<p>Each leaf proc in <code>spec</code> must be a global proc path or name with signature
+<code>(state_id, list/arguments)</code>. Top-level keys in <code>spec</code> are mounted directly onto <code>_G</code>
+by <code>DREAMLUAU_LOAD_API</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>name - template name</li>
+<li>spec - associative list mapping Lua names to global proc paths or nested lists, or null to remove</li>
+</ul>
+<p>Rust: <code>fn define_api(name: String, spec: ByondValue) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_DEFINE_CONSTANTS"><aside class="declaration">#define </aside>DREAMLUAU_DEFINE_CONSTANTS<aside>(name, constants)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L146"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 146"></a></h3><p>Define (or replace) a named library of compile-time constants (<code>name.MEMBER</code>).
+Pass null as <code>constants</code> to remove an existing template.</p>
+<p>Values must be null, numbers, or strings. When attached to a state via
+<code>DREAMLUAU_LOAD_CONSTANTS</code>, static <code>name.MEMBER</code> accesses fold directly into bytecode
+constants and a read-only <code>name</code> table is also mounted in <code>_G</code> for dynamic lookups.</p>
+<p>Arguments:</p>
+<ul>
+<li>name - library table name (cannot be empty or contain <code>.</code>)</li>
+<li>constants - associative list mapping member names to null/number/string constants, or null to remove</li>
+</ul>
+<p>Rust: <code>fn define_constants(name: String, constants: ByondValue) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_DEFINE_OBJECT_API"><aside class="declaration">#define </aside>DREAMLUAU_DEFINE_OBJECT_API<aside>(name, typepath, spec)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L162"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 162"></a></h3><p>Define (or replace) a named limited object proxy template for a DM typepath.
+Pass null as <code>spec</code> to remove an existing template.</p>
+<p><code>spec</code> is an associative list supporting <code>&quot;read_vars&quot;</code> (list of readable var names)
+and <code>&quot;methods&quot;</code> (assoc list of Lua method names to global procs with signature
+<code>(state_id, target, list/arguments)</code>).</p>
+<p>Arguments:</p>
+<ul>
+<li>name - object API template name</li>
+<li>typepath - DM typepath (or string) this proxy applies to</li>
+<li>spec - associative list describing <code>read_vars</code> and <code>methods</code>, or null to remove</li>
+</ul>
+<p>Rust: <code>fn define_object_api(name: String, typepath: ByondValue, spec: ByondValue) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_GET_ALL_STATS"><aside class="declaration">#define </aside>DREAMLUAU_GET_ALL_STATS<aside>(__VA_ARGS__ ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L168"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 168"></a></h3><p>Return memory, execution time, and thread statistics for every live state.</p>
+<p>Rust: <code>fn get_all_stats() -&gt; ByondResult&lt;Vec&lt;ByondValue&gt;&gt;</code></p><h3 id="define/DREAMLUAU_GET_GLOBALS"><aside class="declaration">#define </aside>DREAMLUAU_GET_GLOBALS<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L177"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 177"></a></h3><p>Copy the state's global table into DM as <code>list(&quot;values&quot; = ..., &quot;variants&quot; = ...)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn get_globals(state: usize) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_GET_STATE_MEMORY_USAGE"><aside class="declaration">#define </aside>DREAMLUAU_GET_STATE_MEMORY_USAGE<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L186"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 186"></a></h3><p>Return the memory currently used by a state, in bytes.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn get_state_memory_usage(state: usize) -&gt; ByondResult&lt;usize&gt;</code></p><h3 id="define/DREAMLUAU_GET_STATE_STATS"><aside class="declaration">#define </aside>DREAMLUAU_GET_STATE_STATS<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L200"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 200"></a></h3><p>Return memory, execution time, and thread statistics for a state.</p>
+<p>Returns an associative list with <code>&quot;state&quot;</code>, <code>&quot;isolated&quot;</code>, <code>&quot;memory_bytes&quot;</code>,
+<code>&quot;peak_memory_bytes&quot;</code>, <code>&quot;memory_limit&quot;</code>, <code>&quot;total_exec_ms&quot;</code>, <code>&quot;max_exec_ms&quot;</code>,
+<code>&quot;total_steps&quot;</code>, <code>&quot;max_steps&quot;</code>, <code>&quot;run_count&quot;</code>, <code>&quot;sleep_count&quot;</code>, <code>&quot;yield_count&quot;</code>, <code>&quot;error_count&quot;</code>,
+<code>&quot;sleeping_threads&quot;</code>, and <code>&quot;yielded_threads&quot;</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn get_state_stats(state: usize) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_GET_TRACEBACK"><aside class="declaration">#define </aside>DREAMLUAU_GET_TRACEBACK<aside>(index)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L210"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 210"></a></h3><p>Retrieve the Luau callstack for the specified re-entry level (1 = innermost Luau caller),
+or null if <code>index</code> is out of range.</p>
+<p>Arguments:</p>
+<ul>
+<li>index - 1-based re-entry depth of the Luau execution frame to inspect</li>
+</ul>
+<p>Rust: <code>fn get_traceback(index: usize) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_IS_ISOLATED"><aside class="declaration">#define </aside>DREAMLUAU_IS_ISOLATED<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L219"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 219"></a></h3><p>Returns whether the state was created in isolated mode.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn is_isolated(state: usize) -&gt; ByondResult&lt;bool&gt;</code></p><h3 id="define/DREAMLUAU_KILL_SLEEPING_THREAD"><aside class="declaration">#define </aside>DREAMLUAU_KILL_SLEEPING_THREAD<aside>(state, thread)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L229"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 229"></a></h3><p>Remove a sleeping thread from the sleep queue without awakening it.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>thread - index of the thread in the sleep queue</li>
+</ul>
+<p>Rust: <code>fn kill_sleeping_thread(state: usize, thread: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_KILL_STATE"><aside class="declaration">#define </aside>DREAMLUAU_KILL_STATE<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L238"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 238"></a></h3><p>Destroy a state and free its handle for reuse.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn kill_state(state: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_KILL_YIELDED_THREAD"><aside class="declaration">#define </aside>DREAMLUAU_KILL_YIELDED_THREAD<aside>(state, thread)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L248"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 248"></a></h3><p>Remove a yielded thread from the yield table without resuming it.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>thread - index of the thread in the yield table</li>
+</ul>
+<p>Rust: <code>fn kill_yielded_thread(state: usize, thread: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_LIST_THREADS"><aside class="declaration">#define </aside>DREAMLUAU_LIST_THREADS<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L257"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 257"></a></h3><p>List all sleeping and yielded threads for the state as <code>list(&quot;yields&quot; = ..., &quot;sleeps&quot; = ...)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn list_threads(state: usize) -&gt; ByondResult&lt;ThreadList&gt;</code></p><h3 id="define/DREAMLUAU_LOAD"><aside class="declaration">#define </aside>DREAMLUAU_LOAD<aside>(state, code, name ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L277"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 277"></a></h3><p>Load and execute a Luau script in the state.</p>
+<p>Compilation and loading count toward the time limit and <code>&quot;elapsed_ms&quot;</code>.
+Field lookups during loading can run Luau callbacks, which also count toward the step budget.
+A preemptive state can return <code>&quot;sleep&quot;</code> before the first line runs.
+Syntax errors still raise a DM runtime error and do not count as runs.</p>
+<p>Returns an associative list with <code>&quot;status&quot;</code> (<code>&quot;finished&quot;</code>, <code>&quot;sleep&quot;</code>, <code>&quot;yield&quot;</code>,
+or <code>&quot;error&quot;</code>), <code>&quot;name&quot;</code>, <code>&quot;elapsed_ms&quot;</code>, <code>&quot;steps&quot;</code>, and status-specific fields (<code>&quot;return_values&quot;</code>,
+<code>&quot;variants&quot;</code>, <code>&quot;index&quot;</code>, or <code>&quot;message&quot;</code>).</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>code - Luau source code to execute</li>
+<li>name - (optional) chunk name shown in debug info and tracebacks</li>
+</ul>
+<p>Rust: <code>fn load(state: usize, code: String, name: Option&lt;String&gt;) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_LOAD_API"><aside class="declaration">#define </aside>DREAMLUAU_LOAD_API<aside>(state, name)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L287"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 287"></a></h3><p>Mount a previously defined API template onto a state's globals.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>name - name of the API template defined via <code>DREAMLUAU_DEFINE_API</code></li>
+</ul>
+<p>Rust: <code>fn load_api(state: usize, name: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_LOAD_BYTECODE"><aside class="declaration">#define </aside>DREAMLUAU_LOAD_BYTECODE<aside>(state, bytecode, name ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L305"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 305"></a></h3><p>Load and execute bytecode produced by <code>DREAMLUAU_COMPILE</code> or <code>DREAMLUAU_TRY_COMPILE</code>, skipping
+the parse and compile.</p>
+<p>Only pass strings returned by those two from the same dreamluau build. Luau does
+not verify bytecode, so altered or hand-made input can crash Dream Daemon.</p>
+<p>Loading and any callbacks it invokes share the script's time and step limits.
+Returns the same associative list as <code>DREAMLUAU_LOAD</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>bytecode - base64 string returned by <code>DREAMLUAU_COMPILE</code></li>
+<li>name - (optional) chunk name shown in debug info and tracebacks</li>
+</ul>
+<p>Rust: <code>fn load_bytecode(state: usize, bytecode: String, name: Option&lt;String&gt;) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_LOAD_CONSTANTS"><aside class="declaration">#define </aside>DREAMLUAU_LOAD_CONSTANTS<aside>(state, name)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L318"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 318"></a></h3><p>Attach a previously defined constant library to a state.</p>
+<p>Mounts the read-only library table in <code>_G</code> and registers every <code>name.MEMBER</code> entry with
+Luau's compiler so subsequently loaded chunks fold static accesses at compile time.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>name - name of the constant library defined via <code>DREAMLUAU_DEFINE_CONSTANTS</code></li>
+</ul>
+<p>Rust: <code>fn load_constants(state: usize, name: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_LOAD_OBJECT_API"><aside class="declaration">#define </aside>DREAMLUAU_LOAD_OBJECT_API<aside>(state, name)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L331"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 331"></a></h3><p>Attach a previously defined object API template to a state.</p>
+<p>In isolated states, matching datums are wrapped in restricted proxies instead of
+becoming <code>nil</code>. If multiple templates match, the most specific typepath wins.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>name - name of the object API template defined via <code>DREAMLUAU_DEFINE_OBJECT_API</code></li>
+</ul>
+<p>Rust: <code>fn load_object_api(state: usize, name: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_NEW_STATE"><aside class="declaration">#define </aside>DREAMLUAU_NEW_STATE<aside>(isolate ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L346"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 346"></a></h3><p>Create a new Luau state and return its handle.</p>
+<p>When <code>isolate</code> is truthy, the <code>dm</code>, <code>list</code>, <code>pointer</code>, <code>package</code>, and <code>require</code>
+globals are omitted, plain DM lists passed from DM are deep-copied into Lua tables,
+datums matching a loaded object API are wrapped as limited proxies (other refs become
+<code>nil</code>), a default 4 MiB memory limit is set, and Lua-to-DM table conversion is capped
+in nesting depth and entry count.</p>
+<p>Arguments:</p>
+<ul>
+<li>isolate - (optional) if truthy, create a sandboxed state without direct DM or filesystem access</li>
+</ul>
+<p>Rust: <code>fn new_state(isolate: Option&lt;bool&gt;) -&gt; ByondResult&lt;usize&gt;</code></p><h3 id="define/DREAMLUAU_RESET_STATE_STATS"><aside class="declaration">#define </aside>DREAMLUAU_RESET_STATE_STATS<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L355"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 355"></a></h3><p>Reset cumulative execution counters and peak memory tracking for a state.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn reset_state_stats(state: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_RESUME"><aside class="declaration">#define </aside>DREAMLUAU_RESUME<aside>(state, index, arguments ...)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L366"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 366"></a></h3><p>Resume a yielded thread in the state.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>index - index of the thread in the state's yielded thread table</li>
+<li>arguments - (optional) list of arguments returned by <code>coroutine.yield</code></li>
+</ul>
+<p>Rust: <code>fn resume(state: usize, index: usize, arguments: Option&lt;Vec&lt;Value&gt;&gt;) -&gt; ByondResult&lt;ByondValue&gt;</code></p><h3 id="define/DREAMLUAU_SET_EXECUTION_LIMIT_MILLIS"><aside class="declaration">#define </aside>DREAMLUAU_SET_EXECUTION_LIMIT_MILLIS<aside>(limit)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L375"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 375"></a></h3><p>Set the global execution limit, in milliseconds.</p>
+<p>Arguments:</p>
+<ul>
+<li>limit - execution limit in milliseconds</li>
+</ul>
+<p>Rust: <code>fn set_execution_limit_millis(limit: u32)</code></p><h3 id="define/DREAMLUAU_SET_EXECUTION_LIMIT_SECS"><aside class="declaration">#define </aside>DREAMLUAU_SET_EXECUTION_LIMIT_SECS<aside>(limit)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L384"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 384"></a></h3><p>Set the global execution limit, in seconds.</p>
+<p>Arguments:</p>
+<ul>
+<li>limit - execution limit in seconds</li>
+</ul>
+<p>Rust: <code>fn set_execution_limit_secs(limit: f32) -&gt; Result&lt;(), TryFromFloatSecsError&gt;</code></p><h3 id="define/DREAMLUAU_SET_GLOBAL"><aside class="declaration">#define </aside>DREAMLUAU_SET_GLOBAL<aside>(state, name, value)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L398"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 398"></a></h3><p>Set a global value in a state.</p>
+<p>In isolated states, plain DM lists are deep-copied into Lua tables and matching datums
+are wrapped according to loaded object APIs.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>name - global variable name</li>
+<li>value - value to assign</li>
+</ul>
+<p>Rust: <code>fn set_global(state: usize, name: String, value: Value) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_GLOBAL_CALL_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_GLOBAL_CALL_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L409"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 409"></a></h3><p>Set the wrapper proc for calling global procs, or clear it with null.</p>
+<p>The wrapper must have signature <code>(procname as text, list/arguments)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_global_call_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_NEW_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_NEW_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L420"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 420"></a></h3><p>Set the wrapper proc for instantiating new datums with <code>dm.new</code>, or clear it with null.</p>
+<p>The wrapper must have signature <code>(type as path, list/arguments)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_new_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_OBJECT_CALL_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_OBJECT_CALL_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L431"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 431"></a></h3><p>Set the wrapper proc for calling object procs, or clear it with null.</p>
+<p>The wrapper must have signature <code>(target, procname as text, list/arguments)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_object_call_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_PRINT_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_PRINT_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L442"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 442"></a></h3><p>Set the wrapper proc for Luau's <code>print</code>, or clear it with null.</p>
+<p>The wrapper must have signature <code>(state_id, list/arguments)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_print_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_EXECUTION_LIMIT_MILLIS"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_EXECUTION_LIMIT_MILLIS<aside>(state, limit)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L452"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 452"></a></h3><p>Set a per-state execution limit override, in milliseconds.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>limit - execution limit in milliseconds</li>
+</ul>
+<p>Rust: <code>fn set_state_execution_limit_millis(state: usize, limit: u32) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_EXECUTION_LIMIT_SECS"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_EXECUTION_LIMIT_SECS<aside>(state, limit)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L462"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 462"></a></h3><p>Set a per-state execution limit override, in seconds.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>limit - execution limit in seconds</li>
+</ul>
+<p>Rust: <code>fn set_state_execution_limit_secs(state: usize, limit: f32) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_FORBID_YIELD"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_FORBID_YIELD<aside>(state, forbid)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L481"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 481"></a></h3><p>Forbid a state from ever parking a thread, for callers that need the result right away.</p>
+<p>While set, <code>sleep()</code> and any <code>coroutine.yield</code> that would return control to DM raise a
+Luau error instead. No new threads are parked. Previously parked threads stay in their
+queues and follow this rule when resumed. <code>coroutine.isyieldable()</code> returns false on the
+host thread. Script-created coroutines can still yield to the script. Scripts can catch
+these errors with <code>pcall</code>, so a run may still finish normally.</p>
+<p>Cannot be enabled while preemptive yielding is on (preemption parks threads), and cannot
+be changed while the state is running.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>forbid - if truthy, sleeping and yielding to DM raise errors</li>
+</ul>
+<p>Rust: <code>fn set_state_forbid_yield(state: usize, forbid: bool) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_MEMORY_LIMIT"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_MEMORY_LIMIT<aside>(state, limit)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L491"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 491"></a></h3><p>Set a state's memory limit in bytes. Pass 0 to remove the limit.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>limit - maximum memory in bytes (0 for unlimited)</li>
+</ul>
+<p>Rust: <code>fn set_state_memory_limit(state: usize, limit: usize) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_MUTABLE_GLOBALS"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_MUTABLE_GLOBALS<aside>(state, globals)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L504"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 504"></a></h3><p>Replace the host's mutable global names for future compilations in this state.
+Pass <code>list()</code> to restore the built-in defaults.
+Set this before <code>DREAMLUAU_COMPILE</code>, even when another state will load the bytecode.
+This keeps field reads like <code>memory.x</code> live, but the table itself can still be cached.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the compiler state</li>
+<li>globals - list of global names, e.g. list(&quot;memory&quot;, &quot;server_memory&quot;)</li>
+</ul>
+<p>Rust: <code>fn set_state_mutable_globals(state: usize, globals: Vec&lt;String&gt;) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_OPTIMIZATION_LEVEL"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_OPTIMIZATION_LEVEL<aside>(state, level)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L518"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 518"></a></h3><p>Set a state's Luau compiler optimization level for subsequently loaded chunks (<code>0</code>, <code>1</code>, or <code>2</code>).</p>
+<ul>
+<li><code>0</code>: no optimizations (fastest compile time, exact line/frame info)</li>
+<li><code>1</code>: baseline optimizations without hurting debuggability (default)</li>
+<li><code>2</code>: aggressive optimizations including function inlining and loop unrolling</li>
+</ul>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>level - optimization level (0, 1, or 2)</li>
+</ul>
+<p>Rust: <code>fn set_state_optimization_level(state: usize, level: u8) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_PREEMPTIVE"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_PREEMPTIVE<aside>(state, enabled)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L537"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 537"></a></h3><p>Enable or disable preemptive yielding when a state hits its execution limit.</p>
+<p>When enabled, hitting the execution limit pauses the thread and queues it as a sleeping
+thread (<code>&quot;status&quot; = &quot;sleep&quot;</code>) to be resumed with <code>DREAMLUAU_AWAKEN</code> on a later tick,
+instead of terminating with an error. Script-created coroutines and non-yieldable callbacks
+get a short grace period to return before raising an error.
+If loading finishes over budget within that grace period, the thread sleeps before
+the first line. Awakening it continues without loading the script again.</p>
+<p>Errors when enabling it on a state that forbids yields (<code>DREAMLUAU_SET_STATE_FORBID_YIELD</code>).</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>enabled - if truthy, preemptively yield instead of erroring at the execution limit</li>
+</ul>
+<p>Rust: <code>fn set_state_preemptive(state: usize, enabled: bool) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STATE_STEP_BUDGET"><aside class="declaration">#define </aside>DREAMLUAU_SET_STATE_STEP_BUDGET<aside>(state, steps)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L550"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 550"></a></h3><p>Override the global step budget for this state. Each Luau interrupt check costs one step.</p>
+<p>With preemptive yielding enabled, the host thread pauses as <code>&quot;sleep&quot;</code> at a yieldable
+point once over budget. <code>DREAMLUAU_AWAKEN</code> gives it a fresh budget. Time limits still apply.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>steps - maximum steps per run (at least 1)</li>
+</ul>
+<p>Rust: <code>fn set_state_step_budget(state: usize, steps: u32) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_STEP_BUDGET"><aside class="declaration">#define </aside>DREAMLUAU_SET_STEP_BUDGET<aside>(steps)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L563"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 563"></a></h3><p>Set the global step budget per run. Per-state budgets override it.</p>
+<p>One step is one Luau interrupt check. Optimizations can skip checks at calls and loops.
+The first check past the budget raises an error or, with preemptive yielding enabled,
+pauses the host thread as <code>&quot;sleep&quot;</code> at a yieldable point. Time limits still apply.</p>
+<p>Arguments:</p>
+<ul>
+<li>steps - maximum steps per run (at least 1)</li>
+</ul>
+<p>Rust: <code>fn set_step_budget(steps: u32) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_TICK_DEADLINE_MILLIS"><aside class="declaration">#define </aside>DREAMLUAU_SET_TICK_DEADLINE_MILLIS<aside>(limit)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L577"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 577"></a></h3><p>Set a shared wall-clock deadline for the current game tick, in milliseconds from now.</p>
+<p>All Luau runs share this deadline alongside any per-state or global execution limit
+(whichever expires first wins). Values <code>&lt;= 0</code> expire immediately. On states with
+preemptive yielding enabled, hitting the deadline pauses the thread as <code>&quot;sleep&quot;</code> so DM
+can resume it on the next tick via <code>DREAMLUAU_AWAKEN</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>limit - remaining tick budget in milliseconds</li>
+</ul>
+<p>Rust: <code>fn set_tick_deadline_millis(limit: f32) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_USR"><aside class="declaration">#define </aside>DREAMLUAU_SET_USR <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L592"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 592"></a></h3><p>Pass the current <code>usr</code> into Dreamluau so Luau scripts can read <code>dm.usr</code>.</p><h3 id="define/DREAMLUAU_SET_USR_TO"><aside class="declaration">#define </aside>DREAMLUAU_SET_USR_TO<aside>(new_usr)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L588"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 588"></a></h3><p>Pass a mob/value to be exposed as <code>dm.usr</code> on the next Luau invocation.</p>
+<p>Prefer the <code>DREAMLUAU_SET_USR</code> convenience macro when passing the current <code>usr</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>new_usr - value to expose as <code>dm.usr</code></li>
+</ul>
+<p>Rust: <code>fn set_usr(new_usr: &amp;ByondValue)</code></p><h3 id="define/DREAMLUAU_SET_VAR_GET_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_VAR_GET_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L602"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 602"></a></h3><p>Set the wrapper proc for reading object vars, or clear it with null.</p>
+<p>The wrapper must have signature <code>(target, var)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_var_get_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_VAR_SET_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_VAR_SET_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L613"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 613"></a></h3><p>Set the wrapper proc for writing object vars, or clear it with null.</p>
+<p>The wrapper must have signature <code>(target, var, value)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_var_set_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_SET_WARN_WRAPPER"><aside class="declaration">#define </aside>DREAMLUAU_SET_WARN_WRAPPER<aside>(wrapper)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L624"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 624"></a></h3><p>Set the wrapper proc for Luau's <code>warn</code>, or clear it with null.</p>
+<p>The wrapper must have signature <code>(state_id, list/arguments)</code>.</p>
+<p>Arguments:</p>
+<ul>
+<li>wrapper - path or name of the wrapper proc, or null to clear</li>
+</ul>
+<p>Rust: <code>fn set_warn_wrapper(wrapper: String) -&gt; ByondResult&lt;()&gt;</code></p><h3 id="define/DREAMLUAU_STEP_GARBAGE"><aside class="declaration">#define </aside>DREAMLUAU_STEP_GARBAGE<aside>(state)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L636"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 636"></a></h3><p>Perform one incremental garbage collection step on the state.</p>
+<p>Returns <code>TRUE</code> if this step completed a collection cycle, or <code>FALSE</code> if work remains.
+Useful for spreading cleanup across game ticks without taking a full collection pause.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+</ul>
+<p>Rust: <code>fn step_garbage(state: usize) -&gt; ByondResult&lt;bool&gt;</code></p><h3 id="define/DREAMLUAU_TRY_COMPILE"><aside class="declaration">#define </aside>DREAMLUAU_TRY_COMPILE<aside>(state, code)</aside> <a href="https://github.com/tgstation/tgstation/blob/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb/code/__HELPERS/_dreamluau.dm#L650"><img src="git.png" width="16" height="16" title="code/__HELPERS/_dreamluau.dm 650"></a></h3><p>Like <code>DREAMLUAU_COMPILE</code>, but a compile error comes back as a list instead of a runtime error.</p>
+<p>Returns <code>list(&quot;status&quot; = &quot;ok&quot;, &quot;bytecode&quot; = &lt;base64 string&gt;)</code> on success, or
+<code>list(&quot;status&quot; = &quot;error&quot;, &quot;line&quot; = &lt;number&gt;, &quot;message&quot; = &lt;text&gt;)</code> on a compile error.
+Luau only reports the first error and gives no column, so there is no <code>&quot;column&quot;</code> key.</p>
+<p>Arguments:</p>
+<ul>
+<li>state - handle to the state</li>
+<li>code - Luau source code to compile</li>
+</ul>
+<p>Rust: <code>fn try_compile(state: usize, code: String) -&gt; ByondResult&lt;ByondValue&gt;</code></p></main><footer>tgstation.dme <a href="https://github.com/tgstation/tgstation/tree/b8bdbb9a81532823e4fa8504bef3fa7efa4463fb">b8bdbb9</a> (master) — <a href="https://github.com/SpaceManiac/SpacemanDMM/blob/master/crates/dmdoc/README.md">dmdoc 1.11.0</a></footer></body></html>
