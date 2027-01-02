@@ -104,7 +104,7 @@
 		span_userdanger("[user] locks [src] onto your head!"), "<i>You hear a click, and then a timer ticking down.</i>")
 	to_chat(user, span_danger("You force [src] onto [target]'s head and click the padlock shut."))
 
-	user.dropItemToGround(src)
+	user.dropItemToGround(src, willing = TRUE)
 	target.equip_to_slot_if_possible(src, ITEM_SLOT_HEAD)
 	arm()
 	notify_ghosts(

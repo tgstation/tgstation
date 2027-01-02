@@ -126,7 +126,7 @@
 	ADD_TRAIT(src, TRAIT_NO_TRANSFORM, PERMANENT_TRANSFORMATION_TRAIT)
 	Paralyze(1, ignore_canstun = TRUE)
 	for(var/obj/item/W in src)
-		dropItemToGround(W)
+		dropItemToGround(W, willing = TRUE)
 	regenerate_icons()
 	icon = null
 	SetInvisibility(INVISIBILITY_MAXIMUM)

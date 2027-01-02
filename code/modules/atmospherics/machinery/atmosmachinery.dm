@@ -416,7 +416,7 @@
 		return NONE
 
 	var/obj/item/pipe/pipe = tool
-	if(!user.dropItemToGround(pipe))
+	if(!user.dropItemToGround(pipe, willing = TRUE))
 		return ITEM_INTERACT_BLOCKING
 
 	pipe.set_piping_layer(piping_layer) //align it with us

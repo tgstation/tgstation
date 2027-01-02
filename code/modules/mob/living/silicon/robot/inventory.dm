@@ -43,13 +43,13 @@
 	return ..() || ..(item?.loc)
 
 // Minor variation since we have some items we should never truly drop
-/mob/living/silicon/robot/dropItemToGround(obj/item/to_drop, force, silent, invdrop)
+/mob/living/silicon/robot/dropItemToGround(obj/item/to_drop, force, silent, invdrop, willing)
 	if(to_drop in model.modules)
 		deactivate_module(to_drop)
 		return null // because we technically didn't drop it
 	return ..()
 
-/mob/living/silicon/robot/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop, silent)
+/mob/living/silicon/robot/doUnEquip(obj/item/item_dropping, force, atom/newloc, no_move, invdrop, silent, willing)
 	//borgs can drop items that aren't part of the module (used for apparatus modules, the stored item isn't a module).
 	if(isnull(model) || !(item_dropping in model.modules))
 		return ..()

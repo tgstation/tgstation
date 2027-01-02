@@ -25,7 +25,7 @@
 		span_notice("[user] scatters [src] in all directions."),
 		span_notice("You scatter [src] across the area."),
 	)
-	user.dropItemToGround(src)
+	user.dropItemToGround(src, willing = TRUE)
 	SEND_SIGNAL(src, COMSIG_RESIDUE_DISPERSE)
 	qdel(src)
 

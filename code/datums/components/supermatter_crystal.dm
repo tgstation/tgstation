@@ -186,7 +186,7 @@
 			radiation_pulse(atom_source, max_range = 1, threshold = 0, chance = 100, can_propogate = TRUE)
 			return
 
-	if(user.dropItemToGround(item))
+	if(user.dropItemToGround(item, willing = TRUE)) // I'm going to assume you're willing to not get dusted.
 		user.visible_message(span_danger("As [user] touches \the [atom_source] with \a [item], silence fills the room..."),\
 			span_userdanger("You touch \the [atom_source] with \the [item], and everything suddenly goes silent.</span>\n<span class='notice'>\The [item] flashes into dust as you flinch away from \the [atom_source]."),\
 			span_hear("Everything suddenly goes silent."))

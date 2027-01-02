@@ -99,7 +99,7 @@
 
 		user.balloon_alert(user, "torch crafted")
 		var/obj/item/flashlight/flare/torch/new_torch = new /obj/item/flashlight/flare/torch(user.loc)
-		user.dropItemToGround(tool)
+		user.dropItemToGround(tool, willing = TRUE)
 		user.put_in_active_hand(new_torch)
 		qdel(leaf)
 		qdel(src)

@@ -61,7 +61,7 @@ GLOBAL_LIST_INIT(strippable_alien_humanoid_items, create_strippable_list(list(
 	return TRUE
 
 /mob/living/carbon/alien/adult/alien_evolve(mob/living/carbon/alien/adult/new_xeno)
-	drop_all_held_items()
+	drop_all_held_items(TRUE)
 	..()
 
 //For alien evolution/promotion/queen finder procs. Checks for an active alien of that type

@@ -5,7 +5,7 @@
  */
 GAME_VERB_HIDDEN(/client, drop_item, "drop item")
 	if(!iscyborg(mob) && !IS_UNCONSCIOUS_OR_CRIT(mob))
-		mob.dropItemToGround(mob.get_active_held_item())
+		mob.dropItemToGround(mob.get_active_held_item(), willing = TRUE)
 	return
 /**
  * Move a client in a direction

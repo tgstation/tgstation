@@ -143,7 +143,7 @@
 	if(bounty.claimed)
 		to_chat(spy, span_warning("Your uplink blinks red: The bounty for [stealing] has been claimed by another spy!"))
 		return FALSE
-	if(spy.is_holding(stealing) && !spy.dropItemToGround(stealing))
+	if(spy.is_holding(stealing) && !spy.dropItemToGround(stealing, willing = TRUE))
 		to_chat(spy, span_warning("Your uplink blinks red: [stealing] seems stuck to your hand!"))
 		return FALSE
 

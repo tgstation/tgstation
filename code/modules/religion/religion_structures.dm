@@ -150,5 +150,5 @@
 		to_chat(taker, span_warning("You cannot pick [src] up. It seems you aren't important enough to [GLOB.deity] to do that."))
 	..()
 	if(no_take)
-		taker.dropItemToGround(src)
+		taker.dropItemToGround(src, TRUE)
 		forceMove(initial_loc)

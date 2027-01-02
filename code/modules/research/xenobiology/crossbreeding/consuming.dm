@@ -399,7 +399,7 @@ Consuming extracts:
 
 /obj/item/slime_cookie/gold/do_effect(mob/living/M, mob/user)
 	var/obj/item/held = M.get_active_held_item() //This should be itself, but just in case...
-	M.dropItemToGround(held)
+	M.dropItemToGround(held, willing = TRUE)
 	var/newcoin = /obj/item/coin/gold
 	var/obj/item/coin/C = new newcoin(get_turf(M))
 	playsound(get_turf(C), 'sound/items/coinflip.ogg', 50, TRUE)

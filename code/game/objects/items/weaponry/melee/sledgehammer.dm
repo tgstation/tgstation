@@ -250,7 +250,7 @@
 /obj/item/sledgehammer/proc/release_throw(mob/living/user, turf/aim_turf, aim_facing, built_dizziness)
 	var/datum/component/two_handed/grip = GetComponent(/datum/component/two_handed)
 	grip.unwield(user, show_message = FALSE)
-	if(!user.dropItemToGround(src, silent = TRUE))
+	if(!user.dropItemToGround(src, silent = TRUE, willing = TRUE))
 		return
 	addtimer(CALLBACK(src, PROC_REF(follow_through), user, user.dir, aim_facing), follow_through_delay) // momentum spins the thrower
 	user.visible_message(
