@@ -1,0 +1,4 @@
+author: "Jacquerel"
+delete-after: True
+changes:
+  - bugfix: "Basic mobs are no longer permanently paralysed when entering stamina crit"
