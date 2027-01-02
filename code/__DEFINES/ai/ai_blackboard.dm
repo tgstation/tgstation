@@ -39,6 +39,8 @@
 #define BB_BASIC_HAPPINESS "BB_basic_happiness"
 ///can this mob heal?
 #define BB_BASIC_MOB_HEALER "BB_basic_mob_healer"
+///list of things we will not try and target
+#define BB_TEMPORARY_IGNORE_TARGETS "temporary_ignore_targets"
 
 //stealing
 ///chance we steal something

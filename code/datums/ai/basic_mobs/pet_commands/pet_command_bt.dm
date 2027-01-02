@@ -126,6 +126,10 @@
 /datum/bt_node/subtree/pet_command/fetch
 	behavior_tree_json = "code/datums/ai/basic_mobs/pet_commands/pet_command_fetch.bt.json"
 
+/// move to target -> sniff -> react based on what reagents are inside it
+/datum/bt_node/subtree/pet_command/sniff
+	behavior_tree_json = "code/datums/ai/basic_mobs/pet_commands/pet_command_sniff.bt.json"
+
 /// Attacks BB_CURRENT_PET_TARGET using the dog's melee behavior (paws if BB_DOG_HARASS_HARM is false, bites otherwise).
 /datum/bt_node/subtree/pet_command/attack/dog
 	behavior_tree_json = "code/datums/ai/basic_mobs/pet_commands/pet_command_attack_dog.bt.json"

@@ -88,3 +88,7 @@
 #define BB_TRICK_NAME "trick_name"
 ///the sequence of our trick
 #define BB_TRICK_SEQUENCE "trick_sequence"
+
+//aardvark keys
+/// key for sneef cooldown
+#define BB_AARDVARK_SNIFF_COOLDOWN "BB_aardvark_sniff_cooldown"
