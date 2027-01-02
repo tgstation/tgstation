@@ -187,34 +187,44 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 #define SHOULD_UPDATE_CORNER(delta) (delta)
 #endif
 
-// Macro that applies light to a new corner.
-// It is a macro in the interest of speed, yet not having to copy paste it.
+// Lighting code is so hot that proc overhead is not insignificant, hence the macro abuse below.
 // If you're wondering what's with the backslashes, the backslashes cause BYOND to not automatically end the line.
 // As such this all gets counted as a single line.
 // The braces and semicolons are there to be able to do this on a single line.
-// If our colour is the same as last time then only the strength can differ, which lets us skip most of the work
-#define APPLY_CORNER(C)                                                          \
-	if(C.z == _turf_z) {                                                         \
-		. = LUM_FALLOFF(C);                                                      \
-	}                                                                            \
-	else {                                                                       \
-		. = LUM_FALLOFF_MULTIZ(C)                                                \
-	}                                                                            \
-	. *= _light_power;                                                           \
-	var/OLD = effect_str[C];                                                     \
-	if(_same_color) {                                                            \
-		var/DELTA = . - OLD;                                                     \
-		if(SHOULD_UPDATE_CORNER(DELTA)) {                                        \
-			C.update_lumcount(_lum * DELTA);                                     \
-		}                                                                        \
-	}                                                                            \
-	else if(SHOULD_UPDATE_CORNER(. || OLD)) {                                    \
-		C.update_lumcount((_lum * .) - (_applied_lum * OLD));                    \
+
+#define GET_CORNER_STRENGTH(C)     \
+	if(C.z == _turf_z) {           \
+		. = LUM_FALLOFF(C);        \
+	}                              \
+	else {                         \
+		. = LUM_FALLOFF_MULTIZ(C); \
+	}                              \
+	. *= _light_power;
+
+// Adds an rgb vector to a corner's lum, and queues the corner for an update.
+#define ADD_CORNER_LUM(C, delta)       \
+	C.lum += delta;                    \
+	if(!C.needs_update) {              \
+		C.needs_update = TRUE;         \
+		SSlighting.corners_queue += C; \
 	}
 
-#define REMOVE_CORNER(C)     \
-	. = -effect_str[C];      \
-	C.update_lumcount(_applied_lum * .);
+// If our colour is the same as last time then only the strength can differ, which lets us skip most of the work
+#define APPLY_CORNER(C, OLD)                                 \
+	GET_CORNER_STRENGTH(C)                                   \
+	if(_same_color) {                                        \
+		var/DELTA = . - OLD;                                 \
+		if(SHOULD_UPDATE_CORNER(DELTA)) {                    \
+			ADD_CORNER_LUM(C, _lum * DELTA)                  \
+		}                                                    \
+	}                                                        \
+	else if(SHOULD_UPDATE_CORNER(. || OLD)) {                \
+		ADD_CORNER_LUM(C, (_lum * .) - (_applied_lum * OLD)) \
+	}
+
+#define REMOVE_CORNER(C) \
+	. = -effect_str[C];  \
+	ADD_CORNER_LUM(C, _applied_lum * .)
 
 /// Returns a list of lists, indexed with ints, that can be read to get the lighting multiplier at any one point
 /// If the requested sheet is multiz, this will be 3 lists deep, first handling z level then x and y
@@ -341,7 +351,7 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 		REMOVE_CORNER(corner)
 		effect_str[corner] = 0
 
-	APPLY_CORNER(corner)
+	APPLY_CORNER(corner, 0)
 	effect_str[corner] = .
 
 
@@ -513,36 +523,47 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 	var/list/datum/lighting_corner/corners = impacted_corners()
 	SETUP_CORNERS_CACHE(src)
 
-	var/list/datum/lighting_corner/new_corners = (corners - src.effect_str)
 	LAZYINITLIST(src.effect_str)
-	for (var/datum/lighting_corner/corner as anything in new_corners)
-		APPLY_CORNER(corner)
-		if (. != 0)
-			LAZYADD(corner.affecting, src)
-			effect_str[corner] = .
-	// New corners are a subset of corners. so if they're both the same length, there are NO old corners!
-	if(needs_update != LIGHTING_VIS_UPDATE && length(corners) != length(new_corners))
-		for (var/datum/lighting_corner/corner as anything in corners - new_corners) // Existing corners
-			APPLY_CORNER(corner)
-			if (. != 0)
+	var/list/datum/lighting_corner/effect_str = src.effect_str
+	var/only_new_corners = needs_update == LIGHTING_VIS_UPDATE
+	// How many of the corners we were lighting up we've yet to find. Any left over at the end are no longer in view
+	var/missing_corners = length(effect_str)
+	for (var/datum/lighting_corner/corner as anything in corners)
+		var/old_strength = effect_str[corner]
+		if (isnull(old_strength)) // New corner
+			GET_CORNER_STRENGTH(corner)
+			if (SHOULD_UPDATE_CORNER(.))
+				ADD_CORNER_LUM(corner, _lum * .)
+				LAZYADD(corner.affecting, src)
 				effect_str[corner] = .
-			else
-				LAZYREMOVE(corner.affecting, src)
-				effect_str -= corner
+			continue
 
-	var/list/datum/lighting_corner/gone_corners = effect_str - corners
-	for (var/datum/lighting_corner/corner as anything in gone_corners)
-		REMOVE_CORNER(corner)
-		LAZYREMOVE(corner.affecting, src)
-	effect_str -= gone_corners
+		missing_corners--
+		if (only_new_corners)
+			continue
+		APPLY_CORNER(corner, old_strength)
+		if (. != 0)
+			effect_str[corner] = .
+		else
+			LAZYREMOVE(corner.affecting, src)
+			effect_str -= corner
+
+	if (missing_corners)
+		var/list/datum/lighting_corner/gone_corners = effect_str - corners
+		for (var/datum/lighting_corner/corner as anything in gone_corners)
+			REMOVE_CORNER(corner)
+			LAZYREMOVE(corner.affecting, src)
+		effect_str -= gone_corners
 
 	applied_lum = lum
 
 	UNSETEMPTY(src.effect_str)
 
+#undef ADD_CORNER_LUM
 #undef APPLY_CORNER
 #undef EFFECT_UPDATE
 #undef GENERATE_MISSING_CORNERS
+#undef GET_CORNER_STRENGTH
 #undef INSERT_CORNERS
 #undef LUM_FALLOFF
 #undef LUM_FALLOFF_MULTIZ

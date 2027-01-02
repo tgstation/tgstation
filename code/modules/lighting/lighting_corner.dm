@@ -14,10 +14,10 @@
 	var/turf/master_SW
 	var/turf/master_NW
 
-	/// "raw" color values as an (r, g, b) vector, changed by update_lumcount()
+	/// "raw" color values as an (r, g, b) vector, changed by the ADD_CORNER_LUM() macro
 	var/vector/lum
 	/// true color values as an (r, g, b) vector, guaranteed to be between 0 and 1
-	var/vector/cache
+	var/vector/cache = vector(LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD)
 
 	///the largest component of lum. if this is > 1 then the cached color values are divided by this
 	var/largest_color_luminosity = 0
@@ -27,14 +27,9 @@
 
 // Takes as an argument the coords to use as the bottom left (south west) of our corner
 /datum/lighting_corner/New(x, y, z)
-	. = ..()
-
 	src.x = x + 0.5
 	src.y = y + 0.5
 	src.z = z
-
-	lum = vector(0, 0, 0)
-	cache = vector(LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD, LIGHTING_SOFT_THRESHOLD)
 
 	// Alright. We're gonna take a set of coords, and from them do a loop clockwise
 	// To build out the turfs adjacent to us. This is pretty fast
@@ -72,10 +67,6 @@
 		master_SE = process_next
 		process_next.lighting_corner_NW = src
 
-/datum/lighting_corner/proc/self_destruct_if_idle()
-	if (!LAZYLEN(affecting))
-		qdel(src, force = TRUE)
-
 /datum/lighting_corner/proc/vis_update()
 	for (var/datum/light_source/light_source as anything in affecting)
 		light_source.vis_update()
@@ -85,14 +76,6 @@
 		light_source.recalc_corner(src)
 
 // God that was a mess, now to do the rest of the corner code! Hooray!
-/// Adds an (r, g, b) vector to our color values. Callers are expected to skip this if nothing would change
-/datum/lighting_corner/proc/update_lumcount(vector/delta)
-	lum += delta
-
-	if (!needs_update)
-		needs_update = TRUE
-		SSlighting.corners_queue += src
-
 /datum/lighting_corner/proc/update_objects()
 	// Cache these values ahead of time so 4 individual lighting objects don't all calculate them individually.
 	var/vector/lum = src.lum
@@ -137,7 +120,8 @@
 		lighting_object.needs_update = TRUE
 		SSlighting.objects_queue += lighting_object
 
-	self_destruct_if_idle()
+	if (!LAZYLEN(affecting))
+		qdel(src, force = TRUE)
 
 /datum/lighting_corner/Destroy(force)
 	if (!force)
