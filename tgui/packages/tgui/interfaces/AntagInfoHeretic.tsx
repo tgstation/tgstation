@@ -132,20 +132,14 @@ const IntroductionSection = (props) => {
               <Stack.Item>
                 <ObjectivePrintout
                   fill
-                  titleMessage={
-                    can_change_objective
-                      ? 'In order to ascend, you have these tasks to fulfill'
-                      : 'Use your dark knowledge to fulfil your personal goal'
-                  }
+                  titleMessage={'Use your dark knowledge to fulfil your goals'}
                   objectives={objectives}
                   objectiveFollowup={
                     <ReplaceObjectivesButton
                       can_change_objective={can_change_objective}
-                      button_title={'Reject Ascension'}
+                      button_title={'Customize Objective'}
                       button_colour={'red'}
-                      button_tooltip={
-                        'Turn your back on the Mansus to accomplish a task of your choosing. Selecting this option will prevent you from ascending!'
-                      }
+                      button_tooltip={'Accomplish a task of your choosing. '}
                     />
                   }
                 />
@@ -224,14 +218,6 @@ const GuideSection = () => {
           <span style={hereticBlue}>knowledge points</span>. The Mansus{' '}
           <b>ONLY</b> accepts targets pointed to by the&nbsp;
           <span style={hereticRed}>Living Heart</span>.
-        </Stack.Item>
-        <Stack.Item>
-          - Accumulating a total of <b>{points_to_aura}</b>&nbsp;
-          <span style={hereticBlue}>knowledge points</span>
-          &nbsp;will manifest a visible aura of&nbsp;
-          <span style={hereticPurple}>Mansus energy</span> around you. This aura
-          will be visible to all those around you and will mark you as a
-          Heretic. Consider the risks before accumulating too much knowledge!
         </Stack.Item>
       </Stack>
     </Stack.Item>
