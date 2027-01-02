@@ -2,75 +2,79 @@
 "a" = (
 /obj/machinery/holopad,
 /turf/open/floor/iron/dark,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "c" = (
 /obj/machinery/door/window/left/directional/north,
 /obj/machinery/door/window/left/directional/south,
+/obj/structure/fans/tiny,
 /turf/open/floor/iron/dark/smooth_edge,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "e" = (
+/obj/structure/lattice/catwalk,
 /turf/template_noop,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "k" = (
 /obj/machinery/vending/snack/green{
 	all_products_free = 1
 	},
 /obj/structure/window/reinforced/spawner/directional/east,
+/obj/machinery/light/small{
+	dir = 1
+	},
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "q" = (
 /obj/machinery/airalarm/directional/south,
-/obj/effect/turf_decal/tile/yellow/half/contrasted{
-	dir = 4
-	},
 /obj/machinery/atmospherics/components/tank/air/layer4{
 	dir = 8
 	},
 /obj/structure/window/reinforced/spawner/directional/west,
-/turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/obj/effect/mapping_helpers/airalarm/all_access,
+/obj/effect/mapping_helpers/airalarm/tlv_no_checks,
+/turf/open/floor/catwalk_floor/airless,
+/area/ruin/space/has_grav/space_phone_booth)
 "v" = (
-/obj/structure/lattice,
 /obj/structure/billboard/Phone_booth,
+/obj/structure/lattice/catwalk,
 /turf/template_noop,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "z" = (
 /obj/machinery/atmospherics/components/unary/vent_pump/on/layer4{
 	dir = 4
 	},
-/turf/open/floor/iron/dark,
-/area/ruin/space/has_grav/powered/space_phone_booth)
-"J" = (
-/obj/effect/turf_decal/tile/yellow/half/contrasted{
-	dir = 4
-	},
 /obj/item/gps/spaceruin{
-	gpstag = "Public Holophone"
+	gpstag = "Public Holophone";
+	pixel_x = -8;
+	pixel_y = -2
 	},
-/obj/machinery/light/small{
-	dir = 1
-	},
+/turf/open/floor/iron/dark,
+/area/ruin/space/has_grav/space_phone_booth)
+"J" = (
 /obj/structure/window/reinforced/spawner/directional/west,
-/turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/obj/machinery/power/rtg,
+/obj/machinery/power/apc/auto_name/directional/north,
+/obj/structure/cable,
+/obj/effect/mapping_helpers/apc/full_charge,
+/turf/open/floor/catwalk_floor/airless,
+/area/ruin/space/has_grav/space_phone_booth)
 "M" = (
 /turf/closed/wall,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "R" = (
 /obj/effect/spawner/structure/window/hollow/reinforced,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "V" = (
 /obj/structure/lattice,
 /turf/template_noop,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 "W" = (
 /obj/machinery/vending/cigarette{
 	all_products_free = 0
 	},
 /obj/structure/window/reinforced/spawner/directional/east,
 /turf/open/floor/plating/airless,
-/area/ruin/space/has_grav/powered/space_phone_booth)
+/area/ruin/space/has_grav/space_phone_booth)
 
 (1,1,1) = {"
 v
@@ -80,14 +84,14 @@ W
 M
 "}
 (2,1,1) = {"
-e
+V
 R
 a
 z
 c
 "}
 (3,1,1) = {"
-V
+e
 M
 J
 q

@@ -4,16 +4,7 @@
 
 /area/station/tcommsat
 	icon_state = "tcomsatcham"
-	ambientsounds = list(
-		'sound/ambience/engineering/ambisin2.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/misc/signal.ogg',
-		'sound/ambience/general/ambigen9.ogg',
-		'sound/ambience/engineering/ambitech.ogg',
-		'sound/ambience/engineering/ambitech2.ogg',
-		'sound/ambience/engineering/ambitech3.ogg',
-		'sound/ambience/misc/ambimystery.ogg',
-		)
+	ambience_index = AMBIENCE_TELECOMMS
 	airlock_wires = /datum/wires/airlock/engineering
 	tacmap_color = TACMAP_AREA_ENGINEERING
 

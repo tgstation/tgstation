@@ -88,8 +88,13 @@
 	mood_bonus = -8
 	mood_message = "I can feel my lifespan shortening with every breath."
 
-/area/ruin/powered/icemoon_phone_booth
-	name = "\improper Phonebooth"
+/area/ruin/icemoon_phone_booth
+	name = "\improper Phone Booth"
+	icon_state = "icemoon_phone_booth"
+	sound_environment = SOUND_AREA_SMALL_ENCLOSED
+	mood_bonus = 5
+	mood_message = "This artificial booth is a small comfort against the cold."
+	ambience_index = AMBIENCE_PHONE_BOOTH
 
 /area/ruin/powered/hermit
 	name = "\improper Hermit's Cabin"
