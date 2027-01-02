@@ -564,25 +564,34 @@ GAME_VERB_SRC(/obj/item/clothing/under, jumpsuit_adjust, usr, "Adjust Jumpsuit S
 /obj/item/clothing/under/proc/adjust_to_normal()
 	adjusted = NORMAL_STYLE
 	female_sprite_flags = initial(female_sprite_flags)
-	if(alt_covers_chest)
-		return
-	for(var/zone in list(BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM))
-		// ugly check to make sure we don't reenable protection on a disabled part
+	refresh_cover_flags()
+
+/obj/item/clothing/under/proc/refresh_cover_flags(refresh_obscured = TRUE)
+	var/old_coverage = body_parts_covered
+	body_parts_covered = initial(body_parts_covered)
+	// because body_zone2cover_flags likes giving hand coverage to everything
+	var/hands = (body_parts_covered & HANDS)
+	if(adjusted == ALT_STYLE && !alt_covers_chest)
+		body_parts_covered &= ~(CHEST|ARMS|HANDS)
+	for(var/zone in GLOB.all_precise_body_zones)
+		var/cover_flag = body_zone2cover_flags(zone)
+		if(!hands)
+			cover_flag &= ~HANDS
 		if(LAZYACCESS(damage_by_parts, zone) >= limb_integrity)
-			continue
-		add_bodypart_coverage(body_zone2adjusted_flags(zone))
+			body_parts_covered &= ~cover_flag
+	if(old_coverage != body_parts_covered && (item_flags & IN_INVENTORY) && refresh_obscured)
+		astype(loc, /mob/living/carbon)?.refresh_obscured()
 
-/obj/item/clothing/under/proc/body_zone2adjusted_flags(zone)
-	return body_zone2cover_flags(zone) & ~HANDS
-
+/obj/item/clothing/under/repair(mob/user)
+	. = ..()
+	refresh_cover_flags(FALSE)
 
 /// Helper to adjust to alt jumpsuit state
 /obj/item/clothing/under/proc/adjust_to_alt()
 	adjusted = ALT_STYLE
 	if(!(female_sprite_flags & FEMALE_UNIFORM_TOP_ONLY))
 		female_sprite_flags = NO_FEMALE_UNIFORM
-	if(!alt_covers_chest) // for the special snowflake suits that expose the chest when adjusted (and also the arms, realistically)
-		remove_bodypart_coverage(CHEST | ARMS)
+	refresh_cover_flags()
 
 /obj/item/clothing/under/can_use(mob/user)
 	if(ismob(user) && !user.can_perform_action(src, NEED_DEXTERITY|NEED_HANDS|ALLOW_RESTING))
