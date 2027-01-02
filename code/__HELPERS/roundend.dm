@@ -288,7 +288,11 @@ GLOBAL_LIST_INIT(achievements_unlocked, list())
 	//Collects persistence features
 	SSpersistence.collect_data()
 	SSpersistent_paintings.save_paintings()
-
+	// Save any unwritten pref changes
+	for(var/ckey, untyped_prefs in GLOB.preferences_datums)
+		var/datum/preferences/prefs = untyped_prefs
+		if(prefs.pending_save)
+			prefs.save_preferences()
 	//stop collecting feedback during grifftime
 	SSblackbox.Seal()
 

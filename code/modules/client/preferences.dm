@@ -95,6 +95,9 @@ GLOBAL_LIST_EMPTY(preferences_datums)
 
 	/// If set to TRUE, will update cached_character_profiles on the next ui_data tick.
 	var/tainted_character_profiles = FALSE
+	/// Set to TRUE after a write has been made, and set to FALSE when save is called.
+	/// In the event of a write not being followed by a save, this will remain TRUE so we can detect dropped writes later (at end of round).
+	var/pending_save = FALSE
 	/// The character profiles, saved so we can cheaply recompute them in ui_data only when necessary, without having to use expensive update_static_data calls.
 	var/list/cached_character_profiles
 
