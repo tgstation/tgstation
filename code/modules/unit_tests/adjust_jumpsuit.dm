@@ -6,4 +6,4 @@
 		var/old_coverage = each_jumpsuit.body_parts_covered
 		each_jumpsuit.toggle_jumpsuit_adjust() // fold it down
 		each_jumpsuit.toggle_jumpsuit_adjust() // fold it back
-		TEST_ASSERT_EQUAL(old_coverage, each_jumpsuit.body_parts_covered, "Jumpsuit was folded down and back and has different body part coverages than when it started.")
+		TEST_ASSERT_EQUAL(old_coverage, each_jumpsuit.body_parts_covered, "[each_jumpsuit.name] was folded down and back and has different body part coverages than when it started.")
