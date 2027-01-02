@@ -88,6 +88,10 @@
 	name = "Fox"
 	icon_state = "fox"
 
+/datum/sprite_accessory/tails/felinid/leopard
+	name = "Leopard"
+	icon_state = "leopard"
+
 /datum/sprite_accessory/tails/monkey
 
 /datum/sprite_accessory/tails/monkey/none

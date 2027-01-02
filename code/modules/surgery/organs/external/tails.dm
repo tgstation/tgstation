@@ -184,6 +184,10 @@
 	name = "fox tail"
 	sprite_accessory_override = /datum/sprite_accessory/tails/felinid/fox
 
+/obj/item/organ/tail/cat/leopard
+	name = "leopard tail"
+	sprite_accessory_override = /datum/sprite_accessory/tails/felinid/leopard
+
 /obj/item/organ/tail/monkey
 	name = "monkey tail"
 	icon_state = "severedmonkeytail"
