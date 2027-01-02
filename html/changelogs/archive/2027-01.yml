@@ -59,5 +59,12 @@
   trexter5555:
   - bugfix: removed an extra fire alarm from the from of botany on metastation
 2027-01-02:
+  Fghj240:
+  - balance: chunni invocations heals you more
+  - balance: chunni invocations costs 1 wizard point instead of 2
+  - spellcheck: chunni heal text is green instead of red italics
+  - bugfix: non healing chunni invocations doesn't tell you that you feel refreshed
+      when you cast a spell
+  - qol: chunni invocations doesn't delete your wizard hat if you're wearing one
   Jacquerel:
   - bugfix: Basic mobs are no longer permanently paralysed when entering stamina crit
