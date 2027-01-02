@@ -8,16 +8,31 @@
 	medical_record_text = "Patient does not speak Galactic Common and may require an interpreter."
 	mail_goodies = list(/obj/item/taperecorder) // for translation
 
+	VAR_PRIVATE/list/granted_languages = list()
+	VAR_PRIVATE/list/blocked_languages = list(/datum/language/common)
+
 /datum/quirk/foreigner/add(client/client_source)
-	var/mob/living/carbon/human/human_holder = quirk_holder
-	human_holder.add_blocked_language(/datum/language/common)
-	if(ishumanbasic(human_holder))
-		human_holder.grant_language(/datum/language/uncommon, source = LANGUAGE_QUIRK)
+	var/language_holder_type = astype(quirk_holder, /mob/living/carbon)?.dna?.species?.species_language_holder || /datum/language_holder/human_basic
+	var/datum/language_holder/language_holder = GLOB.prototype_language_holders[language_holder_type]
+
+	// if you wouldn't be able to speak any language, gain uncommon
+	if(length(language_holder.spoken_languages - blocked_languages) == 0 && length(granted_languages) == 0)
+		granted_languages |= /datum/language/uncommon
+
+	for(var/lang_type in (granted_languages & blocked_languages))
+		stack_trace("Foreigner quirk is granting a language it is also blocking: [lang_type]")
+		blocked_languages -= lang_type
+
+	for(var/language in granted_languages)
+		quirk_holder.grant_language(language, source = LANGUAGE_QUIRK)
+	for(var/language in blocked_languages)
+		quirk_holder.add_blocked_language(language, source = LANGUAGE_QUIRK)
+	quirk_holder.get_selected_language()
 
 /datum/quirk/foreigner/remove()
 	if(QDELETED(quirk_holder))
 		return
-	var/mob/living/carbon/human/human_holder = quirk_holder
-	human_holder.remove_blocked_language(/datum/language/common)
-	if(ishumanbasic(human_holder))
-		human_holder.remove_language(/datum/language/uncommon)
+	for(var/language in granted_languages)
+		quirk_holder.remove_language(language, source = LANGUAGE_QUIRK)
+	for(var/language in blocked_languages)
+		quirk_holder.remove_blocked_language(language, source = LANGUAGE_QUIRK)

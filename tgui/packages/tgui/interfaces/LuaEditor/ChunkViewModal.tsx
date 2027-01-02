@@ -1,46 +1,51 @@
-import hljs from 'highlight.js/lib/core';
 import type { Dispatch, SetStateAction } from 'react';
-import { Box, Button, Modal, Section } from 'tgui-core/components';
+import { Button, Modal, Section } from 'tgui-core/components';
 
-import { sanitizeText } from '../../sanitize';
+import { LuaCodeEditor } from './LuaCodeEditor';
 import type { LuaEditorModal } from './types';
 
 type ChunkViewModalProps = {
   setModal: Dispatch<SetStateAction<LuaEditorModal>>;
   viewedChunk: string;
   setViewedChunk: Dispatch<SetStateAction<string | undefined>>;
+  onLoad?: (chunk: string) => void;
 };
 
 export const ChunkViewModal = (props: ChunkViewModalProps) => {
-  const { setModal, viewedChunk, setViewedChunk } = props;
+  const { setModal, viewedChunk, setViewedChunk, onLoad } = props;
   return (
     <Modal position="absolute" width="50%" height="80%" top="10%" left="25%">
       <Section
         fill
-        scrollable
-        scrollableHorizontal
         title="Chunk"
         buttons={
-          <Button
-            color="red"
-            icon="window-close"
-            onClick={() => {
-              setModal(undefined);
-              setViewedChunk(undefined);
-            }}
-          >
-            Close
-          </Button>
+          <>
+            {onLoad && (
+              <Button
+                icon="file-import"
+                onClick={() => {
+                  onLoad(viewedChunk);
+                  setModal(undefined);
+                  setViewedChunk(undefined);
+                }}
+              >
+                Load into Editor
+              </Button>
+            )}
+            <Button
+              color="red"
+              icon="window-close"
+              onClick={() => {
+                setModal(undefined);
+                setViewedChunk(undefined);
+              }}
+            >
+              Close
+            </Button>
+          </>
         }
       >
-        <Box
-          as="pre"
-          dangerouslySetInnerHTML={{
-            __html: hljs.highlight(sanitizeText(viewedChunk), {
-              language: 'lua',
-            }).value,
-          }}
-        />
+        <LuaCodeEditor value={viewedChunk} readOnly />
       </Section>
     </Modal>
   );

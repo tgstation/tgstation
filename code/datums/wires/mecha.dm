@@ -60,8 +60,7 @@
 				mecha.internal_damage &= ~MECHA_INT_SHORT_CIRCUIT
 			else
 				mecha.internal_damage |= MECHA_INT_SHORT_CIRCUIT
-				if(isliving(source))
-					mecha.shock(source, 50)
+				wire_shock(usr, 50)
 		if(WIRE_LIGHT)
 			mecha.set_light_on(!mend)
 		if(WIRE_OVERCLOCK)
@@ -92,7 +91,7 @@
 		INVOKE_ASYNC(armament, TYPE_PROC_REF(/obj/item/mecha_parts/mecha_equipment, action), mecha, target)
 		mecha.equipment_disabled = disabled
 		return
-	if(mecha.Adjacent(target) && !TIMER_COOLDOWN_RUNNING(mecha, COOLDOWN_MECHA_MELEE_ATTACK) && target.mech_melee_attack(mecha))
+	if(mecha.Adjacent(target) && !TIMER_COOLDOWN_RUNNING(mecha, COOLDOWN_MECHA_MELEE_ATTACK) && mecha.melee_attack(target))
 		TIMER_COOLDOWN_START(mecha, COOLDOWN_MECHA_MELEE_ATTACK, mecha.melee_cooldown)
 
 /datum/wires/mecha/ui_act(action, list/params, datum/tgui/ui, datum/ui_state/state)
@@ -101,7 +100,7 @@
 		return
 	var/mob/user = ui.user
 	var/obj/vehicle/sealed/mecha/mecha = holder
-	if(!HAS_SILICON_ACCESS(user) && mecha.internal_damage & MECHA_INT_SHORT_CIRCUIT && mecha.shock(usr))
+	if(!HAS_SILICON_ACCESS(user) && mecha.internal_damage & MECHA_INT_SHORT_CIRCUIT && wire_shock(usr))
 		return FALSE
 
 /datum/wires/mecha/can_reveal_wires(mob/user)

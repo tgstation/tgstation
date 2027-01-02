@@ -33,15 +33,15 @@
 			parts += "<B>[syndicate_name] operatives have destroyed [station_name()]!</B>"
 		if(NUKE_RESULT_NOSURVIVORS)
 			parts += "<span class='neutraltext big'>Total Annihilation!</span>"
-			parts += "<B>[syndicate_name] operatives destroyed [station_name()] but did not leave the area in time and got caught in the explosion.</B> Next time, don't lose the disk!"
+			parts += "<B>[syndicate_name] operatives destroyed [station_name()] but did not leave the area in time and got caught in the explosion.</B> Next time, leave before it goes off!"
 		if(NUKE_RESULT_WRONG_STATION)
 			parts += "<span class='redtext big'>Crew Minor Victory!</span>"
 			parts += "<B>[syndicate_name] operatives secured the authentication disk but blew up something that wasn't [station_name()].</B> Next time, don't do that!"
 		if(NUKE_RESULT_WRONG_STATION_DEAD)
-			parts += "<span class='redtext big'>[syndicate_name] operatives have earned Darwin Award!</span>"
+			parts += "<span class='redtext big'>[syndicate_name] operatives have earned a Darwin Award!</span>"
 			parts += "<B>[syndicate_name] operatives blew up something that wasn't [station_name()] and got caught in the explosion.</B> Next time, don't do that!"
 		if(NUKE_RESULT_HIJACK_DISK)
-			parts += "<span class='greentext big'>Syndicate Miniscule Victory!</span>"
+			parts += "<span class='greentext big'>Syndicate Minuscule Victory!</span>"
 			parts += "<B>[syndicate_name] operatives failed to destroy [station_name()], but they managed to secure the disk and hijack the emergency shuttle, causing it to land on the syndicate base. Good job?</B>"
 		if(NUKE_RESULT_HIJACK_NO_DISK)
 			parts += "<span class='greentext big'>Syndicate Insignificant Victory!</span>"
@@ -155,6 +155,8 @@
 		return
 
 	var/tc_to_spawn = tgui_input_number(admin, "How much TC to spawn with?", "TC", 0, 100)
+	if(isnull(tc_to_spawn))
+		return
 
 	var/mob/chosen_one = SSpolling.poll_ghost_candidates(
 		check_jobban = ROLE_OPERATIVE,
@@ -214,7 +216,7 @@
 	playsound(spawn_loc, /datum/sound_effect/sparks, 50, TRUE)
 	playsound(spawn_loc, 'sound/effects/phasein.ogg', 50, TRUE)
 
-	tgui_alert(admin, "Reinforcement spawned at [infil_or_nukebase] with [tc_to_spawn].", "Reinforcements have arrived", list("God speed"))
+	tgui_alert(admin, "Reinforcement spawned at [infil_or_nukebase] with [tc_to_spawn] TC.", "Reinforcements have arrived", list("God speed"))
 
 /datum/team/nuclear/proc/is_disk_rescued()
 	for(var/obj/item/disk/nuclear/nuke_disk in SSpoints_of_interest.real_nuclear_disks)
@@ -314,18 +316,21 @@
 	..()
 	SEND_SIGNAL(src, COMSIG_NUKE_TEAM_ADDITION, new_member.current)
 
-/datum/team/nuclear/proc/assign_nuke_delayed(attempts = 0)
+/datum/team/nuclear/proc/assign_nuke_delayed()
 	if(!assign_nuke())
-		if(attempts > 5)
-			stack_trace("Failed to assign nuke to team after multiple attempts. \
-				This likely means the nuke was not found. Please investigate.")
-		else
-			addtimer(CALLBACK(src, PROC_REF(assign_nuke_delayed), attempts + 1), 5 SECONDS)
+		// Our nuke hasn't spawned yet (the infiltrator can take a while to load), so wait for it
+		RegisterSignal(SSdcs, COMSIG_GLOB_NUKE_DEVICE_SPAWNED, PROC_REF(on_nuke_spawned))
 		return
 
 	for(var/datum/mind/synd_mind as anything in members)
 		var/datum/antagonist/nukeop/synd_datum = synd_mind.has_antag_datum(/datum/antagonist/nukeop)
 		synd_datum?.memorize_code()
+
+/// A nuke just spawned, see if it's ours
+/datum/team/nuclear/proc/on_nuke_spawned(datum/source, obj/machinery/nuclearbomb/new_nuke)
+	SIGNAL_HANDLER
+	UnregisterSignal(SSdcs, COMSIG_GLOB_NUKE_DEVICE_SPAWNED)
+	INVOKE_ASYNC(src, PROC_REF(assign_nuke_delayed))
 
 /datum/team/nuclear/proc/assign_nuke()
 	var/obj/machinery/nuclearbomb/syndicate/nuke = locate() in SSmachines.get_machines_by_type_and_subtypes(/obj/machinery/nuclearbomb/syndicate)

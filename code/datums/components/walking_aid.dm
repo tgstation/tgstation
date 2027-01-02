@@ -136,15 +136,12 @@
 		return
 	var/mob/living/carbon/carbon_user = user
 	var/leg_amount = carbon_user.usable_legs
-	if(leg_amount >= carbon_user.default_num_legs)
+	// Makes sure that only those missing their leg(s) OR have a non-functional leg pass
+	if(leg_amount > carbon_user.default_num_legs)
+		return
+	if(leg_amount == carbon_user.default_num_legs && (!HAS_TRAIT(carbon_user, TRAIT_PARALYSIS_R_LEG) || !HAS_TRAIT(carbon_user, TRAIT_PARALYSIS_L_LEG)))
 		return
 	if(!leg_amount) // someday support dual-wielding crutches but for now they are destined to waddle
-		return
-
-	var/supported_zone = get_supported_leg_zone(user)
-	if(isnull(supported_zone))
-		return
-	if(carbon_user.get_bodypart(supported_zone)) // make sure their leg is actually missing
 		return
 
 	slowdown_mods += limbless_slowdown_modifier

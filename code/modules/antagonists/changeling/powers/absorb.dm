@@ -141,6 +141,7 @@
 
 		// And of course however many they've absorbed, we've absorbed
 		changeling.absorbed_count += target_ling.absorbed_count
+		changeling.lings_absorbed += (target_ling.lings_absorbed + 1)
 
 		// Lastly, make them not a ling anymore. (But leave their objectives for round-end purposes).
 		var/list/copied_objectives = target_ling.objectives.Copy()
@@ -191,7 +192,7 @@
 /mob/eye/imaginary_friend/hivemind/greet()
 
 	var/greet_message = ""
-	greet_message += separator_hr(span_danger(span_slightly_larger("You are absorbed by the changeling!")))
+	greet_message += separator_hr_custom("You are absorbed by the changeling!", "danger slightly_larger")
 	greet_message += "You are now a part of the changeling hivemind, and can communicate with them freely by speaking. \
 		Your knowledge may be useful to them..."
 	greet_message += "<br>You may also choose to <a href='byond://?src=[REF(src)];exit_hivemind=1'>exit the hivemind</a> \

@@ -151,10 +151,10 @@
 #define FACTION_CHECK(faction_A, faction_B, allies_A, allies_B, exact_match) \
 ( \
 	ALLY_CHECK(allies_A, allies_B, FALSE/* we're ignoring exact_match here intentionally! */) || \
-	(exact_match) ? \
+	( (exact_match) ? \
 		( LAZYLEN(faction_A) && ( LAZYLEN((faction_A) & (faction_B)) == LAZYLEN(faction_A) ) ) \
 	: \
-		( LAZYLEN((faction_A) & (faction_B)) ) \
+		( LAZYLEN((faction_A) & (faction_B)) ) ) \
 )
 
 /**

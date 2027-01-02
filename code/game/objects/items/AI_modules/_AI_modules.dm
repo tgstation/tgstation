@@ -33,6 +33,7 @@
 /// Logs the installation of this module to the law change log and silicon log.
 /obj/item/ai_module/proc/log_install(mob/living/user, obj/machinery/ai_law_rack/rack)
 	log_silicon("[key_name(user)] has installed [src] into [rack] ([rack.log_status()])")
+	SSblackbox.record_feedback("tally", "module_installed", 1, format_text(name))
 
 /// Logs the uninstallation of this module to the law change log and silicon log.
 /obj/item/ai_module/proc/log_uninstall(mob/living/user, obj/machinery/ai_law_rack/rack)

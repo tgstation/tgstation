@@ -115,6 +115,8 @@
 	var/suppressor_y_offset
 	/// Check if you are able to see if a weapon has a bullet loaded in or not.
 	var/hidden_chambered = FALSE
+	/// Check if you are able to see if a weapon's ammo count on examine at all
+	var/hidden_ammo_count = FALSE
 
 	/// Misfire Variables ///
 
@@ -626,7 +628,7 @@
 /obj/item/gun/ballistic/calculate_recoil(mob/living/user, recoil_amount)
 	if(sawn_off)
 		recoil_amount += sawoff_bonus_recoil
-	. = ..()
+	return ..()
 
 /obj/item/gun/ballistic/shoot_live_shot(mob/living/user, pointblank = 0, atom/pbtarget = null, message = 1)
 	if(isnull(chambered))
@@ -740,8 +742,9 @@
 
 /obj/item/gun/ballistic/examine(mob/user)
 	. = ..()
-	var/count_chambered = !(bolt_type == BOLT_TYPE_NO_BOLT || bolt_type == BOLT_TYPE_OPEN)
-	. += "It has <b>[get_ammo(count_chambered)]</b> round\s remaining."
+	if(!hidden_ammo_count)
+		var/count_chambered = bolt_type != BOLT_TYPE_NO_BOLT && bolt_type != BOLT_TYPE_OPEN
+		. += "It has <b>[get_ammo(count_chambered)]</b> round\s remaining."
 
 	if (!chambered && !hidden_chambered)
 		. += "It does not seem to have a round chambered."

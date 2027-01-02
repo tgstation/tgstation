@@ -4,8 +4,17 @@
 /datum/outfit/centcom/post_equip(mob/living/carbon/human/centcom_member, visuals_only = FALSE)
 	if(visuals_only)
 		return
+
 	var/obj/item/implant/mindshield/mindshield = new /obj/item/implant/mindshield(centcom_member)//hmm lets have centcom officials become revs
 	mindshield.implant(centcom_member, null, silent = TRUE)
+
+	var/obj/item/card/id/wearing = centcom_member.wear_id
+	wearing.registered_name = centcom_member.real_name
+	if(LAZYLEN(wearing.trim.honorifics))
+		wearing.chosen_honorific = LAZYACCESS(wearing.trim.honorifics, 1)
+		wearing.honorific_position = (wearing.trim.honorific_positions & HONORIFIC_POSITION_FIRST_FULL) || (wearing.trim.honorific_positions & HONORIFIC_POSITION_LAST)
+	wearing.update_label()
+	wearing.update_icon()
 
 /datum/outfit/centcom/ert
 	name = "ERT Common"
@@ -28,11 +37,6 @@
 		R.keyslot2 = new additional_radio()
 		R.recalculateChannels()
 
-	var/obj/item/card/id/W = H.wear_id
-	if(W)
-		W.registered_name = H.real_name
-		W.update_label()
-		W.update_icon()
 	return ..()
 
 /datum/outfit/centcom/ert/commander
@@ -177,11 +181,6 @@
 
 	var/obj/item/modular_computer/pda/crew/heads/pda = H.r_store
 	pda.imprint_id(H.real_name, "CentCom Official")
-
-	var/obj/item/card/id/W = H.wear_id
-	W.registered_name = H.real_name
-	W.update_label()
-	W.update_icon()
 	return ..()
 
 /datum/outfit/centcom/ert/commander/inquisitor
@@ -310,16 +309,6 @@
 	r_pocket = /obj/item/ammo_box/speedloader/strilka310
 	l_hand = /obj/item/gun/ballistic/rifle/boltaction
 
-/datum/outfit/centcom/centcom_intern/post_equip(mob/living/carbon/human/H, visuals_only = FALSE)
-	if(visuals_only)
-		return
-
-	var/obj/item/card/id/W = H.wear_id
-	W.registered_name = H.real_name
-	W.update_label()
-	W.update_icon()
-	return ..()
-
 /datum/outfit/centcom/centcom_intern/unarmed
 	name = "CentCom Intern (Unarmed)"
 
@@ -331,6 +320,7 @@
 /datum/outfit/centcom/centcom_intern/leader
 	name = "CentCom Head Intern"
 
+	id_trim = /datum/id_trim/centcom/intern/head
 	suit = /obj/item/clothing/suit/armor/vest
 	suit_store = /obj/item/gun/ballistic/rifle/boltaction
 	belt = /obj/item/melee/baton/security/loaded
@@ -347,6 +337,7 @@
 /datum/outfit/centcom/ert/janitor/party
 	name = "ERP Cleaning Service"
 
+	id_trim = /datum/id_trim/centcom/ert/janitor/party
 	uniform = /obj/item/clothing/under/misc/overalls
 	suit = /obj/item/clothing/suit/apron
 	suit_store = null
@@ -366,6 +357,7 @@
 /datum/outfit/centcom/ert/security/party
 	name = "ERP Bouncer"
 
+	id_trim = /datum/id_trim/centcom/ert/security/party
 	uniform = /obj/item/clothing/under/misc/bouncer
 	suit = /obj/item/clothing/suit/armor/vest
 	suit_store = null
@@ -381,6 +373,7 @@
 /datum/outfit/centcom/ert/engineer/party
 	name = "ERP Constructor"
 
+	id_trim = /datum/id_trim/centcom/ert/engineer/party
 	uniform = /obj/item/clothing/under/rank/engineering/engineer/hazard
 	suit = /obj/item/clothing/suit/hazardvest
 	suit_store = null
@@ -400,6 +393,7 @@
 /datum/outfit/centcom/ert/clown/party
 	name = "ERP Comedian"
 
+	id_trim = /datum/id_trim/centcom/ert/clown/party
 	uniform = /obj/item/clothing/under/rank/civilian/clown
 	suit = /obj/item/clothing/suit/chameleon
 	suit_store = null
@@ -414,6 +408,7 @@
 /datum/outfit/centcom/ert/commander/party
 	name = "ERP Coordinator"
 
+	id_trim = /datum/id_trim/centcom/ert/commander/party
 	uniform = /obj/item/clothing/under/misc/coordinator
 	suit = /obj/item/clothing/suit/coordinator
 	suit_store = null
@@ -465,10 +460,6 @@
 	var/obj/item/radio/radio = squaddie.ears
 	radio.set_frequency(FREQ_CENTCOM)
 	radio.freqlock = RADIO_FREQENCY_LOCKED
-	var/obj/item/card/id/id = squaddie.wear_id
-	id.registered_name = squaddie.real_name
-	id.update_label()
-	id.update_icon()
 	return ..()
 
 /datum/outfit/centcom/death_commando/officer
@@ -476,6 +467,7 @@
 
 	back = /obj/item/mod/control/pre_equipped/apocryphal/officer
 	ears = /obj/item/radio/headset/headset_cent/alt/leader
+	id_trim = /datum/id_trim/centcom/deathsquad/officer
 
 /datum/outfit/centcom/death_commando/officer/post_equip(mob/living/carbon/human/squaddie, visuals_only = FALSE)
 	. = ..()
@@ -586,6 +578,7 @@
 /datum/outfit/centcom/ert/medical_commander
 	name = "Chief EMT"
 	id = /obj/item/card/id/advanced/centcom/ert/medical
+	id_trim = /datum/id_trim/centcom/ert/medical/chiefemt
 	uniform = /obj/item/clothing/under/rank/medical/chief_medical_officer
 	l_pocket = /obj/item/healthanalyzer/advanced
 	shoes = /obj/item/clothing/shoes/sneakers/white
@@ -611,6 +604,7 @@
 /datum/outfit/centcom/ert/medical_technician
 	name = "EMT Paramedic"
 	id = /obj/item/card/id/advanced/centcom/ert/medical
+	id_trim = /datum/id_trim/centcom/ert/medical/emt
 	uniform = /obj/item/clothing/under/rank/medical/scrubs/blue
 	l_pocket = /obj/item/healthanalyzer
 	backpack_contents = list(

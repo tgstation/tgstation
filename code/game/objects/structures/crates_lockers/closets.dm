@@ -152,6 +152,7 @@ GLOBAL_LIST_EMPTY(roundstart_station_closets)
 	if(is_station_level(z) && mapload)
 		add_to_roundstart_list()
 
+	init_mousedrop_behavior()
 	closet_see_inside = new(src)
 	obj_flags |= UNIQUE_RENAME
 
@@ -167,7 +168,6 @@ GLOBAL_LIST_EMPTY(roundstart_station_closets)
 	)
 	AddElement(/datum/element/connect_loc, loc_connections)
 	register_context()
-
 	if(opened)
 		opened = FALSE //necessary because open() proc will early return if its true
 		if(open(special_effects = FALSE)) //closets which are meant to be open by default don't need to be animated open
@@ -197,6 +197,10 @@ GLOBAL_LIST_EMPTY(roundstart_station_closets)
 		else
 			internal_air = new()
 		START_PROCESSING(SSobj, src)
+
+/// Inits what behavior to slap on the closet that pertains to mousedrop input
+/obj/structure/closet/proc/init_mousedrop_behavior()
+	AddComponent(/datum/component/leanable)
 
 /obj/structure/closet/return_air()
 	if(sealed)
@@ -1285,10 +1289,18 @@ GAME_VERB_SRC(/obj/structure/closet, verb_toggleopen, view(1), "Toggle Open", nu
 		target.forceMove(src)
 	else
 		target.Knockdown(SHOVE_KNOCKDOWN_SOLID)
-	update_icon()
-	target.visible_message(span_danger("[shover.name] shoves [target.name] into [src]!"),
-		span_userdanger("You're shoved into [src] by [shover.name]!"),
-		span_hear("You hear aggressive shuffling followed by a loud thud!"), COMBAT_MESSAGE_RANGE, shover)
+	update_appearance()
+	combat_message(
+		attacker = shover,
+		defender = target,
+		to_attacker = "You shove [target] into [src]!",
+		to_defender = "[shover] shoves you into [src]!",
+		to_blind_attacker = "You shove something into [src]!",
+		to_blind_defender = "Someone shoves into [src]!",
+		to_viewers = "[shover] shoves [target] into [src]!",
+		to_blind_viewers = "You hear aggressive shuffling followed by a loud thud!",
+		dangerous = TRUE,
+	)
 	to_chat(src, span_danger("You shove [target.name] into [src]!"))
 	log_combat(shover, target, "shoved", "into [src] (locker/crate)[weapon ? " with [weapon]" : ""]")
 	return COMSIG_LIVING_SHOVE_HANDLED

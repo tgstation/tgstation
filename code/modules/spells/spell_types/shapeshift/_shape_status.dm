@@ -35,7 +35,7 @@
 	return ..()
 
 /datum/status_effect/shapechange_mob/on_apply()
-	caster_mob.mind?.transfer_to(owner)
+	caster_mob.mind?.transfer_to(owner, keep_original_character = TRUE)
 	caster_mob.forceMove(owner)
 	ADD_TRAIT(caster_mob, TRAIT_NO_TRANSFORM, TRAIT_STATUS_EFFECT(id))
 	caster_mob.apply_status_effect(/datum/status_effect/grouped/stasis, STASIS_SHAPECHANGE_EFFECT)
@@ -107,7 +107,7 @@
 	var/mob/living/former_body = owner
 
 	// Do this late as it will destroy the status effect we are in and null a bunch of values we are trying to use
-	owner.mind?.transfer_to(caster_mob)
+	owner.mind?.transfer_to(caster_mob, keep_original_character = TRUE)
 
 	// Destroy the owner after all's said and done, this will also destroy our status effect (src)
 	// retore_caster() should never reach this point while either the owner or the effect is being qdeleted
@@ -178,7 +178,7 @@
 		if(source_spell.convert_damage)
 			var/damage_to_apply = owner.maxHealth * (caster_mob.get_total_damage() / caster_mob.maxHealth)
 
-			owner.apply_damage(damage_to_apply, source_spell.convert_damage_type, forced = TRUE, spread_damage = TRUE, wound_bonus = CANT_WOUND)
+			owner.apply_damage(damage_to_apply, source_spell.convert_damage_type, damage_flags = DAMAGE_SPREAD|DAMAGE_FORCED|DAMAGE_NO_MULTIPLIERS, wound_bonus = CANT_WOUND)
 			// Only transfer blood if both mobs are supposed to have a blood volume
 			if (CAN_HAVE_BLOOD(owner) && CAN_HAVE_BLOOD(caster_mob))
 				owner.set_blood_volume(caster_mob.get_blood_volume())
@@ -218,7 +218,7 @@
 
 	caster_mob.fully_heal(HEAL_DAMAGE) // Remove all of our damage before setting our health to a proportion of the former transformed mob's health
 	var/damage_to_apply = caster_mob.maxHealth * (owner.get_total_damage() / owner.maxHealth)
-	caster_mob.apply_damage(damage_to_apply, source_spell.convert_damage_type, forced = TRUE, spread_damage = TRUE, wound_bonus = CANT_WOUND)
+	caster_mob.apply_damage(damage_to_apply, source_spell.convert_damage_type, damage_flags = DAMAGE_SPREAD|DAMAGE_FORCED|DAMAGE_NO_MULTIPLIERS, wound_bonus = CANT_WOUND)
 	// Only transfer blood if both mobs are supposed to have a blood volume
 	if (CAN_HAVE_BLOOD(owner) && CAN_HAVE_BLOOD(caster_mob))
 		caster_mob.set_blood_volume(owner.get_blood_volume())

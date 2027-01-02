@@ -5,7 +5,7 @@
 
 # byond version. Also must be updated in .tgs.yml
 export BYOND_MAJOR=516
-export BYOND_MINOR=1685
+export BYOND_MINOR=1694
 
 #rust_g git tag
 export RUST_G_VERSION=7.0.0
@@ -23,7 +23,10 @@ export PYTHON_VERSION=3.11.0
 export DREAMLUAU_REPO="tgstation/dreamluau"
 
 #dreamluau git tag
-export DREAMLUAU_VERSION=0.1.2
+export DREAMLUAU_VERSION=0.3.1
+
+#byond-runtime git tag, for the native datum refscanner
+export BYOND_RUNTIME_VERSION=v2
 
 #hypnagogic repo
 export CUTTER_REPO=spacestation13/hypnagogic

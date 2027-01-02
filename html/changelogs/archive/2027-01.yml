@@ -1,0 +1,63 @@
+2027-01-01:
+  Absolucy:
+  - bugfix: tgui/ntos crash reports should have more useful information now.
+  - admin: Updated dreamluau to 0.3.
+  - admin: Overhauled the Lua editor with syntax highlighting, autocomplete, function
+      definitions, and such!
+  Aliceee2ch:
+  - bugfix: Music notes from headphones and pods are visible under helmets again.
+  Capsandi:
+  - rscadd: 'New Malf AI ability: Weaponize Holopad'
+  FalloutFalcon:
+  - bugfix: Some AI wont get trapped in a flee loop with no target. This includes
+      Ants now walking idly again.
+  Fghj240:
+  - bugfix: uplinks show the correct modsuit icons
+  - bugfix: death commando officers have noslip modules in their suits
+  Jacquerel:
+  - bugfix: The character selection screen is now more specific when warning you that
+      Lizardpeople have Blood and that this is a problem for some reason.
+  Melbert:
+  - admin: Logs user input when not using TGUI inputs
+  - rscdel: Removed "absorb [n] dna" objective from Changeling
+  - rscadd: Changeling now gets an objective to "kill and acquire [x]'s dna".
+  - rscdel: Changeling shield no longer gets stronger per absorbed dna
+  - rscadd: Changeling shield now gets stronger per absorbed changeling
+  - qol: Setting honorifics on your ID card remembers what you selected - and the
+      next time you play that job, it'll automatically re-apply whatever you set.
+  - rscadd: Changelings can fool mind reading via their hivemind - having the identity
+      of whomever you're impersonating active in your hivemind will report their name
+      rather than your's.
+  - qol: Adds Mouse4 and Mouse5 to mod select keybind options
+  - rscdel: Wizard MODsuit no longer comes with a noslip module
+  - rscdel: Wizard MODsuit no longer comes with a radiation immunity module
+  - rscdel: Wizard MODsuit no longer comes with an energy shield
+  - rscadd: Wizard MODsuit now comes with a permanent "projectile timestopper" which
+      stop all projectiles - even thrown items - in a two tile radius around them.
+  - rscadd: Nullrods are no longer stopped by time stop (i.e. if you throw a nullrod
+      at a timestop)
+  - rscadd: Projectile based nullrods now shoot time stop immune projectiles (the
+      chaplain's bow and revolver, respectively)
+  - rscadd: Mjolnir is now immune to timestop
+  - refactor: Refactored projectile dampeners (Security MODsuit / peaceborg), report
+      anything weird with it
+  QuiteLiterallyAnything:
+  - rscadd: Cult pylons now convert any window that can be seen through.
+  - qol: Cult windows can now be concealed.
+  - bugfix: All turrets on the Lavaland Syndicate Base can now be properly toggled
+      by the base's main turret control panel.
+  - bugfix: RPD upgrade disks can once again be installed by hitting RPDs with a disk.
+  - qol: Heretic ascension announcements now occur after any associated shuttle call
+      announcements.
+  chowdermcarthor:
+  - rscadd: Added diploma subtype to plaques. Not craftable, only able to be gotten
+      through the loadout. Show that you might have a legitimate degree!
+  - qol: Increased diploma description character limit from 48 to 280.
+  lelandkemble:
+  - bugfix: Mechs can no longer push every single mob without exception, including
+      necropolis tendrils
+  trexter5555:
+  - bugfix: removed an extra fire alarm from the from of botany on metastation
+2027-01-02:
+  Jacquerel:
+  - bugfix: Basic mobs are no longer permanently paralysed when entering stamina crit

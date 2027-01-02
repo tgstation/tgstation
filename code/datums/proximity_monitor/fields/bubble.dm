@@ -14,9 +14,10 @@
 	///atom that contains all the fields in its vis_contents
 	var/atom/movable/field_effect_holder/my_movable
 
-/datum/proximity_monitor/advanced/bubble/New(atom/_host, range, _ignore_if_not_on_turf = TRUE, atom/projector)
+/datum/proximity_monitor/advanced/bubble/New(atom/_host, range, _ignore_if_not_on_turf = TRUE, atom/projector, edge_is_a_field = TRUE)
 	. = ..()
-	setup_effect_directions()
+	src.edge_is_a_field = edge_is_a_field
+	effect_direction_images = get_effect_directions()
 	if(_host != projector)
 		RegisterSignal(projector, COMSIG_QDELETING, PROC_REF(on_projector_del))
 	var/atom/movable/movable_host = _host
@@ -35,16 +36,16 @@
 	my_movable = null
 	return ..()
 
-/datum/proximity_monitor/advanced/bubble/proc/setup_effect_directions()
-	effect_direction_images = list(
-		"[SOUTH]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_south"),
-		"[NORTH]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_north"),
-		"[WEST]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_west"),
-		"[EAST]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_east"),
-		"[NORTHWEST]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_northwest"),
-		"[SOUTHWEST]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_southwest"),
-		"[NORTHEAST]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_northeast"),
-		"[SOUTHEAST]" = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_southeast"),
+/datum/proximity_monitor/advanced/bubble/proc/get_effect_directions()
+	return alist(
+		SOUTH = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_south"),
+		NORTH = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_north"),
+		WEST = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_west"),
+		EAST = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_east"),
+		NORTHWEST = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_northwest"),
+		SOUTHWEST = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_southwest"),
+		NORTHEAST = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_northeast"),
+		SOUTHEAST = image('icons/effects/fields.dmi', icon_state = "projectile_dampen_southeast"),
 	)
 
 /datum/proximity_monitor/advanced/bubble/on_moved(atom/movable/source, atom/old_loc)
@@ -57,20 +58,20 @@
 ///rendering all the field visuals. first we render the corners, then we connect them
 /datum/proximity_monitor/advanced/bubble/proc/draw_effect()
 	var/max_pixel_offset = current_range * ICON_SIZE_ALL
-	var/top_right_corner = list(effect_direction_images["[NORTHEAST]"], max_pixel_offset, max_pixel_offset)
-	var/top_left_corner = list(effect_direction_images["[NORTHWEST]"], -max_pixel_offset, max_pixel_offset)
-	var/bottom_left_corner = list(effect_direction_images["[SOUTHWEST]"], -max_pixel_offset, -max_pixel_offset)
-	var/bottom_right_corner = list(effect_direction_images["[SOUTHEAST]"], max_pixel_offset, -max_pixel_offset)
+	var/top_right_corner = list(effect_direction_images[NORTHEAST], max_pixel_offset, max_pixel_offset)
+	var/top_left_corner = list(effect_direction_images[NORTHWEST], -max_pixel_offset, max_pixel_offset)
+	var/bottom_left_corner = list(effect_direction_images[SOUTHWEST], -max_pixel_offset, -max_pixel_offset)
+	var/bottom_right_corner = list(effect_direction_images[SOUTHEAST], max_pixel_offset, -max_pixel_offset)
 
 	var/list/corners = list(top_right_corner, top_left_corner, bottom_left_corner, bottom_right_corner)
 	for(var/corner in corners)
 		draw_corner(corner)
 
 	var/list/corners_to_connect = list(
-		list(OVERLAY_DATA = effect_direction_images["[NORTH]"], CHANGING_OFFSET = "x_offset", STARTING_POSITION = max_pixel_offset),
-		list(OVERLAY_DATA = effect_direction_images["[SOUTH]"], CHANGING_OFFSET = "x_offset", STARTING_POSITION = -max_pixel_offset),
-		list(OVERLAY_DATA = effect_direction_images["[WEST]"], CHANGING_OFFSET = "y_offset", STARTING_POSITION = -max_pixel_offset),
-		list(OVERLAY_DATA = effect_direction_images["[EAST]"], CHANGING_OFFSET = "y_offset", STARTING_POSITION = max_pixel_offset),
+		list(OVERLAY_DATA = effect_direction_images[NORTH], CHANGING_OFFSET = "x_offset", STARTING_POSITION = max_pixel_offset),
+		list(OVERLAY_DATA = effect_direction_images[SOUTH], CHANGING_OFFSET = "x_offset", STARTING_POSITION = -max_pixel_offset),
+		list(OVERLAY_DATA = effect_direction_images[WEST], CHANGING_OFFSET = "y_offset", STARTING_POSITION = -max_pixel_offset),
+		list(OVERLAY_DATA = effect_direction_images[EAST], CHANGING_OFFSET = "y_offset", STARTING_POSITION = max_pixel_offset),
 	)
 	for(var/direction in corners_to_connect)
 		draw_edge(direction, max_pixel_offset)
@@ -79,9 +80,10 @@
 /datum/proximity_monitor/advanced/bubble/proc/draw_corner(list/corner_data)
 	var/obj/effect/overlay/vis/field/corner_effect = new()
 	var/image/image_overlay = corner_data[1]
+	corner_effect.alpha = 0
 	corner_effect.icon = image_overlay.icon
 	corner_effect.icon_state = image_overlay.icon_state
-	corner_effect.alpha = 0
+	edit_effect(corner_effect)
 	corner_effect.pixel_x = corner_data[2]
 	corner_effect.pixel_y = corner_data[3]
 	add_effect_to_host(corner_effect)
@@ -96,6 +98,7 @@
 		edge_effect.alpha = 0
 		edge_effect.icon = overlay.icon
 		edge_effect.icon_state = overlay.icon_state
+		edit_effect(edge_effect)
 
 		if(edge_data[CHANGING_OFFSET] == "x_offset")
 			edge_effect.pixel_y = starting_offset
@@ -105,6 +108,10 @@
 			edge_effect.pixel_y = current_offset
 		add_effect_to_host(edge_effect)
 		current_offset += ICON_SIZE_ALL
+
+/// Init effect visuals
+/datum/proximity_monitor/advanced/bubble/proc/edit_effect(obj/effect/overlay/vis/field/visual_effect)
+	return
 
 ///handles adding the visual effect's data
 /datum/proximity_monitor/advanced/bubble/proc/add_effect_to_host(obj/effect/overlay/vis/field/effect_to_add)

@@ -3,6 +3,8 @@
 	roundend_category = "blood worms"
 	antagpanel_category = ANTAG_GROUP_BLOODY
 	pref_flag = ROLE_BLOOD_WORM
+	// Left off on purpose; adding the blood worm antag removes the human body, probably best not to do that to a random player
+	admin_reassignable = FALSE
 	antag_hud_name = "blood_worm"
 	antag_moodlet = /datum/mood_event/blood_worm
 	show_to_ghosts = TRUE // I mean let's be honest, even the roundstart versions will become painfully apparent soon enough.

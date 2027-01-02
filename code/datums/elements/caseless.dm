@@ -26,7 +26,7 @@
 		proj.shrapnel_type = shell.type
 	proj.AddElement(/datum/element/projectile_drop, shell.type)
 
-/datum/element/caseless/proc/on_fired_casing(obj/item/ammo_casing/shell, atom/target, mob/living/user, fired_from, randomspread, spread, zone_override, params, distro, obj/projectile/proj)
+/datum/element/caseless/proc/on_fired_casing(obj/item/ammo_casing/shell, atom/target, mob/living/user, fired_from, randomspread, spread, zone_override, params, obj/projectile/proj)
 	SIGNAL_HANDLER
 
 	if(isgun(fired_from))

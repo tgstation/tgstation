@@ -2,6 +2,7 @@
 	name = "\improper Brother"
 	antagpanel_category = "Brother"
 	pref_flag = ROLE_BROTHER
+	admin_reassignable = TRUE
 	var/special_role = ROLE_BROTHER
 	antag_hud_name = "brother"
 	ui_name = "AntagInfoBrother"

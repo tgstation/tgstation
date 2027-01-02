@@ -405,10 +405,43 @@
 
 /obj/item/mod/module/emp_shield/advanced
 	name = "\improper MOD advanced EMP shield module"
-	desc = "An advanced field inhibitor installed into the suit, protecting it against feedback such as \
-		electromagnetic pulses that would otherwise damage the electronic systems of the suit or electronic devices on the wearer, \
-		including augmentations. However, it will take from the suit's power to do so."
+	desc = "An advanced field inhibitor created by Cybersun Industries for their most valued customers. Designed to safeguard against \
+		electromagnetic pulses that would otherwise damage the electronic systems of the suit, and any equipment possessed by the wearer. \
+		Including themselves, should they be outfitted with cyberware. The module draws from the suit's power supply to provide these \
+		countermeasures."
+	icon_state = "empshield_advanced"
 	complexity = 2
+
+/obj/item/mod/module/emp_shield/advanced/Initialize(mapload)
+	. = ..()
+	add_deep_lore()
+
+/obj/item/mod/module/emp_shield/advanced/proc/add_deep_lore()
+	AddElement(/datum/element/examine_lore, \
+		lore = "With the adoption of increasingly invasive cybernetic enhancements amongst the general populace of Mars, \
+		the need for safeguards against ionized electromagnetic pulses became a rapidly growing concern. \
+		Cybernetically-enhanced citizens of the red planet had little to fear in their regular day-to-day lives from bursts of EMPs \
+		strong enough to pose a threat to their newly installed body parts and organs that wouldn't otherwise kill them in any other context. \
+		But many professions proved to be off-limits due to the potential risk posed from electromagnetic interference, \
+		including many fabrication occupations employing arc welders, electrical engineering roles or EVA repair and maintenance.<br>\
+		<br>\
+		With a population increasingly becoming less organic and more machine, \
+		these issues proved to be a thorn for Cybersun Industries in their attempts to push out products for the blue collar workers of Mars. \
+		And so the Cyber-Safe EMP Shield module was born, able to be installed into any compatible MODsuit modular platform.<br>\
+		<br>\
+		The resemblance this module possesses to the similarly named Pulse-Safe EMP Shield module created by Nakamura Engineering \
+		is purely a coincidence. They don't even work the same, as the Cybersun lawyers at the patent violation lawsuit trial \
+		were quick to point out. Their module only protects the suit, they cried, while ours protects everything! \
+		It isn't Cybersun's fault that they are clearly providing an inferior product!<br>\
+		<br>\
+		The lawsuit has been ongoing for almost 78 years, and counting. There have been thirteen mistrials, \
+		four activations of PANTHEON emergency combat protocols from Cybersun's lawyer team (requiring the employment of additional lawyers as a consequence), \
+		two marriages and one divorce proceeding, all situated within the same legal dispute. \
+		This divorce is in fact relevant to the ongoing legal complications, and therefore also cannot be settled \
+		until all legal matters involving the two companies have also been resolved. \
+		Many are calling this the 'trial of the century', not just because of the bizarre and awkward legal precedents \
+		being established directly as a result of this decades long conflict, but that projections speculate that this trial may continue until 2540." \
+	)
 
 /obj/item/mod/module/emp_shield/advanced/on_part_activation()
 	mod.wearer.AddElement(/datum/element/empprotection, EMP_PROTECT_SELF|EMP_PROTECT_CONTENTS)

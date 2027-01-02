@@ -712,8 +712,16 @@ GLOBAL_LIST_INIT(vox_sounds, generate_vox_sounds())
 	"lower" = 'sound/announcer/vox_fem/lower.ogg',
 	"lowest" = 'sound/announcer/vox_fem/lowest.ogg',
 	"lusty" = 'sound/announcer/vox_fem/lusty.ogg',
+
+#if MIN_COMPILER_VERSION >= 516 && MIN_COMPILER_BUILD > 1687
+	#warn This code can now be removed because the minimum BYOND version has this bug fixed
+#endif
+
+#if DM_VERSION == 516 && DM_BUILD <= 1687
 	)
 	. += list(
+#endif
+
 	"m" = 'sound/announcer/vox_fem/m.ogg',
 	"machine" = 'sound/announcer/vox_fem/machine.ogg',
 	"made" = 'sound/announcer/vox_fem/made.ogg',

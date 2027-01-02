@@ -187,13 +187,13 @@
 	var/sound/unarmed_attack_sound = 'sound/items/weapons/punch1.ogg'
 	var/sound/unarmed_miss_sound = 'sound/items/weapons/punchmiss.ogg'
 	/// Lowest possible punch damage this bodypart can give. If this is set to 0, unarmed attacks will always miss.
-	var/unarmed_damage_low = 1
-	/// Highest possible punch damage this bodypart can ive.
-	var/unarmed_damage_high = 1
+	var/unarmed_damage_low = LIMB_DEFAULT_UNARMED_DAMAGE_MINIMUM
+	/// Highest possible punch damage this bodypart can give.
+	var/unarmed_damage_high = LIMB_DEFAULT_UNARMED_DAMAGE_MINIMUM
 	/// Determines the accuracy bonus, armor penetration and knockdown probability.
-	var/unarmed_effectiveness = 10
+	var/unarmed_effectiveness = LIMB_DEFAULT_UNARMED_EFFECTIVENESS
 	/// Multiplier applied to effectiveness and damage when attacking a grabbed target.
-	var/unarmed_pummeling_bonus = 1
+	var/unarmed_pummeling_bonus = LIMB_DEFAULT_UNARMED_PUMMELING_MULTIPLIER_NO_INCREASE
 	/// If this limb is used to grab (which is only arms right now), how much more effective is the limb? Every integer above or below 0 is one effective grab level. Higher is a bonus, lower is a malus.
 	/// This is more powerful than adjusting grab escape chance. If the arm has both an increased grab level and a chance reduction, it is very hard to escape a grab.
 	var/unarmed_grab_state_bonus = 0
@@ -696,12 +696,12 @@
  * required_bodytype - A bodytype flag requirement to get this damage (ex: BODYTYPE_ORGANIC)
  * wound_bonus - Additional bonus chance to get a wound.
  * exposed_wound_bonus - Additional bonus chance to get a wound if the bodypart is naked.
- * wound_clothing - If this should damage clothing.
+ * damage_flags - additional flags pertaining to the damage instance (more things should be combined into this later)
  * sharpness - Flag on whether the attack is edged or pointy
  * attack_direction - The direction the bodypart is attacked from, used to send blood flying in the opposite direction.
  * damage_source - The source of damage, typically a weapon.
  */
-/obj/item/bodypart/proc/receive_damage(brute = 0, burn = 0, blocked = 0, updating_health = TRUE, forced = FALSE, required_bodytype = null, wound_bonus = 0, exposed_wound_bonus = 0, sharpness = NONE, attack_direction = null, damage_source, wound_clothing = TRUE)
+/obj/item/bodypart/proc/receive_damage(brute = 0, burn = 0, blocked = 0, updating_health = TRUE, forced = FALSE, required_bodytype = null, wound_bonus = 0, exposed_wound_bonus = 0, sharpness = NONE, attack_direction = null, damage_source, damage_flags = NONE)
 	SHOULD_CALL_PARENT(TRUE)
 
 	var/hit_percent = forced ? 1 : (100-blocked)/100
@@ -774,7 +774,7 @@
 			return
 		// now we have our wounding_type and are ready to carry on with wounds and dealing the actual damage
 		if(wounding_dmg >= WOUND_MINIMUM_DAMAGE && wound_bonus != CANT_WOUND)
-			check_wounding(wounding_type, wounding_dmg, wound_bonus, exposed_wound_bonus, attack_direction, damage_source = damage_source, wound_clothing = wound_clothing)
+			check_wounding(wounding_type, wounding_dmg, wound_bonus, exposed_wound_bonus, attack_direction, damage_source = damage_source, damage_flags = damage_flags)
 
 	for(var/datum/wound/iter_wound as anything in wounds)
 		iter_wound.receive_damage(wounding_type, wounding_dmg, wound_bonus, attack_direction, damage_source)

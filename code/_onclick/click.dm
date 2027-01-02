@@ -81,7 +81,11 @@
 	if(SEND_SIGNAL(src, COMSIG_MOB_CLICKON, A, modifiers) & COMSIG_MOB_CANCEL_CLICKON)
 		return
 
-	if(LAZYACCESS(modifiers, BUTTON4) || LAZYACCESS(modifiers, BUTTON5))
+	if(LAZYACCESS(modifiers, BUTTON4))
+		SEND_SIGNAL(src, COMSIG_MOB_BUTTON4ON, A, modifiers)
+		return
+	if(LAZYACCESS(modifiers, BUTTON5))
+		SEND_SIGNAL(src, COMSIG_MOB_BUTTON5ON, A, modifiers)
 		return
 
 	if(LAZYACCESS(modifiers, SHIFT_CLICK))

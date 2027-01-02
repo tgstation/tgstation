@@ -142,7 +142,8 @@
 	set_deployable()
 
 /datum/component/toggle_attached_clothing/proc/get_deployable()
-	deployable ||= create_deployable()
+	if(isnull(deployable))
+		create_deployable()
 	return deployable
 
 /// Undeploy gear if it moves slots somehow

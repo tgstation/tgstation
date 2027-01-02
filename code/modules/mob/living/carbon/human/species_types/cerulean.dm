@@ -2,6 +2,7 @@
 	name = "\improper Cerulean"
 	id = SPECIES_CERULEAN
 	mutant_organs = list(/obj/item/organ/tail/fish/cerulean = /datum/sprite_accessory/tails/fish/cerulean::name)
+	mutantbrain = /obj/item/organ/brain
 	mutanttongue = /obj/item/organ/tongue/fish
 	mutantlungs = /obj/item/organ/lungs/fish
 	mutantstomach = /obj/item/organ/stomach/fish
@@ -170,7 +171,7 @@
 
 /obj/item/organ/tail/fish/cerulean/on_mob_remove(mob/living/carbon/owner, special)
 	. = ..()
-	UnregisterSignal(owner, list(COMSIG_CARBON_GAIN_ORGAN, COMSIG_CARBON_LOSE_ORGAN))
+	UnregisterSignal(owner, list(COMSIG_CARBON_GAIN_ORGAN, COMSIG_CARBON_LOSE_ORGAN, COMSIG_LIVING_MARTIAL_ARTS_DAMAGE))
 	if(special || QDELING(src))
 		return
 	var/limb_name = "\improper [bodypart_owner.name]"
@@ -214,6 +215,14 @@
 	var/list/legs = list(owner.get_bodypart(BODY_ZONE_R_LEG), owner.get_bodypart(BODY_ZONE_L_LEG))
 	for(var/obj/item/bodypart/leg/leg as anything in legs)
 		(special || QDELING(owner)) ? leg?.drop_limb(TRUE, FALSE, FALSE) : leg?.dismember()
+	RegisterSignal(owner, COMSIG_LIVING_MARTIAL_ARTS_DAMAGE, PROC_REF(use_our_sealegs_to_kick))
+
+/obj/item/organ/tail/fish/cerulean/proc/use_our_sealegs_to_kick(mob/living/owner, obj/item/bodypart/active_bodypart, martial_art_requirement)
+	SIGNAL_HANDLER
+
+	if(!active_bodypart && martial_art_requirement == MARTIAL_ART_MOVE_REQUIRES_LEG)
+		return USE_DEFAULT_DAMAGE
+	return
 
 #undef CLEAN_CUT_MULT
 

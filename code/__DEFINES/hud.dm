@@ -113,6 +113,7 @@
 #define HUD_PAI_HOST_MONITOR "paimonitor"
 #define HUD_PAI_GPS "paigps"
 
+#define HUD_GHOST_RESPAWN "ghost_respawn"
 #define HUD_GHOST_SPAWNERS "ghost_spawners"
 #define HUD_GHOST_ORBIT "ghost_orbit"
 #define HUD_GHOST_REENTER_CORPSE "ghost_corpse"
@@ -300,9 +301,6 @@
 #define ui_borg_intents "EAST-2:26,SOUTH:5"
 #define ui_borg_lamp "CENTER-3:16, SOUTH:5"
 #define ui_borg_tablet "CENTER-4:16, SOUTH:5"
-#define ui_inv1 "CENTER-2:16,SOUTH:5"
-#define ui_inv2 "CENTER-1 :16,SOUTH:5"
-#define ui_inv3 "CENTER :16,SOUTH:5"
 #define ui_borg_module "CENTER+1:16,SOUTH:5"
 #define ui_borg_camera "CENTER+2:16,SOUTH:5"
 #define ui_borg_alerts "CENTER+3:16,SOUTH:5"
@@ -366,6 +364,7 @@
 #define ui_pai_memories_menu "SOUTH:5:50,EAST-1:28"
 
 //Ghosts
+#define ui_ghost_respawn "SOUTH:6,CENTER-4:24"
 #define ui_ghost_spawners_menu "SOUTH:6,CENTER-3:24"
 #define ui_ghost_orbit "SOUTH:6,CENTER-2:24"
 #define ui_ghost_reenter_corpse "SOUTH:6,CENTER-1:24"

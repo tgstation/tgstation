@@ -243,6 +243,7 @@
 	)
 
 /obj/item/mod/control/pre_equipped/traitor
+	icon_state = "syndicate-control"
 	theme = /datum/mod_theme/syndicate
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/super
@@ -263,6 +264,7 @@
 	)
 
 /obj/item/mod/control/pre_equipped/traitor_elite
+	icon_state = "elite-control"
 	theme = /datum/mod_theme/elite
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/bluespace
@@ -321,6 +323,7 @@
 	req_access = null
 
 /obj/item/mod/control/pre_equipped/elite
+	icon_state = "elite-control"
 	theme = /datum/mod_theme/elite
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/bluespace
@@ -363,6 +366,7 @@
 	)
 
 /obj/item/mod/control/pre_equipped/infiltrator
+	icon_state = "infiltrator-control"
 	theme = /datum/mod_theme/infiltrator
 	starting_frequency = MODLINK_FREQ_SYNDICATE
 	applied_cell = /obj/item/stock_parts/power_store/cell/super
@@ -403,12 +407,10 @@
 	applied_core = /obj/item/mod/core/soul/wizard
 	applied_modules = list(
 		/obj/item/mod/module/storage/large_capacity,
-		/obj/item/mod/module/energy_shield/wizard,
+		/obj/item/mod/module/projectile_dampener/wizard,
 		/obj/item/mod/module/emp_shield/advanced,
 		/obj/item/mod/module/quick_cuff,
-		/obj/item/mod/module/noslip,
 		/obj/item/mod/module/welding,
-		/obj/item/mod/module/rad_protection,
 		/obj/item/mod/module/eradication_lock,
 	)
 
@@ -578,6 +580,7 @@
 		/obj/item/mod/module/magnetic_harness,
 		/obj/item/mod/module/jetpack,
 		/obj/item/mod/module/quick_cuff,
+		/obj/item/mod/module/noslip,
 	)
 	default_pins = list(
 		/obj/item/mod/module/jetpack,
@@ -592,6 +595,7 @@
 		/obj/item/mod/module/magnetic_harness,
 		/obj/item/mod/module/jetpack,
 		/obj/item/mod/module/quick_cuff,
+		/obj/item/mod/module/noslip,
 	)
 
 /obj/item/mod/control/pre_equipped/corporate
