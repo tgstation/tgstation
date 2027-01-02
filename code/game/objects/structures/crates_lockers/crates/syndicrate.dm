@@ -92,3 +92,16 @@
 		return NONE
 	context[SCREENTIP_CONTEXT_LMB] = "Unlock Syndicrate"
 	return CONTEXTUAL_SCREENTIP_SET
+
+/obj/structure/closet/crate/secure/syndicate/swag
+	name = "\improper Syndicate swag crate"
+
+/obj/structure/closet/crate/secure/syndicate/swag/PopulateContents()
+	. = ..()
+	for (var/i in 1 to 3)
+		new /obj/item/toy/balloon/syndicate/nukie(src)
+		new /obj/item/traitor_spraycan(src)
+		new /obj/item/storage/box/syndie_kit/poster_box/nukie(src)
+	new /obj/item/clothing/under/syndicate/combat(src)
+	new /obj/item/storage/box/syndie_kit/sleepytime(src)
+	new /obj/item/toy/cards/deck/syndicate(src)
