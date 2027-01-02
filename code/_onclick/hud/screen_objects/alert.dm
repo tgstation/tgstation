@@ -256,6 +256,11 @@
 	desc = "You're not getting enough water. Drench yourself in some water (e.g. showers) or get some water vapor before you pass out!"
 	icon_state = ALERT_NOT_ENOUGH_WATER
 
+/atom/movable/screen/alert/fish_drowning
+	name = "Drowning"
+	desc = "You're not in a suitable environment to breathe right now!"
+	icon_state = ALERT_NOT_ENOUGH_WATER
+
 //End gas alerts
 
 /atom/movable/screen/alert/bronchodilated

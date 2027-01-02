@@ -762,41 +762,56 @@ GLOBAL_LIST_INIT(slime_extract_auto_activate_reactions, init_slime_auto_activate
 	. = ..()
 	if(. & ITEM_INTERACT_ANY_BLOCKER)
 		return .
-	if(!isliving(interacting_with))
+	if(!isliving(interacting_with) && !isfish(interacting_with))
 		return NONE
-	var/mob/living/dumb_mob = interacting_with
 	if(being_used)
 		return ITEM_INTERACT_BLOCKING
-	if(dumb_mob.ckey) //only works on animals that aren't player controlled
-		balloon_alert(user, "already sentient!")
-		return ITEM_INTERACT_BLOCKING
-	if(IS_UNCONSCIOUS_OR_CRIT(dumb_mob))
-		balloon_alert(user, "it's dead!")
-		return ITEM_INTERACT_BLOCKING
-	if(!dumb_mob.compare_sentience_type(sentience_type)) // Will also return false if not a basic or simple mob, which are the only two we want anyway
-		balloon_alert(user, "invalid creature!")
-		return ITEM_INTERACT_BLOCKING
+
+	if (isfish(interacting_with))
+		var/obj/item/fish/dumb_fish = interacting_with
+		if (dumb_fish.status == FISH_DEAD)
+			balloon_alert(user, "it's dead!")
+			return ITEM_INTERACT_BLOCKING
+	else
+		var/mob/living/dumb_mob = interacting_with
+		if(dumb_mob.ckey) //only works on animals that aren't player controlled
+			balloon_alert(user, "already sentient!")
+			return ITEM_INTERACT_BLOCKING
+		if(IS_UNCONSCIOUS_OR_CRIT(dumb_mob))
+			balloon_alert(user, "it's dead!")
+			return ITEM_INTERACT_BLOCKING
+		if(!dumb_mob.compare_sentience_type(sentience_type)) // Will also return false if not a basic or simple mob, which are the only two we want anyway
+			balloon_alert(user, "invalid creature!")
+			return ITEM_INTERACT_BLOCKING
+
 	balloon_alert(user, "offering...")
 	being_used = TRUE
 	var/mob/chosen_one = SSpolling.poll_ghosts_for_target(
-		question = "[span_danger(user.name)] is offering [span_notice(dumb_mob.name)] an intelligence potion![potion_reason ? " Reason: [span_boldnotice(potion_reason)]" : ""]",
+		question = "[span_danger(user.name)] is offering [span_notice(interacting_with.name)] an intelligence potion![potion_reason ? " Reason: [span_boldnotice(potion_reason)]" : ""]",
 		check_jobban = ROLE_SENTIENCE,
 		poll_time = 20 SECONDS,
-		checked_target = dumb_mob,
+		checked_target = interacting_with,
 		ignore_category = POLL_IGNORE_SENTIENCE_POTION,
-		alert_pic = dumb_mob,
+		alert_pic = interacting_with,
 		role_name_text = "intelligence potion",
 		chat_text_border_icon = src,
 	)
-	on_poll_concluded(user, dumb_mob, chosen_one)
+
+	on_poll_concluded(user, interacting_with, chosen_one)
 	return ITEM_INTERACT_SUCCESS
 
 /// Assign the chosen ghost to the mob
-/obj/item/slimepotion/sentience/proc/on_poll_concluded(mob/user, mob/living/dumb_mob, mob/dead/observer/ghost)
+/obj/item/slimepotion/sentience/proc/on_poll_concluded(mob/user, atom/target, mob/dead/observer/ghost)
 	if(isnull(ghost))
 		balloon_alert(user, "try again later!")
 		being_used = FALSE
 		return
+
+	var/mob/living/dumb_mob
+	if (isliving(target))
+		dumb_mob = target
+	else
+		dumb_mob = target.animate_atom_living(user)
 
 	dumb_mob.PossessByPlayer(ghost.key)
 	dumb_mob.mind.enslave_mind_to_creator(user)

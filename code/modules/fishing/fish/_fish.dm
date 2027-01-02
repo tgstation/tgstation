@@ -263,6 +263,10 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 
 	return list()
 
+/obj/item/fish/animate_atom_living(mob/living/owner)
+	set_status(FISH_ALIVE)
+	return new /mob/living/basic/mimic/copy/fish(drop_location(), src, owner, FALSE, TRUE)
+
 /obj/item/fish/suicide_act(mob/living/user)
 	if(force == 0)
 		user.visible_message(span_suicide("[user] slaps [user.p_them()]self with [src], but nothing happens!"))
@@ -1446,9 +1450,9 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 #define JUMP_Y_DISTANCE 6
 
 /// This flopping animation played while the fish is alive.
-/obj/item/fish/proc/flop_animation()
+/obj/item/fish/proc/flop_animation(target = src)
 	var/pause_between = PAUSE_BETWEEN_PHASES + rand(1, 5) //randomized a bit so fish are not in sync
-	animate(src, time = pause_between, loop = -1)
+	animate(target, time = pause_between, loop = -1)
 	//move nose down and up
 	for(var/_ in 1 to FLOP_COUNT)
 		var/matrix/up_matrix = matrix()
@@ -1479,17 +1483,17 @@ GLOBAL_LIST_INIT(fish_compatible_fluid_types, list(
 #undef JUMP_Y_DISTANCE
 
 /// Starts flopping animation
-/obj/item/fish/proc/start_flopping()
+/obj/item/fish/proc/start_flopping(target = src)
 	if(HAS_TRAIT(src, TRAIT_FISH_FLOPPING))  //Requires update_transform/animate_wrappers to be less restrictive.
 		return
 	ADD_TRAIT(src, TRAIT_FISH_FLOPPING, TRAIT_GENERIC)
-	flop_animation()
+	flop_animation(target)
 
 /// Stops flopping animation
-/obj/item/fish/proc/stop_flopping()
+/obj/item/fish/proc/stop_flopping(target = src)
 	if(HAS_TRAIT(src, TRAIT_FISH_FLOPPING))
 		REMOVE_TRAIT(src, TRAIT_FISH_FLOPPING, TRAIT_GENERIC)
-		animate(src, transform = matrix()) //stop animation
+		animate(target, transform = matrix()) //stop animation
 
 /// Refreshes flopping animation after temporary animation finishes
 /obj/item/fish/proc/on_temp_animation(datum/source, animation_duration)
