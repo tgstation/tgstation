@@ -72,14 +72,6 @@
 	. = ..()
 	AddElement(/datum/element/equipment_bodypart_texture, BODY_ZONE_HEAD, /datum/bodypart_texture/mesh/cult)
 
-///'Ghost' subtype, given to cultists spawned by Spirit Realm. Can't be dropped.
-/obj/item/clothing/suit/hooded/cultrobes/alt/ghost
-	item_flags = DROPDEL
-
-/obj/item/clothing/suit/hooded/cultrobes/alt/ghost/Initialize(mapload)
-	. = ..()
-	ADD_TRAIT(src, TRAIT_NODROP, CULT_TRAIT)
-
 /**
  * 'Hardened' cultist armor.
  * Given by the daemon forge, is the main armor cultists have access to.
