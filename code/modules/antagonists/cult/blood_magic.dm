@@ -15,10 +15,9 @@
 	/// If the magic has been enhanced somehow, likely due to a crimson medallion.
 	var/magic_enhanced = FALSE
 
-/datum/action/innate/cult/blood_magic/Remove()
-	for(var/X in spells)
-		qdel(X)
-	..()
+/datum/action/innate/cult/blood_magic/Remove(mob/removed_from)
+	QDEL_LIST(spells)
+	return ..()
 
 /datum/action/innate/cult/blood_magic/IsAvailable(feedback = FALSE)
 	if(!IS_CULTIST(owner))
@@ -29,7 +28,7 @@
 	for(var/datum/hud/hud as anything in viewers)
 		var/our_view = hud.mymob?.canon_client?.view || "15x15"
 		var/atom/movable/screen/movable/action_button/button = viewers[hud]
-		var/position = screen_loc_to_offset(button.screen_loc)
+		var/vector/position = screen_loc_to_offset(button.screen_loc)
 		var/list/position_list = list()
 		for(var/possible_position in 1 to magic_enhanced ? ENHANCED_BLOODCHARGE : MAX_BLOODCHARGE)
 			position_list += possible_position
@@ -41,8 +40,8 @@
 			if(!moving_button)
 				continue
 			var/first_available_slot = position_list[1]
-			var/our_x = position[1] + first_available_slot * ICON_SIZE_X // Offset any new buttons into our list
-			hud.position_action(moving_button, offset_to_screen_loc(our_x, position[2], our_view))
+			var/vector/our_position = vector(position.x + first_available_slot * ICON_SIZE_X, position.y) // Offset any new buttons into our list
+			hud.position_action(moving_button, offset_to_screen_loc(our_position, our_view))
 			blood_spell.positioned = first_available_slot
 
 /datum/action/innate/cult/blood_magic/Activate()

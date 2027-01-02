@@ -484,35 +484,29 @@ Diagnostic HUDs!
 	if (CAN_HAVE_BLOOD(src))
 		set_hud_image_state(BLOOD_HUD, hud_state = round_blood_for_hud(src))
 
-#define CACHED_WIDTH_INDEX "width"
-#define CACHED_HEIGHT_INDEX "height"
-
 /atom/proc/get_cached_width()
 	if (isnull(icon))
 		return 0
-	var/list/dimensions = get_icon_dimensions(icon)
-	return dimensions[CACHED_WIDTH_INDEX]
+	var/vector/dimensions = get_icon_dimensions(icon)
+	return dimensions.x
 
 /atom/proc/get_cached_height()
 	if (isnull(icon))
 		return 0
-	var/list/dimensions = get_icon_dimensions(icon)
-	return dimensions[CACHED_HEIGHT_INDEX]
+	var/vector/dimensions = get_icon_dimensions(icon)
+	return dimensions.y
 
 /image/proc/get_cached_width()
 	if (isnull(icon))
 		return 0
-	var/list/dimensions = get_icon_dimensions(icon)
-	return dimensions[CACHED_WIDTH_INDEX]
+	var/vector/dimensions = get_icon_dimensions(icon)
+	return dimensions.x
 
 /image/proc/get_cached_height()
 	if (isnull(icon))
 		return 0
-	var/list/dimensions = get_icon_dimensions(icon)
-	return dimensions[CACHED_HEIGHT_INDEX]
-
-#undef CACHED_WIDTH_INDEX
-#undef CACHED_HEIGHT_INDEX
+	var/vector/dimensions = get_icon_dimensions(icon)
+	return dimensions.y
 
 /atom/proc/get_visual_width()
 	var/width = get_cached_width()

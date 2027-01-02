@@ -9,41 +9,25 @@
 	var/turf/my_turf = get_turf(src) //Because being inside contents of something will cause our x,y to not be updated
 	// If turf doesn't exist, then we wouldn't get a fov check called by `play_fov_effect` or presumably other new stuff that might check this.
 	//  ^ If that case has changed and you need that check, add it.
-	var/rel_x = observed_atom.x - my_turf.x
-	var/rel_y = observed_atom.y - my_turf.y
+	var/vector/relative_pos = vector(observed_atom.x - my_turf.x, observed_atom.y - my_turf.y)
+	var/tile_distance = max(abs(relative_pos.x), abs(relative_pos.y))
 
 	// Handling nearsightnedness
-	if(is_nearsighted_currently())
-		if(abs(rel_x) >= NEARSIGHTNESS_FOV_BLINDNESS || abs(rel_y) >= NEARSIGHTNESS_FOV_BLINDNESS)
-			return FALSE
+	if(is_nearsighted_currently() && tile_distance >= NEARSIGHTNESS_FOV_BLINDNESS)
+		return FALSE
 
 	if(!fov_view)
 		return TRUE
 
-	if(rel_x >= -1 && rel_x <= 1 && rel_y >= -1 && rel_y <= 1) //Cheap way to check inside that 3x3 box around you
+	if(tile_distance <= 1) //Cheap way to check inside that 3x3 box around you
 		return TRUE //Also checks if both are 0 to stop division by zero
 
-	// Get the vector length so we can create a good directional vector
-	var/vector_len = sqrt(abs(rel_x) ** 2 + abs(rel_y) ** 2)
+	var/vector/facing = dir2offset(dir)
 
-	/// Getting a direction vector
-	var/dir_x = 0 // based on east/west
-	var/dir_y = 0 // based on north/south
+	// Calculate angle
+	var/angle = round(arccos(clamp(facing.Dot(relative_pos) / (facing.size * relative_pos.size), -1, 1)), 0.01)
 
-	if(dir & NORTH)
-		dir_y += vector_len
-	else if(dir & SOUTH)
-		dir_y -= vector_len
-
-	if(dir & EAST)
-		dir_x += vector_len
-	else if(dir & WEST)
-		dir_x -= vector_len
-
-	///Calculate angle
-	var/angle = arccos((dir_x * rel_x + dir_y * rel_y) / (sqrt(dir_x**2 + dir_y**2) * sqrt(rel_x**2 + rel_y**2)))
-
-	/// Calculate vision angle and compare
+	// Calculate vision angle and compare
 	var/vision_angle = (360 - abs(fov_view)) / 2
 	if(fov_view > 0)
 		return angle < vision_angle

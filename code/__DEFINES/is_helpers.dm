@@ -24,6 +24,8 @@ GLOBAL_VAR_INIT(refid_filter, TYPEID(filter(type="angular_blur")))
 
 #define isalist(A) (istype(A, /alist))
 
+#define isvector(A) (istype(A, /vector))
+
 //Turfs
 //#define isturf(A) (istype(A, /turf)) This is actually a byond built-in. Added here for completeness sake.
 

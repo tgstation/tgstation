@@ -419,10 +419,10 @@ GLOBAL_LIST_INIT(paper_blanks, init_paper_blanks())
 		copies_amount = 0
 		error_message = span_warning("An error message flashes across \the [src]'s screen: \"No toner cartridge found. Aborting.\"")
 	else if(toner_cartridge.charges < (toner_use / toner_efficiency) * copies_amount)
-		copies_amount = FLOOR(toner_cartridge.charges / (toner_use / toner_efficiency), 1)
+		copies_amount = floor(toner_cartridge.charges / (toner_use / toner_efficiency))
 		error_message = span_warning("An error message flashes across \the [src]'s screen: \"Not enough toner to perform [copies_amount >= 1 ? "full " : ""]operation.\"")
 	if(get_paper_count(created_paper) < paper_use * copies_amount)
-		copies_amount = FLOOR(get_paper_count(created_paper) / paper_use, 1)
+		copies_amount = floor(get_paper_count(created_paper) / paper_use)
 		error_message = span_warning("An error message flashes across \the [src]'s screen: \"Not enough paper to perform [copies_amount >= 1 ? "full " : ""]operation.\"")
 
 	copies_left = copies_amount

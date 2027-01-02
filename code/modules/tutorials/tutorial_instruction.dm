@@ -38,7 +38,7 @@
 	. = ..()
 
 	var/view = client?.view_size.getView()
-	maptext_width = view ? view_to_pixels(view)[1] : 480
+	maptext_width = view ? view_to_pixels(view).x : 480
 	pixel_x = (maptext_width - ICON_SIZE_X) * -0.5
 
 	change_message(message)

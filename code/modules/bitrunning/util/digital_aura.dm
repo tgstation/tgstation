@@ -23,11 +23,9 @@
 /// Returns a list of overlays to be used for the digital effect
 /atom/proc/get_digital_overlays()
 	var/base_icon
-	var/dimensions = get_icon_dimensions(icon)
-	if(!length(dimensions))
-		return
+	var/vector/dimensions = get_icon_dimensions(icon)
 
-	switch(dimensions["width"])
+	switch(dimensions.x)
 		if(32)
 			base_icon = 'icons/effects/bitrunning.dmi'
 		if(48)

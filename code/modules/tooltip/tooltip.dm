@@ -27,7 +27,7 @@ Notes:
 	var/init = 0
 	var/atom/last_target
 	var/params
-	var/list/view_size
+	var/vector/view_size
 
 /datum/tooltip/New(client/C)
 	if (C)
@@ -64,7 +64,7 @@ Notes:
 
 	//Send stuff to the tooltip
 	view_size = getviewsize(owner.view)
-	owner << output(list2params(list(src.params, view_size[1] , view_size[2], "[contents[TOOLTIP_TITLE]][contents[TOOLTIP_DESCRIPTION]]", theme, special)), "[control]:tooltip.update")
+	owner << output(list2params(list(src.params, view_size.x , view_size.y, "[contents[TOOLTIP_TITLE]][contents[TOOLTIP_DESCRIPTION]]", theme, special)), "[control]:tooltip.update")
 
 	//If a hide() was hit while we were showing, run hide() again to avoid stuck tooltips
 	showing = 0
@@ -78,7 +78,7 @@ Notes:
 	if (!params || !length(contents) || !owner)
 		return FALSE
 	set_title(contents)
-	owner << output(list2params(list(src.params, view_size[1] , view_size[2], "[contents[TOOLTIP_TITLE]][contents[TOOLTIP_DESCRIPTION]]")), "[control]:tooltip.update")
+	owner << output(list2params(list(src.params, view_size.x , view_size.y, "[contents[TOOLTIP_TITLE]][contents[TOOLTIP_DESCRIPTION]]")), "[control]:tooltip.update")
 	return TRUE
 
 /datum/tooltip/proc/hide()

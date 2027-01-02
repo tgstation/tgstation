@@ -44,12 +44,9 @@
 	var/list/announce_channels
 
 /datum/techweb_node/New()
-	. = ..()
 	// Make lists associative for faster lookup
-	for(var/prerequisite_path in prerequisite_nodes)
-		prerequisite_nodes[prerequisite_path] = TRUE
-	for(var/design_path in unlocked_designs)
-		unlocked_designs[design_path] = TRUE
+	prerequisite_nodes = make_associative(prerequisite_nodes)
+	unlocked_designs = make_associative(unlocked_designs)
 
 /datum/techweb_node/Destroy()
 	SSresearch.techweb_nodes -= type

@@ -61,7 +61,7 @@ MAPPING_DIRECTIONAL_HELPERS(/obj/machinery/defibrillator_mount, 28)
 	if(defib.powered)
 		var/obj/item/stock_parts/power_store/cell = defib.cell
 		var/mutable_appearance/safety = mutable_appearance(icon, defib.safety ? "online" : "emagged", offset_spokesman = src)
-		var/mutable_appearance/charge_overlay = mutable_appearance(icon, "charge[CEILING((cell.charge / cell.maxcharge) * 4, 1) * 25]", offset_spokesman = src)
+		var/mutable_appearance/charge_overlay = mutable_appearance(icon, "charge[ceil((cell.charge / cell.maxcharge) * 4) * 25]", offset_spokesman = src)
 
 		defib_overlay.overlays += list(safety, charge_overlay)
 

@@ -1,9 +1,7 @@
 /// Component which handles Field of View masking for clients. FoV attributes are at /mob/living
 /datum/component/fov_handler
-	/// Currently applied x size of the fov masks
-	var/current_fov_x = BASE_FOV_MASK_X_DIMENSION
-	/// Currently applied y size of the fov masks
-	var/current_fov_y = BASE_FOV_MASK_Y_DIMENSION
+	/// Currently applied size of the fov masks
+	var/vector/current_fov
 	/// Whether we are applying the masks now
 	var/applied_mask = FALSE
 	/// The angle of the mask we are applying
@@ -22,6 +20,7 @@
 
 	ADD_TRAIT(mob_parent, TRAIT_FOV_APPLIED, REF(src))
 
+	current_fov = vector(BASE_FOV_MASK_X_DIMENSION, BASE_FOV_MASK_Y_DIMENSION)
 	blocker_mask = new
 	set_fov_angle(fov_type)
 	on_dir_change(mob_parent, mob_parent.dir, mob_parent.dir)
@@ -49,23 +48,14 @@
 	var/client/parent_client = parent_mob.client
 	if(!parent_client) //Love client volatility!!
 		return
-	var/list/view_size = getviewsize(parent_client.view)
-	if(view_size[1] == current_fov_x && view_size[2] == current_fov_y)
+	var/vector/view_size = getviewsize(parent_client.view)
+	if(view_size ~= current_fov)
 		return
-	current_fov_x = BASE_FOV_MASK_X_DIMENSION
-	current_fov_y = BASE_FOV_MASK_Y_DIMENSION
+	current_fov = view_size
 	var/matrix/new_matrix = new
-	var/x_shift = view_size[1] - current_fov_x
-	var/y_shift = view_size[2] - current_fov_y
-	var/x_scale = view_size[1] / current_fov_x
-	var/y_scale = view_size[2] / current_fov_y
-	current_fov_x = view_size[1]
-	current_fov_y = view_size[2]
-	if (fov_angle < 0)
-		x_scale *= -1
-		y_scale *= -1
-	blocker_mask.transform = new_matrix.Scale(x_scale, y_scale)
-	blocker_mask.transform = new_matrix.Translate(x_shift * 16, y_shift * 16)
+	var/flip = fov_angle < 0 ? -1 : 1
+	blocker_mask.transform = new_matrix.Scale(flip * view_size.x / BASE_FOV_MASK_X_DIMENSION, flip * view_size.y / BASE_FOV_MASK_Y_DIMENSION)
+	blocker_mask.transform = new_matrix.Translate((view_size.x - BASE_FOV_MASK_X_DIMENSION) * 16, (view_size.y - BASE_FOV_MASK_Y_DIMENSION) * 16)
 
 /// Updates the mask application to client by checking `stat` and `eye`
 /datum/component/fov_handler/proc/update_mask()

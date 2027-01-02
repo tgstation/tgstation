@@ -45,7 +45,7 @@
 		return
 	var/hunger = (NUTRITION_LEVEL_HUNGRY - human.nutrition) / NUTRITION_LEVEL_HUNGRY // starving = 1, satisfied = 0
 	if(hunger > 0)
-		var/slowdown = LERP(min_hunger_slowdown, max_hunger_slowdown, hunger)
+		var/slowdown = FLOOR_LERP(min_hunger_slowdown, max_hunger_slowdown, hunger)
 		human.add_or_update_variable_movespeed_modifier(/datum/movespeed_modifier/golem_hunger, multiplicative_slowdown = slowdown)
 	else
 		human.remove_movespeed_modifier(/datum/movespeed_modifier/golem_hunger)

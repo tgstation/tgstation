@@ -821,8 +821,8 @@ GAME_VERB_PROC_DESC(/mob/living/silicon/ai, set_automatic_say_channel, "Set Auto
 		return (SScameras.is_visible_by_cameras(get_turf_pixel(A)) || (A == apc_override))
 	//AI is carded/shunted
 	//view(src) returns nothing for carded/shunted AIs and they have X-ray vision so just use get_dist
-	var/list/viewscale = getviewsize(client.view)
-	return get_dist(src, A) <= max(viewscale[1]*0.5,viewscale[2]*0.5)
+	var/vector/view_size = getviewsize(client.view)
+	return get_dist(src, A) <= max(view_size.x, view_size.y) / 2
 
 /mob/living/silicon/ai/proc/relay_speech(atom/movable/speaker, datum/language/message_language, raw_message, radio_freq, list/spans, list/message_mods = list())
 	var/raw_translation = translate_language(speaker, message_language, raw_message, spans, message_mods)

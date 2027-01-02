@@ -107,18 +107,11 @@
 	// data for nutriment is one or more (flavour -> ratio)
 	// where all the ratio values adds up to 1
 
-	var/list/taste_amounts = list()
-	if(data)
-		taste_amounts = data.Copy()
-
-	counterlist_scale(taste_amounts, volume)
-
-	var/list/other_taste_amounts = mix_data.Copy()
-	counterlist_scale(other_taste_amounts, amount)
+	var/list/taste_amounts = counterlist_scale(data, volume)
+	var/list/other_taste_amounts = counterlist_scale(mix_data, amount)
 
 	counterlist_combine(taste_amounts, other_taste_amounts)
-
-	counterlist_normalise(taste_amounts)
+	taste_amounts = counterlist_normalise(taste_amounts)
 
 	data = taste_amounts
 

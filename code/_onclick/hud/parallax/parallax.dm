@@ -416,12 +416,12 @@
 	var/parallax_scaler = ICON_SIZE_ALL / pixel_grid_size
 
 	// Turn the view size into a grid of correctly scaled overlays
-	var/list/viewscales = getviewsize(overlay_view)
 	// This could be half the size but we need to provide space for parallax movement on mob movement, and movement on scroll from shuttles, so like this instead
-	var/countx = (CEILING((viewscales[1] / 2) * parallax_scaler, 1) + 1)
-	var/county = (CEILING((viewscales[2] / 2) * parallax_scaler, 1) + 1)
-	for(var/x in -countx to countx)
-		for(var/y in -county to county)
+	var/vector/grid_size = ceil(getviewsize(overlay_view) / 2 * parallax_scaler)
+	var/count_x = grid_size.x + 1
+	var/count_y = grid_size.y + 1
+	for(var/x in -count_x to count_x)
+		for(var/y in -count_y to count_y)
 			if(x == 0 && y == 0)
 				continue
 			var/mutable_appearance/texture_overlay = tileable_appearance()

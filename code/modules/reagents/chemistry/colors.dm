@@ -25,7 +25,7 @@
 
 	var/threshold = null
 	for(var/i in 1 to fill_icon_thresholds.len)
-		if(ROUND_UP(100 * reagents.total_volume / reagents.maximum_volume) >= fill_icon_thresholds[i])
+		if(ceil(100 * reagents.total_volume / reagents.maximum_volume) >= fill_icon_thresholds[i])
 			threshold = i
 
 	if(threshold)

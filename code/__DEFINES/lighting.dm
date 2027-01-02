@@ -135,13 +135,9 @@ GLOBAL_LIST_INIT(em_mask_matrix, EM_MASK_MATRIX)
 do { \
 	if (source.light_color != COLOR_WHITE) { \
 		var/list/color_parts = rgb2num(source.light_color); \
-		source.lum_r = color_parts[1] / 255; \
-		source.lum_g = color_parts[2] / 255; \
-		source.lum_b = color_parts[3] / 255; \
+		source.lum = vector(color_parts[1], color_parts[2], color_parts[3]) / 255; \
 	} else { \
-		source.lum_r = 1; \
-		source.lum_g = 1; \
-		source.lum_b = 1; \
+		source.lum = vector(1, 1, 1); \
 	}; \
 } while (FALSE)
 

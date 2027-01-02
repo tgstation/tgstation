@@ -102,8 +102,8 @@
 		sorted.Insert(j+1, c)
 		CHECK_TICK
 
-	var/xcomp = FLOOR(psize_x / 2, 1) - 15
-	var/ycomp = FLOOR(psize_y / 2, 1) - 15
+	var/xcomp = floor(psize_x / 2) - 15
+	var/ycomp = floor(psize_y / 2) - 15
 
 	if(!skip_normal) //these are not clones
 		for(var/atom/A in sorted)

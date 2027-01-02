@@ -35,14 +35,12 @@
 	if(!LAZYACCESS(modifiers, SCREEN_LOC))
 		return
 	var/client/our_client = usr.client
-	var/list/offset	= screen_loc_to_offset(LAZYACCESS(modifiers, SCREEN_LOC))
+	var/vector/offset = screen_loc_to_offset(LAZYACCESS(modifiers, SCREEN_LOC))
 	if(snap2grid) //Discard Pixel Values
-		offset[1] = FLOOR(offset[1], ICON_SIZE_X) // drops any pixel offset
-		offset[2] = FLOOR(offset[2], ICON_SIZE_Y) // drops any pixel offset
+		offset = floor(offset / ICON_SIZE_ALL) * ICON_SIZE_ALL // drops any pixel offset
 	else //Normalise Pixel Values (So the object drops at the center of the mouse, not 16 pixels off)
-		offset[1] += x_off
-		offset[2] += y_off
-	return offset_to_screen_loc(offset[1], offset[2], our_client?.view)
+		offset += vector(x_off, y_off)
+	return offset_to_screen_loc(offset, our_client?.view)
 
 ADMIN_VERB(test_movable_UI, R_DEBUG, "Spawn Movable UI Object", "Spawn a movable UI object for testing.", ADMIN_CATEGORY_DEBUG)
 	var/atom/movable/screen/movable/M = new

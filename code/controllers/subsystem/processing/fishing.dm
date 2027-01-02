@@ -27,18 +27,18 @@ PROCESSING_SUBSYSTEM_DEF(fishing)
 	catchable_fish = list()
 
 	var/icon/questionmark = icon('icons/effects/random_spawners.dmi', "questionmark")
-	var/list/mark_dimension = get_icon_dimensions(questionmark)
+	var/vector/mark_dimension = get_icon_dimensions(questionmark)
 	var/list/spawned_fish = list()
 	var/list/fish_subtypes = sortTim(subtypesof(/obj/item/fish), GLOBAL_PROC_REF(cmp_init_name_asc))
 	for(var/obj/item/fish/fish_type as anything in fish_subtypes)
-		var/list/fish_dimensions = get_icon_dimensions(fish_type::icon)
+		var/vector/fish_dimensions = get_icon_dimensions(fish_type::icon)
 		var/icon/fish_icon = icon(fish_type::icon, fish_type::icon_state, frame = 1, moving = FALSE)
 		cached_fish_icons[fish_type] = icon2base64(fish_icon)
 		var/icon/unknown_icon = icon(fish_icon)
 		unknown_icon.Blend("#FFFFFF", ICON_SUBTRACT)
 		unknown_icon.Blend("#070707", ICON_ADD)
-		var/width = 1 + (fish_dimensions["width"] - mark_dimension["width"]) * 0.5
-		var/height = 1 + (fish_dimensions["height"] - mark_dimension["height"]) * 0.5
+		var/width = 1 + (fish_dimensions.x - mark_dimension.x) * 0.5
+		var/height = 1 + (fish_dimensions.y - mark_dimension.y) * 0.5
 		unknown_icon.Blend(questionmark, ICON_OVERLAY, x = width, y = height)
 		cached_unknown_fish_icons[fish_type] = icon2base64(unknown_icon)
 

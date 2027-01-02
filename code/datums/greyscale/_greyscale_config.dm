@@ -191,9 +191,9 @@
 
 /// Reads layer configurations to take out some useful overall information
 /datum/greyscale_config/proc/ReadMetadata()
-	var/list/icon_dimensions = get_icon_dimensions(icon_file)
-	height = icon_dimensions["width"]
-	width = icon_dimensions["height"]
+	var/vector/icon_dimensions = get_icon_dimensions(icon_file)
+	width = icon_dimensions.x
+	height = icon_dimensions.y
 
 	var/list/datum/greyscale_layer/all_layers = list()
 	for(var/state in icon_states)

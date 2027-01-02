@@ -256,7 +256,7 @@
 
 /// Returns a integer approximating how many puffs we can be used for.
 /obj/item/reagent_containers/inhaler_canister/proc/get_puffs_left()
-	return ROUND_UP(reagents.total_volume / amount_per_transfer_from_this)
+	return ceil(reagents.total_volume / amount_per_transfer_from_this)
 
 /obj/item/reagent_containers/inhaler_canister/handle_deconstruct(disassembled)
 	if (!reagents?.total_volume)

@@ -202,7 +202,7 @@
 				continue
 			if(possible_enemy.incapacitated) // Dont bother, theyre fucked.
 				continue
-		valids[possible_enemy] = CEILING(100 / (get_dist(living_pawn, possible_enemy) || 1), 1)
+		valids[possible_enemy] = ceil(100 / (get_dist(living_pawn, possible_enemy) || 1))
 
 	if(!length(valids))
 		living_pawn.set_combat_mode(FALSE)

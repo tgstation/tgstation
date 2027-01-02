@@ -75,15 +75,15 @@
 	apply()
 
 /datum/view_data/proc/addTo(toAdd)
-	var/list/shitcode = getviewsize(toAdd)
-	width += shitcode[1]
-	height += shitcode[2]
+	var/vector/shitcode = getviewsize(toAdd)
+	width += shitcode.x
+	height += shitcode.y
 	apply()
 
 /datum/view_data/proc/setTo(to_set)
-	var/list/shitcode = getviewsize(to_set)  //Backward compatibility to account
-	width = shitcode[1] //for a change in how sizes get calculated. we used to include world.view in
-	height = shitcode[2] //this, but it was jank, so I had to move it
+	var/vector/shitcode = getviewsize(to_set)  //Backward compatibility to account
+	width = shitcode.x //for a change in how sizes get calculated. we used to include world.view in
+	height = shitcode.y //this, but it was jank, so I had to move it
 	apply()
 
 /datum/view_data/proc/setBoth(wid, hei)
@@ -120,10 +120,10 @@
 	apply()
 
 /datum/view_data/proc/getView()
-	var/list/temp = getviewsize(default)
+	var/vector/temp = getviewsize(default)
 	if(is_suppressed)
-		return "[temp[1]]x[temp[2]]"
-	return "[width + temp[1]]x[height + temp[2]]"
+		return "[temp.x]x[temp.y]"
+	return "[width + temp.x]x[height + temp.y]"
 
 /datum/view_data/proc/zoomIn()
 	resetToDefault()

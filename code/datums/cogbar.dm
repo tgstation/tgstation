@@ -26,8 +26,8 @@
 	src.user_client = user.client
 	src.cogicon = cogicon
 	src.cogiconstate = cogiconstate
-	var/list/icon_offsets = user.get_oversized_icon_offsets()
-	offset_y = icon_offsets["y"]
+	var/vector/icon_offsets = user.get_oversized_icon_offsets()
+	offset_y = icon_offsets.y
 	if(isnull(cogicon))
 		stack_trace("/datum/cogbar was created with a null icon.")
 		qdel(src)

@@ -179,7 +179,7 @@
 		// Get current biomass volume adjusted with sine function (more biomass = less frequent icon changes)
 		var/biomass_volume_sin = sin(min(biomass/max_visual_biomass, 1) * 90)
 		// Round up to get the corresponding overlay icon
-		var/biomass_level = ROUND_UP(biomass_volume_sin * 7)
+		var/biomass_level = ceil(biomass_volume_sin * 7)
 		. += mutable_appearance(icon, "[icon_state]_o_biomass_[biomass_level]")
 		. += emissive_appearance(icon, "[icon_state]_o_biomass_[biomass_level]", src)
 
@@ -334,7 +334,7 @@
  * subsequently be deleted.
  */
 /obj/machinery/biogenerator/proc/convert_to_biomass(obj/item/food/food_to_convert)
-	var/nutriments = ROUND_UP(food_to_convert.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment, type_check = REAGENT_PARENT_TYPE))
+	var/nutriments = ceil(food_to_convert.reagents.get_reagent_amount(/datum/reagent/consumable/nutriment, type_check = REAGENT_PARENT_TYPE))
 	biomass += nutriments * productivity
 	qdel(food_to_convert)
 

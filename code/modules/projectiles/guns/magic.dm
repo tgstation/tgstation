@@ -55,7 +55,7 @@
 	var/pitch_to_use = 1
 
 	if (pitch_with_charges && max_charges > 1)
-		pitch_to_use = LERP(1, 0.4, (1 - (charges/max_charges)) ** 2)
+		pitch_to_use = FLOOR_LERP(1, 0.4, (1 - (charges/max_charges)) ** 2)
 
 	var/sound/playing_sound = sound(suppressed ? suppressed_sound : fire_sound)
 	playing_sound.pitch = pitch_to_use

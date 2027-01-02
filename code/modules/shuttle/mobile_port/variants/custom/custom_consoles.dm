@@ -137,8 +137,8 @@
 
 /obj/machinery/computer/camera_advanced/shuttle_docker/custom/proc/recalculate_eye_view(obj/docking_port/mobile/shuttle)
 	var/bigger_shuttle_dimension = max(shuttle.width, shuttle.height)
-	var/list/viewsize = getviewsize(world.view)
-	var/smaller_view_dimension = min(viewsize[1], viewsize[2])
+	var/vector/viewsize = getviewsize(world.view)
+	var/smaller_view_dimension = min(viewsize.x, viewsize.y)
 	var/new_view_range = max(bigger_shuttle_dimension - smaller_view_dimension, 0)
 	if(new_view_range != view_range)
 		view_range = new_view_range

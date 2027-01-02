@@ -86,7 +86,6 @@
 		research_node(SSresearch.techweb_nodes[node_path], TRUE, FALSE, FALSE)
 	hidden_nodes = SSresearch.techweb_nodes_hidden.Copy()
 	initialize_published_papers()
-	return ..()
 
 /datum/techweb/Destroy()
 	researched_nodes = null

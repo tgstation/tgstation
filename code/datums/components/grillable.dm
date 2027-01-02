@@ -224,7 +224,7 @@
 	// Grill faster as we approach 200 degrees celsius
 	var/check_temperature = clamp(current_temperature, FIRE_MINIMUM_TEMPERATURE_TO_EXIST, IDEAL_GRILLING_TEMPERATURE)
 	var/temp_scale = (check_temperature - FIRE_MINIMUM_TEMPERATURE_TO_EXIST) / (IDEAL_GRILLING_TEMPERATURE - FIRE_MINIMUM_TEMPERATURE_TO_EXIST)
-	var/speed_modifier = LERP(0.5, 1, temp_scale)
+	var/speed_modifier = FLOOR_LERP(0.5, 1, temp_scale)
 
 	on_grill(parent, atom_parent.loc, seconds_per_tick * speed_modifier)
 

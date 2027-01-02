@@ -164,11 +164,7 @@
 // By shifting the light position we use forward a bit, towards something that isn't off by 0.5 from being in angle
 // Because angle calculation is kinda harsh it's hard to find a happy point between fulldark and fullbright for the corners behind the light. this is good enough tho
 /obj/machinery/light/get_light_offset()
-	var/list/hand_back = ..()
-	var/list/dir_offset = dir2offset(REVERSE_DIR(dir))
-	hand_back[1] += dir_offset[1] * 0.5
-	hand_back[2] += dir_offset[2] * 0.5
-	return hand_back
+	return dir2offset(REVERSE_DIR(dir)) * 0.5
 
 /obj/machinery/light/update_icon_state()
 	switch(status) // set icon_states
@@ -800,7 +796,7 @@
 	return attachables
 
 /obj/machinery/light/floor/get_light_offset()
-	return list(0, 0)
+	return vector(0, 0)
 
 /obj/machinery/light/floor/broken
 	status = LIGHT_BROKEN

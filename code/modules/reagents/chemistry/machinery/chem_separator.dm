@@ -168,7 +168,7 @@
 	var/static/list/temperature_icon_thresholds = list(0, 50, 100)
 	var/threshold = null
 	for(var/i in 1 to temperature_icon_thresholds.len)
-		if(ROUND_UP(reagents.chem_temp - T0C) >= temperature_icon_thresholds[i])
+		if(ceil(reagents.chem_temp - T0C) >= temperature_icon_thresholds[i])
 			threshold = i
 	if(threshold)
 		var/fill_name = "separator_temp_[temperature_icon_thresholds[threshold]]"
@@ -246,7 +246,7 @@
 		if(QDELETED(distilled_container)) //no beaker to receive distilled reagents
 			return
 		burner_on = TRUE
-		set_light(ROUND_UP(2 * (burner_knob / 5)))
+		set_light(ceil(2 * (burner_knob / 5)))
 	update_appearance(UPDATE_OVERLAYS)
 
 /obj/structure/chem_separator/fire_act(exposed_temperature, exposed_volume)
@@ -523,7 +523,7 @@
 
 			burner_knob = clamp(setting, 1, MAX_BURNER_KNOB_SETTINGS)
 			if(burner_on)
-				set_light(ROUND_UP(2 * (burner_knob / MAX_BURNER_KNOB_SETTINGS)))
+				set_light(ceil(2 * (burner_knob / MAX_BURNER_KNOB_SETTINGS)))
 			return TRUE
 
 		if("cool")

@@ -222,7 +222,7 @@
 
 	if (total_consumed_blood < total_blood_required)
 		if (feedback)
-			worm.balloon_alert(worm, "only at [FLOOR(total_consumed_blood / total_blood_required * 100, 1)]% of required growth!")
+			worm.balloon_alert(worm, "only at [floor(total_consumed_blood / total_blood_required * 100)]% of required growth!")
 		return FALSE
 	return TRUE
 

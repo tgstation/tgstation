@@ -453,7 +453,7 @@
 		var/list/meat_mats = carrion.has_material_type(/datum/material/meat)
 		if (!length(meat_mats))
 			continue
-		carrion.set_custom_materials((carrion.custom_materials - meat_mats) + list(SSmaterials.get_material(/datum/material/meat/mob_meat, target) = counterlist_sum(meat_mats)))
+		carrion.set_custom_materials((carrion.custom_materials - meat_mats) + list(SSmaterials.get_material(/datum/material/meat/mob_meat, target) = values_sum(meat_mats)))
 
 	// Transfer delicious reagents to meat
 	if (target.reagents)

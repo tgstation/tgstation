@@ -1077,8 +1077,8 @@ GLOBAL_LIST_INIT(unrecommended_builds, list(
 
 /client/proc/apply_clickcatcher()
 	generate_clickcatcher()
-	var/list/actualview = getviewsize(view)
-	void.UpdateGreed(actualview[1],actualview[2])
+	var/vector/actualview = getviewsize(view)
+	void.UpdateGreed(actualview.x, actualview.y)
 
 /client/proc/apply_parallax()
 	if(length(parallax_instances))

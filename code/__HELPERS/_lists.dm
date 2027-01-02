@@ -325,23 +325,21 @@
 #define is_type_in_typecache(A, L) (A && length(L) && L[(ispath(A) ? A : A:type)])
 
 ///returns a new list with only atoms that are in the typecache list
-/proc/typecache_filter_list(list/atoms, list/typecache)
-	RETURN_TYPE(/list)
+/proc/typecache_filter_list(list/atoms, list/typecache) as /list
 	. = list()
 	for(var/atom/atom_checked as anything in atoms)
 		if (typecache[atom_checked.type])
 			. += atom_checked
 
 ///return a new list with atoms that are not in the typecache list
-/proc/typecache_filter_list_reverse(list/atoms, list/typecache)
-	RETURN_TYPE(/list)
+/proc/typecache_filter_list_reverse(list/atoms, list/typecache) as /list
 	. = list()
 	for(var/atom/atom_checked as anything in atoms)
 		if(!typecache[atom_checked.type])
 			. += atom_checked
 
 ///similar to typecache_filter_list and typecache_filter_list_reverse but it supports an inclusion list and and exclusion list
-/proc/typecache_filter_multi_list_exclusion(list/atoms, list/typecache_include, list/typecache_exclude)
+/proc/typecache_filter_multi_list_exclusion(list/atoms, list/typecache_include, list/typecache_exclude) as /list
 	. = list()
 	for(var/atom/atom_checked as anything in atoms)
 		if(typecache_include[atom_checked.type] && !typecache_exclude[atom_checked.type])
@@ -355,7 +353,7 @@
  * - only_root_path: Whether the typecache should be specifically of the passed types.
  * - ignore_root_path: Whether to ignore the root path when caching subtypes.
  */
-/proc/typecacheof(path, only_root_path = FALSE, ignore_root_path = FALSE)
+/proc/typecacheof(path, only_root_path = FALSE, ignore_root_path = FALSE) as /list
 	if(isnull(path))
 		return
 
@@ -401,7 +399,7 @@
  * - ignore_root_path: Whether to ignore the root path when caching subtypes.
  * - clear_nulls: Whether to remove keys with null assoc values from the typecache after generating it.
  */
-/proc/zebra_typecacheof(path, single_value = TRUE, only_root_path = FALSE, ignore_root_path = FALSE, clear_nulls = FALSE)
+/proc/zebra_typecacheof(path, single_value = TRUE, only_root_path = FALSE, ignore_root_path = FALSE, clear_nulls = FALSE) as /list
 	if(isnull(path))
 		return
 
@@ -467,7 +465,7 @@
  * If skiprep = 1, repeated elements are treated as one.
  * If either of arguments is not a list, returns null
  */
-/proc/difflist(list/first, list/second, skiprep=0)
+/proc/difflist(list/first, list/second, skiprep=0) as /list
 	if(!islist(first) || !islist(second))
 		return
 	var/list/result = new
@@ -484,7 +482,7 @@
  * If skipref = 1, repeated elements are treated as one.
  * If either of arguments is not a list, returns null
  */
-/proc/unique_merge_list(list/first, list/second, skiprep=0)
+/proc/unique_merge_list(list/first, list/second, skiprep=0) as /list
 	if(!islist(first) || !islist(second))
 		return
 	var/list/result = new
@@ -505,30 +503,28 @@
  * You should only pass integers in.
  */
 /proc/pick_weight(list/list_to_pick)
-	if(length(list_to_pick) == 0)
+	if(!length(list_to_pick))
 		return null
 
-	var/total = 0
-	for(var/item in list_to_pick)
-		if(!list_to_pick[item])
-			list_to_pick[item] = 0
-		TEST_ONLY_ASSERT( \
-			IS_FINITE(list_to_pick[item]) && list_to_pick[item] >= 0 && list_to_pick[item] == round(list_to_pick[item]), \
-			"pick_weight received invalid weight [list_to_pick[item]] for [item]; expected a non-negative integer." \
+	var/total = values_sum(list_to_pick)
+
+#ifdef UNIT_TESTS
+	for(var/item, item_weight in list_to_pick)
+		if(isnull(item_weight))
+			item_weight = 0
+		ASSERT(IS_FINITE(item_weight) && item_weight >= 0 && item_weight == round(item_weight), \
+			"pick_weight received invalid weight [item_weight] for [item]; expected a non-negative integer." \
 		)
-		total += list_to_pick[item]
+#endif
 
 	total = rand(1, total)
-	for(var/item in list_to_pick)
-		var/item_weight = list_to_pick[item]
-		if(item_weight == 0)
+	for(var/item, item_weight in list_to_pick)
+		if(!item_weight)
 			continue
 
 		total -= item_weight
 		if(total <= 0)
 			return item
-
-	return null
 
 /**
  * Like pick_weight, but allowing for nested lists.
@@ -592,20 +588,16 @@
 
 	var/list/final_list = list()
 
-	for (var/key in list_to_pad)
-		if (list_to_pad[key])
-			final_list[key] = list_to_pad[key]
-		else
-			final_list[key] = 1
+	for (var/key, value in list_to_pad)
+		final_list[key] = value || 1
 
 	return final_list
 
 /// Takes a weighted list (see above) and expands it into raw entries
 /// This eats more memory, but saves time when actually picking from it
-/proc/expand_weights(list/list_to_pick)
+/proc/expand_weights(list/list_to_pick) as /list
 	var/list/values = list()
-	for(var/item in list_to_pick)
-		var/value = list_to_pick[item]
+	for(var/item, value in list_to_pick)
 		if(!value)
 			continue
 		values += value
@@ -613,8 +605,7 @@
 	var/gcf = greatest_common_factor(values)
 
 	var/list/output = list()
-	for(var/item in list_to_pick)
-		var/value = list_to_pick[item]
+	for(var/item, value in list_to_pick)
 		if(!value)
 			continue
 		for(var/i in 1 to value / gcf)
@@ -687,7 +678,7 @@
 	return inserted_list[i]
 
 ///Randomize: Return the list in a random order
-/proc/shuffle(list/inserted_list)
+/proc/shuffle(list/inserted_list) as /list
 	if(!inserted_list)
 		return
 	inserted_list = inserted_list.Copy()
@@ -698,7 +689,7 @@
 	return inserted_list
 
 ///same as shuffle, but acts on list in place, and returns same list
-/proc/shuffle_inplace(list/inserted_list)
+/proc/shuffle_inplace(list/inserted_list) as /list
 	if(!inserted_list)
 		return
 
@@ -708,20 +699,20 @@
 	return inserted_list
 
 ///Return a list with no duplicate entries
-/proc/unique_list(list/inserted_list)
+/proc/unique_list(list/inserted_list) as /list
 	. = list()
 	for(var/i in inserted_list)
 		. |= LIST_VALUE_WRAP_LISTS(i)
 
 ///same as unique_list, but returns nothing and acts on list in place (also handles associated values properly)
 /proc/unique_list_in_place(list/inserted_list)
-	var/temp = inserted_list.Copy()
+	var/list/temp = inserted_list.Copy()
 	inserted_list.len = 0
-	for(var/key in temp)
+	for(var/key, value in temp)
 		if (isnum(key))
 			inserted_list |= key
 		else
-			inserted_list[key] = temp[key]
+			inserted_list[key] = value
 
 ///for sorting clients or mobs by ckey
 /proc/sort_key(list/ckey_list, order = 1)
@@ -915,14 +906,11 @@
 		return inserted_list
 	var/copied_list = inserted_list.Copy()
 	. = copied_list
-	for(var/key_or_value in inserted_list)
-		if(isnum(key_or_value) || !inserted_list[key_or_value])
+	for(var/key, value in inserted_list)
+		if(isnum(key) || !value)
 			continue
-		var/value = inserted_list[key_or_value]
-		var/new_value = value
 		if(islist(value))
-			new_value = deep_copy_list_alt(value)
-		copied_list[key_or_value] = new_value
+			copied_list[key] = deep_copy_list_alt(value)
 
 ///takes an input_key, as text, and the list of keys already used, outputting a replacement key in the format of "[input_key] ([number_of_duplicates])" if it finds a duplicate
 ///use this for lists of things that might have the same name, like mobs or objects, that you plan on giving to a player as input
@@ -952,29 +940,19 @@
 
 /proc/counterlist_scale(list/L, scalar)
 	var/list/out = list()
-	for(var/key in L)
-		out[key] = L[key] * scalar
-	. = out
-
-/proc/counterlist_sum(list/L)
-	. = 0
-	for(var/key in L)
-		. += L[key]
+	for(var/key, value in L)
+		out[key] = value * scalar
+	return out
 
 /proc/counterlist_normalise(list/L)
-	var/avg = counterlist_sum(L)
+	var/avg = values_sum(L)
 	if(avg != 0)
-		. = counterlist_scale(L, 1 / avg)
-	else
-		. = L
+		return counterlist_scale(L, 1 / avg)
+	return L
 
 /proc/counterlist_combine(list/L1, list/L2)
-	for(var/key in L2)
-		var/other_value = L2[key]
-		if(key in L1)
-			L1[key] += other_value
-		else
-			L1[key] = other_value
+	for(var/key, other_value in L2)
+		L1[key] += other_value
 
 /// Turns an associative list into a flat list of keys
 /proc/assoc_to_keys(list/input)
@@ -986,8 +964,8 @@
 /// Turns an associative list into a flat list of keys, but for sprite accessories, respecting the locked variable
 /proc/assoc_to_keys_features(list/input)
 	var/list/keys = list()
-	for(var/key in input)
-		var/datum/sprite_accessory/value = input[key]
+	for(var/key, _value in input)
+		var/datum/sprite_accessory/value = _value
 		if(value?.locked)
 			continue
 		UNTYPED_LIST_ADD(keys, key)
@@ -1119,9 +1097,7 @@
  * and that unique objects with the same string representation do not
  * produce duplicate keys that are clobbered by the standard JavaScript JSON.parse function
  */
-/proc/kvpify_list(list/target_list, depth = INFINITY, list/visited)
-	if(!visited)
-		visited = list()
+/proc/kvpify_list(list/target_list, depth = INFINITY, list/visited = list())
 	var/list/ret = list()
 	visited[target_list] = ret
 	for(var/i in 1 to target_list.len)
@@ -1178,9 +1154,7 @@
 	return TRUE
 
 /// Returns a copy of the list where any element that is a datum is converted into a weakref
-/proc/weakrefify_list(list/target_list, list/visited)
-	if(!visited)
-		visited = list()
+/proc/weakrefify_list(list/target_list, list/visited = list())
 	var/list/ret = list()
 	visited[target_list] = ret
 	for(var/i in 1 to target_list.len)

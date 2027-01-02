@@ -47,8 +47,8 @@
 	var/atom/eye = client.eye
 	if(eye)
 		set_host(client.eye)
-	var/list/view_size = getviewsize(client.view)
-	set_range(CEILING(max(view_size[1], view_size[2])/2, 1)+1)
+	var/vector/view_size = getviewsize(client.view)
+	set_range(ceil(max(view_size.x, view_size.y) / 2) + 1)
 	RegisterSignal(client, COMSIG_VIEW_SET, PROC_REF(on_view_set))
 	RegisterSignal(client, COMSIG_CLIENT_SET_EYE, PROC_REF(on_set_eye))
 
@@ -63,8 +63,8 @@
 
 /datum/proximity_monitor/advanced/shuttle_construction_visualizer/proc/on_view_set(datum/source, new_view)
 	SIGNAL_HANDLER
-	var/list/view_size = getviewsize(new_view)
-	set_range(CEILING(max(view_size[1], view_size[2])/2, 1)+1)
+	var/vector/view_size = getviewsize(new_view)
+	set_range(ceil(max(view_size.x, view_size.y) / 2) + 1)
 
 /datum/proximity_monitor/advanced/shuttle_construction_visualizer/proc/on_set_eye(datum/source, atom/old_eye, atom/new_eye)
 	SIGNAL_HANDLER

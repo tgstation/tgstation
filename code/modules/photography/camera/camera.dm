@@ -233,8 +233,8 @@
 	//These vars will be reused later on
 	var/size_x = picture_size_x - 1
 	var/size_y = picture_size_y - 1
-	var/list/viewlist = getviewsize(view_size)
-	var/view_range = max(viewlist[1], viewlist[2]) + max(size_x, size_y)
+	var/vector/viewlist = getviewsize(view_size)
+	var/view_range = max(viewlist.x, viewlist.y) + max(size_x, size_y)
 	var/viewer = get_turf(user?.client?.eye || user)
 	var/list/seen = get_hear_turfs(view_range, viewer)
 	if(!(target_turf in seen))

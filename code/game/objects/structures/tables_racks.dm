@@ -247,7 +247,7 @@
 	if(isprojectile(mover))
 		var/obj/projectile/proj = mover
 		//Lets through bullets shot from behind the cover of the table
-		if(proj.movement_vector && angle2dir_cardinal(proj.movement_vector.angle) == dir)
+		if(proj.movement_vector && angle2dir_cardinal(proj.angle) == dir)
 			return TRUE
 		return FALSE
 	if(border_dir == dir)
@@ -410,7 +410,7 @@
 		new buildstack(target_turf, buildstackamount)
 	else
 		for(var/datum/material/mat in custom_materials)
-			new mat.sheet_type(target_turf, FLOOR(custom_materials[mat] / SHEET_MATERIAL_AMOUNT, 1))
+			new mat.sheet_type(target_turf, floor(custom_materials[mat] / SHEET_MATERIAL_AMOUNT))
 
 	if(frame)
 		new frame(target_turf)

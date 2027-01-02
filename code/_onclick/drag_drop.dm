@@ -112,11 +112,11 @@
 			return FALSE
 
 	var/list/modifiers = params2list(params)
-	var/list/old_offsets = screen_loc_to_offset(LAZYACCESS(drag_details, SCREEN_LOC), view)
-	var/list/new_offsets = screen_loc_to_offset(LAZYACCESS(modifiers, SCREEN_LOC), view)
+	var/vector/old_offsets = screen_loc_to_offset(LAZYACCESS(drag_details, SCREEN_LOC), view)
+	var/vector/new_offsets = screen_loc_to_offset(LAZYACCESS(modifiers, SCREEN_LOC), view)
 
-	var/distance = sqrt(((old_offsets[1] - new_offsets[1]) ** 2) + ((old_offsets[2] - new_offsets[2]) ** 2))
-	if(distance > LENIENCY_DISTANCE)
+	var/vector/drag_offset = new_offsets - old_offsets
+	if(drag_offset.size > LENIENCY_DISTANCE)
 		return FALSE
 
 	return TRUE

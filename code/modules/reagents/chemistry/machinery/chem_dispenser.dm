@@ -438,7 +438,7 @@
 	if(. & EMP_PROTECT_SELF)
 		return
 	var/list/datum/reagents/R = list()
-	var/total = min(rand(7,15), FLOOR(cell.charge*INVERSE(power_cost), 1))
+	var/total = min(rand(7,15), floor(cell.charge*INVERSE(power_cost)))
 	var/datum/reagents/Q = new(total*10)
 	if(beaker?.reagents)
 		R += beaker.reagents

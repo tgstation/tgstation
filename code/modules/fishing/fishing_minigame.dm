@@ -509,7 +509,7 @@ GLOBAL_LIST_EMPTY(fishing_challenges_by_user)
 /datum/fishing_challenge/proc/hurt_fish(datum/source, obj/item/fish/reward)
 	SIGNAL_HANDLER
 	if(istype(reward))
-		var/damage = CEILING((world.time - start_time)/10 * FISH_DAMAGE_PER_SECOND, 1)
+		var/damage = ceil((world.time - start_time)/10 * FISH_DAMAGE_PER_SECOND)
 		reward.damage_fish(damage)
 
 /datum/fishing_challenge/proc/get_difficulty()

@@ -65,7 +65,7 @@
 	tracker.calculate_params()
 	if(!user_client.intended_direction)
 		user_mob.face_atom(tracker.given_turf)
-	animate(user_client, world.tick_lag, pixel_x = tracker.given_x, pixel_y = tracker.given_y)
+	animate(user_client, world.tick_lag, pixel_x = tracker.given_offset.x, pixel_y = tracker.given_offset.y)
 
 /datum/component/scope/proc/on_move(atom/movable/source, atom/oldloc, dir, forced)
 	SIGNAL_HANDLER
@@ -238,7 +238,7 @@
 
 /atom/movable/screen/fullscreen/cursor_catcher/scope
 	icon_state = "scope"
-	/// Multiplier for given_X an given_y.
+	/// Multiplier for given_offset.
 	var/range_modifier = 1
 
 /atom/movable/screen/fullscreen/cursor_catcher/scope/assign_to_mob(mob/new_owner, range_modifier)
@@ -251,23 +251,22 @@
 	return ..()
 
 /atom/movable/screen/fullscreen/cursor_catcher/scope/calculate_params()
+	var/vector/view_center = view_size * ICON_SIZE_ALL / 2
 	var/list/modifiers = params2list(mouse_params)
 	var/icon_x = text2num(LAZYACCESS(modifiers, VIS_X))
 	if(isnull(icon_x))
 		icon_x = text2num(LAZYACCESS(modifiers, ICON_X))
 		if(isnull(icon_x))
-			icon_x = view_list[1]*ICON_SIZE_X/2
+			icon_x = view_center.x
 	var/icon_y = text2num(LAZYACCESS(modifiers, VIS_Y))
 	if(isnull(icon_y))
 		icon_y = text2num(LAZYACCESS(modifiers, ICON_Y))
 		if(isnull(icon_y))
-			icon_y = view_list[2]*ICON_SIZE_Y/2
-	var/x_cap = range_modifier * view_list[1]*ICON_SIZE_X / 2
-	var/y_cap = range_modifier * view_list[2]*ICON_SIZE_Y / 2
-	var/uncapped_x = round(range_modifier * (icon_x - view_list[1]*ICON_SIZE_X/2) * MOUSE_POINTER_OFFSET_MULT)
-	var/uncapped_y = round(range_modifier * (icon_y - view_list[2]*ICON_SIZE_Y/2) * MOUSE_POINTER_OFFSET_MULT)
-	given_x = clamp(uncapped_x, -x_cap, x_cap)
-	given_y = clamp(uncapped_y, -y_cap, y_cap)
-	given_turf = locate(owner.x+round(given_x/ICON_SIZE_X, 1),owner.y+round(given_y/ICON_SIZE_Y, 1),owner.z)
+			icon_y = view_center.y
+	// The vector has to be on the left side of these multiplications, number * vector is always 0
+	var/vector/offset_cap = view_center * range_modifier
+	var/vector/uncapped_offset = floor((vector(icon_x, icon_y) - view_center) * range_modifier * MOUSE_POINTER_OFFSET_MULT)
+	given_offset = clamp(uncapped_offset, -offset_cap, offset_cap)
+	given_turf = locate(owner.x + round(given_offset.x / ICON_SIZE_X, 1), owner.y + round(given_offset.y / ICON_SIZE_Y, 1), owner.z)
 
 #undef MOUSE_POINTER_OFFSET_MULT

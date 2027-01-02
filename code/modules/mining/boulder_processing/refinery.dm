@@ -63,7 +63,7 @@
 	boulders_processing_count = 0
 	for(var/datum/stock_part/servo/servo in component_parts)
 		boulders_processing_count += servo.tier
-	boulders_processing_count = ROUND_UP((boulders_processing_count / 8) * boulders_held_max)
+	boulders_processing_count = ceil((boulders_processing_count / 8) * boulders_held_max)
 
 	var/new_volume = 0
 	for(var/obj/item/reagent_containers/beaker in component_parts)

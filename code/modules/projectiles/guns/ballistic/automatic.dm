@@ -436,7 +436,7 @@
 	if(degradation_stage)
 		. += "[base_icon_state]_empty"
 	else if(shots_before_degradation)
-		var/ratio_for_overlay = CEILING(clamp(shots_before_degradation / max_shots_before_degradation, 0, 1) * 3, 1)
+		var/ratio_for_overlay = ceil(clamp(shots_before_degradation / max_shots_before_degradation, 0, 1) * 3)
 		. += "[icon_state]_stage_[ratio_for_overlay]"
 
 /obj/item/gun/ballistic/automatic/battle_rifle/emp_act(severity)

@@ -40,7 +40,7 @@
 	var/potency_percentage = CLAMP01(seed.potency / 100)
 	var/amount_to_trans = reagents.total_volume / gun.magazine.max_ammo
 	for(var/obj/item/ammo_casing/pea/casing as anything in gun.magazine.ammo_list())
-		casing.damage = floor(max(5, LERP(5, casing.max_damage, potency_percentage)))
+		casing.damage = floor(max(5, FLOOR_LERP(5, casing.max_damage, potency_percentage)))
 		if(reagents.total_volume)
 			reagents.trans_to(casing, amount_to_trans)
 	return gun

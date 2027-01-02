@@ -60,12 +60,12 @@
 		var/obj/item/fish/fish = SSfishing.catchable_fish[fish_id]
 		var/catched = (fish_id in catched_fish)
 		var/entry_name = "◦[prefix_zeros_to_number(index, max_zeros)]◦ [catched ? full_capitalize(initial(fish.name)) : "??????" ]"
-		var/list/icon_dimensions = get_icon_dimensions(initial(fish.icon))
+		var/vector/icon_dimensions = get_icon_dimensions(initial(fish.icon))
 		data["entries"] += list(list(
 			"name" = entry_name,
 			"icon" = catched ? SSfishing.cached_fish_icons[fish] : SSfishing.cached_unknown_fish_icons[fish],
-			"height" = icon_dimensions["height"] * 2,
-			"width" = icon_dimensions["width"] * 2,
+			"height" = icon_dimensions.y * 2,
+			"width" = icon_dimensions.x * 2,
 		))
 		index++
 	return data
@@ -110,13 +110,13 @@
 	data["value_text"] = "[unlocked_len] / [unlockable_len]"
 	for(var/datum/computer_file/program/maintenance/theme/theme as anything in unlockable_themes)
 		var/unlocked = (theme::theme_id in unlocked_themes)
-		var/list/dimensions = get_icon_dimensions(unlocked ? theme::icon_file : PDA_THEMES_PROGRESS_SET)
+		var/vector/dimensions = get_icon_dimensions(unlocked ? theme::icon_file : PDA_THEMES_PROGRESS_SET)
 		var/entry_name = "[unlocked ? full_capitalize(theme::theme_name) : "??????" ]"
 		data["entries"] += list(list(
 			"name" = entry_name,
 			"icon" = unlocked ? cheevo_icons[theme] : cheevo_icons["unknown"],
-			"height" = dimensions["height"],
-			"width" = dimensions["width"],
+			"height" = dimensions.y,
+			"width" = dimensions.x,
 		))
 	return data
 

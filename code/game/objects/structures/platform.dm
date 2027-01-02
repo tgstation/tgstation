@@ -95,7 +95,7 @@
 		new sheet_type(target_turf, sheet_amount)
 	else
 		for(var/datum/material/mat in custom_materials)
-			new mat.sheet_type(target_turf, FLOOR(custom_materials[mat] / SHEET_MATERIAL_AMOUNT, 1))
+			new mat.sheet_type(target_turf, floor(custom_materials[mat] / SHEET_MATERIAL_AMOUNT))
 
 /obj/structure/platform/rusty
 	icon = 'icons/obj/smooth_structures/platform/window_frame_rusty.dmi'

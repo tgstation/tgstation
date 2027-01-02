@@ -53,7 +53,7 @@
 
 /datum/status_effect/bugkiller_death/on_creation(mob/living/new_other, duration = 4 SECONDS)
 	src.duration = duration
-	src.spasm_loops = ROUND_UP(duration / 0.8) // one spasm ~= 0.8 deciseconds (yes deciseconds)
+	src.spasm_loops = ceil(duration / 0.8) // one spasm ~= 0.8 deciseconds (yes deciseconds)
 	return ..()
 
 /datum/status_effect/bugkiller_death/on_apply()

@@ -486,9 +486,9 @@
 			else if(!length(icon_states(icon(curicon, curstate, NORTH))))
 				base_icon_dir = SOUTH
 
-		var/list/icon_dimensions = get_icon_dimensions(curicon)
-		var/icon_width = icon_dimensions["width"]
-		var/icon_height = icon_dimensions["height"]
+		var/vector/icon_dimensions = get_icon_dimensions(curicon)
+		var/icon_width = icon_dimensions.x
+		var/icon_height = icon_dimensions.y
 		if(icon_width != 32 || icon_height != 32)
 			flat.scale(icon_width, icon_height)
 
@@ -515,11 +515,11 @@
 
 		var/datum/universal_icon/add // Icon of overlay being added
 
-		var/list/flat_dimensions = get_icon_dimensions(flat)
+		var/vector/flat_dimensions = get_icon_dimensions(flat)
 		var/flatX1 = 1
-		var/flatX2 = flat_dimensions["width"]
+		var/flatX2 = flat_dimensions.x
 		var/flatY1 = 1
-		var/flatY2 = flat_dimensions["height"]
+		var/flatY2 = flat_dimensions.y
 
 		var/addX1 = 0
 		var/addX2 = 0
@@ -558,11 +558,11 @@
 				continue
 
 			// Find the new dimensions of the flat icon to fit the added overlay
-			var/list/add_dimensions = get_icon_dimensions(add)
+			var/vector/add_dimensions = get_icon_dimensions(add)
 			addX1 = min(flatX1, layer_image.pixel_x + layer_image.pixel_w + 1)
-			addX2 = max(flatX2, layer_image.pixel_x + layer_image.pixel_w + add_dimensions["width"]) // assuming 32x32
+			addX2 = max(flatX2, layer_image.pixel_x + layer_image.pixel_w + add_dimensions.x) // assuming 32x32
 			addY1 = min(flatY1, layer_image.pixel_y + layer_image.pixel_z + 1)
-			addY2 = max(flatY2, layer_image.pixel_y + layer_image.pixel_z + add_dimensions["height"])
+			addY2 = max(flatY2, layer_image.pixel_y + layer_image.pixel_z + add_dimensions.y)
 
 			if (
 				addX1 != flatX1 \

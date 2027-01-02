@@ -176,7 +176,7 @@ Then the player gets the profit from selling his own wasted time.
 		total *= k_elasticity
 	if(type in SSeconomy.boosted_exports)
 		total *= EXPORT_BOOST_MULT
-	return ROUND_UP(total)
+	return ceil(total)
 
 /// Checks if the item is fit for export datum.
 /datum/export/proc/applies_to(obj/exported_item, apply_elastic = TRUE, export_markets)

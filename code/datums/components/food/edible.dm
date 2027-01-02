@@ -319,7 +319,7 @@ Behavior that's still missing from this component that original food items had t
 	var/atom/this_food = parent
 
 	//Make sure we have a reagent container large enough to fit the original atom's reagents.
-	var/volume = ROUND_UP(original_atom.reagents.maximum_volume / chosen_processing_option[TOOL_PROCESSING_AMOUNT])
+	var/volume = ceil(original_atom.reagents.maximum_volume / chosen_processing_option[TOOL_PROCESSING_AMOUNT])
 
 	this_food.create_reagents(volume, this_food.reagents?.flags)
 	original_atom.reagents.trans_to(this_food, original_atom.reagents.total_volume / chosen_processing_option[TOOL_PROCESSING_AMOUNT], copy_only = TRUE)
@@ -344,7 +344,7 @@ Behavior that's still missing from this component that original food items had t
 		this_food.reagents.maximum_volume += crafted_part.reagents.maximum_volume
 		crafted_part.reagents.trans_to(this_food.reagents, crafted_part.reagents.maximum_volume)
 
-	this_food.reagents.maximum_volume = ROUND_UP(this_food.reagents.maximum_volume) // Just because I like whole numbers for this.
+	this_food.reagents.maximum_volume = ceil(this_food.reagents.maximum_volume) // Just because I like whole numbers for this.
 
 	BLACKBOX_LOG_FOOD_MADE(parent.type)
 
@@ -546,7 +546,7 @@ Behavior that's still missing from this component that original food items had t
 
 	if(is_stack) //stacks use up sheets, which recalulates the materials already.
 		var/obj/item/stack/stack = owner
-		stack.use(CEILING(stack.amount * fraction, 1))
+		stack.use(ceil(stack.amount * fraction))
 	else if(owner.custom_materials)
 		owner.set_custom_materials(owner.custom_materials, 1 - fraction)
 

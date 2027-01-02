@@ -145,6 +145,6 @@
 	return worth
 
 /datum/export/gas_canister/proc/get_gas_value(datum/gas/gasType, moles)
-	return ROUND_UP(initial(gasType.base_value) * moles)
+	return ceil(initial(gasType.base_value) * moles)
 
 #undef MAX_GAS_CREDITS

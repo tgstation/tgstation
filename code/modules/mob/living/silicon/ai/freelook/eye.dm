@@ -39,9 +39,9 @@
 	if(!isturf(loc))
 		return list()
 	var/client/C = GetViewerClient()
-	var/view = C ? getviewsize(C.view) : getviewsize(world.view)
-	var/turf/lowerleft = locate(max(1, x - (view[1] - 1)/2), max(1, y - (view[2] - 1)/2), z)
-	var/turf/upperright = locate(min(world.maxx, lowerleft.x + (view[1] - 1)), min(world.maxy, lowerleft.y + (view[2] - 1)), lowerleft.z)
+	var/vector/view_size = getviewsize(C?.view || world.view)
+	var/turf/lowerleft = locate(max(1, x - (view_size.x - 1) / 2), max(1, y - (view_size.y - 1) / 2), z)
+	var/turf/upperright = locate(min(world.maxx, lowerleft.x + view_size.x - 1), min(world.maxy, lowerleft.y + view_size.y - 1), lowerleft.z)
 	return block(lowerleft, upperright)
 
 /mob/eye/camera/ai/proc/update_ai_detect_hud()

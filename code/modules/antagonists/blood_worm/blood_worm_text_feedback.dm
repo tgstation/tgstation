@@ -42,7 +42,7 @@
 		growth_string = ", but consuming it is impossible, as they are a host"
 	else if (total_blood_now < cocoon_action?.total_blood_required)
 		if(cocoon_action.total_blood_required > 0)
-			var/rounded_growth = CEILING(potential_gain / cocoon_action.total_blood_required * 100, 1)
+			var/rounded_growth = ceil(potential_gain / cocoon_action.total_blood_required * 100)
 			if (rounded_growth > 0)
 				growth_string = ", consuming it would contribute <b>[rounded_growth]%</b> to your growth"
 			else

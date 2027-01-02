@@ -88,7 +88,6 @@ other types of metals and chemistry for reagents).
 	var/list/transfered_materials
 
 /datum/design/New()
-	. = ..()
 	var/static/base_path_len = length("/datum/design/")
 	asset_id = replacetext(splicetext("[type]", 1, base_path_len + 1), "/", "_")
 

@@ -68,10 +68,10 @@
 	// Draw the organ icon inside the jar, if present
 	if(!isnull(held_organ))
 		var/image/organ_img = image(held_organ, src, layer = FLOAT_LAYER)
-		var/list/icon_dimensions = get_icon_dimensions(held_organ.icon)
+		var/vector/icon_dimensions = get_icon_dimensions(held_organ.icon)
 		organ_img.transform = organ_img.transform.Scale( // Make it smaller so it fits
-			JAR_INNER_ICON_SIZE / icon_dimensions["width"],
-			JAR_INNER_ICON_SIZE / icon_dimensions["height"],
+			JAR_INNER_ICON_SIZE / icon_dimensions.x,
+			JAR_INNER_ICON_SIZE / icon_dimensions.y,
 		)
 		organ_img.pixel_z -= 3
 		organ_img.plane = FLOAT_PLANE

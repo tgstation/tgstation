@@ -554,7 +554,7 @@
 
 /// Gets the total amount of materials in this atom.
 /atom/proc/get_custom_material_amount()
-	return isnull(custom_materials) ? 0 : counterlist_sum(custom_materials)
+	return isnull(custom_materials) ? 0 : values_sum(custom_materials)
 
 /**
  * Returns a list with the sum of the materials of the source and its contents for each mat type.

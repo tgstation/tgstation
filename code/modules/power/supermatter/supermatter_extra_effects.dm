@@ -28,7 +28,7 @@
 	// However, the power factor must go up as well, otherwise turning off the emitters
 	// on a delaminating SM would stop radiation from escaping.
 	// To fix this, lower integrities raise the power factor to a minimum.
-	var/integrity_power_nudge = LERP(INTEGRITY_MAX_POWER_NUDGE, 0, CLAMP01((integrity - INTEGRITY_MIN_NUDGABLE_AMOUNT) / (1 - INTEGRITY_MIN_NUDGABLE_AMOUNT)))
+	var/integrity_power_nudge = FLOOR_LERP(INTEGRITY_MAX_POWER_NUDGE, 0, CLAMP01((integrity - INTEGRITY_MIN_NUDGABLE_AMOUNT) / (1 - INTEGRITY_MIN_NUDGABLE_AMOUNT)))
 
 	power_factor = max(power_factor, integrity_power_nudge)
 

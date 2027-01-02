@@ -63,17 +63,11 @@
 /obj/machinery/power/manufacturing/crowbar_act(mob/living/user, obj/item/tool)
 	return default_deconstruction_crowbar(user, tool)
 
-/obj/machinery/power/manufacturing/proc/generate_io_overlays(direction, color, offsets_override)
-	var/list/dir_offset
-	if(islist(offsets_override))
-		dir_offset = offsets_override
-	else
-		dir_offset = dir2offset(direction)
-		dir_offset[1] *= 32
-		dir_offset[2] *= 32
+/obj/machinery/power/manufacturing/proc/generate_io_overlays(direction, color, vector/offsets_override)
+	var/vector/dir_offset = offsets_override || dir2offset(direction) * ICON_SIZE_ALL
 	var/image/nonemissive = image(icon='icons/obj/doors/airlocks/station/overlays.dmi', icon_state="unres_[direction]")
-	nonemissive.pixel_w = dir_offset[1]
-	nonemissive.pixel_z = dir_offset[2]
+	nonemissive.pixel_w = dir_offset.x
+	nonemissive.pixel_z = dir_offset.y
 	nonemissive.color = color
 	var/mutable_appearance/emissive = emissive_appearance(nonemissive.icon, nonemissive.icon_state, offset_spokesman = src, alpha = nonemissive.alpha)
 	emissive.pixel_w = nonemissive.pixel_w

@@ -112,7 +112,7 @@
 	for(var/datum/stock_part/part in component_parts)
 		boulders_processing_max += part.tier
 
-	boulders_processing_max = ROUND_UP((boulders_processing_max / 12) * 7)
+	boulders_processing_max = ceil((boulders_processing_max / 12) * 7)
 
 /obj/machinery/brm/attack_hand(mob/living/user, list/modifiers)
 	. = ..()

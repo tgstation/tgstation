@@ -12,12 +12,10 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 
 	///The turf under the source atom.
 	var/turf/source_turf
-	/// How much to x shift our light by when displaying it
-	var/offset_x = 0
-	/// How much to y shift our light by when displaying it
-	var/offset_y = 0
-	/// How much larger our light sheet should be, based off offset_x and y
-	/// We clamp to at least 1, so if offset_x is 0.1, then this'll be 1
+	/// How much to shift our light by when displaying it, in tiles
+	var/vector/offset
+	/// How much larger our light sheet should be, based off our offset
+	/// We clamp to at least 1, so if offset.x is 0.1, then this'll be 1
 	var/visual_offset
 
 	///Intensity of the emitter light.
@@ -29,20 +27,16 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 	/// The height of the light. The larger this is, the dimmer we'll start
 	var/light_height
 
-	// Variables for keeping track of the colour.
-	var/lum_r
-	var/lum_g
-	var/lum_b
+	/// The colour of the light as an (r, g, b) vector. This is shared with applied_lum, so replace it instead of modifying it
+	var/vector/lum
 
 	/// What direction our angled light is pointed
 	var/light_dir = NONE
 	/// How many degrees of a circle should our light show. 360 is all of it, 180 is half, etc
 	var/light_angle = 360
 
-	// The lumcount values used to apply the light.
-	var/tmp/applied_lum_r
-	var/tmp/applied_lum_g
-	var/tmp/applied_lum_b
+	/// The lum value used to apply the light.
+	var/tmp/vector/applied_lum
 
 	/// List used to store how much we're affecting corners.
 	var/list/datum/lighting_corner/effect_str
@@ -172,85 +166,95 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 	if(!!GET_LOWEST_STACK_OFFSET(source_turf.z)) {                                                         \
 		_multiz_sheet = get_sheet(multiz = TRUE);                                                          \
 	}                                                                                                      \
-	var/_range_offset = CEILING(lighting_source.light_range, 1) + 0.5 + 1 + lighting_source.visual_offset; \
+	var/_range_offset = ceil(lighting_source.light_range) + 0.5 + 1 + lighting_source.visual_offset;       \
 	var/_multiz_offset = SSmapping.max_plane_offset + 1;                                                   \
 	var/_light_power = lighting_source.light_power;                                                        \
-	var/_applied_lum_r = lighting_source.applied_lum_r;                                                    \
-	var/_applied_lum_g = lighting_source.applied_lum_g;                                                    \
-	var/_applied_lum_b = lighting_source.applied_lum_b;                                                    \
-	var/_lum_r = lighting_source.lum_r;                                                                    \
-	var/_lum_g = lighting_source.lum_g;                                                                    \
-	var/_lum_b = lighting_source.lum_b;
+	var/vector/_applied_lum = lighting_source.applied_lum;                                                 \
+	var/vector/_lum = lighting_source.lum;                                                                 \
+	var/_same_color = isnull(_applied_lum) || (_lum ~= _applied_lum);
 
-#define SETUP_CORNERS_REMOVAL_CACHE(lighting_source)    \
-	var/_applied_lum_r = lighting_source.applied_lum_r; \
-	var/_applied_lum_g = lighting_source.applied_lum_g; \
-	var/_applied_lum_b = lighting_source.applied_lum_b;
+#define SETUP_CORNERS_REMOVAL_CACHE(lighting_source) \
+	var/vector/_applied_lum = lighting_source.applied_lum;
 
 // Read out of our sources light sheet, a map of offsets -> the luminosity to use
 #define LUM_FALLOFF(C) _sheet[C.x - _turf_x + _range_offset][C.y  - _turf_y + _range_offset]
 #define LUM_FALLOFF_MULTIZ(C) _multiz_sheet[C.z - _turf_z + _multiz_offset][C.x - _turf_x + _range_offset][C.y - _turf_y + _range_offset]
 
-// Macro that applies light to a new corner.
-// It is a macro in the interest of speed, yet not having to copy paste it.
+// Whether a difference in lumcount is worth updating a corner for
+#ifdef VISUALIZE_LIGHT_UPDATES
+#define SHOULD_UPDATE_CORNER(delta) ((delta) || SSlighting.allow_duped_values)
+#else
+#define SHOULD_UPDATE_CORNER(delta) (delta)
+#endif
+
+// Lighting code is so hot that proc overhead is not insignificant, hence the macro abuse below.
 // If you're wondering what's with the backslashes, the backslashes cause BYOND to not automatically end the line.
 // As such this all gets counted as a single line.
 // The braces and semicolons are there to be able to do this on a single line.
-#define APPLY_CORNER(C)                          \
-	if(C.z == _turf_z) {                         \
-		. = LUM_FALLOFF(C);                      \
-	}                                            \
-	else {                                       \
-		. = LUM_FALLOFF_MULTIZ(C)                \
-	}                                            \
-	. *= _light_power;                           \
-	var/OLD = effect_str[C];                     \
-	                                             \
-	C.update_lumcount                            \
-	(                                            \
-		(. * _lum_r) - (OLD * _applied_lum_r),   \
-		(. * _lum_g) - (OLD * _applied_lum_g),   \
-		(. * _lum_b) - (OLD * _applied_lum_b)    \
-	);
 
-#define REMOVE_CORNER(C)                         \
-	. = -effect_str[C];                          \
-	C.update_lumcount                            \
-	(                                            \
-		. * _applied_lum_r,                      \
-		. * _applied_lum_g,                      \
-		. * _applied_lum_b                       \
-	);
+#define GET_CORNER_STRENGTH(C)     \
+	if(C.z == _turf_z) {           \
+		. = LUM_FALLOFF(C);        \
+	}                              \
+	else {                         \
+		. = LUM_FALLOFF_MULTIZ(C); \
+	}                              \
+	. *= _light_power;
+
+// Adds an rgb vector to a corner's lum, and queues the corner for an update.
+#define ADD_CORNER_LUM(C, delta)       \
+	C.lum += delta;                    \
+	if(!C.needs_update) {              \
+		C.needs_update = TRUE;         \
+		SSlighting.corners_queue += C; \
+	}
+
+// If our colour is the same as last time then only the strength can differ, which lets us skip most of the work
+#define APPLY_CORNER(C, OLD)                                 \
+	GET_CORNER_STRENGTH(C)                                   \
+	if(_same_color) {                                        \
+		var/DELTA = . - OLD;                                 \
+		if(SHOULD_UPDATE_CORNER(DELTA)) {                    \
+			ADD_CORNER_LUM(C, _lum * DELTA)                  \
+		}                                                    \
+	}                                                        \
+	else if(SHOULD_UPDATE_CORNER(. || OLD)) {                \
+		ADD_CORNER_LUM(C, (_lum * .) - (_applied_lum * OLD)) \
+	}
+
+#define REMOVE_CORNER(C) \
+	. = -effect_str[C];  \
+	ADD_CORNER_LUM(C, _applied_lum * .)
 
 /// Returns a list of lists, indexed with ints, that can be read to get the lighting multiplier at any one point
 /// If the requested sheet is multiz, this will be 3 lists deep, first handling z level then x and y
 /// otherwise it's just two, x then y
 /datum/light_source/proc/get_sheet(multiz = FALSE)
 	var/range = max(1, light_range);
-	var/key = "[range]-[visual_offset]-[offset_x]-[offset_y]-[light_dir]-[light_angle]-[light_height]-[multiz]"
+	var/key = "[range]-[visual_offset]-[offset.x]-[offset.y]-[light_dir]-[light_angle]-[light_height]-[multiz]"
 	var/list/hand_back = GLOB.lighting_sheets[key]
 	if(!hand_back)
 		if(multiz)
-			hand_back = generate_sheet_multiz(range, visual_offset, offset_x, offset_y, light_dir, light_angle, light_height)
+			hand_back = generate_sheet_multiz(range, visual_offset, offset, light_dir, light_angle, light_height)
 		else
-			hand_back = generate_sheet(range, visual_offset, offset_x, offset_y, light_dir, light_angle, light_height)
+			hand_back = generate_sheet(range, visual_offset, offset, light_dir, light_angle, light_height)
 		GLOB.lighting_sheets[key] = hand_back
 	return hand_back
 
 /// Returns a list of lists that encodes the light falloff of our source
 /// Takes anything that impacts our generation as input
 /// This function should be "pure", no side effects or reads from the source object
-/datum/light_source/proc/generate_sheet(range, visual_offset, x_offset, y_offset, center_dir, angle, height, z_level = 0)
+/datum/light_source/proc/generate_sheet(range, visual_offset, vector/offset, center_dir, angle, height, z_level = 0)
 	var/list/encode = list()
 	// How far away the turfs we get are, and how many there are are often not the same calculation
 	// So we need to include the visual offset, so we can ensure our sheet is large enough to accept all the distance differences
 	var/bound_range = ceil(range) + visual_offset
 
 	// Corners are placed at 0.5 offsets
-	// We need our coords to reflect that (though x_offsets that change the basis for how things are calculated are fine too)
-	for(var/x in (-(bound_range) + x_offset - 0.5) to (bound_range + x_offset + 0.5))
+	// We need our coords to reflect that (though offsets that change the basis for how things are calculated are fine too)
+	for(var/x in (-(bound_range) + offset.x - 0.5) to (bound_range + offset.x + 0.5))
 		var/list/row = list()
-		for(var/y in (-(bound_range) + y_offset - 0.5) to (bound_range + y_offset + 0.5))
+		for(var/y in (-(bound_range) + offset.y - 0.5) to (bound_range + offset.y + 0.5))
 			row += falloff_at_coord(x, y, z_level, range, center_dir, angle, height)
 		encode += list(row)
 	return encode
@@ -258,11 +262,11 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 /// Returns a THREE dimensional list of lists that encodes the lighting falloff of our source
 /// Takes anything that impacts our generation as input
 /// This function should be "pure", no side effects or reads from the passed object
-/datum/light_source/proc/generate_sheet_multiz(range, visual_offset, x_offset, y_offset, center_dir, angle, height)
+/datum/light_source/proc/generate_sheet_multiz(range, visual_offset, vector/offset, center_dir, angle, height)
 	var/list/encode = list()
 	var/z_range = SSmapping.max_plane_offset // Let's just be safe yeah?
 	for(var/z in -z_range to z_range)
-		var/list/sheet = generate_sheet(range, visual_offset, x_offset, y_offset, center_dir, angle, height, z)
+		var/list/sheet = generate_sheet(range, visual_offset, offset, center_dir, angle, height, z)
 		encode += list(sheet)
 	return encode
 
@@ -347,7 +351,7 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 		REMOVE_CORNER(corner)
 		effect_str[corner] = 0
 
-	APPLY_CORNER(corner)
+	APPLY_CORNER(corner, 0)
 	effect_str[corner] = .
 
 
@@ -428,7 +432,7 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 		PARSE_LIGHT_COLOR(src)
 		update = TRUE
 
-	else if (applied_lum_r != lum_r || applied_lum_g != lum_g || applied_lum_b != lum_b)
+	else if (applied_lum ~! lum)
 		update = TRUE
 
 	if(source_atom.light_dir != light_dir)
@@ -443,11 +447,10 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 		light_height = source_atom.light_height
 		update = TRUE
 
-	var/list/visual_offsets = calculate_light_offset(visual_source)
-	if(visual_offsets[1] != offset_x || visual_offsets[2] != offset_y || source_turf != old_source_turf)
-		offset_x = visual_offsets[1]
-		offset_y = visual_offsets[2]
-		visual_offset = max(ceil(abs(offset_x)), ceil(abs(offset_y)))
+	var/vector/new_offset = calculate_light_offset(visual_source)
+	if(new_offset ~! offset || source_turf != old_source_turf)
+		offset = new_offset
+		visual_offset = max(ceil(abs(offset.x)), ceil(abs(offset.y)))
 		update = TRUE
 
 	// If we need to update, well, update
@@ -520,41 +523,51 @@ GLOBAL_LIST_EMPTY(lighting_sheets)
 	var/list/datum/lighting_corner/corners = impacted_corners()
 	SETUP_CORNERS_CACHE(src)
 
-	var/list/datum/lighting_corner/new_corners = (corners - src.effect_str)
 	LAZYINITLIST(src.effect_str)
-	for (var/datum/lighting_corner/corner as anything in new_corners)
-		APPLY_CORNER(corner)
-		if (. != 0)
-			LAZYADD(corner.affecting, src)
-			effect_str[corner] = .
-	// New corners are a subset of corners. so if they're both the same length, there are NO old corners!
-	if(needs_update != LIGHTING_VIS_UPDATE && length(corners) != length(new_corners))
-		for (var/datum/lighting_corner/corner as anything in corners - new_corners) // Existing corners
-			APPLY_CORNER(corner)
-			if (. != 0)
+	var/list/datum/lighting_corner/effect_str = src.effect_str
+	var/only_new_corners = needs_update == LIGHTING_VIS_UPDATE
+	// How many of the corners we were lighting up we've yet to find. Any left over at the end are no longer in view
+	var/missing_corners = length(effect_str)
+	for (var/datum/lighting_corner/corner as anything in corners)
+		var/old_strength = effect_str[corner]
+		if (isnull(old_strength)) // New corner
+			GET_CORNER_STRENGTH(corner)
+			if (SHOULD_UPDATE_CORNER(.))
+				ADD_CORNER_LUM(corner, _lum * .)
+				LAZYADD(corner.affecting, src)
 				effect_str[corner] = .
-			else
-				LAZYREMOVE(corner.affecting, src)
-				effect_str -= corner
+			continue
 
-	var/list/datum/lighting_corner/gone_corners = effect_str - corners
-	for (var/datum/lighting_corner/corner as anything in gone_corners)
-		REMOVE_CORNER(corner)
-		LAZYREMOVE(corner.affecting, src)
-	effect_str -= gone_corners
+		missing_corners--
+		if (only_new_corners)
+			continue
+		APPLY_CORNER(corner, old_strength)
+		if (. != 0)
+			effect_str[corner] = .
+		else
+			LAZYREMOVE(corner.affecting, src)
+			effect_str -= corner
 
-	applied_lum_r = lum_r
-	applied_lum_g = lum_g
-	applied_lum_b = lum_b
+	if (missing_corners)
+		var/list/datum/lighting_corner/gone_corners = effect_str - corners
+		for (var/datum/lighting_corner/corner as anything in gone_corners)
+			REMOVE_CORNER(corner)
+			LAZYREMOVE(corner.affecting, src)
+		effect_str -= gone_corners
+
+	applied_lum = lum
 
 	UNSETEMPTY(src.effect_str)
 
+#undef ADD_CORNER_LUM
 #undef APPLY_CORNER
 #undef EFFECT_UPDATE
 #undef GENERATE_MISSING_CORNERS
+#undef GET_CORNER_STRENGTH
 #undef INSERT_CORNERS
 #undef LUM_FALLOFF
 #undef LUM_FALLOFF_MULTIZ
 #undef REMOVE_CORNER
+#undef SHOULD_UPDATE_CORNER
 #undef SETUP_CORNERS_CACHE
 #undef SETUP_CORNERS_REMOVAL_CACHE

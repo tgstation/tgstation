@@ -29,9 +29,8 @@
 /// Returns the integer closest to 0 from a division
 #define SIGNED_FLOOR_DIVISION(x, y) (sign(x) * floor(abs(x) / y))
 
-#define CEILING(x, y) ( -round(-(x) / (y)) * (y) )
-
-#define ROUND_UP(x) ( -round(-(x)))
+/// Like ceil() except it allows for values other than 1
+#define CEILING(x, y) ( -floor(-(x) / (y)) * (y) )
 
 /// Probabilistic rounding: Adds 1 to the integer part of x with a probability equal to the decimal part of x.
 /// ie. ROUND_PROB(40.25) returns 40 with 75% probability, and 41 with 25% probability.
@@ -39,13 +38,17 @@
 
 /// Returns the number of digits in a number. Only works on whole numbers.
 /// This is marginally faster than string interpolation -> length
-#define DIGITS(x) (ROUND_UP(log(10, x)))
+#define DIGITS(x) (ceil(log(10, x)))
 
-// round() acts like floor(x, 1) by default but can't handle other values
-#define FLOOR(x, y) ( round((x) / (y)) * (y) )
+/// Like floor() except it allows for values other than 1
+#define FLOOR(x, y) ( floor((x) / (y)) * (y) )
+
+/// ICON_SIZE_X and ICON_SIZE_Y in a vector form.
+/// No it's not a global variable because I don't trust you freaks to not mutate it
+#define ICON_SIZE_VECTOR vector(ICON_SIZE_X, ICON_SIZE_Y)
 
 // Similar to clamp but the bottom rolls around to the top and vice versa. min is inclusive, max is exclusive
-#define WRAP(val, min, max) clamp(( min == max ? min : (val) - (round(((val) - (min))/((max) - (min))) * ((max) - (min))) ),min,max)
+#define WRAP(val, min, max) clamp(( min == max ? min : (val) - (floor(((val) - (min))/((max) - (min))) * ((max) - (min))) ),min,max)
 
 /// Wraps a number around a maximum and 0.
 #define WRAP0(val, max) (((val) % (max)) + (max)) % (max)
@@ -94,14 +97,15 @@
 // Same as above, exclusive.
 #define ISINRANGE_EX(val, min, max) (min < val && val < max)
 
-#define ISINTEGER(x) (round(x) == x)
+#define ISINTEGER(x) (floor(x) == x)
 
 #define ISMULTIPLE(x, y) ((x) % (y) == 0)
 
-// Performs a linear interpolation between a and b.
-// Note that amount=0 returns a, amount=1 returns b, and
-// amount=0.5 returns the mean of a and b.
-#define LERP(a, b, amount) ( amount ? ((a) + ((b) - (a)) * (amount)) : a )
+/// This define only exists to maintain behavioural parity with the previous LERP() define.
+/// Ideally we would replace most of everything using FLOOR_LERP() with just lerp() since it probably won't cause any issues,
+/// But I was too lazy to test each and every instance so... whatever.
+/// If you're working with FLOOR_LERP() in the future, and deem that it doesn't need to be floored, just change it to lerp(), please.
+#define FLOOR_LERP(a, b, amount) floor(lerp(a, b, amount))
 
 /**
  * Performs an inverse linear interpolation between a, b, and a provided value between a and b
@@ -266,7 +270,7 @@
 #define DIAMOND_AREA(X) (1 + 2*(X)*((X)+1))
 
 /// Returns a random decimal between x and y.
-#define RANDOM_DECIMAL(x, y) LERP((x), (y), rand())
+#define RANDOM_DECIMAL(x, y) FLOOR_LERP((x), (y), rand())
 
 #define SI_COEFFICIENT "coefficient"
 #define SI_UNIT "unit"

@@ -98,7 +98,7 @@ GLOBAL_DATUM_INIT(orbit_menu, /datum/orbit_menu, new)
 		if(isnull(mob_poi.mind))
 			if(isliving(mob_poi))
 				var/mob/living/npc = mob_poi
-				serialized["health"] = FLOOR((npc.health / npc.maxHealth * 100), 1)
+				serialized["health"] = floor(npc.health / npc.maxHealth * 100)
 
 			npcs += list(serialized)
 			continue
@@ -213,7 +213,7 @@ GLOBAL_DATUM_INIT(orbit_menu, /datum/orbit_menu, new)
 /datum/orbit_menu/proc/get_living_data(mob/living/player) as /list
 	var/list/serialized = list()
 
-	serialized["health"] = FLOOR((player.health / player.maxHealth * 100), 1)
+	serialized["health"] = floor(player.health / player.maxHealth * 100)
 
 	var/obj/item/card/id/id_card = player.get_idcard(hand_first = FALSE)
 	serialized["job"] = id_card?.get_trim_assignment() || player.job

@@ -496,7 +496,7 @@
 				multiplier *= modifiers[modifier_index + 1]
 			modifier_index += 2
 		navmap_astar_cost_multiplier_cache[flags] = multiplier
-	return base_cost ? max(1, CEILING(base_cost * multiplier, 1)) : 0
+	return base_cost ? max(1, ceil(base_cost * multiplier)) : 0
 
 /// Marks a fallback search stale when a modifier group changed on a turf it already used.
 /datum/pathfind/navmap/proc/nav_cost_flags_changed(turf/tile, changed_flags)
