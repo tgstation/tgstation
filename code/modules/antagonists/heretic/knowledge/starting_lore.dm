@@ -203,7 +203,7 @@ GLOBAL_LIST_INIT(heretic_start_knowledge, initialize_starting_knowledge())
 	research_tree_icon_state = "god_transmit"
 	notice = "This can only be done once and cannot be reverted."
 	/// amount of research points granted
-	var/reward = 5
+	var/reward = FEAST_OF_OWLS_KNOWLEDGE_REWARD_OOF_OW_OWIES_MY_AMBITION
 
 /datum/heretic_knowledge/feast_of_owls/can_be_invoked(datum/antagonist/heretic/invoker)
 	return !invoker.feast_of_owls

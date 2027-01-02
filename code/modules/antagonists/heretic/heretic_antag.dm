@@ -340,6 +340,13 @@
 	return ..()
 
 /datum/antagonist/heretic/on_gain()
+	// If our minimum time to ascend is less than 0, we have effectively disabled ascension.
+	var/reasonable_ascension_time = CONFIG_GET(number/minimum_ascension_time)
+
+	if(reasonable_ascension_time < 0) // Therefore, we provide the heretic feast of owls out the gate.
+		feast_of_owls = TRUE
+		adjust_knowledge_points(FEAST_OF_OWLS_KNOWLEDGE_REWARD_OOF_OW_OWIES_MY_AMBITION)
+
 	generate_heretic_starting_knowledge(heretic_shops[HERETIC_KNOWLEDGE_START])
 	if(!length(path_info))
 		for(var/datum/heretic_knowledge_tree_column/path as anything in subtypesof(/datum/heretic_knowledge_tree_column))

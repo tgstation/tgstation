@@ -523,6 +523,11 @@
 /datum/config_entry/number/max_shuttle_size
 	default = 250
 
+/**
+* Minimum time in minutes needed in a round before a heretic can ascend.
+* Setting this value to -1 disables ascension entirely.
+* This also forces all spawning heretics to start with extra points as compensation.
+*/
 /datum/config_entry/number/minimum_ascension_time
 	default = 0 // 1 minute
 	min_val = 0
