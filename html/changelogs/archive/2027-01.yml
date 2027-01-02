@@ -58,3 +58,6 @@
       necropolis tendrils
   trexter5555:
   - bugfix: removed an extra fire alarm from the from of botany on metastation
+2027-01-02:
+  Jacquerel:
+  - bugfix: Basic mobs are no longer permanently paralysed when entering stamina crit
