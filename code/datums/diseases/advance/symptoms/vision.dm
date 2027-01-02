@@ -19,8 +19,8 @@
 	base_message_chance = 50
 	symptom_delay = 52.5
 	required_organ = ORGAN_SLOT_EYES
-	symptom_cure = /datum/reagent/medicine/oculine
-	cure_color = "yellow"
+	symptom_cure = /datum/reagent/medicine/atropine
+	cure_color = "orange"
 	threshold_descs = list(
 		"Resistance 12" = "Weakens extraocular muscles, eventually leading to complete detachment of the eyes.",
 		"Stealth 4" = "The symptom remains hidden until active.",

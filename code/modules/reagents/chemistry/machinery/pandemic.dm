@@ -328,6 +328,7 @@
 			traits["stage_speed"] = adv_disease.totalStageSpeed()
 			traits["stealth"] = adv_disease.totalStealth()
 			traits["severity"] = adv_disease.totalSeverity()
+			traits["hidden_stages"] = adv_disease.totalHiddenStages()
 			traits["symptoms"] = list()
 			for(var/datum/symptom/symptom as anything in adv_disease.symptoms)
 				var/list/this_symptom = list()

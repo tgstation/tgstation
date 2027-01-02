@@ -1428,6 +1428,7 @@
 	description = "A hearty bowl of chicken noodle soup, perfect for when you're stuck at home and sick."
 	data = list("broth" = 1, "chicken" = 1, "noodles" = 1, "carrots" = 1)
 	color = "#DDB23E"
+	metabolized_traits = list(TRAIT_VIRUS_RESISTANCE)
 
 /datum/glass_style/has_foodtype/soup/chicken_noodle_soup
 	required_drink_type = /datum/reagent/consumable/nutriment/soup/chicken_noodle_soup

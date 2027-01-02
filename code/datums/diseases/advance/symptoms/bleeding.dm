@@ -79,7 +79,7 @@
 	level = 9
 	severity = 6
 	symptom_delay = 52.5
-	symptom_cure = /datum/reagent/inverse/penthrite
+	symptom_cure = /datum/reagent/pentaerythritol
 	cure_color = "red"
 	threshold_descs = list() // Set in New() so the compiler doesn't complain about non-constant expressions
 	var/chems = list(/datum/reagent/toxin/histamine, /datum/reagent/toxin/staminatoxin)

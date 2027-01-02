@@ -93,7 +93,7 @@ Bonus
 	severity = 6
 	base_message_chance = 50
 	symptom_delay = 4.5
-	symptom_cure = /datum/reagent/medicine/earthsblood // Good luck finding THAT.
+	symptom_cure = /datum/reagent/medicine/omnizine/protozine
 	cure_color = "red"
 	var/chems = FALSE
 	threshold_descs = list(

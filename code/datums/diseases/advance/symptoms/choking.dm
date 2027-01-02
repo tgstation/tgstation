@@ -97,8 +97,8 @@ Bonus
 	base_message_chance = 15
 	symptom_delay = 22
 	required_organ = ORGAN_SLOT_LUNGS
-	symptom_cure = /datum/reagent/toxin/bonehurtingjuice // It'll be funny I swear
-	cure_color = "orange" // The only level 7 symptom without a red color
+	symptom_cure = /datum/reagent/medicine/modafinil
+	cure_color = "red"
 	threshold_descs = list(
 		"Stage Speed 8" = "Additionally synthesizes pancuronium and sodium thiopental inside the host.",
 		"Transmission 8" = "Doubles the damage caused by the symptom."

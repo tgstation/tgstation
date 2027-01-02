@@ -440,7 +440,7 @@
 	//Diseases
 	var/disease_hr = FALSE
 	for(var/datum/disease/disease as anything in target.diseases)
-		if(disease.visibility_flags & HIDDEN_SCANNER)
+		if(disease.visibility_flags & HIDDEN_SCANNER && scanpower < SCANPOWER_SUPER)
 			continue
 		if(!disease_hr)
 			render_list += "<hr>"
@@ -458,7 +458,7 @@
 		else
 			cure_text = disease.cure_text
 		render_list += "<span class='alert ml-1'>\
-			[conditional_tooltip("<b>Warning: [disease.form] detected</b>", "Supply listed cure or [/datum/reagent/medicine/spaceacillin::name], or treat with food and rest.", tochat)]<br>\
+			[conditional_tooltip("<b>Warning: [disease.visibility_flags & HIDDEN_SCANNER ? "Hidden " : ""][disease.form] detected</b>", "Supply listed cure or [/datum/reagent/medicine/spaceacillin::name], or treat with food and rest.", tochat)]<br>\
 			<div class='ml-2'>\
 			Name: [disease.name].<br>\
 			Type: [disease.spread_text].<br>\

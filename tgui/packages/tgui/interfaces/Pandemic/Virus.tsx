@@ -8,8 +8,7 @@ import {
   Tooltip,
 } from 'tgui-core/components';
 import { capitalizeFirst, decodeHtmlEntities } from 'tgui-core/string';
-
-import { getColor } from './helpers';
+import { getColor, getHiddenStagesColor } from './helpers';
 import type { Data } from './types';
 
 /**
@@ -77,7 +76,14 @@ const Info = (props) => {
  */
 const Traits = (props) => {
   const {
-    virus: { resistance, stage_speed, stealth, transmission, severity },
+    virus: {
+      resistance,
+      stage_speed,
+      stealth,
+      transmission,
+      severity,
+      hidden_stages,
+    },
   } = props;
 
   return (
@@ -93,7 +99,7 @@ const Traits = (props) => {
             {stage_speed}
           </LabeledList.Item>
         </Tooltip>
-        <Tooltip content="Detection difficulty from medical equipment.">
+        <Tooltip content="Increases hidden stages and hides early warning symptoms.">
           <LabeledList.Item color={getColor(stealth)} label="Stealth">
             {stealth}
           </LabeledList.Item>
@@ -106,12 +112,17 @@ const Traits = (props) => {
             {transmission}
           </LabeledList.Item>
         </Tooltip>
-        <Tooltip content="Overall danger posed by the disease.">
-          <LabeledList.Item
-            color={getColor(severity)}
-            label="Severity"
-          >
+        <Tooltip content="Overall danger posed by the disease. Increased by other stats. Reduces hidden stages and accelerates natural recovery.">
+          <LabeledList.Item color={getColor(severity)} label="Severity">
             {severity}
+          </LabeledList.Item>
+        </Tooltip>
+        <Tooltip content="Detection difficulty from medical equipment.">
+          <LabeledList.Item
+            color={getHiddenStagesColor(hidden_stages)}
+            label="Hidden Stages"
+          >
+            {hidden_stages}
           </LabeledList.Item>
         </Tooltip>
       </LabeledList>

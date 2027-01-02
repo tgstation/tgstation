@@ -57,21 +57,15 @@ DEFINE_BITFIELD(spread_flags, list(
 /// Diseases that are uncurable (hms)
 #define DISEASE_SEVERITY_UNCURABLE "Uncurable"
 
-//Severity Guaranteed Cycles or how long before a disease can potentially self-cure
+// Severity Guaranteed Cycles or how quickly natural recovery ramps up against diseases of each severity.
 /// Positive diseases should not self-cure by themselves, but if they do, they cure fast
 #define DISEASE_CYCLES_POSITIVE 15
-/// Roughly 6 minutes for a harmless virus
-#define DISEASE_CYCLES_NONTHREAT 180
-/// Roughly 5 minutes for a disruptive nuisance virus
-#define DISEASE_CYCLES_MINOR 150
-/// Roughly 4 minutes for a medium virus
-#define DISEASE_CYCLES_MEDIUM 120
-/// Roughly 3 minutes for a dangerous virus
-#define DISEASE_CYCLES_DANGEROUS 90
-/// Roughly 2 minutes for a harmful virus
-#define DISEASE_CYCLES_HARMFUL 60
-/// Roughly 1 minute and 20 seconds for a biohazard kill-death-evil-bad virus
-#define DISEASE_CYCLES_BIOHAZARD 40
+#define DISEASE_CYCLES_NONTHREAT 110
+#define DISEASE_CYCLES_MINOR 100
+#define DISEASE_CYCLES_MEDIUM 90
+#define DISEASE_CYCLES_DANGEROUS 80
+#define DISEASE_CYCLES_HARMFUL 70
+#define DISEASE_CYCLES_BIOHAZARD 60
 
 //Natural Immunity/Recovery Balance Levers
 /// Recovery Constant - starting point, 'base' recovery when you get initially infected.
@@ -81,29 +75,28 @@ DEFINE_BITFIELD(spread_flags, list(
 //// Raise to make over-time scaling more aggressive as you get further away from Severity Guaranteed Cycles.
 //// Basically, once you hit Severity Guaranteed Cycles or equivalent, this will be your flat recovery chance, increasing by 1% for every Severity Guaranteed Cycles/this value cycles. So, if SGC = 30 and this = 3, every 10 cycles should give you another 1% per-cycle chance to recover.
 #define DISEASE_RECOVERY_SCALING 2
-/// Peaked Recovery Multiplier - Once we hit max_stages, multiplicative bonus to recovery scaling.
-//// Adjust to make it faster or slower to cure once the virus has reached its peak.
-#define DISEASE_PEAKED_RECOVERY_MULTIPLIER 1.2
 /// Slowdown Recovery Bonus - set this to the maximum extra chance per tick you want people to get to recover from spaceacillin or other slowdown/virus resistance effects
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS 2
 /// Slowdown Recovery Bonus Duration - set this to the maximum # of cycles you want things that cause slowdown/virus resistance to be able to add a bonus up to DISEASE_SLOWDOWN_RECOVERY_BONUS.
 //// Scales down linearly over time.
 #define DISEASE_SLOWDOWN_RECOVERY_BONUS_DURATION 120
-/// Negative Malnutrition Recovery Penalty
-//// Flat penalty to recovery chance if malnourished or starving
-#define DISEASE_MALNUTRITION_RECOVERY_PENALTY 3
+/// Nutrition Recovery Bonus
+//// Flat bonus to recovery chance if fed. Scales with nutrition, up to this amount. Raise to make nutrition matter more.
+#define DISEASE_NUTRITION_RECOVERY_BONUS 1.5
+//// Flat penalty to recovery chance if starving. Scales with nutrition, up to this amount. Raise to make nutrition matter more.
+#define DISEASE_NUTRITION_RECOVERY_PENALTY 3
 /// Good Sleeping Recovery Bonus - additive benefits for various types of good sleep (blanket, bed, darkness, pillows.)
 //// Raise to make each factor add this much chance to recover.
-#define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 0.6
+#define DISEASE_GOOD_SLEEPING_RECOVERY_BONUS 1.2
 /// Sleeping Recovery Multiplier - multiplies ALL recovery chance effects by this amount.
 //// Set to 1 for no effect on recovery chances from sleeping.
-#define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 6
-/// Final Cure Chance Multiplier - multiplies the disease's cure chance to get the probability of moving from stage 1 to a final cure.
-//// Must be greater than zero for diseases to self cure.
-#define DISEASE_FINAL_CURE_CHANCE_MULTIPLIER 6
+#define DISEASE_SLEEPING_RECOVERY_MULTIPLIER 3
 /// Symptom Offset Duration - number of cycles over which sleeping/having spaceacillin or a slowdown effect can prevent symptoms appearing
 //// Set to maximum # of cycles you want to be able to offset symptoms. Scales down linearly over time.
 #define DISEASE_SYMPTOM_OFFSET_DURATION 200
+/// Symptom Offset Limit Cure Chance Multiplier - number we multiply our cure chance by to determine the maximum chance for the virus to fail to work each tick when under a slowdown effect.
+//// Raise to make slowdown effects provide stronger temporary relief against resistant viruses
+#define DISEASE_OFFSET_LIMIT_CURE_CHANCE_MULTIPLIER 7
 /// Symptom Frequency Modifier
 //// Raise to make symptoms fire less frequently, lower to make them fire more frequently. Keep at 0 or above.
 #define DISEASE_SYMPTOM_FREQUENCY_MODIFIER 1

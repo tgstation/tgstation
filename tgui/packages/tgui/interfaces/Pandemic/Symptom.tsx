@@ -70,7 +70,16 @@ const Thresholds = (props) => {
 /** Displays the numerical trait modifiers for a virus symptom */
 const Traits = (props) => {
   const {
-    symptom: { level, resistance, stage_speed, stealth, transmission, symptom_cure, cure_color},
+    symptom: {
+      level,
+      resistance,
+      stage_speed,
+      stealth,
+      transmission,
+      severity,
+      symptom_cure,
+      cure_color,
+    },
   } = props;
 
   return (
@@ -91,7 +100,7 @@ const Traits = (props) => {
             {stage_speed}
           </LabeledList.Item>
         </Tooltip>
-        <Tooltip content="Detection difficulty from medical equipment.">
+        <Tooltip content="Increases hidden stages and hides early warning symptoms.">
           <LabeledList.Item color={getColor(stealth)} label="Stealth">
             {stealth}
           </LabeledList.Item>
@@ -99,6 +108,11 @@ const Traits = (props) => {
         <Tooltip content="Decides the spread type.">
           <LabeledList.Item color={getColor(transmission)} label="Transmission">
             {transmission}
+          </LabeledList.Item>
+        </Tooltip>
+        <Tooltip content="Overall danger posed by the symptom. Reduces hidden stages and accelerates natural recovery.">
+          <LabeledList.Item color={getColor(severity)} label="Severity">
+            {severity}
           </LabeledList.Item>
         </Tooltip>
         <Tooltip content="What reagent remedies this symptom.">

@@ -59,9 +59,9 @@
 		if(advanced_disease.stage == 4)
 			to_chat(infected_mob, span_notice("You don't feel the need to breathe anymore."))
 	else
-		REMOVE_TRAIT(infected_mob, TRAIT_NOBREATH, DISEASE_TRAIT)
-		if(advanced_disease.stage_peaked && advanced_disease.stage == 3)
+		if(advanced_disease.stage == 3 && HAS_TRAIT_FROM(infected_mob, TRAIT_NOBREATH, DISEASE_TRAIT))
 			to_chat(infected_mob, span_notice("You feel the need to breathe again."))
+			REMOVE_TRAIT(infected_mob, TRAIT_NOBREATH, DISEASE_TRAIT)
 	return TRUE
 
 /datum/symptom/oxygen/End(datum/disease/advance/advanced_disease)
