@@ -568,15 +568,12 @@ GAME_VERB_SRC(/obj/item/clothing/under, jumpsuit_adjust, usr, "Adjust Jumpsuit S
 		return
 	for(var/zone in list(BODY_ZONE_CHEST, BODY_ZONE_L_ARM, BODY_ZONE_R_ARM))
 		// ugly check to make sure we don't reenable protection on a disabled part
-		if(LAZYLEN(damage_by_parts))
-			if(LAZYACCESS(damage_by_parts, zone) >= limb_integrity)
-				continue
+		if(LAZYACCESS(damage_by_parts, zone) >= limb_integrity)
+			continue
 		add_bodypart_coverage(body_zone2adjusted_flags(zone))
 
 /obj/item/clothing/under/proc/body_zone2adjusted_flags(zone)
-	. = body_zone2cover_flags(zone)
-	if((. & HAND_LEFT) || (. & HAND_RIGHT))
-		. &= ~(HAND_LEFT|HAND_RIGHT)
+	return body_zone2cover_flags(zone) & ~HANDS
 
 
 /// Helper to adjust to alt jumpsuit state
