@@ -141,6 +141,9 @@
 	new /obj/item/clothing/suit/hooded/ethereal_raincoat/trailwarden(src)
 	new /obj/item/clothing/under/ethereal_tunic/trailwarden(src)
 	new /obj/item/storage/backpack/saddlepack(src)
+	new /obj/item/gun/ballistic/bow/etherealsling(src)
+	for(var/pebbles_to_spawn in 1 to 3)
+		new /obj/item/ammo_casing/arrow/pebble(src)
 
 /obj/item/storage/box/hero/journalist
 	name = "Assassinated by CIA - 1984." // Literally

@@ -178,3 +178,12 @@
 	)
 	time = 5 SECONDS
 	category = CAT_WEAPON_AMMO
+
+/datum/crafting_recipe/pebble
+	name = "refined pebble"
+	result = /obj/item/ammo_casing/arrow/pebble
+	reqs = list(
+		/obj/item/stack/ore/glass = 2,
+	)
+	time = 2 SECONDS
+	category = CAT_WEAPON_AMMO

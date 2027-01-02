@@ -193,3 +193,28 @@
 /obj/projectile/bullet/arrow/ashen/Initialize(mapload)
 	. = ..()
 	AddComponent(/datum/component/bane, affected_biotypes = MOB_MINING, added_damage = 40)
+
+/// Pebbles for Trailwarden's Sling
+/obj/item/ammo_casing/arrow/pebble
+	name = "refined pebble"
+	desc = "It's a pebble, a small rock. Weak on it's own, but perfect for a Trailwarden and their Sling."
+	icon_state = "pebble"
+	base_icon_state = "pebble"
+	inhand_icon_state = "pebble"
+	projectile_type = /obj/projectile/bullet/arrow/pebble
+	caliber = CALIBER_PEBBLE
+	custom_materials = list(/datum/material/sand = SHEET_MATERIAL_AMOUNT * 2)
+
+/// pebble projectile
+/obj/projectile/bullet/arrow/pebble
+	name = "pebble"
+	damage = 10
+	stamina = 20
+	speed = 1.5
+	icon_state = "pebble_projectile"
+	embed_type = null
+	sharpness = NONE
+
+/obj/projectile/bullet/arrow/pebble/Initialize(mapload)
+	. = ..()
+	AddComponent(/datum/component/bane, affected_biotypes = MOB_MINING, added_damage = 40)
