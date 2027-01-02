@@ -81,6 +81,30 @@
 	shoes = /obj/item/clothing/shoes/laceup
 	l_pocket = /obj/item/stack/medical/bruise_pack
 
+///gregory the blackmarket ghost role
+
+/obj/effect/mob_spawn/ghost_role/human/gregory
+	mob_name = "Gregory"
+	desc = "Last thing you remember, you were informing the space pirates who bought you how a cryopod actually works instead of their false perception on how it worked."
+	prompt_name = "that guy"
+	you_are_text = "You are a \"Gregory\". You are annoying, insufferable, and ever since you got a degree in space-comm forum debate, you've been being tossed around from place to place like a hot potato that nobody wants. Your father, however, is an especially important centcom official, but whether he still cares about you is another thing entirely."
+	flavour_text = "You are a very annoying nerd."
+	important_text = "Be as annoying and insufferable as possible, but do not change your outfit."
+	mob_type = /mob/living/carbon/human
+	outfit = /datum/outfit/nerd
+
+/datum/outfit/nerd
+	name = "Gregory\'s outfit"
+	back = /obj/item/storage/backpack/satchel/leather
+	gloves = /obj/item/clothing/gloves/color/yellow
+	head = /obj/item/clothing/head/soft/propeller_hat
+	glasses = /obj/item/clothing/glasses/regular/jamjar
+	neck = /obj/item/clothing/neck/bowtie
+	uniform = /obj/item/clothing/under/costume/buttondown/shorts
+	shoes = /obj/item/clothing/shoes/laceup
+	l_pocket = /obj/item/clipboard
+	r_pocket = /obj/item/pen/fourcolor
+
 ///asteroid comms agent
 
 /obj/effect/mob_spawn/ghost_role/human/lavaland_syndicate/comms/space
